@@ -37,10 +37,12 @@ export function parseClubNews(htmlText) {
     /* הכותרת: רק הטקסט של קישור הכותרת – בלי התאריך והשעה שהאתר מצמיד אליה (הם מוצגים בנפרד, מתחת לכותרת) */
     const links = [...box.querySelectorAll('a[href]')].filter(x => idOf(x) === id).map(x => x.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
     const raw = (items.length ? a.textContent.replace(/\s+/g, ' ').trim() : '') || links.sort((x, y) => y.length - x.length)[0] || '';
-    const t = raw.replace(DATE_RE, ' ').replace(TIME_RE, ' ').replace(/\s+/g, ' ').replace(/^[\s|·•,\-–—]+|[\s|·•,\-–—]+$/g, '').trim();
+    /* רק תאריך ושעה בתחילת הכותרת או בסופה (מה שהאתר מצמיד) – תוצאה בתוך הכותרת ("20:18") נשארת */
+    const DT = '(?:' + DATE_RE.source + '|' + TIME_RE.source + ')', SEP = '[\\s|·•,\\-–—]*';
+    const t = raw.replace(new RegExp('^(?:' + SEP + DT + ')+' + SEP), '').replace(new RegExp('(?:' + SEP + DT + ')+' + SEP + '$'), '').trim();
     if (!t) continue;
     /* התאריך והשעה: מהפריט, בלי הכותרת עצמה (בכותרת יכולה להיות תוצאה כמו "85:80") */
-    const meta = (box.textContent || '').split(raw).join(' '), m = new RegExp(DATE_RE.source).exec(meta), h = /(?:^|[^\d:])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])/.exec(meta);
+    const meta = (box.textContent || '').replace(/\s+/g, ' ').split(raw).join(' '), m = new RegExp(DATE_RE.source).exec(meta), h = /(?:^|[^\d:])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])/.exec(meta);
     out.push({ t, u: 'https://hapoel.co.il/news.asp?NewsId=' + id, d: m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : '', h: h ? h[1].padStart(2, '0') + ':' + h[2] : '', i: newsImage(box) });
   }
   return out.filter(x => isClubNews(x.u));
