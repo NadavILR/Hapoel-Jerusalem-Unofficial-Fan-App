@@ -8,6 +8,7 @@ import { DB, compLabel, gsOf } from '../data/store.js';
 import { pastLs, pastPbp, pastEl, gsLs, lsFinal } from '../data/live.js';
 import { ytId, hlUrl } from '../data/media.js';
 import { fdLong } from '../core/env.js';
+import { NETERR } from '../core/net.js';
 
 const official = c => c === 'league' || c === 'wcup' || c === 'super';
 function Highlight({ g }) {
@@ -43,7 +44,7 @@ export default function Game({ g: g0 }) {
   useEffect(() => { setLd(null); if (!live && g.r && official(g.c)) { let on = true; pastLs(g).then(d => { if (on && d) setLd(d); }); return () => { on = false; }; } }, [g.id, !!live]);
   /* יורוקאפ: הסטטיסטיקה, הרבעים והתוצאה של משחק שהסתיים – רק מה-API של היורוליג */
   const [el, setEl] = useState(null);
-  useEffect(() => { setEl(null); if (!live && g.r && g.c === 'euro') { let on = true; pastEl(g).then(d => { if (on && d) setEl(d); }); return () => { on = false; }; } }, [g.id, !!live]);
+  useEffect(() => { setEl(null); if (!live && g.r && g.c === 'euro') { let on = true; pastEl(g).then(d => { if (on) setEl(d || {}); }); return () => { on = false; }; } }, [g.id, !!live]);
   useEffect(() => { setPbp(null); if (!live && g.r) { let on = true; pastPbp(g).then(x => { if (on) setPbp(x); }); return () => { on = false; }; } }, [g.id, !!live, !!g.r]);
   const lsGs = ld ? (() => { try { return { ...gsLs(ld), src: 'ls' }; } catch (e) { return null; } })() : null, lr = ld ? lsFinal(ld) : null;
   if (lr && (lr[0] || lr[1])) g = { ...g, r: lr };
@@ -73,7 +74,7 @@ export default function Game({ g: g0 }) {
           : tab === 's' ? html`<${TeamStats} g=${gg} gs=${gs}/>` : html`<${BoxScore} g=${gg} gs=${gs} pf=${pf}/>`}</div>`
       : html`${g.r && !live ? html`<${Highlight} g=${g}/>` : null}
         ${plays ? html`<${PlayByPlay} pbp=${plays} g=${g}/>` : null}
-        ${pf && pf.length ? html`<${BoxScore} g=${gg} gs=${{}} pf=${pf}/>` : !g.r ? html`<${PreGame} g=${g}/>` : html`<div class="glass r-lg pad t-s mu">הסטטיסטיקה המפורטת של המשחק לא נטענה לאפליקציה.</div>`}`}
+        ${pf && pf.length ? html`<${BoxScore} g=${gg} gs=${{}} pf=${pf}/>` : !g.r ? html`<${PreGame} g=${g}/>` : html`<div class="glass r-lg pad t-s mu">הסטטיסטיקה המפורטת של המשחק לא נטענה לאפליקציה.${g.c === 'euro' && NETERR.at ? html`<div style=${{ fontSize: 11, marginTop: 6, direction: 'ltr' }}>EuroLeague API: ${NETERR.web || '-'} / ${NETERR.nat || '-'}</div>` : null}</div>`}`}
       <${Src}>${g.c === 'prep' ? '' : 'הסטטיסטיקה, התוצאות לפי רבעים ומהלך המשחק: ' + srcName(gs || (live && { src: live.src }), g.c) + ' · '}המועד והמיקום: האתר הרשמי של הפועל ירושלים · שמות הקבוצות, הסמלים, המפעל והשלב: 365Scores<//>
     </div></div>`;
 }
