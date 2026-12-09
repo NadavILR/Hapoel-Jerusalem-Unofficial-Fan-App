@@ -4,6 +4,8 @@
 import { getText } from '../core/net.js';
 import { SEASON_Y, ilToUtc, fmt } from '../core/env.js';
 import { DB, bgId } from './store.js';
+import { api } from './s365.js';
+import { TEAM365 } from './constants.js';
 const MONTHS = { 'בינואר': 1, 'בפברואר': 2, 'במרץ': 3, 'באפריל': 4, 'במאי': 5, 'ביוני': 6, 'ביולי': 7, 'באוגוסט': 8, 'בספטמבר': 9, 'באוקטובר': 10, 'בנובמבר': 11, 'בדצמבר': 12 };
 const D = 864e5;
 export async function loadClub() {
@@ -30,4 +32,30 @@ export async function loadClub() {
     n++; return o;
   });
   return n;
+}
+
+/* הסגל לפי האתר הרשמי של הפועל (hapoel.co.il/team): שחקן חדש נוסף ושחקן ששוחרר יורד מיד, באנדרואיד בלבד.
+   מה שכבר ידוע על שחקן (המזהה והכתובת שלו ב-365scores) נשמר; לשחקן חדש – לפי מספר החולצה בסגל של 365scores */
+const heb = s => String(s || '').replace(/''/g, '״').replace(/'/g, '׳').replace(/\s+/g, ' ').trim();
+export async function loadRoster() {
+  const doc = new DOMParser().parseFromString(await getText('https://hapoel.co.il/team'), 'text/html'), out = [];
+  for (const p of doc.querySelectorAll('.players-container .player')) {
+    const id = +((/PlayerId=(\d+)/.exec((p.querySelector('a[href*="PlayerId="]') || { getAttribute: () => '' }).getAttribute('href') || '') || [])[1] || 0);
+    const name = heb((p.querySelector('.name') || {}).textContent); if (!id || !name) continue;
+    const num = parseInt((p.querySelector('.number') || {}).textContent, 10), st = {};
+    for (const s of p.querySelectorAll('.one-stat')) st[heb((s.querySelector('.title') || {}).textContent)] = heb((s.querySelector('.data') || {}).textContent);
+    const bg = p.querySelector('.player-pic'), img = (/url\(['"]?([^'")]+)/.exec((bg && bg.getAttribute('style')) || '') || [])[1] || '';
+    out.push({ id, num: isNaN(num) ? '' : num, name, pos: st['עמדה'] || '', h: st['גובה'] || '', cit: st['אזרחות'] || '', bd: st['ת.לידה'] || '', img: /^https:\/\//.test(img) ? img : '' });
+  }
+  /* דף חלקי או שבור – לא נוגעים בסגל */
+  if (out.length < 8) return 0;
+  const old = {}; DB.PL.forEach(p => { if (p[9]) old[p[9]] = p; });
+  let sq = null;
+  if (out.some(x => !old[x.id])) sq = await api('squads/', '&competitors=' + TEAM365).then(j => ((j.squads || [])[0] || {}).athletes || []).catch(() => []);
+  const PL = out.map(x => {
+    const o = old[x.id], a = !o && sq && x.num !== '' && sq.find(s => s.jerseyNum === x.num);
+    return [x.num, x.name, x.pos, x.h, x.cit, x.bd, x.img || (o && o[6]) || '', o ? o[7] : (a ? a.id : 0), o ? o[8] : (a && a.nameForURL ? a.nameForURL + '-' + a.id : ''), x.id];
+  });
+  if (JSON.stringify(PL) === JSON.stringify(DB.PL)) return 0;
+  DB.PL = PL; return 1;
 }
