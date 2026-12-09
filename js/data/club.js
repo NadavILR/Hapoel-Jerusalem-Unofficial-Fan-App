@@ -1,0 +1,61 @@
+/* לוח המשחקים לפי האתר הרשמי של הפועל (hapoel.co.il/games.asp): התאריך, השעה והמיקום של כל משחק.
+   באנדרואיד בלבד (האתר חוסם גישה מדפדפן). משחקי ליגת ווינר וגביע ווינר מותאמים לפי מספר המשחק (זהה ל-basket.co.il),
+   ושאר המשחקים (יורוקאפ, הכנה) לפי התאריך – משחק אחד ביום. "(לא סופי)" בלי שעה – המועד לא סופי */
+import { getText } from '../core/net.js';
+import { SEASON_Y, ilToUtc, fmt } from '../core/env.js';
+import { DB, bgId } from './store.js';
+import { api } from './s365.js';
+import { TEAM365 } from './constants.js';
+const MONTHS = { 'בינואר': 1, 'בפברואר': 2, 'במרץ': 3, 'באפריל': 4, 'במאי': 5, 'ביוני': 6, 'ביולי': 7, 'באוגוסט': 8, 'בספטמבר': 9, 'באוקטובר': 10, 'בנובמבר': 11, 'בדצמבר': 12 };
+const D = 864e5;
+export async function loadClub() {
+  const doc = new DOMParser().parseFromString(await getText('https://hapoel.co.il/games.asp?cYear=' + (SEASON_Y + 1) + '&cMode=2'), 'text/html'), byId = {}, byDay = {};
+  for (const g of doc.querySelectorAll('.games-container .game')) {
+    const a = g.querySelector('.date-time a') || g.querySelector('.date-time'), txt = a ? a.textContent : '';
+    const m = /(\d{1,2})\s+([^\s,]+)/.exec(txt), mo = m && MONTHS[m[2]]; if (!mo) continue;
+    const tm = /(\d{1,2}):(\d\d)/.exec(txt), y = mo >= 8 ? SEASON_Y : SEASON_Y + 1;
+    const v = ((g.querySelector('.game-type .text') || {}).textContent || '').replace(/\s+/g, ' ').trim().replace(/"/g, '״');
+    const x = { t: tm ? ilToUtc(y, mo, +m[1], +tm[1], +tm[2]) : ilToUtc(y, mo, +m[1], 12, 0), tbd: !tm, v };
+    const id = (/GameId=(\d+)/.exec(a && a.getAttribute ? a.getAttribute('href') || '' : '') || [])[1];
+    if (id) byId[id] = x;
+    byDay[(+m[1]) + '.' + mo] = x;
+  }
+  let n = 0;
+  DB.F = DB.F.map(f => {
+    const d = fmt.dm(f.t).split('.'), id = bgId(f), x = (id && byId[id]) || (!id && byDay[(+d[0]) + '.' + (+d[1])]);
+    if (!x || Math.abs(x.t - f.t) > 90 * D) return f;
+    const o = { ...f };
+    /* תוצאה כבר ידועה: לא מזיזים את המועד של משחק שהסתיים */
+    if (!f.r) { if (!x.tbd) { o.t = x.t; delete o.tbd; } else if (fmt.dm(x.t) !== fmt.dm(f.t) || f.tbd) { o.t = x.t; o.tbd = 1; } }
+    if (x.v) o.v = x.v;
+    if (o.t === f.t && o.v === f.v && !!o.tbd === !!f.tbd) return f;
+    n++; return o;
+  });
+  return n;
+}
+
+/* הסגל לפי האתר הרשמי של הפועל (hapoel.co.il/team): שחקן חדש נוסף ושחקן ששוחרר יורד מיד, באנדרואיד בלבד.
+   מה שכבר ידוע על שחקן (המזהה והכתובת שלו ב-365scores) נשמר; לשחקן חדש – לפי מספר החולצה בסגל של 365scores */
+const heb = s => String(s || '').replace(/''/g, '״').replace(/'/g, '׳').replace(/\s+/g, ' ').trim();
+export async function loadRoster() {
+  const doc = new DOMParser().parseFromString(await getText('https://hapoel.co.il/team'), 'text/html'), out = [];
+  for (const p of doc.querySelectorAll('.players-container .player')) {
+    const id = +((/PlayerId=(\d+)/.exec((p.querySelector('a[href*="PlayerId="]') || { getAttribute: () => '' }).getAttribute('href') || '') || [])[1] || 0);
+    const name = heb((p.querySelector('.name') || {}).textContent); if (!id || !name) continue;
+    const num = parseInt((p.querySelector('.number') || {}).textContent, 10), st = {};
+    for (const s of p.querySelectorAll('.one-stat')) { const d = s.querySelector('.data'); /* כמה אזרחויות מופרדות ב-<br> */ st[heb((s.querySelector('.title') || {}).textContent)] = d ? [...d.childNodes].map(n => heb(n.textContent)).filter(Boolean).join(', ') : ''; }
+    const bg = p.querySelector('.player-pic'), img = (/url\(['"]?([^'")]+)/.exec((bg && bg.getAttribute('style')) || '') || [])[1] || '';
+    out.push({ id, num: isNaN(num) ? '' : num, name, pos: st['עמדה'] || '', h: st['גובה'] || '', cit: st['אזרחות'] || '', bd: st['ת.לידה'] || '', img: /^https:\/\//.test(img) ? img : '' });
+  }
+  /* דף חלקי או שבור – לא נוגעים בסגל */
+  if (out.length < 8) return 0;
+  const old = {}; DB.PL.forEach(p => { if (p[9]) old[p[9]] = p; });
+  let sq = null;
+  if (out.some(x => !old[x.id])) sq = await api('squads/', '&competitors=' + TEAM365).then(j => ((j.squads || [])[0] || {}).athletes || []).catch(() => []);
+  const PL = out.map(x => {
+    const o = old[x.id], a = !o && sq && x.num !== '' && sq.find(s => s.jerseyNum === x.num);
+    return [x.num, x.name, x.pos, x.h, x.cit, x.bd, x.img || (o && o[6]) || '', o ? o[7] : (a ? a.id : 0), o ? o[8] : (a && a.nameForURL ? a.nameForURL + '-' + a.id : ''), x.id];
+  });
+  if (JSON.stringify(PL) === JSON.stringify(DB.PL)) return 0;
+  DB.PL = PL; return 1;
+}
