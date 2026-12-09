@@ -4,7 +4,8 @@ export async function getText(url) {
   const http = NATIVE && CAP.Plugins && CAP.Plugins.CapacitorHttp;
   /* שרתים שמתירים CORS (ה-API של היורוליג): קודם דרך הרשת של ה-WebView, ורק אם נכשל – דרך הרכיב הנייטיב */
   if (http && WEB_OK.test(url)) {
-    try { const r = await fetch(url, { cache: 'no-store' }); if (r.ok) return r.text(); } catch (e) { }
+    /* עד 10 שניות, כדי שבקשה תקועה לא תעכב את הלייב */
+    try { const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined }); if (r.ok) return r.text(); } catch (e) { }
     return nativeGet(http, url);
   }
   if (http) return nativeGet(http, url);
