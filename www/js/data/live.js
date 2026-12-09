@@ -16,18 +16,10 @@ const n0 = v => parseInt(v, 10) || 0, nv = v => +v || 0;
 /* ================= יורוקאפ ================= */
 const ELAPI = 'https://live.euroleague.net/api/';
 const EUA = { '2FGM': ['קליעה ל-2', 1], '2FGA': ['החטאה ל-2'], '3FGM': ['שלשה', 1], '3FGA': ['החטאה לשלוש'], FTM: ['קליעה מהעונשין', 1], FTA: ['החטאה מהעונשין'], D: ['ריבאונד הגנה'], O: ['ריבאונד התקפה'], AS: ['אסיסט'], ST: ['חטיפה'], TO: ['איבוד'], FV: ['חסימה'], CM: ['עבירה'], OF: ['עבירת התקפה'], C: ['עבירה טכנית למאמן'], CMT1: ['עבירה טכנית'], CMU_FL: ['עבירה בוטה'], TOUT: ['פסק זמן'], TOUT_TV: ['פסק זמן טלוויזיוני'], CCH: ['אתגר מאמן'] };
-/* מהלך המשחק ביורוקאפ: מה-API החי של היורוליג; כשהוא לא עונה (או ריק) – מאותו מידע בפיד של היורוליג (incrowd), שהאפליקציה
-   כבר קוראת ממנו את המועדים. שני המקורות באותו מבנה אחרי ההמרה */
-const ELQ = ['FirstQuarter', 'SecondQuarter', 'ThirdQuarter', 'ForthQuarter', 'ExtraTime'], ICQ = ['q1', 'q2', 'q3', 'q4', 'ot'];
-async function elPbp(code) {
-  const ok = d => d && ELQ.some(k => Array.isArray(d[k]) && d[k].length);
-  let d = null; try { d = await getJSON(ELAPI + 'PlayByPlay?gamecode=' + code + '&seasoncode=' + EL_SEASON); } catch (e) { }
-  if (ok(d)) return d;
-  const j = await getJSON('https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/U/seasons/' + EL_SEASON + '/games/' + code + '/play-by-play'), x = (j && j.data) || {};
-  const r = { CodeTeamA: (x.homeTeam && x.homeTeam.code) || '', CodeTeamB: (x.awayTeam && x.awayTeam.code) || '' };
-  ELQ.forEach((k, i) => { r[k] = (Array.isArray(x[ICQ[i]]) ? x[ICQ[i]] : []).filter(a => a && !a.deleted).map(a => ({ PLAYTYPE: a.playType, CODETEAM: a.teamCode || '', PLAYER: a.playerName, DORSAL: a.playerDorsal, TEAM: a.teamName, MARKERTIME: a.markerTime || '', POINTS_A: a.homeTeamPoints, POINTS_B: a.awayTeamPoints })); });
-  return r;
-}
+/* יורוקאפ: הכול – התוצאה, הרבע, השעון, התוצאות לפי רבעים, הסטטיסטיקה ומהלך המשחק – רק מה-API הרשמי של היורוליג
+   (live.euroleague.net). אין גיבוי ממקור אחר */
+const ELQ = ['FirstQuarter', 'SecondQuarter', 'ThirdQuarter', 'ForthQuarter', 'ExtraTime'];
+const elPbp = code => getJSON(ELAPI + 'PlayByPlay?gamecode=' + code + '&seasoncode=' + EL_SEASON);
 async function pbpEuro(code, f) {
   const d = await elPbp(code), jA = String(d.CodeTeamA || '').trim() === 'JER', out = [];
   ELQ.forEach((k, qi) => (d[k] || []).forEach(a => {
@@ -182,6 +174,22 @@ export function pastLs(f) {
   const p = (id ? getJSON(LSB + 'game-' + id + '.json') : NATIVE ? lsGame(f) : Promise.resolve(null)).then(d => d && d.gameInfo && d.boxscore ? d : null).catch(() => null);
   PAST[f.id] = p; p.then(x => { if (!x) delete PAST[f.id]; }); return p;
 }
+/* משחק יורוקאפ שהסתיים: התוצאה, התוצאות לפי רבעים והסטטיסטיקה – מה-API של היורוליג (Header + Boxscore) */
+const PASTEL = {};
+export function pastEl(f) {
+  const c = f && f.c === 'euro' ? egCode(f) : null; if (!c) return Promise.resolve(null); if (PASTEL[f.id]) return PASTEL[f.id];
+  const qs = '?gamecode=' + c + '&seasoncode=' + EL_SEASON;
+  const p = Promise.all([getJSON(ELAPI + 'Header' + qs), getJSON(ELAPI + 'Boxscore' + qs)]).then(([h, bx]) => {
+    if (!h || !h.CodeTeamA) return null;
+    const jh = String(h.CodeTeamA).trim() === 'JER', hs = n0(h.ScoreA), as = n0(h.ScoreB); if (!hs && !as) return null;
+    const cum = [1, 2, 3, 4].map(i => [n0(h['ScoreQuarter' + i + 'A']), n0(h['ScoreQuarter' + i + 'B'])]);
+    const per = cum.map((x, i) => { const pv = i ? cum[i - 1] : [0, 0]; return [Math.max(0, x[0] - pv[0]), Math.max(0, x[1] - pv[1])]; });
+    if (hs !== cum[3][0] || as !== cum[3][1]) per.push([Math.max(0, hs - cum[3][0]), Math.max(0, as - cum[3][1])]);
+    let gs = null; try { gs = gsEl(bx, jh, per.map(x => jh ? x : [x[1], x[0]])); } catch (e) { }
+    return { gs: gs ? { ...gs, src: 'el' } : null, r: jh ? [hs, as] : [as, hs] };
+  }).catch(() => null);
+  PASTEL[f.id] = p; p.then(x => { if (!x) delete PASTEL[f.id]; }); return p;
+}
 export function pastPbp(f) {
   if (PBPC[f.id]) return PBPC[f.id];
   const c = f.c === 'euro' ? egCode(f) : null, id = DB.PBP[f.id];
@@ -207,7 +215,7 @@ export async function pollLive(n, prev) {
     if (L.status !== 'pre') { try { L.gs = gsLs(lsd); L.top = topOf(L.gs, L.jh); } catch (e) { } const pb = pbpLs(lsd, n); L.pbp = pb && pb.length ? pb : (same ? prev.pbp : null); }
     return L;
   }
-  if (n.c === 'euro') { const L = await elLive(n, prev).catch(() => null); if (L) return L; }
+  if (n.c === 'euro') return await elLive(n, prev).catch(() => null); // יורוקאפ: רק מה-API של היורוליג
   const cur = await api('games/current/', '&competitors=' + TEAM365), want = id365(n), gl = cur.games || [];
   const g = gl.find(x => String(x.id) === want) || gl.find(x => Math.abs(Date.parse(x.startTime) - n.t) < 3 * H);
   if (!g) return null;

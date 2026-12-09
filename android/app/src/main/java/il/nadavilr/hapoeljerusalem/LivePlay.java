@@ -69,45 +69,10 @@ final class LivePlay {
 
     // ---------- EuroCup ----------
 
-    private static final String[] EL_Q = {"FirstQuarter", "SecondQuarter", "ThirdQuarter", "ForthQuarter", "ExtraTime"};
-    private static final String[] IC_Q = {"q1", "q2", "q3", "q4", "ot"};
-
-    /**
-     * The EuroCup play-by-play: from the official live API (live.euroleague.net); when it does not answer or is empty,
-     * the same plays from the EuroLeague feed (feeds.incrowdsports.com, which the app already reads for the schedule),
-     * converted to the live API's shape.
-     */
-    private static JSONObject euroPlays(int code) throws Exception {
-        try {
-            JSONObject d = new JSONObject(get("https://live.euroleague.net/api/PlayByPlay?gamecode=" + code + "&seasoncode=" + season()));
-            for (String k : EL_Q) { JSONArray a = d.optJSONArray(k); if (a != null && a.length() > 0) return d; }
-        } catch (Exception ignored) {
-        }
-        JSONObject x = new JSONObject(get("https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/U/seasons/" + season()
-            + "/games/" + code + "/play-by-play")).optJSONObject("data");
-        JSONObject r = new JSONObject();
-        if (x == null) return r;
-        for (int k = 0; k < EL_Q.length; k++) {
-            JSONArray in = x.optJSONArray(IC_Q[k]), out = new JSONArray();
-            if (in != null) for (int i = 0; i < in.length(); i++) {
-                JSONObject a = in.optJSONObject(i);
-                if (a == null || a.optBoolean("deleted", false)) continue;
-                JSONObject b = new JSONObject();
-                b.put("PLAYTYPE", a.optString("playType", ""));
-                b.put("CODETEAM", a.isNull("teamCode") ? "" : a.optString("teamCode", ""));
-                b.put("PLAYER", a.isNull("playerName") ? JSONObject.NULL : a.optString("playerName", ""));
-                b.put("DORSAL", a.isNull("playerDorsal") ? "" : a.optString("playerDorsal", ""));
-                b.put("MARKERTIME", a.isNull("markerTime") ? "" : a.optString("markerTime", ""));
-                out.put(b);
-            }
-            r.put(EL_Q[k], out);
-        }
-        return r;
-    }
-
     private static String euro(int code, LiveGame g, Map<String, String> jer) throws Exception {
-        JSONObject d = euroPlays(code);
-        String[] keys = EL_Q;
+        // EuroCup: only the official EuroLeague live API
+        JSONObject d = new JSONObject(get("https://live.euroleague.net/api/PlayByPlay?gamecode=" + code + "&seasoncode=" + season()));
+        String[] keys = {"FirstQuarter", "SecondQuarter", "ThirdQuarter", "ForthQuarter", "ExtraTime"};
         for (int k = keys.length - 1; k >= 0; k--) {
             JSONArray a = d.optJSONArray(keys[k]);
             if (a == null) continue;

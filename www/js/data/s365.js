@@ -119,7 +119,7 @@ export async function gsScan() {
   if (busy) return [0, []]; busy = true;
   try {
     const now = Date.now(), m = gsCache(), res = []; let n = 0;
-    const need = DB.F.filter(f => f.c !== 'prep' && !f.tbd && now > f.t + 2.5 * H && now - f.t < 30 * D && !(DB.GS[f.id] && DB.GS[f.id].pl) && !m[f.id]).slice(0, 5);
+    const need = DB.F.filter(f => f.c !== 'prep' && f.c !== 'euro' && !f.tbd && now > f.t + 2.5 * H && now - f.t < 30 * D && !(DB.GS[f.id] && DB.GS[f.id].pl) && !m[f.id]).slice(0, 5);
     for (const f of need) { try { const x = await gsFetch(f); if (x) { m[f.id] = x.gs; n++; if (!f.r) res.push([f.id, x.r]); } } catch (e) { } }
     if (n) saveGsCache();
     return [n, res];

@@ -232,11 +232,12 @@ public class LiveScoreService extends Service {
                 e.play = lastPlay;
                 x = e;
             } catch (Exception e) {
-                x = null; // the EuroCup API did not answer: 365scores for this update
+                x = null; // the EuroCup API did not answer: no update this time (EuroCup comes only from the EuroLeague API)
                 state = 0;
             }
         }
-        if (x == null && g365 != null) {
+        // EuroCup: the score, quarter, clock and plays only from the EuroLeague API – never from 365scores
+        if (x == null && g365 != null && !"euro".equals(comp)) {
             state = g365.optInt("statusGroup");
             x = game(g365, lastHs >= 0 && scoreChanged365(g365));
         }

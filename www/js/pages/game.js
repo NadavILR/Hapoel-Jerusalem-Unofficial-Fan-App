@@ -5,7 +5,7 @@ import { useApp, useNow, Crest, Seg, Back, Src } from '../ui/kit.js';
 import { LiveScore, MiniScore, Quarters, TeamStats, BoxScore, PlayByPlay, srcName } from '../ui/score.js';
 import { ME, LINKS } from '../data/constants.js';
 import { DB, compLabel, gsOf } from '../data/store.js';
-import { pastLs, pastPbp, gsLs, lsFinal } from '../data/live.js';
+import { pastLs, pastPbp, pastEl, gsLs, lsFinal } from '../data/live.js';
 import { ytId, hlUrl } from '../data/media.js';
 import { fdLong } from '../core/env.js';
 
@@ -41,11 +41,15 @@ export default function Game({ g: g0 }) {
   const live = A.live && A.live.app === g.id && A.live.status === 'live' ? A.live : null;
   const now = useNow(), cardR = useRef(null), [tab0, setTab] = useState(null), [pbp, setPbp] = useState(null), [ld, setLd] = useState(null);
   useEffect(() => { setLd(null); if (!live && g.r && official(g.c)) { let on = true; pastLs(g).then(d => { if (on && d) setLd(d); }); return () => { on = false; }; } }, [g.id, !!live]);
+  /* יורוקאפ: הסטטיסטיקה, הרבעים והתוצאה של משחק שהסתיים – רק מה-API של היורוליג */
+  const [el, setEl] = useState(null);
+  useEffect(() => { setEl(null); if (!live && g.r && g.c === 'euro') { let on = true; pastEl(g).then(d => { if (on && d) setEl(d); }); return () => { on = false; }; } }, [g.id, !!live]);
   useEffect(() => { setPbp(null); if (!live && g.r) { let on = true; pastPbp(g).then(x => { if (on) setPbp(x); }); return () => { on = false; }; } }, [g.id, !!live, !!g.r]);
   const lsGs = ld ? (() => { try { return { ...gsLs(ld), src: 'ls' }; } catch (e) { return null; } })() : null, lr = ld ? lsFinal(ld) : null;
   if (lr && (lr[0] || lr[1])) g = { ...g, r: lr };
-  const gs = live && live.gs ? { ...live.gs, src: live.src } : (lsGs || gsOf(g.id)), gg = live ? { ...g, r: live.r } : g;
-  const pf = Array.isArray(DB.GP[g.id]) ? DB.GP[g.id].filter(p => Array.isArray(p) && p.length > 1) : null;
+  if (el && el.r) g = { ...g, r: el.r };
+  const gs = live && live.gs ? { ...live.gs, src: live.src } : g.c === 'euro' ? (el && el.gs) || null : (lsGs || gsOf(g.id)), gg = live ? { ...g, r: live.r } : g;
+  const pf = g.c !== 'euro' && Array.isArray(DB.GP[g.id]) ? DB.GP[g.id].filter(p => Array.isArray(p) && p.length > 1) : null;
   const hm = g.h ? ME : g.o, aw = g.h ? g.o : ME, sc = g.r ? (g.h ? [g.r[0], g.r[1]] : [g.r[1], g.r[0]]) : null, wn = sc && sc[0] !== sc[1] ? (sc[0] > sc[1] ? 0 : 1) : -1;
   const plays = live && live.pbp ? live.pbp : pbp;
   /* בזמן לייב: מהלך המשחק ראשון (הרבעים כבר בכרטיס שלמעלה) */
