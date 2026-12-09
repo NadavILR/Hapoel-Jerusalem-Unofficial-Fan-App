@@ -129,7 +129,8 @@ function App() {
     const tick = async () => {
       let wait = 60000;
       try {
-        const n = DB.F.filter(f => !f.r).sort((a, b) => a.t - b.t)[0];
+        /* המשחק הבא שעוד לא נגמר: משחק ישן בלי תוצאה (נדחה, או שהתוצאה שלו לא הגיעה) לא חוסם את הלייב של המשחק של היום */
+        const n = DB.F.filter(f => !f.r && f.t > Date.now() - 5 * H).sort((a, b) => a.t - b.t)[0];
         /* תוצאה בלייב שכבר לא שייכת למשחק שעוקבים אחריו – המשחק קיבל תוצאה ממקור אחר (למשל מהאתר של המועדון) לפני שהלייב
            ראה את הסיום, או שלא התקבל עדכון חצי שעה: מנקים אותה, כדי שהמשחק לא יוצג "בלייב" אחרי שנגמר, ועמוד המשחק יטען את
            המשחק המלא (כל הרבעים) מהמקור הרשמי */
@@ -228,7 +229,7 @@ function App() {
   useEffect(() => { const lock = settings || !!upd; document.documentElement.style.overflow = lock ? 'hidden' : ''; }, [settings, upd]);
 
   /* ---------- מצב בדיקה: 3 לחיצות על השורה שבתחתית מסך הבית ---------- */
-  const nx = DB.F.filter(f => !f.r).sort((a, b) => a.t - b.t)[0];
+  const nx = DB.F.filter(f => !f.r && f.t > Date.now() - 4 * H).sort((a, b) => a.t - b.t)[0]; // כמו המשחק הבא במסך הבית
   const tapFoot = () => {
     if (pg !== 'home' || game) return; const t = Date.now(); taps.current = taps.current.filter(x => t - x < 700).concat(t); if (taps.current.length < 3) return; taps.current = [];
     if (demo) { setDemo(null); toast('מצב בדיקה כובה'); }
