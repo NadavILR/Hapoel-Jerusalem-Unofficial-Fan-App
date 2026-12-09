@@ -1,6 +1,6 @@
 /* משחק בלייב: ליגת ווינר וגביע ווינר – LiveStats של מנהלת ליגת ווינר סל (באנדרואיד); יורוקאפ – ה-API הרשמי של היורוליג;
    כל השאר (וגיבוי) – 365scores. וגם: מהלך המשחק של משחקים שהסתיימו, ומצב בדיקה */
-import { getJSON, NETERR } from '../core/net.js';
+import { getJSON } from '../core/net.js';
 import { NATIVE, LS, H, D, ilToUtc } from '../core/env.js';
 import { ME, TEAM365 } from './constants.js';
 import { DB, egCode, url365, id365 } from './store.js';
@@ -187,7 +187,7 @@ export function pastEl(f) {
     if (hs !== cum[3][0] || as !== cum[3][1]) per.push([Math.max(0, hs - cum[3][0]), Math.max(0, as - cum[3][1])]);
     let gs = null; try { gs = gsEl(bx, jh, per.map(x => jh ? x : [x[1], x[0]])); } catch (e) { }
     return { gs: gs ? { ...gs, src: 'el' } : null, r: jh ? [hs, as] : [as, hs] };
-  }).catch(e => { NETERR.proc = 'past ' + String(e && e.message || e).slice(0, 60); return null; });
+  }).catch(() => null);
   PASTEL[f.id] = p; p.then(x => { if (!x) delete PASTEL[f.id]; }); return p;
 }
 export function pastPbp(f) {
@@ -215,7 +215,7 @@ export async function pollLive(n, prev) {
     if (L.status !== 'pre') { try { L.gs = gsLs(lsd); L.top = topOf(L.gs, L.jh); } catch (e) { } const pb = pbpLs(lsd, n); L.pbp = pb && pb.length ? pb : (same ? prev.pbp : null); }
     return L;
   }
-  if (n.c === 'euro') return await elLive(n, prev).catch(e => { NETERR.proc = 'live ' + String(e && e.message || e).slice(0, 60); NETERR.at = Date.now(); return null; }); // יורוקאפ: רק מה-API של היורוליג
+  if (n.c === 'euro') return await elLive(n, prev).catch(() => null); // יורוקאפ: רק מה-API של היורוליג
   const cur = await api('games/current/', '&competitors=' + TEAM365), want = id365(n), gl = cur.games || [];
   const g = gl.find(x => String(x.id) === want) || gl.find(x => Math.abs(Date.parse(x.startTime) - n.t) < 3 * H);
   if (!g) return null;
