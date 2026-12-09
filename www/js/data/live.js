@@ -16,9 +16,21 @@ const n0 = v => parseInt(v, 10) || 0, nv = v => +v || 0;
 /* ================= יורוקאפ ================= */
 const ELAPI = 'https://live.euroleague.net/api/';
 const EUA = { '2FGM': ['קליעה ל-2', 1], '2FGA': ['החטאה ל-2'], '3FGM': ['שלשה', 1], '3FGA': ['החטאה לשלוש'], FTM: ['קליעה מהעונשין', 1], FTA: ['החטאה מהעונשין'], D: ['ריבאונד הגנה'], O: ['ריבאונד התקפה'], AS: ['אסיסט'], ST: ['חטיפה'], TO: ['איבוד'], FV: ['חסימה'], CM: ['עבירה'], OF: ['עבירת התקפה'], C: ['עבירה טכנית למאמן'], CMT1: ['עבירה טכנית'], CMU_FL: ['עבירה בוטה'], TOUT: ['פסק זמן'], TOUT_TV: ['פסק זמן טלוויזיוני'], CCH: ['אתגר מאמן'] };
+/* מהלך המשחק ביורוקאפ: מה-API החי של היורוליג; כשהוא לא עונה (או ריק) – מאותו מידע בפיד של היורוליג (incrowd), שהאפליקציה
+   כבר קוראת ממנו את המועדים. שני המקורות באותו מבנה אחרי ההמרה */
+const ELQ = ['FirstQuarter', 'SecondQuarter', 'ThirdQuarter', 'ForthQuarter', 'ExtraTime'], ICQ = ['q1', 'q2', 'q3', 'q4', 'ot'];
+async function elPbp(code) {
+  const ok = d => d && ELQ.some(k => Array.isArray(d[k]) && d[k].length);
+  let d = null; try { d = await getJSON(ELAPI + 'PlayByPlay?gamecode=' + code + '&seasoncode=' + EL_SEASON); } catch (e) { }
+  if (ok(d)) return d;
+  const j = await getJSON('https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/U/seasons/' + EL_SEASON + '/games/' + code + '/play-by-play'), x = (j && j.data) || {};
+  const r = { CodeTeamA: (x.homeTeam && x.homeTeam.code) || '', CodeTeamB: (x.awayTeam && x.awayTeam.code) || '' };
+  ELQ.forEach((k, i) => { r[k] = (Array.isArray(x[ICQ[i]]) ? x[ICQ[i]] : []).filter(a => a && !a.deleted).map(a => ({ PLAYTYPE: a.playType, CODETEAM: a.teamCode || '', PLAYER: a.playerName, DORSAL: a.playerDorsal, TEAM: a.teamName, MARKERTIME: a.markerTime || '', POINTS_A: a.homeTeamPoints, POINTS_B: a.awayTeamPoints })); });
+  return r;
+}
 async function pbpEuro(code, f) {
-  const d = await getJSON(ELAPI + 'PlayByPlay?gamecode=' + code + '&seasoncode=' + EL_SEASON), jA = String(d.CodeTeamA || '').trim() === 'JER', out = [];
-  ['FirstQuarter', 'SecondQuarter', 'ThirdQuarter', 'ForthQuarter', 'ExtraTime'].forEach((k, qi) => (d[k] || []).forEach(a => {
+  const d = await elPbp(code), jA = String(d.CodeTeamA || '').trim() === 'JER', out = [];
+  ELQ.forEach((k, qi) => (d[k] || []).forEach(a => {
     const t = String(a.PLAYTYPE || '').trim(), q = qi + 1; let text = '', big = 0, side = null;
     if (t === 'BP') text = 'תחילת ' + PBQ(q); else if (t === 'EP') text = 'סיום ' + PBQ(q); else if (t === 'EG') text = 'סיום המשחק';
     else if (EUA[t]) {
