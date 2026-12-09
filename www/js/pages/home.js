@@ -5,8 +5,8 @@ import { useApp, useNow, Crest, Seg, Empty, ExtLink, VideoPop, usePhoto, Photo }
 import { LiveScore, Pts, LiveQ, LiveSides } from '../ui/score.js';
 import { ME, LINKS, CLUB_NEWS } from '../data/constants.js';
 import { DB, compLabel, won, gsOf } from '../data/store.js';
-import { H, D, SEASON, fdLong, dtf } from '../core/env.js';
-import { NETERR } from '../core/net.js';
+import { H, D, SEASON, fdLong, dtf, NATIVE } from '../core/env.js';
+import { netDiag } from '../core/net.js';
 import { ytId, hlUrl, loadLeaders, savedLeaders, LCAT } from '../data/media.js';
 import { status } from '../data/refresh.js';
 import { shareStory } from '../features/story.js';
@@ -59,7 +59,7 @@ function GameCard({ kind, g, now, L }) {
       ${res ? html`<div class="row center grow" style=${{ padding: '8px 0' }}><span class=${w ? 'green' : 'red'} style=${{ fontSize: 30, fontWeight: 800, lineHeight: '31px' }}>${w ? 'ניצחון' : 'הפסד'}</span></div>
           <button onClick=${() => ytId(g) ? setVid(true) : openExt(hlUrl(g))} class="gc-btn btn-red press" style=${{ marginTop: 12 }}><${Icon} n="play" s=${16}/>לתקציר המשחק</button>`
       : kind === 'pend' ? html`<div class="col center grow" style=${{ alignItems: 'center', padding: '8px 0' }}><span style=${{ fontSize: 24, fontWeight: 800 }}>ממתין לתוצאה</span><span class="t-s mu" style=${{ marginTop: 4 }}>התוצאה תופיע כאן כשתתעדכן מהמקור הרשמי</span></div>`
-      : red && g.t <= now ? html`<div class="on-red" style=${{ borderRadius: 12, padding: '16px 12px', textAlign: 'center', marginTop: 'auto' }}><div style=${{ fontSize: 20, fontWeight: 800 }}>המשחק התחיל</div><div class="t-s" style=${{ marginTop: 4 }}>התוצאה בלייב תופיע כאן ברגע שתתקבל</div>${g.c === 'euro' && NETERR.at ? html`<div style=${{ fontSize: 11, marginTop: 6, opacity: .75, direction: 'ltr' }}>EuroLeague API: ${NETERR.web || '-'} / ${NETERR.nat || '-'}</div>` : null}</div>`
+      : red && g.t <= now ? html`<div class="on-red" style=${{ borderRadius: 12, padding: '16px 12px', textAlign: 'center', marginTop: 'auto' }}><div style=${{ fontSize: 20, fontWeight: 800 }}>המשחק התחיל</div><div class="t-s" style=${{ marginTop: 4 }}>התוצאה בלייב תופיע כאן ברגע שתתקבל</div>${g.c === 'euro' && NATIVE ? html`<div style=${{ fontSize: 11, marginTop: 6, opacity: .75, direction: 'ltr' }}>${netDiag()}</div>` : null}</div>`
       : html`<div style=${{ marginTop: 'auto' }}><${Countdown} t=${g.t} now=${now} red=${red}/></div>
           ${(() => { const rb = html`<button onClick=${() => A.togRem(g)} class=${cx('gc-btn press', A.rem[g.id] ? (red ? 'btn-white' : 'btn-red') : btn)} ><${Icon} n=${A.rem[g.id] ? 'bellOn' : 'bell'} s=${16}/>${A.rem[g.id] ? 'תזכורת פעילה – לחצו לביטול' : 'הגדר תזכורת למשחק'}</button>`; return html`<${WithShare} share=${share} cls=${red ? 'on-red' : 'cd-box'}>${rb}<//>`; })()}`}
       ${(() => { const wsh = (red && g.t <= now && !res && kind !== 'pend') || res, gb = html`<button onClick=${() => A.openGame(g)} class=${cx(btn, 'press')} style=${wsh ? null : { marginTop: 8 }}><${Icon} n="cal" s=${16}/>לעמוד המשחק</button>`; return wsh ? html`<${WithShare} share=${share} cls=${red ? 'on-red' : 'cd-box'} mt=${res ? 8 : 12}>${gb}<//>` : gb; })()}
