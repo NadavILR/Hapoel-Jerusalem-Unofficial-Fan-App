@@ -43,7 +43,7 @@ export async function loadRoster() {
     const id = +((/PlayerId=(\d+)/.exec((p.querySelector('a[href*="PlayerId="]') || { getAttribute: () => '' }).getAttribute('href') || '') || [])[1] || 0);
     const name = heb((p.querySelector('.name') || {}).textContent); if (!id || !name) continue;
     const num = parseInt((p.querySelector('.number') || {}).textContent, 10), st = {};
-    for (const s of p.querySelectorAll('.one-stat')) st[heb((s.querySelector('.title') || {}).textContent)] = heb((s.querySelector('.data') || {}).textContent);
+    for (const s of p.querySelectorAll('.one-stat')) { const d = s.querySelector('.data'); /* כמה אזרחויות מופרדות ב-<br> */ st[heb((s.querySelector('.title') || {}).textContent)] = d ? [...d.childNodes].map(n => heb(n.textContent)).filter(Boolean).join(', ') : ''; }
     const bg = p.querySelector('.player-pic'), img = (/url\(['"]?([^'")]+)/.exec((bg && bg.getAttribute('style')) || '') || [])[1] || '';
     out.push({ id, num: isNaN(num) ? '' : num, name, pos: st['עמדה'] || '', h: st['גובה'] || '', cit: st['אזרחות'] || '', bd: st['ת.לידה'] || '', img: /^https:\/\//.test(img) ? img : '' });
   }
