@@ -11,8 +11,10 @@ export async function loadEuro() {
   (j.data || []).forEach(g => { by[g.code] = g; });
   let n = 0, last = 0;
   DB.F = DB.F.map(f => {
-    const g = f.c === 'euro' && by[egCode(f)]; if (!g) return f;
-    const home = g.home.code === 'JER', o = { ...f, t: Date.parse(g.date) || f.t }; delete o.tbd;
+    if (f.c !== 'euro') return f;
+    /* קוד המשחק: מהקישור לאתר היורוקאפ, ואם אין – לפי היום (עד 36 שעות הפרש) מהפיד של היורוליג */
+    const g = by[egCode(f)] || (j.data || []).find(x => Math.abs((Date.parse(x.date) || 0) - f.t) < 36 * 36e5); if (!g) return f;
+    const home = g.home.code === 'JER', o = { ...f, t: Date.parse(g.date) || f.t, ec: g.code }; delete o.tbd;
     if (g.status === 'result') o.r = home ? [g.home.score, g.away.score] : [g.away.score, g.home.score];
     n++; return o;
   });

@@ -61,7 +61,7 @@ Rules:
 - `season`: "2026/27"
 - `ASOF`: Israel time of the refresh, "D.M.YYYY HH:MM"
 - `updated`: ISO timestamp
-- `F`: all games of Hapoel Jerusalem this season, played and upcoming: `{id, c, rd?, cl?, v?, o, h, t, tbd?, r?, tp?}` (see "Games source"; `cl` = competition + round/stage label from 365scores, every game except `prep`). `tp` is optional free text (for example a top performer) and is normally left out; the page writes "ניצחון/הפסד בית/חוץ" itself.
+- `F`: all games of Hapoel Jerusalem this season, played and upcoming: `{id, c, rd?, cl?, v?, o, h, t, tbd?, r?, tp?, ou}` (see "Games source"; `cl` = competition + round/stage label from 365scores, every game except `prep`). `ou` is REQUIRED for every game except `prep`, and must be kept from the existing file when refreshing: the game's official page – EuroCup `https://www.euroleaguebasketball.net/eurocup/game-center/<season-alias>/<slug>/<season-code>/<game code>` (the app reads the game code from the last path segment and loads the live game, quarters, statistics and play-by-play from the EuroLeague API by it; the code is `code` in https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/U/seasons/<season-code>/games?teamCode=JER), Winner League / cups `https://basket.co.il/game-zone.asp?GameId=<id>` (the app loads the live game and statistics by GameId). Never drop it. `tp` is optional free text (for example a top performer) and is normally left out; the page writes "ניצחון/הפסד בית/חוץ" itself.
 - `LG`: Winner League table: `[{n, g, w, l, p}]` (name, played, wins, losses, points), in table order.
 - `EC`: Eurocup groups: `[["בית א׳", [["הפועל ירושלים", W, L, diff], ...]], ...]` in table order, diff = +/-.
 - `WC`: Winner Cup (גביע ווינר סל): `{G, KO}`.

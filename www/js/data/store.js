@@ -70,7 +70,7 @@ export const byTime = (a, b) => a.t - b.t;
 export const upcoming = () => DB.F.filter(f => !f.r).sort(byTime);
 export const nextGame = () => upcoming()[0] || null;
 export const won = f => f.r && f.r[0] > f.r[1];
-export const egCode = f => { const m = /\/U\d{4}\/(\d+)$/.exec(f.ou || ''); return m ? +m[1] : null; };
+export const egCode = f => { if (f && f.ec > 0) return +f.ec; const m = /\/U\d{4}\/(\d+)$/.exec((f && f.ou) || ''); return m ? +m[1] : null; };
 export const bgId = f => { const m = /GameId=(\d+)/.exec(f.ou || ''); return m ? m[1] : null; };
 export const id365 = f => f && (/#id=(\d+)/.exec(DB.M365[f.id] || '') || [])[1];
 export const url365 = f => f && DB.M365[f.id] ? 'https://www.365scores.com/he/basketball/match/' + DB.M365[f.id] : 'https://www.365scores.com/basketball/team/hapoel-jerusalem-634';
