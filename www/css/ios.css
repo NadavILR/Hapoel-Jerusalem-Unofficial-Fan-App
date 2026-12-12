@@ -278,3 +278,16 @@ html.ios .month { font-size: 13px; }
 html.ios #nav .nav-b { font-size: 10px; font-weight: 600; }
 html.ios .li-t { font-size: 17px; font-weight: 400 !important; }
 html.ios .li-s { font-size: 13px; color: var(--i-tx-2); }
+
+/* ==========================================================================
+   לפי ה-Human Interface Guidelines של אפל (developer.apple.com/design/human-interface-guidelines)
+   ========================================================================== */
+/* Tab bars: "prefer a monochromatic appearance" – הלשוניות בגווני טקסט; רק הנבחרת בצבע ההדגשה */
+html.ios #nav .nav-b { color: var(--i-tx); }
+/* Typography – Dynamic Type (Large): Title 2 22, Headline 17 Semibold, Body 17, Subheadline 15, Footnote 13 */
+html.ios .t-l { font-size: 22px; font-weight: 700; }
+html.ios .t-m { font-size: 17px; font-weight: 600; }
+html.ios .t-s { font-size: 15px; }
+html.ios .t-xs { font-size: 13px; }
+/* Badges: אליפסה אדומה עם טקסט לבן */
+html.ios .badge { color: #fff; }

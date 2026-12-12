@@ -184,3 +184,23 @@ html.oneui .p-hero { flex-direction: column; align-items: center; text-align: ce
 html.oneui .p-ph { width: 140px !important; aspect-ratio: 1 !important; border-radius: 50%; overflow: hidden; background: var(--o-card-2); }
 html.oneui .p-tx { align-items: center; padding-bottom: 0; }
 html.oneui .p-tx .num { color: var(--o-accent-tx); font-size: 34px !important; font-weight: 300 !important; }
+
+/* ==========================================================================
+   לפי מדריך העיצוב הרשמי של סמסונג (developer.samsung.com/one-ui)
+   ========================================================================== */
+/* Button: פינות 18dp (button_background.xml במדריך). רקע אפור – הדגשה בינונית, רקע צבעוני – הדגשה גבוהה */
+html.oneui .btn, html.oneui .gc-btn, html.oneui .glass-red .gc-btn.on-red, html.oneui .gc-btn.btn-white, html.oneui .gc-btn.btn-red, html.oneui .gc-btn.cd-box { border-radius: 18px; }
+html.oneui .icon-btn.btn-red, html.oneui .icon-btn.btn-ghost { border-radius: 50%; }
+/* Bottom navigation: "Tabs should be in text only" – לשוניות טקסט בלבד, הנבחרת מודגשת */
+html.oneui #nav .nav-b .pill { display: none; }
+html.oneui #nav .nav-b { padding: 17px 0 17px; font-size: 15px; font-weight: 600; color: var(--o-tx-2); }
+html.oneui #nav .nav-b[aria-current="page"], html.oneui #nav .nav-b.on { color: var(--o-tx); font-weight: 800; }
+html.oneui .nav-ind { display: none; }
+/* Visual depth: מסך שאינו קשור למסך הקודם – טשטוש ועמעום (בבהיר: עמעום לבן). בלי צל יחד עם עמעום */
+html.oneui .scrim { background: rgb(255 255 255 / .45); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+html.oneui.dark .scrim { background: rgb(0 0 0 / .5); }
+html.oneui .sheet, html.oneui .menu, html.oneui .glass-3 { box-shadow: none; }
+/* Motion: משך 100–500ms, Basic Path Interpolator – תאוצה מהירה והאטה הדרגתית */
+html.oneui { --ease: cubic-bezier(.22, .25, 0, 1); }
+/* App bar: תת-כותרת מתחת לכותרת המורחבת */
+html.oneui:not(.hdcol) #hd .sub { color: var(--o-tx-2); }
