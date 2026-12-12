@@ -462,3 +462,5 @@ html.dark .tbl tr.me td.mk-p, html.dark .tbl td.mk-p { background: #A78BFA; }
 /* הרשת נעוצה בין הכותרת לסרגל הניווט – תמיד 12px מכל צד, בכל גודל מסך, והכפתורים מתמתחים לפי המקום */
 .more-grid { z-index: 5; position: fixed; top: calc(var(--hdf, var(--hdh, 64px)) + 12px); bottom: calc(var(--navh, 72px) + 12px); left: 14px; right: 14px; max-width: 692px; margin-inline: auto; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
 .more-b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: var(--r-lg); padding: 13px 10px; text-align: center; }
+/* בורר העיצוב בהגדרות: ארבע אפשרויות, שם מלא לכל אחת */
+.ds-pick .seg > button { padding: 0 2px; font-size: 12.5px; }

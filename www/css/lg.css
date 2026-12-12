@@ -1,0 +1,64 @@
+/* קלאסי חדש – העיצוב הקלאסי עם אלמנטים של Liquid Glass. רק הכרום משתנה: סרגל הלשוניות, כפתורי הכותרת, הכותרת, הודעות ותפריטים.
+   הכרטיסים, הצבעים והטיפוגרפיה נשארים בדיוק כמו בקלאסי. מוגבל ל-html.lg */
+html.lg {
+  --g-glass: rgb(250 250 250 / .72);
+  --g-edge: inset 0 1px 1.5px rgb(255 255 255 / .95), inset 0 -1px 1.5px rgb(255 255 255 / .5), inset 0 0 0 .5px rgb(255 255 255 / .7);
+  --g-sh: 0 4px 8px -4px rgb(39 39 39 / .18), 0 10px 30px rgb(0 0 0 / .08), 0 0 0 .5px rgb(0 0 0 / .05);
+  --g-blur: blur(14px) saturate(1.9) brightness(1.04);
+  --g-fill: rgb(118 118 128 / .12);
+}
+html.lg.dark {
+  --g-glass: rgb(30 30 30 / .62);
+  --g-edge: inset 0 1px 1.5px rgb(255 255 255 / .16), inset 0 -1px 1.5px rgb(255 255 255 / .06), inset 0 0 0 .5px rgb(70 70 70 / .9);
+  --g-sh: 0 4px 8px -4px rgb(0 0 0 / .5), 0 10px 30px rgb(0 0 0 / .45);
+  --g-blur: blur(14px) saturate(1.7) brightness(.95);
+  --g-fill: rgb(118 118 128 / .24);
+}
+
+/* כותרת: בלי פס ורקע אטום – אפקט קצה גלילה רך שנמוג אל התוכן */
+html.lg #hd, html.lg.dark #hd { background: transparent; border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; isolation: isolate; }
+html.lg #hd::before { content: ""; position: absolute; inset: 0 0 -28px; z-index: -1; pointer-events: none;
+  background: linear-gradient(rgb(var(--bg-rgb) / .92), rgb(var(--bg-rgb) / .78) 70%, rgb(var(--bg-rgb) / 0));
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
+
+/* כפתורי כותרת וכפתור חזרה – עיגולי זכוכית צפים */
+html.lg .back, html.lg #hd .icon-btn {
+  background: var(--g-glass); border: 0; box-shadow: var(--g-edge), var(--g-sh);
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); transition: transform .35s var(--spring); }
+html.lg #hd .icon-btn { border-radius: 999px; }
+html.lg .back:active, html.lg #hd .icon-btn:active { transform: scale(1.08); }
+
+/* סינון בכותרת – משטחי זכוכית */
+html.lg .hd-filters .seg { background: var(--g-glass); border: 0; box-shadow: var(--g-edge), var(--g-sh); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); }
+html.lg .hd-filters .chip:not(.on) { background: var(--g-glass); border-color: transparent; box-shadow: var(--g-edge); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); }
+
+/* סרגל לשוניות: קפסולת זכוכית צפה עם עדשה שזזה בין הלשוניות */
+html.lg #nav, html.lg.dark #nav { left: 16px; right: 16px; bottom: calc(8px + var(--sab)); padding-bottom: 0; border: 0; border-radius: 999px;
+  background: var(--g-glass); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--g-sh);
+  overflow: hidden; transition: left .5s var(--spring); }
+html.lg #nav .nav-b { padding: 7px 0; font-size: 10.5px; }
+html.lg .nav-ind { top: 4px; height: calc(100% - 8px); }
+html.lg .nav-ind::before, html.lg.dark .nav-ind::before { width: calc(100% - 8px); height: 100%; border-radius: 999px;
+  background: rgb(var(--red-rgb) / .12); box-shadow: inset 0 0 0 .5px rgb(var(--red-rgb) / .14), inset 0 1px 1px rgb(255 255 255 / .5); }
+html.lg.dark .nav-ind::before { background: rgb(var(--red-rgb) / .26); box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .1), inset 0 1px 1px rgb(255 255 255 / .12); }
+html.lg main.wrap { padding-bottom: calc(var(--navh, 72px) + 40px); }
+
+/* בגלילה למטה הסרגל מתכווץ לעיגול של הלשונית הפעילה; חוזר למעלה בעמוד או בהקשה */
+html.lg.sdown #nav { left: calc(100% - 16px - 64px); }
+html.lg.sdown #nav .nav-in { grid-template-columns: 1fr; }
+html.lg.sdown #nav .nav-b:not([aria-current="page"]):not(.on) { display: none; }
+html.lg.sdown #nav .nav-b { padding: 16px 0; font-size: 0; gap: 0; }
+html.lg.sdown #nav .nav-b > :not(.pill) { display: none; }
+html.lg.sdown .nav-ind { display: none; }
+html.lg.sdown #nav .dock { display: none; }
+
+/* הודעות ותפריטים */
+html.lg .toasts { bottom: calc(var(--navh, 72px) + 24px); }
+html.lg .toast, html.lg.dark .toast { background: var(--g-glass); color: var(--tx); border-radius: 999px;
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--g-sh); }
+html.lg .menu { border-radius: 26px; background: var(--g-glass); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--g-sh); }
+
+@media (prefers-reduced-transparency: reduce) {
+  html.lg { --g-glass: rgb(var(--bg-rgb) / .97); }
+}

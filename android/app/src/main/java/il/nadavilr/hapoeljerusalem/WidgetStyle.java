@@ -16,12 +16,12 @@ final class WidgetStyle {
 
     static String get(Context c) {
         String d = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("d", "classic");
-        return "m3".equals(d) || "oneui".equals(d) || "ios".equals(d) ? d : "classic";
+        return "m3".equals(d) || "oneui".equals(d) ? d : "classic";
     }
 
     /** Saves the design; true when it changed (then the widgets are redrawn). */
     static boolean set(Context c, String d) {
-        if (!"m3".equals(d) && !"oneui".equals(d) && !"ios".equals(d)) d = "classic";
+        if (!"m3".equals(d) && !"oneui".equals(d)) d = "classic";
         SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (d.equals(p.getString("d", "classic"))) return false;
         p.edit().putString("d", d).apply();
@@ -37,11 +37,11 @@ final class WidgetStyle {
     static void apply(Context c, RemoteViews v) {
         String d = get(c);
         if ("classic".equals(d)) return;
-        boolean m3 = "m3".equals(d), ios = "ios".equals(d);
-        bg(v, ROOTS, m3 ? R.drawable.wd_m3_bg : ios ? R.drawable.wd_ios_bg : R.drawable.wd_ou_bg);
-        bg(v, BOXES, m3 ? R.drawable.wd_m3_box : ios ? R.drawable.wd_ios_box : R.drawable.wd_ou_box);
-        bg(v, SCORE_BOXES, m3 ? R.drawable.wd_m3_sbox : ios ? R.drawable.wd_ios_sbox : R.drawable.wd_ou_sbox);
-        bg(v, CARDS, m3 ? R.drawable.wd_m3_card : ios ? R.drawable.wd_ios_card : R.drawable.wd_ou_card);
+        boolean m3 = "m3".equals(d);
+        bg(v, ROOTS, m3 ? R.drawable.wd_m3_bg : R.drawable.wd_ou_bg);
+        bg(v, BOXES, m3 ? R.drawable.wd_m3_box : R.drawable.wd_ou_box);
+        bg(v, SCORE_BOXES, m3 ? R.drawable.wd_m3_sbox : R.drawable.wd_ou_sbox);
+        bg(v, CARDS, m3 ? R.drawable.wd_m3_card : R.drawable.wd_ou_card);
     }
 
     private static void bg(RemoteViews v, int[] ids, int res) {

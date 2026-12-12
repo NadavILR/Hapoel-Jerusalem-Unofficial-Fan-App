@@ -157,7 +157,7 @@ public class LiveActivityPlugin extends Plugin {
         call.resolve(r);
     }
 
-    /** The design picked in the app (classic / m3 / oneui / ios): the widgets follow it. */
+    /** The design picked in the app (classic / m3 / oneui / lg = classic widgets): the widgets follow it. */
     @PluginMethod
     public void design(PluginCall call) {
         if (WidgetStyle.set(getContext(), call.getString("d", "classic"))) {
