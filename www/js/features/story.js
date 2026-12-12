@@ -8,12 +8,14 @@ import { getDesign } from '../core/theme.js';
 
 const W = 1080, HH = 1920, RED = '#D21919', INK = '#282828';
 export const isDark = () => document.documentElement.classList.contains('dark');
-/* הצבעים של הסטורי לפי העיצוב שנבחר באפליקציה: קלאסי – זכוכית מעל הרקע המונפש; Material 3 ו-One UI – משטח אחיד */
+/* הצבעים של הסטורי לפי העיצוב שנבחר באפליקציה: קלאסי – זכוכית מעל הרקע המונפש; Material 3, One UI ו-iOS – משטח אחיד */
 const PAL = {
   m3: [{ bg: '#FFF8F7', card: '#FFF0EE', box: '#FFDAD5', boxTx: '#710D0B', tbl: '#FFE2DE', fg: '#281715', mu: '#5D3F3C' },
     { bg: '#1F0F0D', card: '#281715', box: '#881F19', boxTx: '#FFDAD5', tbl: '#382523', fg: '#FCDBD7', mu: '#E6BDB7' }],
   oneui: [{ bg: '#F2F2F2', card: '#FCFCFC', box: '#EBEBEB', boxTx: '#000000', tbl: '#F2F2F2', fg: '#000000', mu: '#737373' },
     { bg: '#000000', card: '#171717', box: '#252525', boxTx: '#FAFAFA', tbl: '#252525', fg: '#FAFAFA', mu: '#A3A3A3' }],
+  ios: [{ bg: '#F2F2F7', card: '#FFFFFF', box: '#EEEEF0', boxTx: '#000000', tbl: '#F2F2F7', fg: '#000000', mu: '#8A8A8E' },
+    { bg: '#000000', card: '#1C1C1E', box: '#2C2C2E', boxTx: '#FFFFFF', tbl: '#2C2C2E', fg: '#FFFFFF', mu: '#98989F' }],
 };
 const palOf = dark => { const p = PAL[getDesign()]; return p ? p[dark ? 1 : 0] : null; };
 const imgLoad = src => new Promise(res => { if (!src) return res(null); const i = new Image(); i.crossOrigin = 'anonymous'; i.referrerPolicy = 'no-referrer'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
@@ -29,7 +31,7 @@ function blurInto(x, src, rect) {
   x.save(); x.beginPath(); rect(); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(small, 0, 0, W, HH); x.restore();
 }
 /* מקום הכרטיס בתמונה: 80px משולי התמונה, ובתוכו 80px עד התוכן */
-const cardRect = live => { const h = live ? 1110 : 1120, d = getDesign(); return { x: 80, y: (HH - h) / 2, w: W - 160, h, r: d === 'm3' ? 100 : d === 'oneui' ? 84 : 72 }; };
+const cardRect = live => { const h = live ? 1110 : 1120, d = getDesign(); return { x: 80, y: (HH - h) / 2, w: W - 160, h, r: d === 'm3' ? 100 : d === 'oneui' ? 84 : d === 'ios' ? 92 : 72 }; };
 /* הכרטיס עצמו (על שקוף). bgSrc – הרקע שמתחתיו, לטשטוש */
 export async function storyCard(g, L, o = {}) {
   const c = document.createElement('canvas'); c.width = W; c.height = HH; c.setAttribute('dir', 'rtl');

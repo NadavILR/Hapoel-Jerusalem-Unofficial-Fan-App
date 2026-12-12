@@ -1,0 +1,137 @@
+/* ==========================================================================
+   iOS 27 – עיצוב חלופי (הגדרות › עיצוב). חל רק כש-<html> מקבל את המחלקה ios.
+   השפה של אפל (Liquid Glass): התוכן ברשימות מקובצות – כרטיסים לבנים על רקע אפור (בכהה: שחור וכרטיסים אפורים כהים),
+   והפקדים שמעליו – סרגל הלשוניות הצף, כפתור החזרה, הכותרת והבוררים – מזכוכית שקופה עם ברק בשוליים.
+   כותרת גדולה שמתכווצת בגלילה, מתג ירוק, צבע ההדגשה – האדום של המועדון.
+   ========================================================================== */
+html.ios {
+  --i-bg: #f2f2f7; --i-card: #ffffff; --i-fill: rgb(118 118 128 / .12); --i-tx: #000000; --i-tx-2: rgb(60 60 67 / .6); --i-sep: rgb(60 60 67 / .16);
+  --i-accent: #d21919; --i-accent-tx: #c41616; --i-accent-soft: rgb(210 25 25 / .1);
+  /* זכוכית נוזלית: שכבה שקופה, טשטוש חזק וברק לבן בשוליים */
+  --i-glass: rgb(255 255 255 / .62); --i-glass-edge: inset 0 0 0 .5px rgb(255 255 255 / .9), inset 0 1px 1px rgb(255 255 255 / .95), inset 0 -1px 1px rgb(0 0 0 / .04);
+  --i-glass-sh: 0 8px 28px rgb(0 0 0 / .12), 0 0 0 .5px rgb(0 0 0 / .06);
+  --i-blur: blur(14px) saturate(1.9) brightness(1.04);
+  --bg: var(--i-bg); --bg-rgb: 242 242 247; --tx: var(--i-tx); --tx-rgb: 0 0 0;
+  --mu: var(--i-tx-2); --faint: var(--i-fill); --line: var(--i-sep);
+  --glass: var(--i-card); --glass-2: var(--i-card); --glass-3: var(--i-card);
+  --edge: transparent; --edge-out: transparent; --hi: 0 0 #0000;
+  --shadow: 0 0 #0000; --shadow-lg: 0 10px 40px rgb(0 0 0 / .14);
+  --red-tx: var(--i-accent-tx); --green: #248a3d;
+  --blur: none;
+  /* תנועה של iOS: קפיץ עם מעט קפיצה */
+  --ease: cubic-bezier(.32, .72, 0, 1); --spring: cubic-bezier(.34, 1.36, .64, 1);
+  --r-lg: 26px; --r-md: 20px; --r-sm: 12px;
+}
+html.ios.dark {
+  --i-bg: #000000; --i-card: #1c1c1e; --i-fill: rgb(118 118 128 / .24); --i-tx: #ffffff; --i-tx-2: rgb(235 235 245 / .6); --i-sep: rgb(84 84 88 / .5);
+  --i-accent: #ff453a; --i-accent-tx: #ff6961; --i-accent-soft: rgb(255 69 58 / .18);
+  --i-glass: rgb(40 40 44 / .58); --i-glass-edge: inset 0 0 0 .5px rgb(255 255 255 / .16), inset 0 1px 1px rgb(255 255 255 / .18);
+  --i-glass-sh: 0 8px 28px rgb(0 0 0 / .5);
+  --i-blur: blur(14px) saturate(1.7) brightness(.95);
+  --bg-rgb: 0 0 0; --tx-rgb: 255 255 255; --green: #30d158;
+  --shadow-lg: 0 10px 40px rgb(0 0 0 / .6);
+}
+
+/* ---------- בסיס: רקע אחיד ---------- */
+html.ios body { letter-spacing: -.005em; }
+html.ios body::before, html.ios.dark body::before, html.ios .full-bg, html.ios.dark .full-bg { background: var(--i-bg); }
+html.ios ::selection { background: var(--i-accent-soft); }
+html.ios :focus-visible { outline: 3px solid rgb(0 122 255 / .5); outline-offset: 2px; box-shadow: none; }
+
+/* ---------- טיפוגרפיה: כותרות כבדות, מרווח צפוף ---------- */
+html.ios .t-xl { font-size: 32px; font-weight: 800; letter-spacing: -.02em; }
+html.ios .t-l { font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
+html.ios .sec-t { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+html.ios .xb { font-weight: 800; }
+
+/* ---------- כרטיסים: רשימות מקובצות, שטוחות ---------- */
+html.ios .glass, html.ios .glass-2, html.ios .glass-3, html.ios .bar, html.ios .btn-glass {
+  -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; box-shadow: none;
+}
+html.ios .glass, html.ios .glass.lite, html.ios .glass-2 { background: var(--i-card); }
+html.ios .glass-3 { background: var(--i-card); box-shadow: var(--shadow-lg); }
+html.ios .glass-red, html.ios.dark .glass-red {
+  background: #d21919; color: #fff; border: 0; box-shadow: inset 0 1px 1px rgb(255 255 255 / .3); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html.ios .on-red { background: rgb(255 255 255 / .18); border: 0; box-shadow: inset 0 1px 1px rgb(255 255 255 / .3); }
+
+/* ---------- כפתורים: קפסולות; הכפתורים המשניים מזכוכית ---------- */
+html.ios .btn { min-height: 48px; border-radius: 999px; font-weight: 700; transition: transform .35s var(--spring), opacity .15s, background-color .2s; }
+html.ios .btn:active { transform: scale(1.04); }
+html.ios .btn-red { background: var(--i-accent); color: #fff; box-shadow: inset 0 1px 1px rgb(255 255 255 / .3); }
+html.ios .btn-glass, html.ios .btn-ghost { background: var(--i-fill); color: var(--i-tx); }
+html.ios .btn-white { color: var(--i-accent); }
+html.ios .icon-btn:active { background: var(--i-fill); }
+html.ios .link { color: var(--i-accent-tx); }
+html.ios .badge { background: #ff3b30; box-shadow: 0 0 0 2px var(--i-bg); }
+html.ios .unofficial { color: var(--i-accent-tx); background: var(--i-accent-soft); }
+
+/* ---------- צ'יפים ---------- */
+html.ios .chip { height: 34px; padding: 0 15px; border: 0; background: var(--i-fill); color: var(--i-tx); font-weight: 600; transition: transform .35s var(--spring), background-color .2s; }
+html.ios .chip.on { background: var(--i-accent); color: #fff; }
+html.ios .chip:active { transform: scale(1.06); }
+
+/* ---------- בורר מקטעים: מסלול אפור וסימון לבן מוגבה ---------- */
+html.ios .seg { padding: 3px; border-radius: 999px; background: var(--i-fill); border: 0; }
+html.ios .seg > button { min-height: 36px; border-radius: 999px; color: var(--i-tx); font-weight: 500; }
+html.ios .seg > button[aria-selected="true"] { color: var(--i-tx); font-weight: 700; }
+html.ios .seg-ind { border-radius: 999px; background: #fff; box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04); transition: transform .45s var(--spring), width .45s var(--spring); }
+html.ios.dark .seg-ind { background: #636366; box-shadow: none; }
+html.ios .on-red-seg.seg { background: rgb(255 255 255 / .18); }
+html.ios .on-red-seg .seg-ind { background: #fff; }
+html.ios .on-red-seg > button { color: #fff; }
+html.ios .on-red-seg > button[aria-selected="true"] { color: var(--i-accent); }
+
+/* ---------- המתג של iOS: ירוק ---------- */
+html.ios .tg { width: 51px; height: 31px; background: rgb(120 120 128 / .16); }
+html.ios.dark .tg { background: rgb(120 120 128 / .36); }
+html.ios .tg::after { top: 2px; right: 2px; width: 27px; height: 27px; box-shadow: 0 3px 8px rgb(0 0 0 / .15), 0 1px 1px rgb(0 0 0 / .16); }
+html.ios .tg[aria-checked="true"] { background: #34c759; }
+html.ios.dark .tg[aria-checked="true"] { background: #30d158; }
+
+/* ---------- רשימות מקובצות: מפרידים דקיקים ---------- */
+html.ios .li { padding: 12px 16px; }
+html.ios .li + .li { border-top: 0; box-shadow: inset 0 .5px 0 var(--i-sep); }
+html.ios .ic-circle { background: var(--i-accent); }
+html.ios .ic-soft { background: var(--i-accent); color: #fff; border-radius: 9px; }
+
+/* ---------- כותרת גדולה: שקופה מעל התוכן ומתכווצת בגלילה ---------- */
+html.ios #hd { background: rgb(var(--bg-rgb) / .78); border-bottom: 0; -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); }
+html.ios #hd .hd-in { min-height: 88px; transition: min-height .4s var(--ease); }
+html.ios #hd .ttl { font-size: 30px; font-weight: 800; letter-spacing: -.02em; transition: font-size .4s var(--ease); }
+html.ios.scrolled #hd .hd-in { min-height: 56px; }
+html.ios.scrolled #hd .ttl { font-size: 17px; font-weight: 700; letter-spacing: 0; }
+html.ios .full-hd { background: rgb(var(--bg-rgb) / .78); border-bottom: 0; -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); }
+
+/* ---------- זכוכית נוזלית: כפתור החזרה, כפתורי הכותרת ---------- */
+html.ios .back, html.ios #hd .icon-btn {
+  background: var(--i-glass); color: var(--i-tx); border: 0; box-shadow: var(--i-glass-edge), var(--i-glass-sh);
+  -webkit-backdrop-filter: var(--i-blur); backdrop-filter: var(--i-blur);
+}
+html.ios #hd .icon-btn { border-radius: 999px; }
+html.ios .back:active, html.ios #hd .icon-btn:active { transform: scale(1.08); transition: transform .35s var(--spring); }
+
+/* ---------- סרגל הלשוניות: קפסולת זכוכית צפה, הלשונית הנבחרת בעדשה ---------- */
+html.ios #nav { left: 16px; right: 16px; bottom: calc(8px + var(--sab)); padding-bottom: 0; border: 0; border-radius: 999px; background: var(--i-glass);
+  -webkit-backdrop-filter: var(--i-blur); backdrop-filter: var(--i-blur); box-shadow: var(--i-glass-edge), var(--i-glass-sh); overflow: hidden; }
+html.ios #nav .nav-b { padding: 7px 0 7px; font-size: 10.5px; font-weight: 600; color: var(--i-tx); }
+html.ios #nav .nav-b[aria-current="page"], html.ios #nav .nav-b.on { color: var(--i-accent); }
+html.ios .nav-ind { top: 4px; height: calc(100% - 8px); }
+html.ios .nav-ind::before, html.ios.dark .nav-ind::before { width: calc(100% - 8px); height: 100%; border-radius: 999px; background: var(--i-fill); }
+html.ios main.wrap { padding-bottom: calc(var(--navh, 72px) + 40px); }
+html.ios .toasts { bottom: calc(var(--navh, 72px) + 24px); }
+html.ios .dock { border-bottom: 0; background: var(--i-fill); }
+
+/* ---------- תפריט, גיליון, הודעות ---------- */
+html.ios .menu { border-radius: 26px; background: var(--i-glass); -webkit-backdrop-filter: var(--i-blur); backdrop-filter: var(--i-blur); box-shadow: var(--i-glass-edge), var(--i-glass-sh); }
+html.ios .scrim { background: rgb(0 0 0 / .32); }
+html.ios .sheet { border-radius: 34px 34px 0 0; background: var(--i-bg); }
+html.ios .sheet .grab { width: 36px; height: 5px; background: rgb(127 127 127 / .4); }
+html.ios .full { background: var(--i-bg); }
+html.ios .toast, html.ios.dark .toast { background: var(--i-glass); color: var(--i-tx); border-radius: 999px; font-weight: 600;
+  -webkit-backdrop-filter: var(--i-blur); backdrop-filter: var(--i-blur); box-shadow: var(--i-glass-edge), var(--i-glass-sh); }
+
+/* ---------- טבלאות ---------- */
+html.ios .tbl tr.me td { background: var(--i-accent-soft); }
+html.ios .sk { background: var(--i-fill); }
+html.ios .dots button.on::before { background: var(--i-tx); }
