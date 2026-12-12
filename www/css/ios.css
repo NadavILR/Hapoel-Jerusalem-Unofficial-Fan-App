@@ -241,3 +241,40 @@ html.ios.sdown .nav-ind { display: none; }
 /* הבורר של iOS: מסלול זכוכית */
 html.ios .hd-filters .seg { background: var(--i-glass); box-shadow: var(--i-glass-edge); -webkit-backdrop-filter: var(--i-blur); backdrop-filter: var(--i-blur); }
 html.ios .hd-filters .chip:not(.on) { background: var(--i-glass); box-shadow: var(--i-glass-edge); }
+
+/* ==========================================================================
+   שלב 3 – טוקנים רשמיים מתוך Apple iOS 27 UI Kit (Sketch, Export Design Tokens)
+   Backgrounds Grouped, Fills, Labels, Separators, System Colors, Liquid Glass – Regular
+   ========================================================================== */
+html.ios {
+  --i-bg: #f2f2f7; --i-card: #ffffff; --i-fill: rgb(118 118 128 / .12); --i-fill-2: rgb(120 120 128 / .16); --i-fill-1: rgb(120 120 120 / .2);
+  --i-tx: #000000; --i-tx-2: rgb(60 60 67 / .6); --i-tx-3: rgb(60 60 67 / .3); --i-sep: rgb(0 0 0 / .12); --i-sep-op: #c6c6c8;
+  --i-sys-red: #ff383c; --i-sys-green: #34c759; --i-sys-blue: #0088ff;
+  /* Liquid Glass · Regular – Large: לבן 70% + אפור BFBFBF בשקיפות 10% */
+  --i-glass: rgb(250 250 250 / .74);
+  --i-glass-edge: inset 0 1px 1.5px rgb(255 255 255 / .95), inset 0 -1px 1.5px rgb(255 255 255 / .5), inset 0 0 0 .5px rgb(255 255 255 / .7);
+  --i-glass-sh: 0 4px 8px -4px rgb(39 39 39 / .18), 0 10px 30px rgb(0 0 0 / .08), 0 0 0 .5px rgb(0 0 0 / .05);
+  --line: var(--i-sep); --mu: var(--i-tx-2);
+}
+html.ios.dark {
+  --i-bg: #000000; --i-card: #1c1c1e; --i-fill: rgb(118 118 128 / .24); --i-fill-2: rgb(120 120 128 / .32); --i-fill-1: rgb(120 120 128 / .36);
+  --i-tx: #ffffff; --i-tx-2: rgb(235 235 245 / .6); --i-tx-3: rgb(235 235 245 / .3); --i-sep: rgb(255 255 255 / .12); --i-sep-op: #38383a;
+  --i-sys-red: #ff4245; --i-sys-green: #30d158; --i-sys-blue: #0091ff;
+  /* Liquid Glass · Regular – Large (כהה): 1A1A1A בשכבות שקופות */
+  --i-glass: rgb(26 26 26 / .62);
+  --i-glass-edge: inset 0 1px 1.5px rgb(255 255 255 / .16), inset 0 -1px 1.5px rgb(255 255 255 / .06), inset 0 0 0 .5px rgb(64 64 64 / .9);
+  --i-glass-sh: 0 4px 8px -4px rgb(0 0 0 / .5), 0 10px 30px rgb(0 0 0 / .45);
+}
+html.ios .badge { background: var(--i-sys-red); }
+html.ios .tg[aria-checked="true"], html.ios.dark .tg[aria-checked="true"] { background: var(--i-sys-green); }
+html.ios .tg { background: var(--i-fill-1); }
+html.ios .green { color: var(--i-sys-green); }
+/* קבוצות: כרטיס משני על רקע ראשי; תאים פנימיים – Tertiary */
+html.ios.dark .glass-red .on-red, html.ios.dark .cd-box { background: #2c2c2e; }
+/* טיפוגרפיה של iOS: Large Title 34 Bold, Headline 17 Semibold, Footnote 13, Caption 12 */
+html.ios #hd .ttl { font-weight: 700; }
+html.ios .sec-t { font-size: 20px; font-weight: 700; }
+html.ios .month { font-size: 13px; }
+html.ios #nav .nav-b { font-size: 10px; font-weight: 600; }
+html.ios .li-t { font-size: 17px; font-weight: 400 !important; }
+html.ios .li-s { font-size: 13px; color: var(--i-tx-2); }

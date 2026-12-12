@@ -287,3 +287,24 @@ html.m3 #nav .nav-b { padding: 6px 0 8px; gap: 2px; font-size: 12px; }
 html.m3 #nav .nav-b .pill { width: 56px; height: 32px; }
 html.m3 .nav-ind { top: 6px; }
 html.m3 .nav-ind::before, html.m3.dark .nav-ind::before { width: 56px; }
+
+/* ==========================================================================
+   שלב 4 – טוקנים רשמיים מתוך Compose Material3 1.5 (androidx.compose.material3.tokens)
+   AppBarLargeFlexible: גובה 120dp, כותרת DisplaySmall 36/44 (Emphasized – Medium), כותרת משנה TitleMedium 16/24.
+   NavigationBar: 64dp, מחוון 56×32 מלא, תווית LabelMedium 12/16 Medium, רווח אייקון-תווית 4dp.
+   ConnectedButtonGroup (Small): רווח 2dp, גובה 40dp, פינה פנימית 8dp, בלחיצה 4dp, נבחר – 50%.
+   List (Expressive): רווח בין פריטים 2dp, פינת פריט 4dp, מיכל 16dp.
+   ========================================================================== */
+html.m3 #hd .hd-in > .grow { min-height: 72px; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px 4px 14px; }
+html.m3 #hd .ttl { font-size: 36px; line-height: 44px; font-weight: 500; letter-spacing: 0; }
+html.m3 #hd .sub { font-size: 16px; line-height: 24px; font-weight: 500; margin-top: 0; }
+html.m3.scrolled #hd .hd-in > .grow { min-height: 0; }
+html.m3.scrolled #hd .ttl { font-size: 22px; line-height: 28px; font-weight: 500; }
+html.m3 .seg > button { min-height: 44px; font-weight: 500; }
+html.m3 .seg > button:not(:first-of-type):not(:last-of-type):active { border-radius: 4px; }
+html.m3 .seg > button[aria-selected="true"] { font-weight: 700; }
+html.m3 #nav .nav-b { font-size: 12px; line-height: 16px; font-weight: 500; gap: 4px; }
+html.m3 #nav .nav-b[aria-current="page"], html.m3 #nav .nav-b.on { font-weight: 700; }
+html.m3 .sec-t { font-size: 22px; line-height: 28px; font-weight: 500; }
+html.m3 .t-xl { font-weight: 500; }
+html.m3 #hd .unofficial { align-self: flex-start; margin-top: 4px; }
