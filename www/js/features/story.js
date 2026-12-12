@@ -1,6 +1,8 @@
 /* שיתוף לסטורי: כרטיס זכוכית מעל הרקע המונפש של האפליקציה. סרטון של 20 שניות (H.264 במכשיר, WebCodecs + mp4-muxer),
    ואם המכשיר לא תומך – תמונה. במשחק הבא: בחירה בין גרסה עם ספירה לאחור לגרסה עם מקום למדבקת הספירה של אינסטגרם */
 import { getDesign } from '../core/design.js';
+/* עיצוב "ללא רקע מונפש": רקע #F3F3F5 / #010101, והכרטיס #FCFCFE / #171719 – בלי זכוכית */
+const flat = () => getDesign() === 'flat', FB = dark => dark ? '#010101' : '#F3F3F5', FC = dark => dark ? '#171719' : '#FCFCFE';
 import { plug, D, H, jsLoad, fdLong } from '../core/env.js';
 import { ME } from '../data/constants.js';
 import { compLabel, crestSrcs, crestBackup, crestDataOk } from '../data/store.js';
@@ -36,8 +38,9 @@ export async function storyCard(g, L, o = {}) {
   const fin = L && L.status === 'end', live = L && (L.status === 'live' || fin), { x: cx0, y: cy, w: cw, h: ch, r: cr } = cardRect(live), IN = 80, L0 = cx0 + IN, R0 = cx0 + cw - IN;
   /* זכוכית: הרקע מטושטש, שכבה שקופה, קו מתאר וברק עליון */
   if (o.bgSrc) blurInto(x, o.bgSrc, () => rr(cx0, cy, cw, ch, cr));
-  x.save(); x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = 80; x.shadowOffsetY = 24; rr(cx0, cy, cw, ch, cr); x.fillStyle = dark ? 'rgba(40,40,40,.72)' : 'rgba(255,255,255,.76)'; x.fill(); x.restore();
-  rr(cx0 + 1, cy + 1, cw - 2, ch - 2, cr - 1); x.strokeStyle = dark ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.9)'; x.lineWidth = 3; x.stroke();
+  const fl = flat();
+  x.save(); if (!fl) { x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = 80; x.shadowOffsetY = 24; } rr(cx0, cy, cw, ch, cr); x.fillStyle = fl ? FC(dark) : dark ? 'rgba(40,40,40,.72)' : 'rgba(255,255,255,.76)'; x.fill(); x.restore();
+  if (!fl) { rr(cx0 + 1, cy + 1, cw - 2, ch - 2, cr - 1); x.strokeStyle = dark ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.9)'; x.lineWidth = 3; x.stroke(); }
   /* הפס האדום העליון */
   const BAND = 230;
   x.save(); rr(cx0, cy, cw, ch, cr); x.clip(); x.fillStyle = RED; x.fillRect(cx0, cy, cw, BAND); x.restore();
@@ -79,7 +82,6 @@ export async function storyCard(g, L, o = {}) {
   c.remove(); return c;
 }
 /* עיצוב "ללא רקע מונפש": הסטורי על רקע חלק, בלי הפסים ובלי טשטוש הרקע */
-const flat = () => getDesign() === 'flat', FB = dark => dark ? '#1f1f1f' : '#efefef';
 /* תמונה סטטית: הרקע (פריים ראשון) + הכרטיס */
 export async function storyImage(g, L, o = {}) {
   const dark = isDark(), c = document.createElement('canvas'); c.width = W; c.height = HH; const x = c.getContext('2d');
