@@ -1,5 +1,6 @@
 /* שיתוף לסטורי: כרטיס זכוכית מעל הרקע המונפש של האפליקציה. סרטון של 20 שניות (H.264 במכשיר, WebCodecs + mp4-muxer),
    ואם המכשיר לא תומך – תמונה. במשחק הבא: בחירה בין גרסה עם ספירה לאחור לגרסה עם מקום למדבקת הספירה של אינסטגרם */
+import { getDesign } from '../core/design.js';
 import { plug, D, H, jsLoad, fdLong } from '../core/env.js';
 import { ME } from '../data/constants.js';
 import { compLabel, crestSrcs, crestBackup, crestDataOk } from '../data/store.js';
@@ -77,26 +78,29 @@ export async function storyCard(g, L, o = {}) {
   }
   c.remove(); return c;
 }
+/* עיצוב "ללא רקע מונפש": הסטורי על רקע חלק, בלי הפסים ובלי טשטוש הרקע */
+const flat = () => getDesign() === 'flat', FB = dark => dark ? '#1f1f1f' : '#efefef';
 /* תמונה סטטית: הרקע (פריים ראשון) + הכרטיס */
 export async function storyImage(g, L, o = {}) {
   const dark = isDark(), c = document.createElement('canvas'); c.width = W; c.height = HH; const x = c.getContext('2d');
-  x.fillStyle = dark ? INK : '#fff'; x.fillRect(0, 0, W, HH);
-  const pat = await imgLoad(dark ? 'bg/pattern-dark.jpg' : 'bg/pattern-light.jpg');
+  const fl = flat(); x.fillStyle = fl ? FB(dark) : dark ? INK : '#fff'; x.fillRect(0, 0, W, HH);
+  const pat = fl ? null : await imgLoad(dark ? 'bg/pattern-dark.jpg' : 'bg/pattern-light.jpg');
   if (pat) { const k = Math.max(W / pat.width, HH / pat.height), w = pat.width * k, h = pat.height * k; x.drawImage(pat, (W - w) / 2, (HH - h) / 2, w, h); }
-  x.drawImage(await storyCard(g, L, { ...o, bgSrc: c }), 0, 0);
+  x.drawImage(await storyCard(g, L, { ...o, bgSrc: fl ? null : c }), 0, 0);
   return c;
 }
 export async function storyVideo(g, L, prog, opt = {}) {
-  if (!window.VideoEncoder || !window.VideoFrame || !window.ImageDecoder) return null;
+  const fl = flat();
+  if (!window.VideoEncoder || !window.VideoFrame || (!fl && !window.ImageDecoder)) return null;
   const fps = 30, N = fps * 20, us = 1e6 / fps, dark = isDark();
   const base = { width: W, height: HH, bitrate: 4e6, framerate: fps, avc: { format: 'avc' } }; let cfg = null;
   for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.640032', 'avc1.420032']) try { const r = await VideoEncoder.isConfigSupported({ ...base, codec }); if (r && r.supported) { cfg = { ...base, codec }; break; } } catch (e) { }
   if (!cfg) return null;
   await jsLoad('vendor/mp4-muxer.js'); const M = window.Mp4Muxer; if (!M) return null;
-  const dec = new ImageDecoder({ data: await (await fetch(dark ? 'bg/pattern-dark.webp' : 'bg/pattern-light.webp')).arrayBuffer(), type: 'image/webp' });
-  await dec.tracks.ready; const fc = Math.max(1, dec.tracks.selectedTrack.frameCount || 1);
+  const dec = fl ? null : new ImageDecoder({ data: await (await fetch(dark ? 'bg/pattern-dark.webp' : 'bg/pattern-light.webp')).arrayBuffer(), type: 'image/webp' });
+  if (dec) await dec.tracks.ready; const fc = dec ? Math.max(1, dec.tracks.selectedTrack.frameCount || 1) : 1;
   /* משך כל פריים ברקע, כדי שהרקע ינוע בקצב האמיתי שלו */
-  const du = []; for (let k = 0; k < fc; k++) { const { image: f } = await dec.decode({ frameIndex: k }); du.push(f.duration || 40000); f.close(); }
+  const du = []; if (dec) for (let k = 0; k < fc; k++) { const { image: f } = await dec.decode({ frameIndex: k }); du.push(f.duration || 40000); f.close(); } else du.push(40000);
   const cum = []; du.reduce((t, d, k) => (cum[k] = t + d), 0); const TT = cum[fc - 1] || 1, at = t => { t %= TT; let k = 0; while (k < fc - 1 && cum[k] <= t) k++; return k; };
   const mux = new M.Muxer({ target: new M.ArrayBufferTarget(), video: { codec: 'avc', width: W, height: HH, frameRate: fps }, fastStart: 'in-memory' });
   let err = null; const enc = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: e => { err = e; } }); enc.configure(cfg);
@@ -106,15 +110,15 @@ export async function storyVideo(g, L, prog, opt = {}) {
   try {
     for (let i = 0; i < N; i++) {
       if (err) throw err;
-      bx.fillStyle = dark ? INK : '#fff'; bx.fillRect(0, 0, W, HH);
-      const { image: fr } = await dec.decode({ frameIndex: at(i * us) }), iw = fr.displayWidth, ih = fr.displayHeight, k = Math.max(W / iw, HH / ih);
-      bx.drawImage(fr, (W - iw * k) / 2, (HH - ih * k) / 2, iw * k, ih * k); fr.close();
+      bx.fillStyle = fl ? FB(dark) : dark ? INK : '#fff'; bx.fillRect(0, 0, W, HH);
+      if (dec) { const { image: fr } = await dec.decode({ frameIndex: at(i * us) }), iw = fr.displayWidth, ih = fr.displayHeight, k = Math.max(W / iw, HH / ih);
+        bx.drawImage(fr, (W - iw * k) / 2, (HH - ih * k) / 2, iw * k, ih * k); fr.close(); }
       const s = Math.floor(i / fps);
       if (!card || (!live && !opt.noCd && s !== sec)) { sec = s; card = await storyCard(g, L, { now: t0 + s * 1000, noCd: opt.noCd, kicker: opt.kicker }); }
       x.drawImage(bgc, 0, 0);
       /* הזכוכית: רק אזור הכרטיס מטושטש */
       const { x: X, y: Y, w, h, r } = cardRect(live);
-      blurInto(x, bgc, () => { x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); });
+      if (!fl) blurInto(x, bgc, () => { x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); });
       x.drawImage(card, 0, 0);
       const vf = new VideoFrame(cv, { timestamp: Math.round(i * us), duration: Math.round(us) }); enc.encode(vf, { keyFrame: i % (fps * 2) === 0 }); vf.close();
       while (enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 4));
@@ -122,7 +126,7 @@ export async function storyVideo(g, L, prog, opt = {}) {
     }
     await enc.flush(); if (err) throw err; mux.finalize(); prog && prog(1);
     return new Blob([mux.target.buffer], { type: 'video/mp4' });
-  } finally { try { enc.state !== 'closed' && enc.close(); } catch (e) { } try { dec.close(); } catch (e) { } }
+  } finally { try { enc.state !== 'closed' && enc.close(); } catch (e) { } try { dec && dec.close(); } catch (e) { } }
 }
 const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
 /* ui: { pick(g) → {noCd}|null, busy() → {set,done}, toast } */

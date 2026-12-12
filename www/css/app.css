@@ -460,8 +460,8 @@ html.dark .tbl tr.me td.mk-p, html.dark .tbl td.mk-p { background: #A78BFA; }
 
 /* עמוד "עוד": 2×2 כפתורים גדולים שממלאים את הגובה שבין הכותרת לסרגל הניווט */
 /* הרשת נעוצה בין הכותרת לסרגל הניווט – תמיד 12px מכל צד, בכל גודל מסך, והכפתורים מתמתחים לפי המקום */
-.more-grid { z-index: 5; position: fixed; top: calc(var(--hdh, 64px) + 12px); bottom: calc(var(--navh, 72px) + 12px); left: 14px; right: 14px; max-width: 692px; margin-inline: auto; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(2, minmax(0, 190px)); align-content: start; gap: 12px; }
-.more-b { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 24px !important; gap: 8px; border-radius: var(--r-lg); padding: 13px 10px; text-align: center; }
+.more-grid { z-index: 5; position: fixed; top: calc(var(--hdh, 64px) + 12px); bottom: calc(var(--navh, 72px) + 12px); left: 14px; right: 14px; max-width: 692px; margin-inline: auto; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+.more-b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: var(--r-lg); padding: 13px 10px; text-align: center; }
 
 /* ---------- עיצוב "ללא רקע מונפש": רקע חלק; הכותרת וסרגל הניווט נשארים מטושטשים מעל התוכן ---------- */
 html.flat { --flat-bg: #efefef; --glass: rgb(255 255 255 / .86); }
