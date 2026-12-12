@@ -9,6 +9,7 @@ import { H, D, SEASON, fdLong, dtf } from '../core/env.js';
 import { ytId, hlUrl, loadLeaders, savedLeaders, LCAT } from '../data/media.js';
 import { status } from '../data/refresh.js';
 import { shareStory } from '../features/story.js';
+import { pastLs, pastEl, gsLs } from '../data/live.js';
 
 /* כמה זמן עבר מהעדכון האחרון של הלייב */
 export const fresh = (L, now) => { const s = Math.max(0, Math.round((now - (L.at || now)) / 1000)); return s < 5 ? 'עודכן עכשיו' : s < 60 ? 'עודכן לפני ' + s + ' שנ׳' : 'עודכן לפני ' + Math.round(s / 60) + ' דק׳'; };
@@ -36,7 +37,15 @@ const ShareBtn = ({ on, cls = 'on-red' }) => html`<button onClick=${on} aria-lab
 /* כפתור הפעולה וכפתור השיתוף משמאלו: אותו גובה בדיוק (השיתוף נמתח לגובה של הכפתור שלידו), ורווח של 8px – כמו הרווח בין הכפתורים שמתחת */
 const WithShare = ({ share, children, cls, mt = 12 }) => html`<div style=${{ display: 'flex', alignItems: 'stretch', gap: 8, marginTop: mt }}><div class="grow" style=${{ minWidth: 0, display: 'flex' }}>${children}</div><${ShareBtn} on=${share} cls=${cls}/></div>`;
 /* משחק שהסתיים, לסטורי: התוצאה והרבעים כמו בכרטיס הלייב */
-const finalOf = g => { const e = (g.c !== 'euro' && gsOf(g.id)) || {}, q = Array.isArray(e.q) ? e.q : [], hi = p => g.h ? p[0] : p[1], ai = p => g.h ? p[1] : p[0];
+/* הרבעים של משחק שהסתיים: מאותם מקורות כמו עמוד המשחק (יורוליג ליורוקאפ, Live Sports לליגה), ואם אין – מהמטמון */
+const quartersOf = async g => {
+  try {
+    if (g.c === 'euro') { const d = await pastEl(g); if (d && d.gs && d.gs.q && d.gs.q.length) return d.gs.q; }
+    else { const d = await pastLs(g); if (d) { const q = gsLs(d).q; if (q && q.length) return q; } }
+  } catch (e) { }
+  const e = (g.c !== 'euro' && gsOf(g.id)) || {}; return Array.isArray(e.q) ? e.q : [];
+};
+const finalOf = async g => { const q = await quartersOf(g), hi = p => g.h ? p[0] : p[1], ai = p => g.h ? p[1] : p[0];
   return { status: 'end', jh: !!g.h, hs: g.h ? g.r[0] : g.r[1], as: g.h ? g.r[1] : g.r[0], q: q.map((p, i) => ({ n: i < 4 ? 'Q' + (i + 1) : 'OT' + (i - 3), h: hi(p), a: ai(p) })) }; };
 /* כרטיס משחק במסך הבית – המידות והמרווחים כמו בגרסה 1.161 */
 function GameCard({ kind, g, now, L }) {
@@ -45,7 +54,7 @@ function GameCard({ kind, g, now, L }) {
   useEffect(() => { if (L && !was.current) { setIntro(true); const t = setTimeout(() => setIntro(false), 900); was.current = true; return () => clearTimeout(t); } was.current = !!L; }, [!!L]);
   const nm = n => html`<div class="gc-name" style=${{ fontWeight: n === ME ? 800 : 400 }}>${n}</div>`;
   const kicker = kind === 'prev' || kind === 'pend' ? 'המשחק הקודם' : kind === 'after' ? 'המשחק שאחריו' : 'המשחק הבא';
-  const btn = red ? 'gc-btn on-red' : 'gc-btn cd-box', sub = red ? '' : 'mu', share = () => res ? shareStory(A.storyUI, g, finalOf(g)) : shareStory(A.storyUI, g, L, kind === 'after' ? 'המשחק שאחריו' : 'המשחק הבא');
+  const btn = red ? 'gc-btn on-red' : 'gc-btn cd-box', sub = red ? '' : 'mu', share = () => res ? finalOf(g).then(F => shareStory(A.storyUI, g, F)) : shareStory(A.storyUI, g, L, kind === 'after' ? 'המשחק שאחריו' : 'המשחק הבא');
   return html`<article class=${cx('gc col', red ? 'glass-red' : 'glass')}>
     ${L ? html`<${HomeLive} L=${L} g=${g} intro=${intro} now=${now} open=${() => A.openGame(g)} share=${share}/>`
     : html`<div class="col grow">
