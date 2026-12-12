@@ -67,6 +67,7 @@ public class MainActivity extends BridgeActivity {
 
         WebView app = bridge.getWebView();
         app.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        app.setVerticalScrollBarEnabled(false); app.setHorizontalScrollBarEnabled(false); // no side scroll bar (it showed in dark mode)
         app.setBackgroundColor(isDark() ? INK : Color.WHITE);
         bridge.setWebViewClient(new BridgeWebViewClient(bridge) {
             @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) { super.onPageStarted(v, url, icon); passStatusBar(v); }
@@ -227,6 +228,7 @@ public class MainActivity extends BridgeActivity {
         layer.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, (int) (2 * d))));
 
         WebView web = new WebView(this);
+        web.setVerticalScrollBarEnabled(false); web.setHorizontalScrollBarEnabled(false);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);

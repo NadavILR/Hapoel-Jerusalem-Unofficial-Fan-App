@@ -215,7 +215,7 @@ public class TicketsPlugin extends Plugin {
         Activity a = getActivity();
         return new WebChromeClient() {
             @Override public boolean onCreateWindow(WebView v, boolean dialog, boolean user, Message msg) {
-                WebView pw = new WebView(a);
+                WebView pw = new WebView(a); pw.setVerticalScrollBarEnabled(false); pw.setHorizontalScrollBarEnabled(false);
                 setup(pw, dark);
                 pw.setWebChromeClient(this);
                 /* A login window (the shop's "התחברות לחשבון האוהד"): the site opens it, it goes to the club's login, and
@@ -318,6 +318,7 @@ public class TicketsPlugin extends Plugin {
         boolean dark = MainActivity.isDark(a);
         Site site = new Site();
         WebView web = new WebView(a);
+        web.setVerticalScrollBarEnabled(false); web.setHorizontalScrollBarEnabled(false);
         setup(web, dark);
         SwipeRefreshLayout pull = new SwipeRefreshLayout(a);
         web.setWebViewClient(new WebViewClient() {
