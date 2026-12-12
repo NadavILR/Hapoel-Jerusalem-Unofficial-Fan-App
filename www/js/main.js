@@ -26,7 +26,9 @@ import UpdateGate from './pages/updategate.js';
 
 import './core/theme.js';
 /* כמה גללו: הסינון בכותרת מתכווץ (עם מרווח, כדי שכותרת שמתכווצת לא תקפיץ את המצב הלוך וחזור) */
-let sq = 0; addEventListener('scroll', () => { if (sq) return; sq = requestAnimationFrame(() => { sq = 0; const c = document.documentElement.classList, s = c.contains('scrolled'); if (!s && scrollY > 24) c.add('scrolled'); else if (s && scrollY < 6) c.remove('scrolled');
+let sq = 0, ly = 0; addEventListener('scroll', () => { if (sq) return; sq = requestAnimationFrame(() => { sq = 0; const c = document.documentElement.classList, s = c.contains('scrolled');
+  /* כיוון הגלילה (sdown): ב-iOS סרגל הלשוניות מתכווץ כשגוללים למטה וחוזר כשגוללים למעלה */
+  const dy = scrollY - ly; if (Math.abs(dy) > 6) { c.toggle('sdown', dy > 0 && scrollY > 120); ly = scrollY; } if (scrollY < 60) c.remove('sdown'); if (!s && scrollY > 24) c.add('scrolled'); else if (s && scrollY < 6) c.remove('scrolled');
   /* כותרת עם אזור תצוגה (One UI): האזור נגלל החוצה, ו-hdcol מסמן שנשארה רק השורה הנעולה */
   const hd = document.getElementById('hd'), x = hd ? -(parseFloat(getComputedStyle(hd).top) || 0) : 0; c.toggle('hdcol', x > 0 && scrollY >= x - 12); }); }, { passive: true });
 

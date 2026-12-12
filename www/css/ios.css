@@ -204,3 +204,40 @@ html.ios .p-tx .num { order: 3; font-size: 15px !important; font-weight: 500 !im
 html.ios .p-tx .num::before { content: "#"; }
 html.ios .p-tx .t-l { font-size: 28px; margin-top: 0 !important; }
 html.ios .p-tx .t-s { color: var(--i-tx-2); opacity: 1 !important; }
+
+/* ==========================================================================
+   iOS 27 – שלב 2: סרגל ניווט עם כותרת גדולה מתחת לכפתורים, אפקט קצה גלילה וסרגל לשוניות שמתכווץ
+   ========================================================================== */
+/* הכפתורים בשורה העליונה (בעיגולי זכוכית), והכותרת הגדולה בשורה משלה מתחתם, מיושרת לצד ההתחלה.
+   בגלילה הכותרת עוברת לשורה העליונה – קטנה וממורכזת, כמו ב-iOS */
+html.ios #hd .hd-in, html.ios.scrolled #hd .hd-in { position: relative; min-height: 0; flex-wrap: wrap; row-gap: 0; align-items: center; padding: 6px 0 4px; transition: none; }
+html.ios #hd .hd-in > .grow { order: 9; flex: 1 0 100%; padding: 6px 2px 6px; }
+html.ios #hd .hd-in > .grow + * { margin-inline-start: auto; }
+html.ios #hd .ttl { font-size: 34px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: none; }
+html.ios #hd .sub { font-size: 15px; color: var(--i-tx-2); margin-top: 2px; }
+html.ios #hd .logo { width: 36px; height: 36px; }
+html.ios.scrolled #hd .hd-in > .grow { position: absolute; top: 6px; bottom: 4px; left: 96px; right: 52px; order: 0; flex: none; padding: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; pointer-events: none; animation: iIn .3s var(--ease); }
+html.ios.scrolled #hd .ttl { font-size: 17px; font-weight: 700; letter-spacing: 0; max-width: 100%; }
+html.ios.scrolled #hd .sub, html.ios.scrolled #hd .unofficial { display: none; }
+html.ios.scrolled #hd .hd-in { min-height: 52px; }
+@keyframes iIn { from { opacity: 0; } }
+
+/* אפקט קצה הגלילה: אין פס לכותרת – התוכן נמוג לטשטוש רך מתחתיה */
+html.ios #hd, html.ios.dark #hd { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; isolation: isolate; }
+html.ios #hd::before { content: ""; position: absolute; inset: 0 0 -28px; z-index: -1; pointer-events: none;
+  background: linear-gradient(rgb(var(--bg-rgb) / .92), rgb(var(--bg-rgb) / .78) 70%, rgb(var(--bg-rgb) / 0));
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  -webkit-mask: linear-gradient(#000 calc(100% - 40px), transparent); mask: linear-gradient(#000 calc(100% - 40px), transparent); }
+
+/* סרגל הלשוניות: בגלילה למטה מתכווץ לעיגול זכוכית עם הלשונית הפעילה בלבד, וחוזר בגלילה למעלה */
+html.ios #nav { transition: left .5s var(--spring), border-radius .5s var(--spring); }
+html.ios.sdown #nav { left: calc(100% - 16px - 64px); }
+html.ios.sdown #nav .nav-in { grid-template-columns: 1fr; }
+html.ios.sdown #nav .nav-b:not([aria-current="page"]):not(.on) { display: none; }
+html.ios.sdown #nav .nav-b { padding: 10px 0; }
+html.ios.sdown #nav .nav-b > :not(.pill) { display: none; }
+html.ios.sdown .nav-ind { display: none; }
+
+/* הבורר של iOS: מסלול זכוכית */
+html.ios .hd-filters .seg { background: var(--i-glass); box-shadow: var(--i-glass-edge); -webkit-backdrop-filter: var(--i-blur); backdrop-filter: var(--i-blur); }
+html.ios .hd-filters .chip:not(.on) { background: var(--i-glass); box-shadow: var(--i-glass-edge); }

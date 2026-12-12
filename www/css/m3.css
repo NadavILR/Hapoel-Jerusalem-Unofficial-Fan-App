@@ -251,3 +251,39 @@ html.m3 .ic-circle, html.m3 .more-grid .ic-circle { border-radius: 0; -webkit-ma
 /* הכותרת של כרטיס המשחק: טיפוגרפיה מודגשת */
 html.m3 .gc-name { font-size: 26px; }
 html.m3 .glass-red .t-s:first-child { font-weight: 700; }
+
+/* ==========================================================================
+   שלב 3 – התאמה למפרט הרשמי (m3.material.io)
+   סולם הפינות: 4 / 8 / 12 / 16 / 20 / 28 / 32 / 48dp. פינות מקוננות: רדיוס פנימי = חיצוני פחות הריווח.
+   ========================================================================== */
+html.m3 { --r-lg: 28px; --r-md: 16px; --r-sm: 12px; }
+html.m3 .glass-red, html.m3.dark .glass-red { border-radius: 32px; }
+html.m3 .gc { border-radius: 32px; }
+html.m3 .glass-red .on-red { border-radius: 16px; }
+html.m3 .cd > div:nth-child(odd) { border-radius: 20px 8px; }
+html.m3 .cd > div:nth-child(even) { border-radius: 8px 20px; }
+html.m3 .rc { border-radius: 28px; }
+html.m3 .rc-ph { border-radius: 22px; }
+html.m3 .p-hero { border-radius: 32px; }
+html.m3 .p-ph { border-radius: 24px; }
+
+/* רשימות Expressive (סגנון מפולח): כל פריט משטח נפרד, רווח 2dp, פינות פנימיות 4dp וחיצוניות 16dp.
+   בלחיצה הפריט מתעגל ל-16dp מכל הצדדים */
+html.m3 .stack-s > .sch + .sch { margin-top: 2px; }
+html.m3 .sch { border-radius: 4px; }
+html.m3 .sch:first-child, html.m3 .month + .sch { border-top-left-radius: 16px; border-top-right-radius: 16px; }
+html.m3 .sch:last-child, html.m3 .sch:has(+ .month) { border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
+html.m3 .sch:active { border-radius: 16px; }
+html.m3 .glass:has(> .li), html.m3 .glass.lite:has(> .li) { background: transparent; overflow: visible !important; }
+html.m3 .glass:has(> .li) > .li { background: var(--m-surface-low); border-radius: 4px; transition: border-radius .35s var(--spring), background-color .2s; }
+html.m3 .glass:has(> .li) > .li + .li { margin-top: 2px; }
+html.m3 .glass:has(> .li) > .li:first-of-type { border-top-left-radius: 16px; border-top-right-radius: 16px; }
+html.m3 .glass:has(> .li) > .li:last-child { border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
+html.m3 .glass:has(> .li) > .li:active { border-radius: 16px; background: var(--m-surface-high); }
+html.m3 .glass:has(> .li) > :not(.li) { padding-inline: 4px !important; }
+
+/* סרגל הניווט של Expressive: נמוך יותר (64dp), מחוון 56×32 */
+html.m3 #nav .nav-b { padding: 6px 0 8px; gap: 2px; font-size: 12px; }
+html.m3 #nav .nav-b .pill { width: 56px; height: 32px; }
+html.m3 .nav-ind { top: 6px; }
+html.m3 .nav-ind::before, html.m3.dark .nav-ind::before { width: 56px; }
