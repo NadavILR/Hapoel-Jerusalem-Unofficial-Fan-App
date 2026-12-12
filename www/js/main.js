@@ -26,9 +26,8 @@ import UpdateGate from './pages/updategate.js';
 
 import './core/theme.js';
 /* כמה גללו: הסינון בכותרת מתכווץ (עם מרווח, כדי שכותרת שמתכווצת לא תקפיץ את המצב הלוך וחזור) */
-let sq = 0, ly = 0; addEventListener('scroll', () => { if (sq) return; sq = requestAnimationFrame(() => { sq = 0; const c = document.documentElement.classList, s = c.contains('scrolled');
-  /* כיוון הגלילה (sdown): ב-iOS סרגל הלשוניות מתכווץ כשגוללים למטה, וחוזר בגלילה לראש העמוד או בהקשה עליו (לפי ה-HIG של אפל) */
-  const dy = scrollY - ly; if (Math.abs(dy) > 6) { if (dy > 0 && scrollY > 120) c.add('sdown'); ly = scrollY; } if (scrollY < 60) c.remove('sdown'); if (!s && scrollY > 24) c.add('scrolled'); else if (s && scrollY < 6) c.remove('scrolled');
+let sq = 0; addEventListener('scroll', () => { if (sq) return; sq = requestAnimationFrame(() => { sq = 0; const c = document.documentElement.classList, s = c.contains('scrolled');
+  if (!s && scrollY > 24) c.add('scrolled'); else if (s && scrollY < 6) c.remove('scrolled');
   /* כותרת עם אזור תצוגה (One UI): האזור נגלל החוצה, ו-hdcol מסמן שנשארה רק השורה הנעולה */
   const hd = document.getElementById('hd'), x = hd ? -(parseFloat(getComputedStyle(hd).top) || 0) : 0; c.toggle('hdcol', x > 0 && scrollY >= x - 12); }); }, { passive: true });
 
@@ -274,7 +273,7 @@ function App() {
     <nav id="nav" class="bar" aria-label="ניווט ראשי" ref=${el => { if (el) document.documentElement.style.setProperty('--navh', el.offsetHeight + 'px'); }}>
       ${dockL && dockG ? html`<button class="dock press" onClick=${() => openAt(dockG.t)} aria-label=${'משחק בלייב: ' + ME + ' ' + dockL.r[0] + ' – ' + dockL.r[1] + ' ' + dockG.o + '. לעמוד המשחק'}><${MiniScore} g=${dockG} L=${dockL}/></button>` : null}
       <div class="nav-in"><span class="nav-ind" style=${{ transform: `translateX(${-navI * 100}%)`, opacity: navI < 0 ? 0 : 1 }}></span>
-        ${NAV.map(([k, l, ic]) => { const on = k === navOn; return html`<button key=${k} class=${cx('nav-b', on && 'on')} aria-current=${on && k !== 'more' ? 'page' : undefined} onClick=${() => { const c = document.documentElement.classList; if (c.contains('lg') && c.contains('sdown')) { c.remove('sdown'); return; } go(k); }}><span class="pill"><${Icon} n=${ic} s=${22} w=${on ? 2.3 : 2}/></span>${l}</button>`; })}</div></nav>
+        ${NAV.map(([k, l, ic]) => { const on = k === navOn; return html`<button key=${k} class=${cx('nav-b', on && 'on')} aria-current=${on && k !== 'more' ? 'page' : undefined} onClick=${() => go(k)}><span class="pill"><${Icon} n=${ic} s=${22} w=${on ? 2.3 : 2}/></span>${l}</button>`; })}</div></nav>
     ${drawer ? html`<${Drawer} onClose=${() => setDrawer(false)}/>` : null}
     ${settings ? html`<${Settings} onClose=${() => setSettings(false)}/>` : null}
     ${pick ? html`<${StoryPick} g=${pick.g} kicker=${pick.kicker} done=${v => { pick.done(v); setPick(null); }}/>` : null}

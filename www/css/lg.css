@@ -33,28 +33,12 @@ html.lg .back:active, html.lg #hd .icon-btn:active { transform: scale(1.08); }
 html.lg .hd-filters .seg { background: var(--g-glass); border: 0; box-shadow: var(--g-edge), var(--g-sh); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); }
 html.lg .hd-filters .chip:not(.on) { background: var(--g-glass); border-color: transparent; box-shadow: var(--g-edge); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); }
 
-/* סרגל לשוניות: קפסולת זכוכית צפה עם עדשה שזזה בין הלשוניות */
-html.lg #nav, html.lg.dark #nav { left: 16px; right: 16px; bottom: calc(8px + var(--sab)); padding-bottom: 0; border: 0; border-radius: 999px;
-  background: var(--g-glass); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--g-sh);
-  overflow: hidden; transition: left .5s var(--spring); }
-html.lg #nav .nav-b { padding: 7px 0; font-size: 10.5px; }
-html.lg .nav-ind { top: 4px; height: calc(100% - 8px); }
-html.lg .nav-ind::before, html.lg.dark .nav-ind::before { width: calc(100% - 8px); height: 100%; border-radius: 999px;
-  background: rgb(var(--red-rgb) / .12); box-shadow: inset 0 0 0 .5px rgb(var(--red-rgb) / .14), inset 0 1px 1px rgb(255 255 255 / .5); }
-html.lg.dark .nav-ind::before { background: rgb(var(--red-rgb) / .26); box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .1), inset 0 1px 1px rgb(255 255 255 / .12); }
-html.lg main.wrap { padding-bottom: calc(var(--navh, 72px) + 40px); }
-
-/* בגלילה למטה הסרגל מתכווץ לעיגול של הלשונית הפעילה; חוזר למעלה בעמוד או בהקשה */
-html.lg.sdown #nav { left: calc(100% - 16px - 64px); }
-html.lg.sdown #nav .nav-in { grid-template-columns: 1fr; }
-html.lg.sdown #nav .nav-b:not([aria-current="page"]):not(.on) { display: none; }
-html.lg.sdown #nav .nav-b { padding: 16px 0; font-size: 0; gap: 0; }
-html.lg.sdown #nav .nav-b > :not(.pill) { display: none; }
-html.lg.sdown .nav-ind { display: none; }
-html.lg.sdown #nav .dock { display: none; }
+/* סרגל לשוניות: המבנה הקלאסי, רק החומר הוא זכוכית נוזלית */
+html.lg #nav, html.lg.dark #nav { border-top: 0; background: var(--g-glass); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+  box-shadow: inset 0 1px 1.5px rgb(255 255 255 / .9), inset 0 .5px 0 rgb(0 0 0 / .06), 0 -6px 24px rgb(0 0 0 / .06); }
+html.lg.dark #nav { box-shadow: inset 0 1px 1.5px rgb(255 255 255 / .14), inset 0 .5px 0 rgb(70 70 70 / .9), 0 -6px 24px rgb(0 0 0 / .35); }
 
 /* הודעות ותפריטים */
-html.lg .toasts { bottom: calc(var(--navh, 72px) + 24px); }
 html.lg .toast, html.lg.dark .toast { background: var(--g-glass); color: var(--tx); border-radius: 999px;
   -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--g-sh); }
 html.lg .menu { border-radius: 26px; background: var(--g-glass); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--g-sh); }
