@@ -138,9 +138,11 @@ export async function shareStory(ui, g, L, kicker) {
     if (!live && !fin) { opt = await ui.pick(g, kicker); if (!opt) return; opt = { ...opt, kicker }; }
     const txt = fin ? 'סיום המשחק: ' + NT.match(g) + ' ' + L.hs + '–' + L.as : (live ? 'הפועל לייב! ' : (kicker || 'המשחק הבא') + ' של הפועל ירושלים: ') + NT.match(g);
     let blob = null, mime = 'image/png', name = 'hapoel-story.png';
-    bz = ui.busy(); try { blob = await storyVideo(g, L, bz.set, opt); } catch (e) { console.warn('story video', e); blob = null; }
+    /* "ללא רקע מונפש": סטורי הוא תמונה; רק הגרסה עם הספירה לאחור (משחק שעוד לא התחיל) נשארת סרטון של 20 שניות */
+    const asVideo = !flat() || (!live && !fin && !opt.noCd);
+    if (asVideo) { bz = ui.busy(); try { blob = await storyVideo(g, L, bz.set, opt); } catch (e) { console.warn('story video', e); blob = null; } }
     if (blob) { mime = 'video/mp4'; name = 'hapoel-story.mp4'; }
-    else { bz.done(); bz = null; ui.toast('מכין תמונה לשיתוף…'); const c = await storyImage(g, L, { noCd: opt.noCd, kicker: opt.kicker }); blob = await new Promise(r => c.toBlob(r, 'image/png')); }
+    else { if (bz) { bz.done(); bz = null; } ui.toast('מכין תמונה לשיתוף…'); const c = await storyImage(g, L, { noCd: opt.noCd, kicker: opt.kicker }); blob = await new Promise(r => c.toBlob(r, 'image/png')); }
     if (bz) { bz.done(); bz = null; }
     const P = plug('LiveActivity'); if (P && P.shareImage) { await P.shareImage({ data: await b64(blob), text: txt, mime, name }); return; }
     const file = new File([blob], name, { type: mime });
