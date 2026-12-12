@@ -1,7 +1,13 @@
 /* מצב כהה / בהיר לפי המכשיר */
 const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
-/* העיצוב: קלאסי או Material 3 Expressive (הגדרות › עיצוב) */
-export const getDesign = () => { try { return localStorage.getItem('hpj-design') === 'm3' ? 'm3' : 'classic'; } catch (e) { return 'classic'; } };
+/* העיצוב: קלאסי, Material 3 Expressive או One UI 9 (הגדרות › עיצוב) */
+const DESIGNS = ['classic', 'm3', 'oneui'];
+export const getDesign = () => { try { const v = localStorage.getItem('hpj-design'); return DESIGNS.includes(v) ? v : 'classic'; } catch (e) { return 'classic'; } };
 export const setDesign = v => { try { localStorage.setItem('hpj-design', v); } catch (e) { } applyTheme(); };
-const applyTheme = () => { const d = !!(mq && mq.matches), m3 = getDesign() === 'm3'; document.documentElement.classList.toggle('dark', d); document.documentElement.classList.toggle('m3', m3); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = m3 ? (d ? '#1F0F0D' : '#FFF8F7') : d ? '#282828' : '#FFFFFF'; };
+const BAR = { classic: ['#FFFFFF', '#282828'], m3: ['#FFF8F7', '#1F0F0D'], oneui: ['#F2F2F2', '#000000'] };
+const applyTheme = () => {
+  const d = !!(mq && mq.matches), ds = getDesign(), c = document.documentElement.classList;
+  c.toggle('dark', d); c.toggle('m3', ds === 'm3'); c.toggle('oneui', ds === 'oneui');
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = BAR[ds][d ? 1 : 0];
+};
 applyTheme(); if (mq) (mq.addEventListener ? mq.addEventListener('change', applyTheme) : mq.addListener(applyTheme));

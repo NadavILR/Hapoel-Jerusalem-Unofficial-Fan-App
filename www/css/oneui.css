@@ -1,0 +1,123 @@
+/* ==========================================================================
+   One UI 9 – עיצוב חלופי (הגדרות › עיצוב). חל רק כש-<html> מקבל את המחלקה oneui.
+   השפה של סמסונג: רקע אפור בהיר וכרטיסים לבנים (בכהה: שחור מלא וכרטיסים אפורים כהים), רשימות מקובצות בתוך מיכלים
+   מעוגלים, כותרת גדולה שמתכווצת בגלילה, סרגל ניווט צף, בלי צללים ובלי זכוכית. צבע ההדגשה – האדום של המועדון.
+   ========================================================================== */
+html.oneui {
+  --o-bg: #f2f2f2; --o-card: #fcfcfc; --o-card-2: #ebebeb; --o-tx: #000000; --o-tx-2: #737373; --o-div: #e3e3e3;
+  --o-accent: #d21919; --o-accent-tx: #c01414; --o-accent-soft: rgb(210 25 25 / .1);
+  --o-bar: rgb(252 252 252 / .86);
+  --bg: var(--o-bg); --bg-rgb: 242 242 242; --tx: var(--o-tx); --tx-rgb: 0 0 0;
+  --mu: var(--o-tx-2); --faint: var(--o-card-2); --line: var(--o-div);
+  --glass: var(--o-card); --glass-2: var(--o-card); --glass-3: var(--o-card);
+  --edge: transparent; --edge-out: transparent; --hi: 0 0 #0000;
+  --shadow: 0 0 #0000; --shadow-lg: 0 4px 24px rgb(0 0 0 / .12);
+  --red-tx: var(--o-accent-tx); --green: #1c8c3c;
+  --blur: none;
+  /* תנועה של One UI: רכה ומדויקת, בלי קפיצה */
+  --ease: cubic-bezier(.22, .25, 0, 1); --spring: cubic-bezier(.22, .25, 0, 1);
+  --r-lg: 26px; --r-md: 22px; --r-sm: 14px;
+}
+html.oneui.dark {
+  --o-bg: #000000; --o-card: #171717; --o-card-2: #252525; --o-tx: #fafafa; --o-tx-2: #a3a3a3; --o-div: #2a2a2a;
+  --o-accent: #e5322d; --o-accent-tx: #ff6a60; --o-accent-soft: rgb(229 50 45 / .2);
+  --o-bar: rgb(23 23 23 / .86);
+  --bg-rgb: 0 0 0; --tx-rgb: 250 250 250; --green: #4cd964;
+  --shadow-lg: 0 4px 24px rgb(0 0 0 / .6);
+}
+
+/* ---------- בסיס: רקע אחיד ---------- */
+html.oneui body { letter-spacing: 0; }
+html.oneui body::before, html.oneui.dark body::before, html.oneui .full-bg, html.oneui.dark .full-bg { background: var(--o-bg); }
+html.oneui ::selection { background: var(--o-accent-soft); }
+html.oneui :focus-visible { outline: 2px solid var(--o-accent); outline-offset: 2px; box-shadow: none; }
+
+/* ---------- טיפוגרפיה ---------- */
+html.oneui .t-xl { font-size: 30px; font-weight: 700; letter-spacing: -.01em; }
+html.oneui .t-l { font-size: 20px; font-weight: 700; }
+html.oneui .sec-t { font-size: 17px; font-weight: 700; }
+html.oneui .xb { font-weight: 700; }
+
+/* ---------- כרטיסים: לבנים, שטוחים, פינות גדולות ---------- */
+html.oneui .glass, html.oneui .glass-2, html.oneui .glass-3, html.oneui .bar, html.oneui .btn-glass {
+  -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; box-shadow: none;
+}
+html.oneui .glass, html.oneui .glass.lite, html.oneui .glass-2 { background: var(--o-card); }
+html.oneui .glass-3 { background: var(--o-card); box-shadow: var(--shadow-lg); }
+html.oneui .glass-red, html.oneui.dark .glass-red {
+  background: var(--o-accent); color: #fff; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html.oneui .on-red { background: rgb(255 255 255 / .16); border: 0; box-shadow: none; }
+
+/* ---------- כפתורים ---------- */
+html.oneui .btn { min-height: 46px; border-radius: 999px; font-weight: 700; transition: opacity .15s, background-color .2s var(--ease), transform .2s var(--ease); }
+html.oneui .btn:active { transform: scale(.97); opacity: .85; }
+html.oneui .btn-red { background: var(--o-accent); color: #fff; box-shadow: none; }
+html.oneui .btn-glass, html.oneui .btn-ghost { background: var(--o-card-2); color: var(--o-tx); }
+html.oneui .btn-white { color: var(--o-accent); }
+html.oneui .icon-btn:active { background: rgb(var(--tx-rgb) / .08); }
+html.oneui .link { color: var(--o-accent-tx); }
+html.oneui .badge { background: #ff3b30; box-shadow: 0 0 0 2px var(--o-bg); }
+html.oneui .unofficial { color: var(--o-accent-tx); background: var(--o-accent-soft); }
+
+/* ---------- צ'יפים: גלולות שטוחות ---------- */
+html.oneui .chip { height: 36px; padding: 0 16px; border: 0; background: var(--o-card); color: var(--o-tx); font-weight: 600; }
+html.oneui .chip.on { background: var(--o-tx); color: var(--o-bg); }
+html.oneui .chip:active { transform: scale(.96); }
+
+/* ---------- בורר מקטעים: לשוניות של One UI – רקע אפור וסימון לבן ---------- */
+html.oneui .seg { padding: 4px; border-radius: 999px; background: var(--o-card-2); border: 0; }
+html.oneui .seg > button { min-height: 40px; border-radius: 999px; color: var(--o-tx-2); font-weight: 600; }
+html.oneui .seg > button[aria-selected="true"] { color: var(--o-tx); font-weight: 700; }
+html.oneui .seg-ind { border-radius: 999px; background: var(--o-card); box-shadow: 0 1px 4px rgb(0 0 0 / .12); }
+html.oneui.dark .seg-ind { background: #3a3a3a; box-shadow: none; }
+html.oneui .glass .seg, html.oneui .glass-2 .seg { background: var(--o-bg); }
+html.oneui .on-red-seg.seg { background: rgb(255 255 255 / .16); }
+html.oneui .on-red-seg .seg-ind { background: #fff; }
+html.oneui .on-red-seg > button[aria-selected="true"] { color: var(--o-accent); }
+
+/* ---------- מתג של One UI ---------- */
+html.oneui .tg { width: 48px; height: 28px; background: #c7c7c7; }
+html.oneui.dark .tg { background: #4a4a4a; }
+html.oneui .tg::after { top: 3px; right: 3px; width: 22px; height: 22px; box-shadow: 0 1px 3px rgb(0 0 0 / .2); }
+html.oneui .tg[aria-checked="true"] { background: var(--o-accent); }
+
+/* ---------- רשימות מקובצות: מפרידים דקים עם הזחה ---------- */
+html.oneui .li { padding: 13px 18px; }
+html.oneui .li + .li { border-top: 0; box-shadow: inset 0 1px 0 var(--o-div); }
+html.oneui .ic-circle { background: var(--o-accent); }
+html.oneui .ic-soft { background: var(--o-accent-soft); color: var(--o-accent-tx); border-radius: 12px; }
+
+/* ---------- כותרת גדולה שמתכווצת בגלילה ---------- */
+html.oneui #hd { background: var(--o-bg); border-bottom: 0; }
+html.oneui #hd .hd-in { min-height: 84px; transition: min-height .3s var(--ease); }
+html.oneui #hd .ttl { font-size: 25px; font-weight: 700; transition: font-size .3s var(--ease); }
+html.oneui.scrolled #hd .hd-in { min-height: 60px; }
+html.oneui.scrolled #hd .ttl { font-size: 19px; }
+html.oneui .full-hd { background: var(--o-bg); border-bottom: 0; }
+html.oneui .back { background: var(--o-card); color: var(--o-tx); border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- סרגל ניווט צף ---------- */
+html.oneui #nav { left: 12px; right: 12px; bottom: calc(10px + var(--sab)); padding-bottom: 0; border: 0; border-radius: 30px; background: var(--o-bar);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 2px 16px rgb(0 0 0 / .1); overflow: hidden; }
+html.oneui.dark #nav { box-shadow: 0 0 0 1px rgb(255 255 255 / .06); }
+html.oneui #nav .nav-b { padding: 8px 0 8px; font-size: 11.5px; font-weight: 600; color: var(--o-tx-2); }
+html.oneui #nav .nav-b[aria-current="page"], html.oneui #nav .nav-b.on { color: var(--o-tx); font-weight: 700; }
+html.oneui #nav .nav-b[aria-current="page"] .pill, html.oneui #nav .nav-b.on .pill { color: var(--o-accent); }
+html.oneui .nav-ind::before, html.oneui.dark .nav-ind::before { background: transparent; }
+html.oneui main.wrap { padding-bottom: calc(var(--navh, 72px) + 40px); }
+html.oneui .toasts { bottom: calc(var(--navh, 72px) + 24px); }
+html.oneui .dock { border-bottom: 0; background: var(--o-card-2); }
+
+/* ---------- תפריט, גיליון, הודעות ---------- */
+html.oneui .menu { border-radius: 26px; background: var(--o-card); }
+html.oneui .scrim { background: rgb(0 0 0 / .4); }
+html.oneui .sheet { border-radius: 30px 30px 0 0; background: var(--o-card); }
+html.oneui .sheet .grab { width: 36px; height: 4px; background: var(--o-tx-2); opacity: .5; }
+html.oneui .full { background: var(--o-bg); }
+html.oneui .toast, html.oneui.dark .toast { background: #3d3d3d; color: #fff; border-radius: 24px; font-weight: 500; }
+
+/* ---------- טבלאות ---------- */
+html.oneui .tbl tr.me td { background: var(--o-accent-soft); }
+html.oneui .sk { background: var(--o-card-2); }
+html.oneui .dots button.on::before { background: var(--o-tx); }

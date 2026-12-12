@@ -18,8 +18,9 @@
 <link rel="stylesheet" href="vendor/noto-sans-hebrew.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/m3.css">
+<link rel="stylesheet" href="css/oneui.css">
 <link rel="modulepreload" href="js/main.js">
-<script>/* מצב כהה לפני הציור הראשון, בלי הבהוב */if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');try{if(localStorage.getItem('hpj-design')==='m3')document.documentElement.classList.add('m3')}catch(e){}</script>
+<script>/* מצב כהה לפני הציור הראשון, בלי הבהוב */if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');try{var ds=localStorage.getItem('hpj-design');if(ds==='m3'||ds==='oneui')document.documentElement.classList.add(ds)}catch(e){}</script>
 <script src="vendor/react.production.min.js"></script>
 <script src="vendor/react-dom.production.min.js"></script>
 <script src="vendor/htm.umd.js"></script>
