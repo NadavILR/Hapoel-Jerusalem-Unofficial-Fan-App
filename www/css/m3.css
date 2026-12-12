@@ -208,3 +208,46 @@ html.m3 .p-hero { padding: 8px !important; border-radius: 36px; }
 html.m3 .p-ph { border-radius: 28px; overflow: hidden; }
 html.m3 .p-tx .num { color: var(--m-primary); }
 html.m3.dark .p-tx .num { color: var(--m-on-secondary-container); }
+
+/* ==========================================================================
+   Material 3 Expressive – שלב 2: סרגל עליון גמיש, קבוצת כפתורים מחוברת וספריית הצורות
+   ========================================================================== */
+/* Large flexible top app bar: שורת הפעולות למעלה, והכותרת הגדולה בשורה משלה מתחתיה; בגלילה הכותרת עולה לשורה ומתכווצת */
+html.m3, html.m3 body { overflow-anchor: none; }
+html.m3 main.wrap { min-height: 100vh; }
+html.m3 #hd .hd-in { flex-wrap: wrap; row-gap: 0; padding: 6px 0 4px; }
+html.m3 #hd .hd-in > .grow { order: 9; flex: 1 0 100%; padding: 14px 4px 10px; }
+html.m3 #hd .hd-in > .grow + * { margin-inline-start: auto; }
+html.m3 #hd .ttl { font-size: 36px; font-weight: 800; line-height: 1.12; letter-spacing: -.02em; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html.m3 #hd .sub { font-size: 15px; font-weight: 500; margin-top: 4px; color: var(--m-on-surface-variant); }
+html.m3 #hd .logo { width: 40px; height: 40px; }
+html.m3.scrolled #hd .hd-in { flex-wrap: nowrap; }
+html.m3.scrolled #hd .hd-in > .grow { order: 0; flex: 1 1 auto; padding: 0; min-width: 0; animation: mIn .35s var(--ease); }
+html.m3.scrolled #hd .hd-in > .grow + * { margin-inline-start: 0; }
+html.m3.scrolled #hd .ttl { font-size: 22px; display: block; white-space: nowrap; text-overflow: ellipsis; }
+html.m3.scrolled #hd .sub, html.m3.scrolled #hd .unofficial { display: none; }
+@keyframes mIn { from { opacity: 0; transform: translateY(6px); } }
+
+/* Connected button group: כפתורים נפרדים עם רווח של 2px, פינות פנימיות קטנות; הנבחר מתעגל לגמרי (shape morph) */
+html.m3 .seg { background: transparent; padding: 0; gap: 2px; border-radius: 0; }
+html.m3 .seg-ind { display: none; }
+html.m3 .seg > button { min-height: 48px; background: var(--m-surface-highest); color: var(--m-on-surface-variant); border-radius: 8px;
+  transition: border-radius .45s var(--spring), background-color .2s var(--ease), color .2s; }
+html.m3 .seg > button:first-of-type { border-start-start-radius: 999px; border-end-start-radius: 999px; }
+html.m3 .seg > button:last-of-type { border-start-end-radius: 999px; border-end-end-radius: 999px; }
+html.m3 .seg > button[aria-selected="true"] { background: var(--m-primary); color: var(--m-on-primary); border-radius: 999px; }
+html.m3 .seg > button:active { border-radius: 999px; }
+html.m3 .on-red-seg.seg { background: transparent; }
+html.m3 .on-red-seg > button { background: rgb(255 255 255 / .16); color: #fff; }
+html.m3 .on-red-seg > button[aria-selected="true"] { background: #fff; color: var(--m-primary-container); }
+
+/* ספריית הצורות: Cookie, Sunny – מסכות SVG */
+html.m3 .glass-red .crest { -webkit-mask: url(../icons/m3/cookie9.svg) center / 100% 100% no-repeat; mask: url(../icons/m3/cookie9.svg) center / 100% 100% no-repeat; border-radius: 0; padding: 8px; }
+html.m3 .dt-h { width: 62px; border-radius: 0; padding: 10px 0; -webkit-mask: url(../icons/m3/cookie4.svg) center / 100% 100% no-repeat; mask: url(../icons/m3/cookie4.svg) center / 100% 100% no-repeat; }
+html.m3 .dt-h .h { border-top-color: transparent; }
+html.m3 .legend i.dt-h { border-radius: 0; -webkit-mask: url(../icons/m3/cookie4.svg) center / 100% 100% no-repeat; mask: url(../icons/m3/cookie4.svg) center / 100% 100% no-repeat; width: 12px; height: 12px; }
+html.m3 .pcard-no { border-radius: 0; min-width: 36px; height: 36px; -webkit-mask: url(../icons/m3/cookie6.svg) center / 100% 100% no-repeat; mask: url(../icons/m3/cookie6.svg) center / 100% 100% no-repeat; }
+html.m3 .ic-circle, html.m3 .more-grid .ic-circle { border-radius: 0; -webkit-mask: url(../icons/m3/sunny.svg) center / 100% 100% no-repeat; mask: url(../icons/m3/sunny.svg) center / 100% 100% no-repeat; }
+/* הכותרת של כרטיס המשחק: טיפוגרפיה מודגשת */
+html.m3 .gc-name { font-size: 26px; }
+html.m3 .glass-red .t-s:first-child { font-weight: 700; }
