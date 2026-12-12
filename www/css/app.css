@@ -35,6 +35,9 @@ html.dark {
 /* ---------- בסיס ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overscroll-behavior: none; }
+/* בלי פס הגלילה בצד: בכל המצבים (בכהה הדפדפן מציג אותו), הגלילה עצמה נשארת */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
 html { -webkit-text-size-adjust: 100%; touch-action: manipulation; scroll-padding-top: calc(var(--hdh, 64px) + 8px); }
 body {
   margin: 0; background: var(--bg); color: var(--tx); min-height: 100vh;
