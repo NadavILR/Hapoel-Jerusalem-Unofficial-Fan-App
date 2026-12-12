@@ -143,6 +143,8 @@ public class NextGameWidget extends AppWidgetProvider {
                 // and low, so it gets its own layout; Android picks the one for the current orientation
                 Bundle o = m.getAppWidgetOptions(id);
                 RemoteViews land = row(c, d, crests, true), port = row(c, d, crests, false);
+                WidgetStyle.apply(c, land);
+                WidgetStyle.apply(c, port);
                 fitRow(c, land, o, true, d);
                 fitRow(c, port, o, false, d);
                 m.updateAppWidget(id, new RemoteViews(land, port));

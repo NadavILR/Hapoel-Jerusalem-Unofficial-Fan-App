@@ -79,6 +79,7 @@ public class ClockWidget extends AppWidgetProvider {
             for (int id : ids) {
                 try {
                     RemoteViews v = build(c, now, g);
+                    WidgetStyle.apply(c, v);
                     fit(c, v, m.getAppWidgetOptions(id), day, greg, heb);
                     m.updateAppWidget(id, v);
                 } catch (Exception ignored) {

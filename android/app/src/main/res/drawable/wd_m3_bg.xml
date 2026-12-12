@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget card, Material 3 Expressive: dark surface container from the club-red scheme -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#FF2D1B19" /><corners android:radius="28dp" /></shape>

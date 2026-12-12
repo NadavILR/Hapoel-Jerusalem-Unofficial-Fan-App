@@ -157,6 +157,16 @@ public class LiveActivityPlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** The design picked in the app (classic / m3 / oneui): the widgets follow it. */
+    @PluginMethod
+    public void design(PluginCall call) {
+        if (WidgetStyle.set(getContext(), call.getString("d", "classic"))) {
+            NextGameWidget.refresh(getContext());
+            ClockWidget.refresh(getContext());
+        }
+        call.resolve();
+    }
+
     @PluginMethod
     public void sync(PluginCall call) {
         boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
