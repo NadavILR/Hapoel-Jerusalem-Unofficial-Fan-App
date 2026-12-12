@@ -24,10 +24,7 @@ import Settings from './pages/settings.js';
 import Drawer from './pages/drawer.js';
 import UpdateGate from './pages/updategate.js';
 
-/* מצב כהה / בהיר לפי המכשיר */
-const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
-const applyTheme = () => { const d = !!(mq && mq.matches); document.documentElement.classList.toggle('dark', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#282828' : '#FFFFFF'; };
-applyTheme(); if (mq) (mq.addEventListener ? mq.addEventListener('change', applyTheme) : mq.addListener(applyTheme));
+import './core/theme.js';
 /* כמה גללו: הסינון בכותרת מתכווץ */
 let sq = 0; addEventListener('scroll', () => { if (sq) return; sq = requestAnimationFrame(() => { sq = 0; document.documentElement.classList.toggle('scrolled', scrollY > 24); }); }, { passive: true });
 
