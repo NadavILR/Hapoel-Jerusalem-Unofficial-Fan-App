@@ -25,8 +25,8 @@ import Drawer from './pages/drawer.js';
 import UpdateGate from './pages/updategate.js';
 
 import './core/theme.js';
-/* כמה גללו: הסינון בכותרת מתכווץ */
-let sq = 0; addEventListener('scroll', () => { if (sq) return; sq = requestAnimationFrame(() => { sq = 0; document.documentElement.classList.toggle('scrolled', scrollY > 24); }); }, { passive: true });
+/* כמה גללו: הסינון בכותרת מתכווץ (עם מרווח, כדי שכותרת שמתכווצת לא תקפיץ את המצב הלוך וחזור) */
+let sq = 0; addEventListener('scroll', () => { if (sq) return; sq = requestAnimationFrame(() => { sq = 0; const c = document.documentElement.classList, s = c.contains('scrolled'); if (!s && scrollY > 24) c.add('scrolled'); else if (s && scrollY < 6) c.remove('scrolled'); }); }, { passive: true });
 
 const NAV = [['home', 'בית', 'home'], ['sched', 'משחקים', 'cal'], ['stand', 'טבלאות', 'table'], ['roster', 'סגל', 'users'], ['more', 'עוד', 'more']];
 const MORE = [['mytix', 'הכרטיסים שלי', 'qr', 'כרטיסים ומנויים ששמרת'], ['tix', 'כרטיסים', 'tix', 'רכישת כרטיסים למשחקים'], ['shop', 'חנות', 'bag', 'החנות הרשמית'], ['mem', 'מנוי', 'card', 'אזור המנויים']];

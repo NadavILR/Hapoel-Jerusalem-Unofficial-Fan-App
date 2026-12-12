@@ -121,3 +121,60 @@ html.oneui .toast, html.oneui.dark .toast { background: #3d3d3d; color: #fff; bo
 html.oneui .tbl tr.me td { background: var(--o-accent-soft); }
 html.oneui .sk { background: var(--o-card-2); }
 html.oneui .dots button.on::before { background: var(--o-tx); }
+
+/* ==========================================================================
+   מבנה – מה שהופך את המסכים ל-One UI ולא רק לצבעים חדשים
+   ========================================================================== */
+/* אזור תצוגה: כותרת ענקית בחלק העליון, שמתכווצת לשורה רגילה בגלילה */
+html.oneui, html.oneui body { overflow-anchor: none; }
+html.oneui main.wrap { min-height: 100vh; }
+html.oneui #hd .hd-in { min-height: 148px; align-items: flex-end; padding-bottom: 16px; }
+html.oneui #hd .ttl { font-size: 29px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.oneui #hd .logo { width: 44px; height: 44px; }
+html.oneui.scrolled #hd .hd-in { min-height: 60px; align-items: center; padding-bottom: 6px; }
+html.oneui.scrolled #hd .ttl { font-size: 19px; }
+html.oneui.scrolled #hd .logo { width: 36px; height: 36px; }
+
+/* כרטיס המשחק: לבן, והצבע רק בפרטים – תג הלייב, הספרות, הכפתור הראשי */
+html.oneui .glass-red, html.oneui.dark .glass-red { background: var(--o-card); color: var(--o-tx); }
+html.oneui .glass-red .on-red { background: var(--o-card-2); color: var(--o-tx); border: 0; box-shadow: none; }
+html.oneui .glass-red .gc-btn.on-red { background: var(--o-card-2); color: var(--o-accent-tx); border-radius: 999px; padding: 12px 0; }
+html.oneui .gc-btn.btn-white { background: var(--o-accent); color: #fff; border-radius: 999px; }
+html.oneui .gc-btn.btn-red { border-radius: 999px; padding: 12px 0; }
+html.oneui .gc-btn.cd-box { background: var(--o-card-2); color: var(--o-tx); border: 0; border-radius: 999px; padding: 12px 0; }
+html.oneui .glass-red .live-pill, html.oneui .live-pill { background: var(--o-accent); color: #fff; }
+html.oneui .glass-red .live-pill::before { background: #fff; }
+html.oneui .live-tag { background: var(--o-accent); color: #fff; box-shadow: none; }
+html.oneui .glass-red .t-s:first-child, html.oneui .gc .t-s:first-child { color: var(--o-accent-tx); font-weight: 700; }
+/* ספירה לאחור: בלי תיבות – ספרות גדולות עם קווים מפרידים, כמו השעון של סמסונג */
+html.oneui .cd { gap: 0; }
+html.oneui .cd > div, html.oneui .glass-red .cd > div { background: transparent; border: 0; border-radius: 0; padding: 4px 0; }
+html.oneui .cd > div + div { border-left: 1px solid var(--o-div); }
+html.oneui .cd .v { font-size: 34px; font-weight: 300; letter-spacing: -.02em; }
+html.oneui .glass-red .cd .v { color: var(--o-accent-tx); }
+html.oneui .cd .l { color: var(--o-tx-2); }
+html.oneui .gc { padding: 20px 18px; }
+html.oneui .rank .t-xl { color: var(--o-accent-tx); }
+
+/* לוח המשחקים: כרטיסים נפרדים, ואריח התאריך בסגנון האייקונים של One UI – ריבוע מעוגל בצבע רך */
+html.oneui .sch { border-radius: 26px; padding: 14px 14px; }
+html.oneui .dt { width: 58px; border-radius: 20px; padding: 8px 0; }
+html.oneui .dt-h { background: var(--o-accent-soft); color: var(--o-accent-tx); }
+html.oneui .dt-a, html.oneui.dark .dt-a { background: var(--o-card-2); color: var(--o-tx); }
+html.oneui .dt .h, html.oneui.dark .dt-a .h { border-top-color: rgb(var(--tx-rgb) / .12); }
+html.oneui .month { padding: 18px 18px 4px; font-size: 14px; color: var(--o-tx-2); }
+html.oneui .legend i.dt-h { background: var(--o-accent-soft); box-shadow: inset 0 0 0 1.5px var(--o-accent); border-radius: 4px; }
+html.oneui .legend i.dt-a, html.oneui.dark .legend i.dt-a { background: var(--o-card-2); box-shadow: inset 0 0 0 1.5px var(--o-tx-2); border-radius: 4px; }
+html.oneui .legend.glass-2 { background: transparent; padding: 0 6px !important; }
+
+/* הסגל: תמונה עגולה במרכז הכרטיס, והמספר בתג קטן על העיגול – כמו אנשי הקשר של סמסונג */
+html.oneui .rc { padding: 20px 10px 16px !important; text-align: center !important; border-radius: 26px; }
+html.oneui .rc-ph { width: 100px; aspect-ratio: 1 !important; margin: 0 auto; overflow: visible; }
+html.oneui .rc-ph .ph, html.oneui .rc-ph img { border-radius: 50%; background: var(--o-card-2); }
+html.oneui .rc-t { padding: 12px 2px 0 !important; }
+html.oneui .rc .pcard-no { top: auto; bottom: -2px; right: -2px; background: var(--o-accent); box-shadow: 0 0 0 3px var(--o-card); }
+/* עמוד שחקן: כרטיס לבן עם תמונה עגולה גדולה במרכז */
+html.oneui .p-hero { flex-direction: column; align-items: center; text-align: center; padding: 26px 16px 18px !important; }
+html.oneui .p-ph { width: 140px !important; aspect-ratio: 1 !important; border-radius: 50%; overflow: hidden; background: var(--o-card-2); }
+html.oneui .p-tx { align-items: center; padding-bottom: 0; }
+html.oneui .p-tx .num { color: var(--o-accent-tx); font-size: 34px !important; font-weight: 300 !important; }

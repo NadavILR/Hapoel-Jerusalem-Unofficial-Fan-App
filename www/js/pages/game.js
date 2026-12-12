@@ -59,7 +59,7 @@ export default function Game({ g: g0 }) {
     ${live || sc ? html`<${Dock} cardR=${cardR} g=${g} L=${live} sc=${sc}/>` : null}
     <${Back} onClick=${A.back}/>
     <div class="stack">
-      <div ref=${cardR} class="glass-red r-lg pad">
+      <div ref=${cardR} class="g-hero glass-red r-lg pad">
         <div class="t-xs" style=${{ marginBottom: 12 }}>${compLabel(g)} · ${fdLong(g)}</div>
         ${live ? html`<${LiveScore} L=${live} g=${g} big=${1}/>` : html`<div class="row" style=${{ justifyContent: 'space-around', textAlign: 'center' }}>
           <div class="col" style=${{ alignItems: 'center', gap: 6, width: 110 }}><${Crest} n=${hm} s=${68}/><div class=${cx('t-s', wn === 0 ? 'xb' : 'md')}>${hm}</div></div>

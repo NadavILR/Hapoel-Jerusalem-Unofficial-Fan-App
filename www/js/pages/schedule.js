@@ -25,7 +25,7 @@ export default function Schedule() {
     <div key=${tab + fl} class="stack-s stg">${ls.length ? ls.map((f, i) => {
       const mo = monthOf(f.t), newMo = !i || monthOf(ls[i - 1].t) !== mo, w = won(f), pend = isPend(f, now);
       return html`<${Fragment} key=${f.id}>${newMo ? html`<div class="month">${mo}</div>` : null}
-        <div role="button" tabindex="0" onClick=${() => open(f)} onKeyDown=${e => e.key === 'Enter' && open(f)} class="glass lite r-md pad-s row press cv" style=${{ gap: 12, cursor: 'pointer' }}>
+        <div role="button" tabindex="0" onClick=${() => open(f)} onKeyDown=${e => e.key === 'Enter' && open(f)} class="sch glass lite r-md pad-s row press cv" style=${{ gap: 12, cursor: 'pointer' }}>
           <div class=${cx('dt', f.h ? 'dt-h' : 'dt-a')}><div class="w">${fmt.wd(f.t)}</div><div class="d num">${fmt.day(f.t)}</div><div class="h num">${f.tbd ? 'לא סופי' : fmt.time(f.t)}</div></div>
           <${Crest} n=${f.o} s=${34}/>
           <div class="grow"><div class="b trunc">${f.o}</div><div class="t-xs mu trunc">${compLabel(f)}</div>${f.v ? html`<div class="t-xs mu row trunc" style=${{ gap: 3 }}><${Icon} n="pin" s=${11}/><span class="trunc">${f.v}</span></div>` : null}</div>

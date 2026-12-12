@@ -20,9 +20,9 @@ export default function Roster() {
     <${HeaderSlot}><div style=${{ paddingBottom: 8 }}><${Seg} items=${[['pl', 'שחקנים'], ['st', 'צוות האימון'], ['of', 'בעלי תפקידים']]} val=${v} set=${setV} label="קבוצה"/></div>
       <div class=${cx('fx-sub', v === 'pl' && 'on')}><div><${Chips} items=${[['all', 'כל העמדות'], ['G', 'גארדים'], ['F', 'פורוורדים'], ['C', 'סנטרים']]} val=${ps} set=${setPs} label="עמדה"/></div></div><//>
     <${TeamPhoto}/>
-    ${v === 'pl' ? html`<div key=${ps} class="roster-grid stg">${DB.PL.filter(p => ps === 'all' || posGroups(p).includes(ps)).map(p => html`<button key=${p[0] + p[1]} onClick=${() => A.openPlayer(p)} class="glass lite r-lg press" style=${{ overflow: 'hidden', padding: 0, textAlign: 'right' }}>
-        <div class="rel" style=${{ aspectRatio: '4/4.4' }}><${Photo} u=${p[6]} k=${p[9]} fallback=${p[0]} cls="abs-fill"/><span class="pcard-no">${p[0]}</span></div>
-        <div style=${{ padding: '9px 12px 11px' }}><div class="b" style=${{ lineHeight: 1.25 }}>${p[1]}</div><div class="t-xs mu">${p[2]} · ${p[3]} מ׳</div></div></button>`)}</div>`
+    ${v === 'pl' ? html`<div key=${ps} class="roster-grid stg">${DB.PL.filter(p => ps === 'all' || posGroups(p).includes(ps)).map(p => html`<button key=${p[0] + p[1]} onClick=${() => A.openPlayer(p)} data-no=${p[0]} class="rc glass lite r-lg press" style=${{ overflow: 'hidden', padding: 0, textAlign: 'right' }}>
+        <div class="rc-ph rel" style=${{ aspectRatio: '4/4.4' }}><${Photo} u=${p[6]} k=${p[9]} fallback=${p[0]} cls="abs-fill"/><span class="pcard-no">${p[0]}</span></div>
+        <div class="rc-t" style=${{ padding: '9px 12px 11px' }}><div class="b" style=${{ lineHeight: 1.25 }}>${p[1]}</div><div class="t-xs mu">${p[2]} · ${p[3]} מ׳</div></div></button>`)}</div>`
       : list(v === 'st' ? DB.ST : DB.OF)}
     <${Src}>השחקנים ותמונותיהם, צוות האימון ובעלי התפקידים: האתר הרשמי של הפועל ירושלים<//>
   </div>`;
@@ -53,9 +53,9 @@ export function Player({ p }) {
   const facts = Array.isArray(DB.FACTS[p[1]]) ? DB.FACTS[p[1]].filter(x => Array.isArray(x) && x.length > 1) : [];
   return html`<div><${Back} onClick=${A.back}/>
     <div class="stack stg">
-      <div class="glass-red r-lg row" style=${{ overflow: 'hidden', padding: 0, alignItems: 'stretch' }}>
-        <div class="rel shrink0" style=${{ width: 136, aspectRatio: '4/5' }}><${Photo} u=${p[6]} k=${p[9]} fallback=${p[0]} cls="abs-fill"/></div>
-        <div class="col pad" style=${{ justifyContent: 'center' }}><div class="num" style=${{ fontSize: 46, fontWeight: 800, lineHeight: 1, opacity: .92 }}>${p[0]}</div><div class="t-l xb" style=${{ marginTop: 4 }}>${p[1]}</div><div class="t-s" style=${{ opacity: .85 }}>${p[2]}</div></div></div>
+      <div class="p-hero glass-red r-lg row" style=${{ overflow: 'hidden', padding: 0, alignItems: 'stretch' }}>
+        <div class="p-ph rel shrink0" style=${{ width: 136, aspectRatio: '4/5' }}><${Photo} u=${p[6]} k=${p[9]} fallback=${p[0]} cls="abs-fill"/></div>
+        <div class="p-tx col pad" style=${{ justifyContent: 'center' }}><div class="num" style=${{ fontSize: 46, fontWeight: 800, lineHeight: 1, opacity: .92 }}>${p[0]}</div><div class="t-l xb" style=${{ marginTop: 4 }}>${p[1]}</div><div class="t-s" style=${{ opacity: .85 }}>${p[2]}</div></div></div>
       <div class="grid2">${[['גובה', p[3] ? p[3] + ' מ׳' : '—'], ['אזרחות', p[4] || '—'], ['תאריך לידה', (p[5] || '—') + (ag !== '' ? ' · גיל ' + ag : '')], ['עמדה', p[2] || '—']].map(([l, v]) => html`<div key=${l} class="glass r-md pad-s"><div class="t-xs mu">${l}</div><div class="t-s b">${v}</div></div>`)}</div>
       ${facts.length ? html`<div class="glass r-lg" style=${{ overflow: 'hidden' }}>${facts.map(([l, v], i) => html`<div key=${i} class="li"><span class="grow t-s">${l}</span><b class="t-s num">${v}</b></div>`)}</div>` : null}
       <section class="glass r-lg pad-s"><div class="sec-t" style=${{ padding: '2px 4px 8px' }}>סטטיסטיקה אישית · עונת ${SEASON}</div>

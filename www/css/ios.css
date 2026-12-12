@@ -135,3 +135,72 @@ html.ios .toast, html.ios.dark .toast { background: var(--i-glass); color: var(-
 html.ios .tbl tr.me td { background: var(--i-accent-soft); }
 html.ios .sk { background: var(--i-fill); }
 html.ios .dots button.on::before { background: var(--i-tx); }
+
+/* ==========================================================================
+   מבנה – מה שהופך את המסכים ל-iOS ולא רק לצבעים חדשים
+   ========================================================================== */
+/* כותרת גדולה (Large Title) מתחת לשורת הכפתורים, שמתכווצת לכותרת קטנה בגלילה */
+html.ios, html.ios body { overflow-anchor: none; }
+html.ios main.wrap { min-height: 100vh; }
+html.ios #hd .hd-in { min-height: 104px; align-items: flex-end; padding-bottom: 8px; }
+html.ios #hd .logo { width: 34px; height: 34px; }
+html.ios #hd .ttl { font-size: 31px; line-height: 1.12; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ios #hd .sub { font-size: 13px; }
+html.ios.scrolled #hd .hd-in { min-height: 54px; align-items: center; padding-bottom: 6px; }
+html.ios.scrolled #hd .sub { display: none; }
+
+/* כרטיס המשחק: לבן, כמו ווידג'ט של iOS. הצבע – רק בתג הלייב ובכפתורים */
+html.ios .glass-red, html.ios.dark .glass-red { background: var(--i-card); color: var(--i-tx); box-shadow: none; }
+html.ios .glass-red .on-red { background: var(--i-fill); color: var(--i-tx); border: 0; box-shadow: none; }
+/* כפתורים: Tinted – רקע אדום שקוף וטקסט אדום; הכפתור הפעיל – מלא */
+html.ios .glass-red .gc-btn.on-red, html.ios .gc-btn.cd-box { background: var(--i-accent-soft); color: var(--i-accent-tx); border: 0; border-radius: 999px; padding: 13px 0; }
+html.ios .gc-btn.btn-white, html.ios .gc-btn.btn-red { background: #d21919; color: #fff; border-radius: 999px; padding: 13px 0; }
+html.ios .glass-red .live-pill, html.ios .live-pill { background: #d21919; color: #fff; }
+html.ios .glass-red .live-pill::before { background: #fff; }
+html.ios .live-tag { background: #d21919; color: #fff; box-shadow: none; border-radius: 14px; }
+html.ios .gc .t-s:first-child { color: var(--i-tx-2); font-weight: 600; }
+/* ספירה לאחור: שורה אחת של ספרות דקות עם נקודתיים, כמו הטיימר של iOS */
+html.ios .cd { gap: 0; }
+html.ios .cd > div, html.ios .glass-red .cd > div { position: relative; background: transparent; border: 0; border-radius: 0; padding: 0; }
+html.ios .cd > div + div::before { content: ":"; position: absolute; left: -3px; top: 2px; font-size: 34px; font-weight: 200; line-height: 1.1; color: var(--i-tx-2); }
+html.ios .cd .v { font-size: 44px; font-weight: 200; line-height: 1.1; letter-spacing: -.02em; }
+html.ios .cd .l { color: var(--i-tx-2); font-size: 11px; }
+html.ios .gc { padding: 18px 16px; }
+html.ios .rank .t-xl { font-weight: 300; font-size: 36px; }
+
+/* לוח המשחקים: טבלה מקובצת (Inset Grouped) – כל החודש במשטח אחד, מפרידים דקיקים מוזחים */
+html.ios .stack-s > .sch + .sch { margin-top: 0; }
+html.ios .sch { position: relative; border-radius: 0; padding: 10px 16px; }
+html.ios .sch:first-child, html.ios .month + .sch { border-top-left-radius: 26px; border-top-right-radius: 26px; }
+html.ios .sch:last-child, html.ios .sch:has(+ .month) { border-bottom-left-radius: 26px; border-bottom-right-radius: 26px; }
+html.ios .sch + .sch::before { content: ""; position: absolute; top: 0; right: 84px; left: 0; height: .5px; background: var(--i-sep); }
+html.ios .sch:active { background: var(--i-fill); }
+html.ios .month { padding: 22px 16px 7px; font-size: 13px; font-weight: 400; color: var(--i-tx-2); }
+/* התאריך: בלי אריח – טקסט בלבד; משחק בית מסומן באדום */
+html.ios .dt, html.ios .dt-h, html.ios .dt-a, html.ios.dark .dt-a { background: transparent; color: var(--i-tx); padding: 2px 0; border-radius: 0; }
+html.ios .dt .w { color: var(--i-tx-2); font-weight: 500; }
+html.ios .dt .d { font-size: 24px; font-weight: 400; }
+html.ios .dt-h .d { color: var(--i-accent-tx); font-weight: 600; }
+html.ios .dt .h { border-top: 0; margin-top: 1px; padding-top: 0; color: var(--i-tx-2); font-weight: 500; }
+html.ios .legend i.dt-h { background: var(--i-accent); border-radius: 50%; }
+html.ios .legend i.dt-a, html.ios.dark .legend i.dt-a { background: var(--i-tx); border-radius: 50%; }
+html.ios .legend.glass-2 { background: transparent; padding: 0 16px !important; }
+
+/* הסגל: רשימה כמו אנשי הקשר – תמונה עגולה קטנה, שם, עמדה, והמספר בסוף השורה */
+html.ios .roster-grid { grid-template-columns: 1fr !important; gap: 0; background: var(--i-card); border-radius: 26px; overflow: hidden; }
+html.ios .rc { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 16px !important; border-radius: 0; background: transparent; }
+html.ios .rc:active { background: var(--i-fill); }
+html.ios .rc + .rc::before { content: ""; position: absolute; top: 0; right: 76px; left: 0; height: .5px; background: var(--i-sep); }
+html.ios .rc-ph { width: 48px; aspect-ratio: 1 !important; flex-shrink: 0; border-radius: 50%; overflow: hidden; background: var(--i-fill); }
+html.ios .rc-ph .ph { font-size: 20px !important; }
+html.ios .rc .pcard-no { display: none; }
+html.ios .rc-t { flex: 1; min-width: 0; padding: 0 !important; }
+html.ios .rc::after { content: "#" attr(data-no); color: var(--i-tx-2); font-size: 15px; font-variant-numeric: tabular-nums; }
+/* עמוד שחקן: כמו כרטיס איש קשר – תמונה עגולה גדולה במרכז, בלי כרטיס */
+html.ios .p-hero, html.ios.dark .p-hero { flex-direction: column; align-items: center; text-align: center; background: transparent; padding: 8px 0 0 !important; overflow: visible !important; }
+html.ios .p-ph { width: 128px !important; aspect-ratio: 1 !important; border-radius: 50%; overflow: hidden; background: var(--i-fill); }
+html.ios .p-tx { align-items: center; padding: 12px 0 0; }
+html.ios .p-tx .num { order: 3; font-size: 15px !important; font-weight: 500 !important; color: var(--i-tx-2); margin-top: 2px; }
+html.ios .p-tx .num::before { content: "#"; }
+html.ios .p-tx .t-l { font-size: 28px; margin-top: 0 !important; }
+html.ios .p-tx .t-s { color: var(--i-tx-2); opacity: 1 !important; }
