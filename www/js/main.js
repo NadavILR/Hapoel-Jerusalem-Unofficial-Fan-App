@@ -24,12 +24,12 @@ import Settings from './pages/settings.js';
 import Drawer from './pages/drawer.js';
 import UpdateGate from './pages/updategate.js';
 
-import './core/theme.js';
-/* כמה גללו: הסינון בכותרת מתכווץ (עם מרווח, כדי שכותרת שמתכווצת לא תקפיץ את המצב הלוך וחזור) */
-let sq = 0; addEventListener('scroll', () => { if (sq) return; sq = requestAnimationFrame(() => { sq = 0; const c = document.documentElement.classList, s = c.contains('scrolled');
-  if (!s && scrollY > 24) c.add('scrolled'); else if (s && scrollY < 6) c.remove('scrolled');
-  /* כותרת עם אזור תצוגה (One UI): האזור נגלל החוצה, ו-hdcol מסמן שנשארה רק השורה הנעולה */
-  const hd = document.getElementById('hd'), x = hd ? -(parseFloat(getComputedStyle(hd).top) || 0) : 0; c.toggle('hdcol', x > 0 && scrollY >= x - 12); }); }, { passive: true });
+/* מצב כהה / בהיר לפי המכשיר */
+const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+const applyTheme = () => { const d = !!(mq && mq.matches); document.documentElement.classList.toggle('dark', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#282828' : '#FFFFFF'; };
+applyTheme(); if (mq) (mq.addEventListener ? mq.addEventListener('change', applyTheme) : mq.addListener(applyTheme));
+/* כמה גללו: הסינון בכותרת מתכווץ */
+let sq = 0; addEventListener('scroll', () => { if (sq) return; sq = requestAnimationFrame(() => { sq = 0; document.documentElement.classList.toggle('scrolled', scrollY > 24); }); }, { passive: true });
 
 const NAV = [['home', 'בית', 'home'], ['sched', 'משחקים', 'cal'], ['stand', 'טבלאות', 'table'], ['roster', 'סגל', 'users'], ['more', 'עוד', 'more']];
 const MORE = [['mytix', 'הכרטיסים שלי', 'qr', 'כרטיסים ומנויים ששמרת'], ['tix', 'כרטיסים', 'tix', 'רכישת כרטיסים למשחקים'], ['shop', 'חנות', 'bag', 'החנות הרשמית'], ['mem', 'מנוי', 'card', 'אזור המנויים']];
@@ -193,7 +193,8 @@ function App() {
   const go = (p, a) => {
     retR.current = false; setMenu0(false); const T = TK();
     if (isOvl(p)) { ovlShow(p, pg === p).catch(() => location.assign(OVL[p])); setPg(p); setGame(null); setPlayer(null); return; }
-    if (p === 'tix') { window.open(LINKS.tickets, '_blank', 'noopener'); return; }
+    /* בדפדפן: אתרי הכרטיסים והחנות אוסרים הצגה בתוך אתר אחר – נפתחים בלשונית חדשה */
+    if (p === 'tix' || p === 'shop') { window.open(p === 'tix' ? LINKS.tickets : EXT.shop, '_blank', 'noopener'); return; }
     if (T) T.hide().catch(() => { });
     FR.n = 0; FR.skip = 0; setPg(p); setArg(a || null); setGame(null); setPlayer(null); window.scrollTo(0, 0);
   };
@@ -237,7 +238,7 @@ function App() {
   };
 
   /* ---------- גובה הכותרת (לכפתורי חזרה ולתוצאה הנצמדת) ---------- */
-  useLayoutEffect(() => { const h = document.getElementById('hd'); if (!h) return; const set = () => { const r = h.getBoundingClientRect().height, s = document.documentElement.style; s.setProperty('--hdh', (r + Math.min(0, parseFloat(getComputedStyle(h).top) || 0)) + 'px'); s.setProperty('--hdf', r + 'px'); }; set(); let ro = null; try { ro = new ResizeObserver(set); ro.observe(h); } catch (e) { } return () => ro && ro.disconnect(); }, []);
+  useLayoutEffect(() => { const h = document.getElementById('hd'); if (!h) return; const set = () => document.documentElement.style.setProperty('--hdh', h.getBoundingClientRect().height + 'px'); set(); let ro = null; try { ro = new ResizeObserver(set); ro.observe(h); } catch (e) { } return () => ro && ro.disconnect(); }, []);
 
   /* ---------- סטורי: בחירת גרסה וחיווי הכנה ---------- */
   const [pick, setPick] = useState(null), [busy, setBusy] = useState(null);
