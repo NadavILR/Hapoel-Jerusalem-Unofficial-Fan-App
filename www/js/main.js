@@ -4,7 +4,7 @@ import { Icon } from './ui/icons.js';
 import { AppCtx, useDB, VIDC, Sheet, Skel, Back } from './ui/kit.js';
 import { storyImage } from './features/story.js';
 import { MiniScore } from './ui/score.js';
-import { NATIVE, LS, H, MIN, plug, SEASON, VERSION, every, visible } from './core/env.js';
+import { NATIVE, LS, H, MIN, plug, SEASON, VERSION, VERSION_LABEL, every, visible } from './core/env.js';
 import { ME, LINKS, COMPS, PF0 } from './data/constants.js';
 import { DB, markResult, liveGsCache, egCode, compLabel, crestSrcs, jerseyMap, changed, gsOf } from './data/store.js';
 import { refresh, loadOnce, status } from './data/refresh.js';
@@ -269,7 +269,7 @@ function App() {
     <div class="toasts" aria-live="polite">${toasts.map(t => html`<div key=${t.id} class=${cx('toast', t.out && 'out')}>${t.t}</div>`)}</div>
     <main class="wrap"><div key=${game ? 'g' + game.id : player ? 'p' + player[1] : 'p' + pg} class=${ext ? '' : 'pg-in'}>${skel ? skeleton : null}${skel && pg === 'home' ? null : html`<div hidden=${skel}>${page}</div>`}</div>
       ${ext || pg === 'more' ? null : html`<footer class="col" style=${{ alignItems: 'center', gap: 8, marginTop: 28, textAlign: 'center' }}>
-        <span onClick=${tapFoot} class="glass-2 r-md t-xs mu" style=${{ padding: '6px 16px', userSelect: 'none', lineHeight: 1.6 }}>${demo ? html`<b class="red">מצב בדיקה · </b>` : null}אפליקציית אוהדים לא רשמית<br/>נדב רובינסון © גרסה ${VERSION()}</span>
+        <span onClick=${tapFoot} class="glass-2 r-md t-xs mu" style=${{ padding: '6px 16px', userSelect: 'none', lineHeight: 1.6 }}>${demo ? html`<b class="red">מצב בדיקה · </b>` : null}אפליקציית אוהדים לא רשמית<br/>נדב רובינסון © גרסה ${VERSION_LABEL()}</span>
         ${game || player || pg === 'stand' ? null : html`<a href=${LINKS.club} target="_blank" rel="noopener noreferrer" class="glass-2 r-full t-xs mu tap row" style=${{ padding: '4px 16px', textDecoration: 'underline' }}>לאתר הרשמי של המועדון</a>`}</footer>`}</main>
     <nav id="nav" class="bar" aria-label="ניווט ראשי" ref=${el => { if (el) document.documentElement.style.setProperty('--navh', el.offsetHeight + 'px'); }}>
       ${dockL && dockG ? html`<button class="dock press" onClick=${() => openAt(dockG.t)} aria-label=${'משחק בלייב: ' + ME + ' ' + dockL.r[0] + ' – ' + dockL.r[1] + ' ' + dockG.o + '. לעמוד המשחק'}><${MiniScore} g=${dockG} L=${dockL}/></button>` : null}

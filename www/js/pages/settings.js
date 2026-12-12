@@ -4,7 +4,7 @@ import { Icon } from '../ui/icons.js';
 import { useApp, Seg, Toggle, FullPage } from '../ui/kit.js';
 import { COMPS } from '../data/constants.js';
 import { DB } from '../data/store.js';
-import { NATIVE, plug, VERSION, LS } from '../core/env.js';
+import { NATIVE, plug, VERSION_LABEL, LS } from '../core/env.js';
 import { LN, askPerm, scheduleReminder, nbMode } from '../features/notify.js';
 import { channel, setChannel, channelReady } from '../data/updates.js';
 
@@ -47,7 +47,7 @@ export default function Settings({ onClose }) {
       ${Object.entries(COMPS).map(([k, l]) => html`<${Toggle} key=${k} on=${pf.comps[k]} set=${v => sp('comps', { ...pf.comps, [k]: +v })} label=${l}/>`)}</section>` : null}
     <section class="glass r-lg pad stack-s"><div class="row" style=${{ gap: 12 }}><img src="icons/club-logo.png" alt="" style=${{ width: 44, height: 44 }}/><div><h2 class="sec-t" style=${{ margin: 0 }}>על האפליקציה</h2><span class="unofficial">לא רשמית</span></div></div>
       <p class="t-s mu" style=${{ margin: 0 }}>אפליקציית אוהדים לא רשמית של הפועל ירושלים בכדורסל: לוח המשחקים והתוצאות, משחקים בלייב עם סטטיסטיקה ומהלך המשחק, הטבלאות והבראקטים, הסגל, החדשות והתקצירים, התראות על המשחקים, וגישה לכרטיסים, לחנות ולמנוי – הכל במקום אחד. האפליקציה לא שייכת למועדון ולא פועלת מטעמו.</p></section>
-    <section class="glass r-lg pad stack-s"><div><h2 class="sec-t" style=${{ margin: 0 }}>עדכוני אפליקציה</h2><button onClick=${tapVersion} class="t-s mu" style=${{ display: 'block', textAlign: 'right', userSelect: 'none', WebkitUserSelect: 'none', padding: '2px 0' }}>גרסה מותקנת: <span class="num">${VERSION()}</span></button></div>
+    <section class="glass r-lg pad stack-s"><div><h2 class="sec-t" style=${{ margin: 0 }}>עדכוני אפליקציה</h2><button onClick=${tapVersion} class="t-s mu" style=${{ display: 'block', textAlign: 'right', userSelect: 'none', WebkitUserSelect: 'none', padding: '2px 0' }}>גרסה מותקנת: <span class="num">${VERSION_LABEL()}</span></button></div>
       ${NATIVE ? html`<${Fragment}>
         <button onClick=${check} class="btn btn-red press" style=${{ width: '100%' }}><${Icon} n="sync" s=${17}/>חיפוש עדכונים</button>${chk ? html`<div class="t-xs mu">${chk}</div>` : null}
         <div class="t-xs mu">האפליקציה בודקת עדכונים בכל פתיחה. כשיש גרסה חדשה צריך לעדכן כדי להמשיך.</div><//>` : html`<div class="t-xs mu">בגרסת הדפדפן האפליקציה מתעדכנת לבד.</div>`}</section>

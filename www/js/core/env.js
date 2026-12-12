@@ -6,6 +6,10 @@ const PLG = {};
 export const plug = n => NATIVE && CAP.registerPlugin ? (PLG[n] || (PLG[n] = CAP.registerPlugin(n))) : null;
 export const H = 36e5, D = 864e5, MIN = 6e4;
 export const VERSION = () => window.APP_VERSION || '';
+/* ערוץ הגרסה המותקנת: ה-CI מוסיף APP_CHANNEL רק בבניית בטא / אלפא. התווית: "2.82" או "2.82 בטא" */
+const CH_NAME = { beta: 'בטא', alpha: 'אלפא' };
+export const verLabel = (v, ch) => v + (CH_NAME[ch] ? ' ' + CH_NAME[ch] : '');
+export const VERSION_LABEL = () => verLabel(VERSION(), window.APP_CHANNEL);
 
 /* ---------- תאריכים (Asia/Jerusalem). פורמטרים נשמרים – יצירה של Intl.DateTimeFormat יקרה ---------- */
 const DTF_C = new Map();

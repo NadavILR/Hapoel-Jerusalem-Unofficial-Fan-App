@@ -1,7 +1,7 @@
 /* מסך עדכון חובה: גרסה חדשה – הורדה והתקנה מתוך האפליקציה */
 import { html, useState, useEffect, useRef, portal } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
-import { plug, VERSION } from '../core/env.js';
+import { plug, VERSION_LABEL, verLabel } from '../core/env.js';
 export default function UpdateGate({ u }) {
   const [st, setSt] = useState(''), [why, setWhy] = useState(''), [p, setP] = useState(-1), notes = (u.notes || []).filter(Boolean), busy = st === 'dl';
   /* אם אנדרואיד ביקש קודם אישור להתקנה ממקור זה: כשחוזרים מהגדרות המכשיר, ההורדה וההתקנה ממשיכות לבד – בלי לחיצה נוספת */
@@ -18,9 +18,9 @@ export default function UpdateGate({ u }) {
   return portal(html`<div class="gate fade-in" role="dialog" aria-modal="true" aria-label="עדכון חדש זמין"><div class="full-bg"></div>
     <div class="wrap col" style=${{ justifyContent: 'flex-start', alignItems: 'center', textAlign: 'center', gap: 14, maxWidth: 460, width: '100%' }}>
       <img src="icons/club-logo.png" alt="הפועל ירושלים" class="pop-in" style=${{ width: 96, height: 96, objectFit: 'contain' }}/>
-      <span class="glass-2 r-full t-xs b" style=${{ padding: '3px 12px' }}>${u.alpha ? 'גרסת אלפא חדשה' : u.pre ? 'גרסת ניסיון חדשה' : 'גרסה חדשה'}</span>
+      <span class="glass-2 r-full t-xs b" style=${{ padding: '3px 12px' }}>${u.alpha ? 'גרסת אלפא חדשה' : u.pre ? 'גרסת בטא חדשה' : 'גרסה חדשה'}</span>
       <h1 class="t-xl" style=${{ margin: 0 }}>עדכון חדש זמין</h1>
-      <div class="row center" style=${{ gap: 10 }}><span class="glass-2 r-md num mu b" style=${{ padding: '6px 12px' }}>${VERSION()}</span><${Icon} n="fwd" s=${18} cls="mu"/><span class="btn-red r-md num b" style=${{ padding: '6px 12px' }}>${u.v}</span></div>
+      <div class="row center" style=${{ gap: 10 }}><span class="glass-2 r-md num mu b" style=${{ padding: '6px 12px' }}>${VERSION_LABEL()}</span><${Icon} n="fwd" s=${18} cls="mu"/><span class="btn-red r-md num b" style=${{ padding: '6px 12px' }}>${verLabel(u.v, u.alpha ? 'alpha' : u.pre ? 'beta' : '')}</span></div>
       <div class="t-s mu">כדי להמשיך להשתמש באפליקציה צריך לעדכן</div>
       ${notes.length ? html`<div class="glass r-lg pad" style=${{ width: '100%', textAlign: 'right' }}><div class="sec-t" style=${{ marginBottom: 6 }}>מה חדש</div>${notes.map((n, i) => html`<div key=${i} class="row t-s" style=${{ alignItems: 'flex-start', gap: 8, padding: '4px 0' }}><span class="dot" style=${{ width: 6, height: 6, marginTop: 8 }}></span><span>${n}</span></div>`)}</div>` : null}
     </div>

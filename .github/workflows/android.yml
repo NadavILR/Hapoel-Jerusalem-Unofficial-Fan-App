@@ -48,6 +48,9 @@ jobs:
             # app's releases.atom fallback only accepts tags like v1.132 / v1.2.3)
             echo "tag=$t-beta" >> "$GITHUB_OUTPUT"; echo "pre=true" >> "$GITHUB_OUTPUT"; echo "chan=beta" >> "$GITHUB_OUTPUT"; echo "title=גרסה $v (ניסיונית)" >> "$GITHUB_OUTPUT"
           fi
+      - name: Mark beta / alpha builds in the app (shown as "גרסה X.Y בטא")
+        if: steps.ver.outputs.chan != ''
+        run: echo "window.APP_CHANNEL='${{ steps.ver.outputs.chan }}';" >> android/app/src/main/assets/public/version.js
       - name: Restore the signing key from GitHub secrets
         env:
           KS: ${{ secrets.HPJ_KEYSTORE_BASE64 }}
