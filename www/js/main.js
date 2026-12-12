@@ -4,6 +4,7 @@ import { Icon } from './ui/icons.js';
 import { AppCtx, useDB, VIDC, Sheet, Skel, Back } from './ui/kit.js';
 import { storyImage } from './features/story.js';
 import { MiniScore } from './ui/score.js';
+import './core/design.js';
 import { NATIVE, LS, H, MIN, plug, SEASON, VERSION, VERSION_LABEL, every, visible } from './core/env.js';
 import { ME, LINKS, COMPS, PF0 } from './data/constants.js';
 import { DB, markResult, liveGsCache, egCode, compLabel, crestSrcs, jerseyMap, changed, gsOf } from './data/store.js';
