@@ -125,15 +125,21 @@ html.oneui .dots button.on::before { background: var(--o-tx); }
 /* ==========================================================================
    מבנה – מה שהופך את המסכים ל-One UI ולא רק לצבעים חדשים
    ========================================================================== */
-/* אזור תצוגה: כותרת ענקית בחלק העליון, שמתכווצת לשורה רגילה בגלילה */
+/* אזור תצוגה: הכותרת ענקית במרכז השליש העליון של המסך. האזור נגלל עם התוכן (sticky עם top שלילי – בלי קפיצה),
+   ונשארת נעולה רק השורה התחתונה; כשהאזור יצא מהמסך (hdcol) הכותרת עוברת לשורה, בקטן */
+html.oneui { --hx: max(150px, 28vh); }
 html.oneui, html.oneui body { overflow-anchor: none; }
 html.oneui main.wrap { min-height: 100vh; }
-html.oneui #hd .hd-in { min-height: 148px; align-items: flex-end; padding-bottom: 16px; }
-html.oneui #hd .ttl { font-size: 29px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html.oneui #hd .logo { width: 44px; height: 44px; }
-html.oneui.scrolled #hd .hd-in { min-height: 60px; align-items: center; padding-bottom: 6px; }
-html.oneui.scrolled #hd .ttl { font-size: 19px; }
-html.oneui.scrolled #hd .logo { width: 36px; height: 36px; }
+html.oneui #hd { top: calc(-1 * var(--hx)); }
+html.oneui #hd .hd-in, html.oneui.scrolled #hd .hd-in { position: relative; min-height: calc(var(--hx) + 60px); padding: var(--hx) 0 6px; align-items: center; }
+html.oneui:not(.hdcol) #hd .hd-in > .grow { position: absolute; top: 0; left: 0; right: 0; height: var(--hx); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px 8px 0; }
+html.oneui:not(.hdcol) #hd .hd-in > .grow + * { margin-inline-start: auto; }
+html.oneui:not(.hdcol) #hd .ttl { font-size: 34px; line-height: 1.18; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; animation: oIn .35s var(--ease); }
+html.oneui:not(.hdcol) #hd .sub { font-size: 14px; margin-top: 6px; }
+html.oneui:not(.hdcol) #hd .unofficial { margin-top: 8px; }
+html.oneui.hdcol #hd .ttl { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: oIn .3s var(--ease); }
+html.oneui #hd .logo, html.oneui.scrolled #hd .logo { width: 36px; height: 36px; }
+@keyframes oIn { from { opacity: 0; } }
 
 /* כרטיס המשחק: לבן, והצבע רק בפרטים – תג הלייב, הספרות, הכפתור הראשי */
 html.oneui .glass-red, html.oneui.dark .glass-red { background: var(--o-card); color: var(--o-tx); }

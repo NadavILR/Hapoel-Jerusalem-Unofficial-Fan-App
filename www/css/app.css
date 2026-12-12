@@ -391,7 +391,7 @@ html.pulling #hd .logo { transition: none; }
 html.pull-ready #hd .logo { transform: rotate(-360deg) scale(1.14); transition: transform .25s var(--spring); }
 html.refreshing #hd .logo { animation: dribble .52s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
 @keyframes dribble { 0% { transform: translateY(-3px); } 80% { transform: translateY(5px) scale(1.02, .98); } 100% { transform: translateY(6px) scale(1.06, .9); } }
-.pull-bar { position: fixed; left: 0; right: 0; top: var(--hdh, 64px); z-index: 31; height: 3px; pointer-events: none; transform-origin: right center; transform: scaleX(min(var(--pull, 0), 1)); background: rgb(var(--red-rgb) / .55); transition: transform .3s var(--ease), background-color .2s; }
+.pull-bar { position: fixed; left: 0; right: 0; top: var(--hdf, var(--hdh, 64px)); z-index: 31; height: 3px; pointer-events: none; transform-origin: right center; transform: scaleX(min(var(--pull, 0), 1)); background: rgb(var(--red-rgb) / .55); transition: transform .3s var(--ease), background-color .2s; }
 html.pull-ready .pull-bar { background: var(--red); }
 html.refreshing .pull-bar { transform: none; background: linear-gradient(90deg, transparent, var(--red) 30%, var(--red) 70%, transparent) 0 0 / 50% 100% no-repeat, rgb(var(--red-rgb) / .2); animation: barflow 1s linear infinite; }
 @keyframes barflow { from { background-position: 200% 0, 0 0; } to { background-position: -100% 0, 0 0; } }
@@ -460,5 +460,5 @@ html.dark .tbl tr.me td.mk-p, html.dark .tbl td.mk-p { background: #A78BFA; }
 
 /* עמוד "עוד": 2×2 כפתורים גדולים שממלאים את הגובה שבין הכותרת לסרגל הניווט */
 /* הרשת נעוצה בין הכותרת לסרגל הניווט – תמיד 12px מכל צד, בכל גודל מסך, והכפתורים מתמתחים לפי המקום */
-.more-grid { z-index: 5; position: fixed; top: calc(var(--hdh, 64px) + 12px); bottom: calc(var(--navh, 72px) + 12px); left: 14px; right: 14px; max-width: 692px; margin-inline: auto; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+.more-grid { z-index: 5; position: fixed; top: calc(var(--hdf, var(--hdh, 64px)) + 12px); bottom: calc(var(--navh, 72px) + 12px); left: 14px; right: 14px; max-width: 692px; margin-inline: auto; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
 .more-b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: var(--r-lg); padding: 13px 10px; text-align: center; }

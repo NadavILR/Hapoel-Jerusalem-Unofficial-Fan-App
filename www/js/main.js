@@ -26,7 +26,9 @@ import UpdateGate from './pages/updategate.js';
 
 import './core/theme.js';
 /* כמה גללו: הסינון בכותרת מתכווץ (עם מרווח, כדי שכותרת שמתכווצת לא תקפיץ את המצב הלוך וחזור) */
-let sq = 0; addEventListener('scroll', () => { if (sq) return; sq = requestAnimationFrame(() => { sq = 0; const c = document.documentElement.classList, s = c.contains('scrolled'); if (!s && scrollY > 24) c.add('scrolled'); else if (s && scrollY < 6) c.remove('scrolled'); }); }, { passive: true });
+let sq = 0; addEventListener('scroll', () => { if (sq) return; sq = requestAnimationFrame(() => { sq = 0; const c = document.documentElement.classList, s = c.contains('scrolled'); if (!s && scrollY > 24) c.add('scrolled'); else if (s && scrollY < 6) c.remove('scrolled');
+  /* כותרת עם אזור תצוגה (One UI): האזור נגלל החוצה, ו-hdcol מסמן שנשארה רק השורה הנעולה */
+  const hd = document.getElementById('hd'), x = hd ? -(parseFloat(getComputedStyle(hd).top) || 0) : 0; c.toggle('hdcol', x > 0 && scrollY >= x - 12); }); }, { passive: true });
 
 const NAV = [['home', 'בית', 'home'], ['sched', 'משחקים', 'cal'], ['stand', 'טבלאות', 'table'], ['roster', 'סגל', 'users'], ['more', 'עוד', 'more']];
 const MORE = [['mytix', 'הכרטיסים שלי', 'qr', 'כרטיסים ומנויים ששמרת'], ['tix', 'כרטיסים', 'tix', 'רכישת כרטיסים למשחקים'], ['shop', 'חנות', 'bag', 'החנות הרשמית'], ['mem', 'מנוי', 'card', 'אזור המנויים']];
@@ -234,7 +236,7 @@ function App() {
   };
 
   /* ---------- גובה הכותרת (לכפתורי חזרה ולתוצאה הנצמדת) ---------- */
-  useLayoutEffect(() => { const h = document.getElementById('hd'); if (!h) return; const set = () => document.documentElement.style.setProperty('--hdh', h.getBoundingClientRect().height + 'px'); set(); let ro = null; try { ro = new ResizeObserver(set); ro.observe(h); } catch (e) { } return () => ro && ro.disconnect(); }, []);
+  useLayoutEffect(() => { const h = document.getElementById('hd'); if (!h) return; const set = () => { const r = h.getBoundingClientRect().height, s = document.documentElement.style; s.setProperty('--hdh', (r + Math.min(0, parseFloat(getComputedStyle(h).top) || 0)) + 'px'); s.setProperty('--hdf', r + 'px'); }; set(); let ro = null; try { ro = new ResizeObserver(set); ro.observe(h); } catch (e) { } return () => ro && ro.disconnect(); }, []);
 
   /* ---------- סטורי: בחירת גרסה וחיווי הכנה ---------- */
   const [pick, setPick] = useState(null), [busy, setBusy] = useState(null);

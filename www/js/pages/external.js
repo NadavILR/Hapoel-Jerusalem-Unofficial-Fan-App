@@ -28,5 +28,5 @@ export default function External({ k }) {
   const A = useApp();
   if (blk) return html`<${Fallback} k=${k}/>`;
   /* האתר מתחת לכותרת של האפליקציה (שם "חזרה" במקום הסמל) */
-  return html`<div style=${{ position: 'fixed', left: 0, right: 0, top: 'var(--hdh, 64px)', bottom: bt + 'px', zIndex: 29, background: '#fff' }}><iframe key=${k} title=${INFO[k][0]} src=${EXT[k]} onLoad=${frLoad} style=${{ width: '100%', height: '100%', border: 0 }} allow="camera; fullscreen; clipboard-write; payment"></iframe></div>`;
+  return html`<div style=${{ position: 'fixed', left: 0, right: 0, top: 'var(--hdf, var(--hdh, 64px))', bottom: bt + 'px', zIndex: 29, background: '#fff' }}><iframe key=${k} title=${INFO[k][0]} src=${EXT[k]} onLoad=${frLoad} style=${{ width: '100%', height: '100%', border: 0 }} allow="camera; fullscreen; clipboard-write; payment"></iframe></div>`;
 }
