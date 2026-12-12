@@ -467,11 +467,11 @@ html.dark .tbl tr.me td.mk-p, html.dark .tbl td.mk-p { background: #A78BFA; }
 .more-b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: var(--r-lg); padding: 13px 10px; text-align: center; }
 
 /* ---------- עיצוב "ללא רקע מונפש": רקע וכרטיסים בצבעים אחידים, בלי זכוכית. רק הכותרת וסרגל הניווט נשארים שקופים ומטושטשים ---------- */
-html.flat { --bg: #F3F3F5; --bg-rgb: 243 243 245; --card: #FCFCFE; --glass: #FCFCFE; --glass-2: #FCFCFE; --glass-3: #FCFCFE; --edge: transparent; --hi: 0 0 0 transparent; --shadow: 0 0 0 transparent; --shadow-lg: 0 0 0 transparent; }
-html.flat.dark { --bg: #010101; --bg-rgb: 1 1 1; --card: #171719; --glass: #171719; --glass-2: #171719; --glass-3: #171719; }
+html.flat { --bg: #F3F3F5; --bg-rgb: 243 243 245; --card: #FCFCFE; --card-rgb: 252 252 254; --glass: #FCFCFE; --glass-2: #FCFCFE; --glass-3: #FCFCFE; --edge: transparent; --hi: 0 0 0 transparent; --shadow: 0 0 0 transparent; --shadow-lg: 0 0 0 transparent; }
+html.flat.dark { --bg: #010101; --bg-rgb: 1 1 1; --card: #171719; --card-rgb: 23 23 25; --glass: #171719; --glass-2: #171719; --glass-3: #171719; }
 html.flat body::before, html.flat .full-bg { background: var(--bg) none; }
 html.flat .glass, html.flat .glass-2, html.flat .glass-3, html.flat .btn-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); border-color: transparent; box-shadow: none; }
 html.flat .glass-red { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(var(--red-rgb)); border-color: transparent; box-shadow: none; }
 html.flat .car .gc, html.flat .car .gc.glass-red { box-shadow: none; }
 html.flat .vid, html.flat .gate-foot::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
-html.flat .bar { background: rgb(var(--bg-rgb) / .72); border-color: transparent; box-shadow: none; -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); }
+html.flat .bar { background: rgb(var(--card-rgb) / .72); border-color: transparent; box-shadow: none; -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); }
