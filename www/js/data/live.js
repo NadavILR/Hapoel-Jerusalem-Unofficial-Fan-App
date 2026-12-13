@@ -260,7 +260,7 @@ export function mkDemo(n, gsOf) {
   const q = (g0 ? g0.q.slice(0, 3).map(x => x.slice()) : [[22, 18], [19, 21], [24, 20]]).concat([[7, 5]]), sc = [0, 1].map(i => q.reduce((a, x) => a + x[i], 0));
   const pn = i => ((g0 && g0.pl && g0.pl[i]) || []).map(r => r[0]).filter(Boolean), J = pn(0), O = pn(1), pick = a => a.length ? a[Math.random() * a.length | 0] : '';
   const L = { app: n.id, id: 0, jh, status: 'live', st: 'רבע 4', clock: '07:40', q: [], top: [], url: url365(n), demo: 1, J, O, qa: q, gs: g0 ? { ...g0, q } : null,
-    pbp: prep ? null : [{ q: 4, clock: '10:00', side: null, text: 'תחילת Q4', big: 0, sc: null }, ...demoQs(q, J, O, pick)] };
+    pbp: null };
   const s0 = [sc[0] - q[3][0], sc[1] - q[3][1]];
   if (L.pbp) L.pbp.unshift({ q: 4, clock: '08:55', side: 'j', text: (pick(J) || ME) + ' – קליעה ל-2', big: 1, sc: [s0[0] + 2, s0[1]] });
   const out = demoSync(L, sc); out.top = topOf(out.gs, jh); return out;
