@@ -168,10 +168,13 @@ export const lsFinal = d => { const gi = d.gameInfo || {}, bg = (d.boxscore && d
 
 /* ================= משחקים שהסתיימו: סטטיסטיקה ומהלך המשחק ================= */
 const PAST = {}, PBPC = {}, official = c => c === 'league' || c === 'wcup' || c === 'super';
+/* משחק הכנה נתמך רק אם יש לו רישום ב-LiveStats, והתוצאה בו זהה לתוצאה הרשמית (רישום חלקי לא מוצג) */
+export const hasLs = f => official(f.c) || (f.c === 'prep' && !!DB.PBP[f.id]);
+const lsMatch = (d, f) => f.c !== 'prep' || !f.r || (lsFinal(d)[0] === f.r[0] && lsFinal(d)[1] === f.r[1]);
 export function pastLs(f) {
-  if (!official(f.c)) return Promise.resolve(null); if (PAST[f.id]) return PAST[f.id];
+  if (!hasLs(f)) return Promise.resolve(null); if (PAST[f.id]) return PAST[f.id];
   const id = DB.PBP[f.id] || lsk()[f.id];
-  const p = (id ? getJSON(LSB + 'game-' + id + '.json') : NATIVE ? lsGame(f) : Promise.resolve(null)).then(d => d && d.gameInfo && d.boxscore ? d : null).catch(() => null);
+  const p = (id ? getJSON(LSB + 'game-' + id + '.json') : NATIVE ? lsGame(f) : Promise.resolve(null)).then(d => d && d.gameInfo && d.boxscore && lsMatch(d, f) ? d : null).catch(() => null);
   PAST[f.id] = p; p.then(x => { if (!x) delete PAST[f.id]; }); return p;
 }
 /* משחק יורוקאפ שהסתיים: התוצאה, התוצאות לפי רבעים והסטטיסטיקה – מה-API של היורוליג (Header + Boxscore) */
@@ -196,7 +199,7 @@ const pbpOk = (x, f) => { if (!hasPlays(x)) return false; if (!f || !f.r) return
 export function pastPbp(f) {
   if (PBPC[f.id]) return PBPC[f.id];
   const c = f.c === 'euro' ? egCode(f) : null, id = DB.PBP[f.id];
-  const p = (c ? pbpEuro(c, f) : official(f.c) ? pastLs(f).then(d => d ? pbpLs(d, f) : null) : id ? getJSON(LSB + 'game-' + id + '.json').then(d => pbpLs(d, f)) : Promise.resolve(null)).then(x => pbpOk(x, f) ? x : null).catch(() => null);
+  const p = (c ? pbpEuro(c, f) : hasLs(f) ? pastLs(f).then(d => d ? pbpLs(d, f) : null) : Promise.resolve(null)).then(x => pbpOk(x, f) ? x : null).catch(() => null);
   PBPC[f.id] = p; p.then(x => { if (!x) delete PBPC[f.id]; }); return p;
 }
 async function livePbp(f) {

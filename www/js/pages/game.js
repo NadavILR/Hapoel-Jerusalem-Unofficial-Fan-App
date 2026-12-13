@@ -5,11 +5,10 @@ import { useApp, useNow, Crest, Seg, Back, Src } from '../ui/kit.js';
 import { LiveScore, MiniScore, Quarters, TeamStats, BoxScore, PlayByPlay, srcName } from '../ui/score.js';
 import { ME, LINKS } from '../data/constants.js';
 import { DB, compLabel, gsOf, egCode } from '../data/store.js';
-import { pastLs, pastPbp, pastEl, gsLs, lsFinal } from '../data/live.js';
+import { pastLs, pastPbp, pastEl, gsLs, lsFinal, hasLs } from '../data/live.js';
 import { ytId, hlUrl } from '../data/media.js';
 import { fdLong } from '../core/env.js';
 
-const official = c => c === 'league' || c === 'wcup' || c === 'super';
 function Highlight({ g }) {
   const id = ytId(g);
   return id ? html`<div class="r-lg fade-in" style=${{ overflow: 'hidden', aspectRatio: '16/9', background: '#000' }}><iframe key=${id} src=${'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1'} title="תקציר המשחק" style=${{ width: '100%', height: '100%', border: 0 }} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen></iframe></div>`
@@ -40,7 +39,7 @@ export default function Game({ g: g0 }) {
   const A = useApp(); let g = DB.F.find(f => f.id === g0.id) || g0;
   const live = A.live && A.live.app === g.id && A.live.status === 'live' ? A.live : null;
   const now = useNow(), cardR = useRef(null), [tab0, setTab] = useState(null), [pbp, setPbp] = useState(null), [ld, setLd] = useState(null);
-  useEffect(() => { setLd(null); if (!live && g.r && official(g.c)) { let on = true; pastLs(g).then(d => { if (on && d) setLd(d); }); return () => { on = false; }; } }, [g.id, !!live]);
+  useEffect(() => { setLd(null); if (!live && g.r && hasLs(g)) { let on = true; pastLs(g).then(d => { if (on && d) setLd(d); }); return () => { on = false; }; } }, [g.id, !!live]);
   /* יורוקאפ: הסטטיסטיקה, הרבעים והתוצאה של משחק שהסתיים – רק מה-API של היורוליג */
   const [el, setEl] = useState(null);
   useEffect(() => { setEl(null); if (!live && g.r && g.c === 'euro') { let on = true; pastEl(g).then(d => { if (on) setEl(d || {}); }); return () => { on = false; }; } }, [g.id, !!live, egCode(g)]);
@@ -74,6 +73,6 @@ export default function Game({ g: g0 }) {
       : html`${g.r && !live ? html`<${Highlight} g=${g}/>` : null}
         ${plays ? html`<${PlayByPlay} pbp=${plays} g=${g}/>` : null}
         ${pf && pf.length ? html`<${BoxScore} g=${gg} gs=${{}} pf=${pf}/>` : !g.r ? html`<${PreGame} g=${g}/>` : html`<div class="glass r-lg pad t-s mu">הסטטיסטיקה המפורטת של המשחק לא נטענה לאפליקציה.</div>`}`}
-      <${Src}>${g.c === 'prep' ? '' : 'הסטטיסטיקה, התוצאות לפי רבעים ומהלך המשחק: ' + srcName(gs || (live && { src: live.src }), g.c) + ' · '}המועד והמיקום: האתר הרשמי של הפועל ירושלים · שמות הקבוצות, הסמלים, המפעל והשלב: 365Scores<//>
+      <${Src}>${g.c === 'prep' && !gs && !plays ? '' : 'הסטטיסטיקה, התוצאות לפי רבעים ומהלך המשחק: ' + srcName(gs || (live && { src: live.src }), g.c) + ' · '}המועד והמיקום: האתר הרשמי של הפועל ירושלים · שמות הקבוצות, הסמלים, המפעל והשלב: 365Scores<//>
     </div></div>`;
 }
