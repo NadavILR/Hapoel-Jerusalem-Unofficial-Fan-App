@@ -190,16 +190,18 @@ export function pastEl(f) {
   }).catch(() => null);
   PASTEL[f.id] = p; p.then(x => { if (!x) delete PASTEL[f.id]; }); return p;
 }
+/* רשימה שיש בה רק שריקות פתיחה וסיום של רבעים אינה מהלך משחק */
+const hasPlays = x => !!(x && x.some(e => e.side || e.sc));
 export function pastPbp(f) {
   if (PBPC[f.id]) return PBPC[f.id];
   const c = f.c === 'euro' ? egCode(f) : null, id = DB.PBP[f.id];
-  const p = (c ? pbpEuro(c, f) : official(f.c) ? pastLs(f).then(d => d ? pbpLs(d, f) : null) : id ? getJSON(LSB + 'game-' + id + '.json').then(d => pbpLs(d, f)) : Promise.resolve(null)).then(x => x && x.length ? x : null).catch(() => null);
+  const p = (c ? pbpEuro(c, f) : official(f.c) ? pastLs(f).then(d => d ? pbpLs(d, f) : null) : id ? getJSON(LSB + 'game-' + id + '.json').then(d => pbpLs(d, f)) : Promise.resolve(null)).then(x => hasPlays(x) ? x : null).catch(() => null);
   PBPC[f.id] = p; p.then(x => { if (!x) delete PBPC[f.id]; }); return p;
 }
 async function livePbp(f) {
   try {
-    if (f.c === 'euro') { const c = egCode(f); return c ? await pbpEuro(c, f) : null; }
-    if (NATIVE && ['league', 'wcup', 'cup', 'super'].includes(f.c)) { const d = await lsGame(f); return d ? pbpLs(d, f) : null; }
+    if (f.c === 'euro') { const c = egCode(f); if (c) { const x = await pbpEuro(c, f); return hasPlays(x) ? x : null; } return null; }
+    if (NATIVE && ['league', 'wcup', 'cup', 'super'].includes(f.c)) { const d = await lsGame(f), x = d ? pbpLs(d, f) : null; return hasPlays(x) ? x : null; }
   } catch (e) { }
   return null;
 }
