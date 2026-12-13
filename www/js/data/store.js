@@ -89,6 +89,9 @@ export const gsCache = () => GSX || (GSX = LS.get('hpj-gs365', {}));
 export const saveGsCache = () => LS.set('hpj-gs365', Object.fromEntries(Object.entries(gsCache()).slice(-40)));
 let LGS = null;
 export const liveGsCache = () => LGS || (LGS = LS.get('hpj-livegs', {}));
+/* ליגת ווינר / גביע ווינר: הסטטיסטיקה רק מ-LiveStats (מה ששמור מהמשחק בלייב), לא מ-365Scores */
+export const lsOnly = c => c === 'league' || c === 'wcup';
+export const gsOfG = f => lsOnly(f.c) ? (liveGsCache()[f.id] && liveGsCache()[f.id].src === 'ls' ? liveGsCache()[f.id] : null) : gsOf(f.id);
 export const gsOf = id => DB.GS[id] && DB.GS[id].pl ? DB.GS[id] : gsCache()[id] || liveGsCache()[id] || DB.GS[id] || null;
 
 /* ---------- סמלי קבוצות ---------- */

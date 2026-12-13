@@ -11,9 +11,8 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
 /**
- * All of the app's notifications are one group in the notification shade (the live score card, the in-game
- * notifications and the app's own reminders / updates, which use the same group key). The live score card is on top
- * of the group (sort key "0", the others "1"). Android shows a group only with a summary notification, so this keeps
+ * The app's in-game notifications and its own reminders / updates are one group in the notification shade. The live
+ * score card is NOT part of it – it stands alone. Android shows a group only with a summary notification, so this keeps
  * a silent summary while the group has notifications and removes it when it has none.
  */
 final class NotifGroup {

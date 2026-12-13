@@ -89,7 +89,7 @@ public class LiveScoreService extends Service {
         // it is – replacing it with the "starting soon" notification made the card jump
         Notification first = current != null ? current : base(this, LiveGame.TEAM, "\u200Fשריקת הפתיחה בקרוב").setOngoing(true)
             .setContentIntent(LiveGame.open(this, tipOff))
-            .setGroup(NotifGroup.KEY).setSortKey("0").setWhen(tipOff)
+            .setWhen(tipOff)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE).build();
         try {
             ServiceCompat.startForeground(this, NOTIF_ID, first,
@@ -201,7 +201,7 @@ public class LiveScoreService extends Service {
                     }
                 }
             } catch (Exception e) {
-                x = null; // livestats did not answer: 365scores for this update
+                x = null; // livestats did not answer: no update this time (never the score from 365scores)
             }
         }
         if (eg > 0) {
@@ -236,8 +236,9 @@ public class LiveScoreService extends Service {
                 state = 0;
             }
         }
-        // EuroCup: the score, quarter, clock and plays only from the EuroLeague API – never from 365scores
-        if (x == null && g365 != null && !"euro".equals(comp)) {
+        // EuroCup: the score, quarter, clock and plays only from the EuroLeague API; Winner League / Cup only from the
+        // league's live stats – never from 365scores (it is used only for the crests, names and competition text)
+        if (x == null && g365 != null && !"euro".equals(comp) && !official) {
             state = g365.optInt("statusGroup");
             x = game(g365, lastHs >= 0 && scoreChanged365(g365));
         }

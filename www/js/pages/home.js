@@ -4,7 +4,7 @@ import { Icon } from '../ui/icons.js';
 import { useApp, useNow, Crest, Seg, Empty, ExtLink, VideoPop, usePhoto, Photo } from '../ui/kit.js';
 import { LiveScore, Pts, LiveQ, LiveSides } from '../ui/score.js';
 import { ME, LINKS, CLUB_NEWS } from '../data/constants.js';
-import { DB, compLabel, won, gsOf } from '../data/store.js';
+import { DB, compLabel, won, gsOfG } from '../data/store.js';
 import { H, D, SEASON, fdLong, dtf } from '../core/env.js';
 import { ytId, hlUrl, loadLeaders, savedLeaders, LCAT } from '../data/media.js';
 import { status } from '../data/refresh.js';
@@ -43,7 +43,7 @@ const quartersOf = async g => {
     if (g.c === 'euro') { const d = await pastEl(g); if (d && d.gs && d.gs.q && d.gs.q.length) return d.gs.q; }
     else { const d = await pastLs(g); if (d) { const q = gsLs(d).q; if (q && q.length) return q; } }
   } catch (e) { }
-  const e = (g.c !== 'euro' && gsOf(g.id)) || {}; return Array.isArray(e.q) ? e.q : [];
+  const e = (g.c !== 'euro' && gsOfG(g)) || {}; return Array.isArray(e.q) ? e.q : [];
 };
 const finalOf = async g => { const q = await quartersOf(g), hi = p => g.h ? p[0] : p[1], ai = p => g.h ? p[1] : p[0];
   return { status: 'end', jh: !!g.h, hs: g.h ? g.r[0] : g.r[1], as: g.h ? g.r[1] : g.r[0], q: q.map((p, i) => ({ n: i < 4 ? 'Q' + (i + 1) : 'OT' + (i - 3), h: hi(p), a: ai(p) })) }; };

@@ -4,7 +4,7 @@ import { Icon } from '../ui/icons.js';
 import { useApp, useNow, Crest, Seg, Back, Src } from '../ui/kit.js';
 import { LiveScore, MiniScore, Quarters, TeamStats, BoxScore, PlayByPlay, srcName } from '../ui/score.js';
 import { ME, LINKS } from '../data/constants.js';
-import { DB, compLabel, gsOf, egCode } from '../data/store.js';
+import { DB, compLabel, gsOfG, egCode } from '../data/store.js';
 import { pastLs, pastPbp, pastEl, gsLs, lsFinal, hasLs } from '../data/live.js';
 import { ytId, hlUrl } from '../data/media.js';
 import { fdLong } from '../core/env.js';
@@ -47,7 +47,7 @@ export default function Game({ g: g0 }) {
   const lsGs = ld ? (() => { try { return { ...gsLs(ld), src: 'ls' }; } catch (e) { return null; } })() : null, lr = ld ? lsFinal(ld) : null;
   if (lr && (lr[0] || lr[1])) g = { ...g, r: lr };
   if (el && el.r) g = { ...g, r: el.r };
-  const gs = live && live.gs ? { ...live.gs, src: live.src } : g.c === 'euro' ? (el && el.gs) || null : (lsGs || gsOf(g.id)), gg = live ? { ...g, r: live.r } : g;
+  const gs = live && live.gs ? { ...live.gs, src: live.src } : g.c === 'euro' ? (el && el.gs) || null : (lsGs || gsOfG(g)), gg = live ? { ...g, r: live.r } : g;
   const pf = g.c !== 'euro' && Array.isArray(DB.GP[g.id]) ? DB.GP[g.id].filter(p => Array.isArray(p) && p.length > 1) : null;
   const hm = g.h ? ME : g.o, aw = g.h ? g.o : ME, sc = g.r ? (g.h ? [g.r[0], g.r[1]] : [g.r[1], g.r[0]]) : null, wn = sc && sc[0] !== sc[1] ? (sc[0] > sc[1] ? 0 : 1) : -1;
   const plays = live && live.pbp ? live.pbp : pbp;

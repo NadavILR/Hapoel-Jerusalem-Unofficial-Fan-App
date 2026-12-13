@@ -15,7 +15,9 @@ export default function Schedule() {
   /* חזרה מעמוד משחק: למקום שבו היו ברשימה. כל כניסה אחרת – מראש העמוד */
   useEffect(() => { if (MEM.y && A.returning()) window.scrollTo(0, MEM.y); MEM.y = 0; }, []);
   const now = Date.now(), comps = Object.keys(COMPS).filter(c => DB.F.some(f => f.c === c));
-  const ls = DB.F.filter(f => (!f.r && !isPend(f, now)) === (tab === 'up') && (fl === 'all' || f.c === fl)).sort((a, b) => tab === 'up' ? a.t - b.t : b.t - a.t);
+  /* משחק בלייב מופיע גם בהבאים וגם בתוצאות, עם התוצאה העדכנית */
+  const LV = A.live && A.live.status === 'live' && A.live.r ? A.live : null, isLv = f => !!LV && LV.app === f.id;
+  const ls = DB.F.filter(f => (isLv(f) || (!f.r && !isPend(f, now)) === (tab === 'up')) && (fl === 'all' || f.c === fl)).sort((a, b) => tab === 'up' ? a.t - b.t : b.t - a.t);
   const open = f => { MEM.y = window.scrollY; A.openGame(f); };
   return html`<div>
     <${HeaderSlot}><div style=${{ paddingBottom: 8 }}><${Seg} items=${[['up', 'המשחקים הבאים'], ['past', 'תוצאות']]} val=${tab} set=${setTab} label="תצוגה"/></div>
@@ -29,7 +31,8 @@ export default function Schedule() {
           <div class=${cx('dt', f.h ? 'dt-h' : 'dt-a')}><div class="w">${fmt.wd(f.t)}</div><div class="d num">${fmt.day(f.t)}</div><div class="h num">${f.tbd ? 'לא סופי' : fmt.time(f.t)}</div></div>
           <${Crest} n=${f.o} s=${34}/>
           <div class="grow"><div class="b trunc">${f.o}</div><div class="t-xs mu trunc">${compLabel(f)}</div>${f.v ? html`<div class="t-xs mu row trunc" style=${{ gap: 3 }}><${Icon} n="pin" s=${11}/><span class="trunc">${f.v}</span></div>` : null}</div>
-          ${f.r ? html`<div class="col shrink0" style=${{ alignItems: 'center', gap: 2 }}><div class="row num" style=${{ gap: 4, fontSize: 17 }}><span class=${f.h ? 'xb' : 'md'}>${f.h ? f.r[0] : f.r[1]}</span><span class="mu">–</span><span class=${f.h ? 'md' : 'xb'}>${f.h ? f.r[1] : f.r[0]}</span></div><span class=${cx('t-xs b', w ? 'res-w' : 'res-l')}>${w ? 'ניצחון' : 'הפסד'}</span></div>`
+          ${isLv(f) ? html`<div class="col shrink0" style=${{ alignItems: 'center', gap: 2 }}><div class="row num" style=${{ gap: 4, fontSize: 17 }}><span class=${f.h ? 'xb' : 'md'}>${f.h ? LV.r[0] : LV.r[1]}</span><span class="mu">–</span><span class=${f.h ? 'md' : 'xb'}>${f.h ? LV.r[1] : LV.r[0]}</span></div><span class="live-pill">לייב</span></div>`
+          : f.r ? html`<div class="col shrink0" style=${{ alignItems: 'center', gap: 2 }}><div class="row num" style=${{ gap: 4, fontSize: 17 }}><span class=${f.h ? 'xb' : 'md'}>${f.h ? f.r[0] : f.r[1]}</span><span class="mu">–</span><span class=${f.h ? 'md' : 'xb'}>${f.h ? f.r[1] : f.r[0]}</span></div><span class=${cx('t-xs b', w ? 'res-w' : 'res-l')}>${w ? 'ניצחון' : 'הפסד'}</span></div>`
           : pend ? html`<div class="t-xs mu shrink0" style=${{ textAlign: 'center', lineHeight: 1.25 }}>ממתין<br/>לתוצאה</div>`
           : html`<button onClick=${e => { e.stopPropagation(); A.togRem(f); }} aria-label=${A.rem[f.id] ? 'ביטול תזכורת' : 'תזכורת למשחק'} aria-pressed=${String(!!A.rem[f.id])} class=${cx('icon-btn sm press', A.rem[f.id] ? 'btn-red' : 'btn-ghost')}><${Icon} n=${A.rem[f.id] ? 'bellOn' : 'bell'} s=${17}/></button>`}
         </div><//>`; }) : html`<div class="mu t-s" style=${{ textAlign: 'center', padding: 24 }}>אין משחקים להצגה ${fl === 'all' ? '' : 'ב' + (CN[fl] || COMPS[fl])}</div>`}</div>

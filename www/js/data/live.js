@@ -222,6 +222,7 @@ export async function pollLive(n, prev) {
     return L;
   }
   if (n.c === 'euro') return await elLive(n, prev).catch(() => null); // יורוקאפ: רק מה-API של היורוליג
+  if (n.c === 'league' || n.c === 'wcup') return null; // ליגת ווינר / גביע ווינר: רק מ-LiveStats, בלי 365Scores
   const cur = await api('games/current/', '&competitors=' + TEAM365), want = id365(n), gl = cur.games || [];
   const g = gl.find(x => String(x.id) === want) || gl.find(x => Math.abs(Date.parse(x.startTime) - n.t) < 3 * H);
   if (!g) return null;
