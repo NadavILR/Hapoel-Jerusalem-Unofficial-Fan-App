@@ -190,18 +190,19 @@ export function pastEl(f) {
   }).catch(() => null);
   PASTEL[f.id] = p; p.then(x => { if (!x) delete PASTEL[f.id]; }); return p;
 }
-/* רשימה שיש בה רק שריקות פתיחה וסיום של רבעים אינה מהלך משחק */
+/* מהלך משחק שהניקוד בסופו לא מסתדר עם התוצאה הסופית של המשחק אינו אמין (למשל רישום לא מלא) – לא מציגים אותו */
 const hasPlays = x => !!(x && x.some(e => e.side || e.sc));
+const pbpOk = (x, f) => { if (!hasPlays(x)) return false; if (!f || !f.r) return true; const l = x.find(e => e.sc); if (!l) return false; return l.sc[0] === f.r[0] && l.sc[1] === f.r[1]; };
 export function pastPbp(f) {
   if (PBPC[f.id]) return PBPC[f.id];
   const c = f.c === 'euro' ? egCode(f) : null, id = DB.PBP[f.id];
-  const p = (c ? pbpEuro(c, f) : official(f.c) ? pastLs(f).then(d => d ? pbpLs(d, f) : null) : id ? getJSON(LSB + 'game-' + id + '.json').then(d => pbpLs(d, f)) : Promise.resolve(null)).then(x => hasPlays(x) ? x : null).catch(() => null);
+  const p = (c ? pbpEuro(c, f) : official(f.c) ? pastLs(f).then(d => d ? pbpLs(d, f) : null) : id ? getJSON(LSB + 'game-' + id + '.json').then(d => pbpLs(d, f)) : Promise.resolve(null)).then(x => pbpOk(x, f) ? x : null).catch(() => null);
   PBPC[f.id] = p; p.then(x => { if (!x) delete PBPC[f.id]; }); return p;
 }
 async function livePbp(f) {
   try {
-    if (f.c === 'euro') { const c = egCode(f); if (c) { const x = await pbpEuro(c, f); return hasPlays(x) ? x : null; } return null; }
-    if (NATIVE && ['league', 'wcup', 'cup', 'super'].includes(f.c)) { const d = await lsGame(f), x = d ? pbpLs(d, f) : null; return hasPlays(x) ? x : null; }
+    if (f.c === 'euro') { const c = egCode(f); return c ? await pbpEuro(c, f) : null; }
+    if (NATIVE && ['league', 'wcup', 'cup', 'super'].includes(f.c)) { const d = await lsGame(f); return d ? pbpLs(d, f) : null; }
   } catch (e) { }
   return null;
 }
@@ -258,24 +259,24 @@ function demoQs(q, J, O, pick) {
 const demoSync = (L, sc) => { const r = [sc[0], sc[1]], hs = L.jh ? r[0] : r[1], as = L.jh ? r[1] : r[0];
   return { ...L, r, hs, as, at: Date.now(), q: L.qa.map((x, i) => ({ n: i < 4 ? 'Q' + (i + 1) : 'OT' + (i - 3), h: L.jh ? x[0] : x[1], a: L.jh ? x[1] : x[0] })), gs: L.gs ? { ...L.gs, q: L.qa } : null }; };
 export function mkDemo(n, gsOf) {
-  const prep = n.c === 'prep', src = prep ? null : DB.F.filter(f => f.r && gsOf(f.id) && gsOf(f.id).q && gsOf(f.id).q.length).sort((a, b) => b.t - a.t)[0], g0 = src ? gsOf(src.id) : null, jh = !!n.h;
+  const src = DB.F.filter(f => f.r && gsOf(f.id) && gsOf(f.id).q && gsOf(f.id).q.length).sort((a, b) => b.t - a.t)[0], g0 = src ? gsOf(src.id) : null, jh = !!n.h;
   const q = (g0 ? g0.q.slice(0, 3).map(x => x.slice()) : [[22, 18], [19, 21], [24, 20]]).concat([[7, 5]]), sc = [0, 1].map(i => q.reduce((a, x) => a + x[i], 0));
   const pn = i => ((g0 && g0.pl && g0.pl[i]) || []).map(r => r[0]).filter(Boolean), J = pn(0), O = pn(1), pick = a => a.length ? a[Math.random() * a.length | 0] : '';
   const L = { app: n.id, id: 0, jh, status: 'live', st: 'רבע 4', clock: '07:40', q: [], top: [], url: url365(n), demo: 1, J, O, qa: q, gs: g0 ? { ...g0, q } : null,
-    pbp: null };
+    pbp: [{ q: 4, clock: '10:00', side: null, text: 'תחילת Q4', big: 0, sc: null }, ...demoQs(q, J, O, pick)] };
   const s0 = [sc[0] - q[3][0], sc[1] - q[3][1]];
-  if (L.pbp) L.pbp.unshift({ q: 4, clock: '08:55', side: 'j', text: (pick(J) || ME) + ' – קליעה ל-2', big: 1, sc: [s0[0] + 2, s0[1]] });
+  L.pbp.unshift({ q: 4, clock: '08:55', side: 'j', text: (pick(J) || ME) + ' – קליעה ל-2', big: 1, sc: [s0[0] + 2, s0[1]] });
   const out = demoSync(L, sc); out.top = topOf(out.gs, jh); return out;
 }
 export function demoTick(L) {
   const pick = a => a.length ? a[Math.random() * a.length | 0] : '';
-  const t = L.clock.split(':').map(Number); let sec = t[0] * 60 + t[1] - 12, st = L.st; const qa = L.qa.map(x => x.slice()), pbp = L.pbp ? L.pbp.slice() : null; let qn = qa.length;
-  if (sec <= 0) { sec = 300; qa.push([0, 0]); qn = qa.length; st = 'הארכה' + (qn - 4 > 1 ? ' ' + (qn - 4) : ''); if (pbp) pbp.unshift({ q: qn, clock: '05:00', side: null, text: 'תחילת הארכה', big: 0, sc: null }); }
+  const t = L.clock.split(':').map(Number); let sec = t[0] * 60 + t[1] - 12, st = L.st; const qa = L.qa.map(x => x.slice()), pbp = L.pbp.slice(); let qn = qa.length;
+  if (sec <= 0) { sec = 300; qa.push([0, 0]); qn = qa.length; st = 'הארכה' + (qn - 4 > 1 ? ' ' + (qn - 4) : ''); pbp.unshift({ q: qn, clock: '05:00', side: null, text: 'תחילת הארכה', big: 0, sc: null }); }
   const clock = mmss(sec);
   if (Math.random() < .7) {
     const i = Math.random() < .55 ? 0 : 1, pts = [2, 2, 3, 1][Math.random() * 4 | 0]; qa[qa.length - 1][i] += pts;
     const sc = [0, 1].map(k => qa.reduce((a, x) => a + x[k], 0));
-    if (pbp) pbp.unshift({ q: qn, clock, side: i ? 'o' : 'j', text: (pick(i ? L.O : L.J) || (i ? 'יריבה' : ME)) + ' – ' + shot(pts), big: 1, sc });
+    pbp.unshift({ q: qn, clock, side: i ? 'o' : 'j', text: (pick(i ? L.O : L.J) || (i ? 'יריבה' : ME)) + ' – ' + shot(pts), big: 1, sc });
   }
   return demoSync({ ...L, st, clock, qa, pbp }, [0, 1].map(k => qa.reduce((a, x) => a + x[k], 0)));
 }
@@ -284,6 +285,6 @@ export function demoNames(L, sq) {
   if (!sq.length) return L;
   const mp = {}, rows = L.gs && L.gs.pl ? L.gs.pl[1].map((r, i) => { const a = sq[i % sq.length]; mp[r[0]] = a.n; const x = r.slice(); x[0] = a.n; x[1] = a.j; x[19] = a.id; return x; }) : null, O = sq.map(a => a.n);
   L.O.forEach((n, i) => { if (!mp[n]) mp[n] = O[i % O.length]; });
-  const pbp = L.pbp && L.pbp.map(e => { if (e.side !== 'o') return e; const k = Object.keys(mp).find(n => e.text.startsWith(n + ' – ')); return k ? { ...e, text: mp[k] + e.text.slice(k.length) } : e; });
+  const pbp = L.pbp.map(e => { if (e.side !== 'o') return e; const k = Object.keys(mp).find(n => e.text.startsWith(n + ' – ')); return k ? { ...e, text: mp[k] + e.text.slice(k.length) } : e; });
   return { ...L, O, pbp, gs: L.gs && rows ? { ...L.gs, pl: [L.gs.pl[0], rows] } : L.gs };
 }
