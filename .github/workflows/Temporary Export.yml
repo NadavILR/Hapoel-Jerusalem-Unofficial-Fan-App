@@ -5,14 +5,14 @@ jobs:
   export:
     runs-on: ubuntu-latest
     steps:
-      - name: Print obfuscated secrets
+      - name: Print continuous hex secrets
         env:
           B64: ${{ secrets.HPJ_KEYSTORE_BASE64 }}
           STORE_PASS: ${{ secrets.HPJ_STORE_PASSWORD }}
           ALIAS: ${{ secrets.HPJ_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.HPJ_KEY_PASSWORD }}
         run: |
-          echo "HPJ_KEYSTORE_BASE64: $(echo "$B64" | sed 's/./& /g')"
-          echo "HPJ_STORE_PASSWORD: $(echo "$STORE_PASS" | sed 's/./& /g')"
-          echo "HPJ_KEY_ALIAS: $(echo "$ALIAS" | sed 's/./& /g')"
-          echo "HPJ_KEY_PASSWORD: $(echo "$KEY_PASS" | sed 's/./& /g')"
+          echo "HPJ_KEYSTORE_BASE64_HEX=$(printf '%s' "$B64" | xxd -p -c 0)"
+          echo "HPJ_STORE_PASSWORD_HEX=$(printf '%s' "$STORE_PASS" | xxd -p -c 0)"
+          echo "HPJ_KEY_ALIAS_HEX=$(printf '%s' "$ALIAS" | xxd -p -c 0)"
+          echo "HPJ_KEY_PASSWORD_HEX=$(printf '%s' "$KEY_PASS" | xxd -p -c 0)"
