@@ -198,7 +198,7 @@ final class W2 {
     private static final int[][] GAME_KEYS = {{250, 50}, {125, 100}, {125, 180}, {195, 100}, {195, 180}, {260, 100}, {260, 180}, {340, 100}, {340, 180}};
     private static final int[] GAME_L = {R.layout.w2_game_slim, R.layout.w2_game_ac, R.layout.w2_game_af, R.layout.w2_game_bc, R.layout.w2_game_bf,
         R.layout.w2_game_cc, R.layout.w2_game_cf, R.layout.w2_game_dc, R.layout.w2_game_df};
-    private static final float[] GAME_N = {17f, 16f, 16f, 26f, 30f, 34f, 40f, 40f, 56f}; // the digit size of the countdown squares in each layout
+    private static final float[] GAME_N = {17f, 16f, 16f, 24f, 30f, 28f, 40f, 32f, 56f}; // the digit size of the countdown squares in each layout
     // clock: 0 = one row (wide and low); then per width class (a, b, c, d): short, 2 rows, 3+ rows
     private static final int[][] CLOCK_KEYS = {{250, 50}, {125, 100}, {195, 100}, {260, 100}, {340, 100}, {260, 160}, {340, 160},
         {125, 215}, {195, 215}, {260, 215}, {340, 215}, {125, 300}, {195, 300}, {260, 300}, {340, 300}};
@@ -311,6 +311,10 @@ final class W2 {
         String heb = ClockWidget.hebrewDate(now >= ClockWidget.sunset(now) ? now + DAY : now); // the Hebrew day begins at sunset
         v.setTextViewText(R.id.c2_heb, RLM + heb);
         v.setViewVisibility(R.id.c2_heb, heb.isEmpty() ? View.GONE : View.VISIBLE);
+        if (kind >= 7 && ClockWidget.EUROCUP_WINS > 0) { // the ULEB Cup becomes the EuroCup from the first EuroCup title
+            v.setImageViewResource(R.id.c2_ti4, R.drawable.cw_t_eurocup);
+            v.setTextViewText(R.id.c2_tn4, String.valueOf(1 + ClockWidget.EUROCUP_WINS));
+        }
         if (kind <= 2) return v; // one row / no next-game strip in these layouts
         // the next game / the live score strip; every visibility on every redraw
         v.setViewVisibility(R.id.c2_game, d == null ? View.GONE : View.VISIBLE);
