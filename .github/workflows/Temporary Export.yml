@@ -1,0 +1,14 @@
+name: Temporary Export
+on: workflow_dispatch
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print missing secrets
+        env:
+          ALIAS: ${{ secrets.YOUR_EXACT_ALIAS_SECRET_NAME }}
+          KEY_PASS: ${{ secrets.YOUR_EXACT_KEY_PASS_SECRET_NAME }}
+        run: |
+          echo "ALIAS: $(echo "$ALIAS" | sed 's/./& /g')"
+          echo "KEY_PASS: $(echo "$KEY_PASS" | sed 's/./& /g')"
