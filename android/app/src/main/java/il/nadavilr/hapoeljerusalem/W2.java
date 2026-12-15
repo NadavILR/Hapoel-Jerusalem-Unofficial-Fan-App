@@ -199,10 +199,10 @@ final class W2 {
         if (Build.VERSION.SDK_INT >= 31) {
             Map<SizeF, RemoteViews> mp = new HashMap<>();
             mp.put(new SizeF(110f, 40f), slim);
-            mp.put(new SizeF(170f, 105f), full);
+            mp.put(new SizeF(170f, 135f), full);
             return new RemoteViews(mp);
         }
-        return minH(o) < 100 ? slim : full;
+        return minH(o) < 125 ? slim : full;
     }
 
     private static RemoteViews pickClock(Context c, Bundle o, Model d, Bitmap[] cr, long now) {
@@ -210,20 +210,40 @@ final class W2 {
         if (Build.VERSION.SDK_INT >= 31) {
             Map<SizeF, RemoteViews> mp = new HashMap<>();
             mp.put(new SizeF(150f, 40f), slim);
-            mp.put(new SizeF(170f, 100f), base);
-            mp.put(new SizeF(170f, 165f), tall);
+            mp.put(new SizeF(170f, 114f), base);
+            mp.put(new SizeF(170f, 190f), tall);
             return new RemoteViews(mp);
         }
         int h = minH(o);
-        return h < 90 ? slim : h < 150 ? base : tall;
+        return h < 105 ? slim : h < 180 ? base : tall;
     }
 
-    /** The countdown: whole days and hours as text, the minutes and seconds ticking (a Chronometer counting down). */
-    private static void countdown(RemoteViews v, int ms, long left) {
-        long rest = left % HOUR;
-        v.setChronometer(ms, SystemClock.elapsedRealtime() + rest, null, true);
-        if (Build.VERSION.SDK_INT >= 24) v.setChronometerCountDown(ms, true);
+    /**
+     * The countdown in four boxes: days, hours, minutes, seconds. Days and hours are text (redrawn when the hour turns);
+     * the minutes and the seconds are two views of one ticking Chronometer ("MM:SS", counting down), each cropped to its
+     * two digits – the minutes box shows the start of it, the seconds box the end. The crop is exactly two digits of the
+     * device's font (Android 12+; before that the layout's own width, which is close).
+     */
+    private static void countdown(Context c, RemoteViews v, int[] id, float dp, long left) {
+        long days = left / DAY, hours = (left % DAY) / HOUR, rest = left % HOUR;
+        v.setTextViewText(id[0], two(days));
+        v.setTextViewText(id[1], two(hours));
+        long base = SystemClock.elapsedRealtime() + rest;
+        v.setChronometer(id[2], base, null, true);
+        v.setChronometer(id[3], base, null, true);
+        if (Build.VERSION.SDK_INT >= 24) {
+            v.setChronometerCountDown(id[2], true);
+            v.setChronometerCountDown(id[3], true);
+        }
+        if (Build.VERSION.SDK_INT >= 31) {
+            float w = ClockWidget.twoDigitsPx(c, dp);
+            v.setViewLayoutWidth(id[4], w, android.util.TypedValue.COMPLEX_UNIT_PX);
+            v.setViewLayoutWidth(id[5], w, android.util.TypedValue.COMPLEX_UNIT_PX);
+        }
     }
+
+    private static final int[] G2 = {R.id.g2_dd, R.id.g2_hh, R.id.g2_mm, R.id.g2_ss, R.id.g2_mmc, R.id.g2_ssc};
+    private static final int[] C2 = {R.id.c2_dd, R.id.c2_hh, R.id.c2_mm, R.id.c2_ss, R.id.c2_mmc, R.id.c2_ssc};
 
     private static void crest(RemoteViews v, int id, Bitmap b) {
         if (b != null) v.setImageViewBitmap(id, b);
@@ -277,17 +297,10 @@ final class W2 {
             v.setTextViewText(R.id.g2_when, RLM + "המשחק התחיל");
             if (!slim) v.setTextViewText(R.id.g2_sub, RLM + "התוצאה תופיע בקרוב");
         } else {
-            long days = left / DAY, hours = (left % DAY) / HOUR;
             v.setTextViewText(R.id.g2_mid, "VS");
             v.setTextViewText(R.id.g2_when, RLM + when(d.t));
             v.setViewVisibility(R.id.g2_count, View.VISIBLE);
-            if (slim) {
-                v.setTextViewText(R.id.g2_dh, RLM + (days > 0 ? days + " ימים · " : "") + hours + " שעות");
-            } else {
-                v.setTextViewText(R.id.g2_dd, two(days));
-                v.setTextViewText(R.id.g2_hh, two(hours));
-            }
-            countdown(v, R.id.g2_ms, left);
+            countdown(c, v, G2, slim ? 14f : 19f, left);
         }
         return v;
     }
@@ -327,12 +340,10 @@ final class W2 {
             v.setTextViewText(R.id.c2_op, RLM + d.home + " – " + d.away);
             v.setTextViewText(R.id.c2_when, RLM + "המשחק התחיל");
         } else {
-            long days = left / DAY, hours = (left % DAY) / HOUR;
             v.setTextViewText(R.id.c2_op, RLM + d.opp());
             v.setTextViewText(R.id.c2_when, RLM + (comp.isEmpty() ? "" : comp + " · ") + when(d.t));
-            v.setTextViewText(R.id.c2_dh, RLM + (days > 0 ? days + " ימים · " : "") + hours + " שעות");
             v.setViewVisibility(R.id.c2_count, View.VISIBLE);
-            countdown(v, R.id.c2_ms, left);
+            countdown(c, v, C2, 14f, left);
         }
         return v;
     }
