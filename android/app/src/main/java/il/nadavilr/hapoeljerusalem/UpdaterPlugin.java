@@ -118,7 +118,7 @@ public class UpdaterPlugin extends Plugin {
                     if (code != 200) throw new Exception("http " + code);
                     break;
                 }
-                long total = c.getContentLengthLong(), done = 0;
+                long total = android.os.Build.VERSION.SDK_INT >= 24 ? c.getContentLengthLong() : c.getContentLength(), done = 0;
                 int last = -1;
                 try (InputStream in = c.getInputStream(); OutputStream os = new FileOutputStream(out)) {
                     byte[] buf = new byte[65536];

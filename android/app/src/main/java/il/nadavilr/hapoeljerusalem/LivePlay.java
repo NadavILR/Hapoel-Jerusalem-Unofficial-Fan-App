@@ -276,7 +276,7 @@ final class LivePlay {
             String type = a.optString("type", ""), pt = p.optString("type", ""), text = null;
             int team = p.optInt("team", 0), qn = a.optInt("quarter", 1);
             boolean jSide = team == 1 ? jh : team == 2 && !jh;
-            String who = team > 0 && !p.isNull("player") ? names.getOrDefault(team + ":" + p.optString("player", ""), "") : "";
+            String who = team > 0 && !p.isNull("player") ? nameOf(names, team + ":" + p.optString("player", "")) : "";
             switch (type) {
                 case "game":
                     text = "start-of-game".equals(pt) ? "שריקת פתיחה" : "end-of-game".equals(pt) ? "סיום המשחק" : null;
@@ -407,9 +407,15 @@ final class LivePlay {
             int n;
             while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
             String s = out.toString("UTF-8");
-            return s.startsWith("﻿") ? s.substring(1) : s; // basket.co.il starts with a byte-order mark
+            return s.startsWith("\uFEFF") ? s.substring(1) : s; // basket.co.il starts with a byte-order mark
         } finally {
             c.disconnect();
         }
+    }
+
+    /** Map.getOrDefault needs Android 7; the app still supports 5.1. */
+    private static String nameOf(Map<String, String> m, String k) {
+        String v = m.get(k);
+        return v == null ? "" : v;
     }
 }
