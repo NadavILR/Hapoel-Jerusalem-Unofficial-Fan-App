@@ -105,7 +105,7 @@ public class MainActivity extends BridgeActivity {
             p.edit().putLong("asked", installed).apply();
         } catch (Exception e) { return; }
         firstRun = true;
-        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+        if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             ActivityCompat.requestPermissions(this, new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
         else afterNotifications(true);
     }
@@ -119,7 +119,7 @@ public class MainActivity extends BridgeActivity {
     private void afterNotifications(boolean granted) {
         firstRun = false;
         tellPage(granted);
-        if (!granted || Build.VERSION.SDK_INT < 23) return;
+        if (!granted) return;
         try {
             PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
             if (pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName()))
@@ -277,7 +277,6 @@ public class MainActivity extends BridgeActivity {
 
     /** The screen's highest refresh rate (e.g. 120Hz) for smooth scrolling. */
     private void preferHighRefreshRate() {
-        if (Build.VERSION.SDK_INT < 23) return;
         try {
             Display dsp = getWindowManager().getDefaultDisplay();
             Display.Mode cur = dsp.getMode(), best = cur;

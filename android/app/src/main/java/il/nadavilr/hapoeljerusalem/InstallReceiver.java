@@ -15,9 +15,7 @@ public class InstallReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent intent) {
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) return;
-        Intent confirm = Build.VERSION.SDK_INT >= 33
-            ? intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class)
-            : intent.getParcelableExtra(Intent.EXTRA_INTENT);
+        Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class);
         if (confirm == null) return;
         confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try { c.startActivity(confirm); } catch (Exception ignored) { }

@@ -200,10 +200,8 @@ public class ClockWidget extends AppWidgetProvider {
         long base = SystemClock.elapsedRealtime() + rest;
         v.setChronometer(R.id.k_mm, base, null, true);
         v.setChronometer(R.id.k_ss, base, null, true);
-        if (Build.VERSION.SDK_INT >= 24) {
-            v.setChronometerCountDown(R.id.k_mm, true);
-            v.setChronometerCountDown(R.id.k_ss, true);
-        }
+        v.setChronometerCountDown(R.id.k_mm, true);
+        v.setChronometerCountDown(R.id.k_ss, true);
         return v;
     }
 
@@ -318,14 +316,10 @@ public class ClockWidget extends AppWidgetProvider {
         android.text.TextPaint p = new android.text.TextPaint(paint(c, dp, bold));
         try {
             android.text.StaticLayout l;
-            if (Build.VERSION.SDK_INT >= 23) {
-                android.text.StaticLayout.Builder b = android.text.StaticLayout.Builder.obtain(sample, 0, sample.length(), p, 100000)
-                    .setIncludePad(false);
-                if (Build.VERSION.SDK_INT >= 28) b.setUseLineSpacingFromFallbacks(true);
-                l = b.build();
-            } else {
-                l = new android.text.StaticLayout(sample, p, 100000, android.text.Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false);
-            }
+            android.text.StaticLayout.Builder b = android.text.StaticLayout.Builder.obtain(sample, 0, sample.length(), p, 100000)
+                .setIncludePad(false);
+            b.setUseLineSpacingFromFallbacks(true);
+            l = b.build();
             return l.getHeight() / px;
         } catch (Exception e) {
             android.graphics.Paint.FontMetrics m = p.getFontMetrics();
@@ -386,16 +380,6 @@ public class ClockWidget extends AppWidgetProvider {
 
     private static void fit(Context c, RemoteViews v, android.os.Bundle o, String day, String greg, String heb) {
         if (o == null) return;
-        if (Build.VERSION.SDK_INT < 31) {
-            // Android 11 and older: no layout sizes from here, but the text size can still be set – the dates row fits
-            // the widget's width (with the layout's own sizes: the club panel 122, the padding 12, the separators 13)
-            float w0 = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
-            if (w0 >= 100) {
-                float ds = datesSize(c, 10.5f, w0 - 122 - 24, 13, day, greg, heb);
-                for (int id : new int[] {R.id.k_day, R.id.k_greg, R.id.k_heb}) v.setTextViewTextSize(id, android.util.TypedValue.COMPLEX_UNIT_DIP, ds);
-            }
-            return;
-        }
         float w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
         if (w < 100 || h < 60) return;
         // k: text and widths (the smaller of width and height against the base); kh: what can grow with the height –
@@ -610,7 +594,6 @@ public class ClockWidget extends AppWidgetProvider {
     private static final String[] HMONTHS = {"תשרי", "חשוון", "כסלו", "טבת", "שבט", "אדר א'", "אדר", "ניסן", "אייר", "סיוון", "תמוז", "אב", "אלול"};
 
     static String hebrewDate(long t) {
-        if (Build.VERSION.SDK_INT < 24) return "";
         try {
             android.icu.util.HebrewCalendar h = new android.icu.util.HebrewCalendar(android.icu.util.TimeZone.getTimeZone("Asia/Jerusalem"));
             h.setTimeInMillis(t);
@@ -698,11 +681,8 @@ public class ClockWidget extends AppWidgetProvider {
         try {
             // exact: the minutes and seconds count down by themselves and run past zero ("−00:17") if the redraw at the
             // turn of the hour comes late – an inexact alarm can be minutes late while the phone sleeps
-            boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
-            if (exact && Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            else if (exact) am.setExact(AlarmManager.RTC_WAKEUP, at, pi);
-            else if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            else am.set(AlarmManager.RTC_WAKEUP, at, pi);
+            if (am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
         } catch (Exception ignored) {
         }
     }

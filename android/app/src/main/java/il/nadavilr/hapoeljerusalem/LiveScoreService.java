@@ -442,7 +442,6 @@ public class LiveScoreService extends Service {
     }
 
     static void ensureGameChannel(Context c) {
-        if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null || nm.getNotificationChannel(GAME_CHANNEL) != null) return;
         NotificationChannel ch = new NotificationChannel(GAME_CHANNEL, "עדכוני משחק", NotificationManager.IMPORTANCE_DEFAULT);
@@ -481,7 +480,6 @@ public class LiveScoreService extends Service {
     }
 
     static void ensureChannel(Context c) {
-        if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
         // The app's live card – as in 1.110 (if the channel was removed by 1.123–1.130, re-creating it restores it

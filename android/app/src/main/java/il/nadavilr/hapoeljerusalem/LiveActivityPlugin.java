@@ -86,10 +86,8 @@ public class LiveActivityPlugin extends Plugin {
             for (android.service.notification.StatusBarNotification s : c.getSystemService(android.app.NotificationManager.class).getActiveNotifications())
                 if (s.getId() == LiveScoreService.NOTIF_ID) shown = true;
             r.put("shown", shown);
-            if (android.os.Build.VERSION.SDK_INT >= 26) {
-                android.app.NotificationChannel ch = c.getSystemService(android.app.NotificationManager.class).getNotificationChannel(LiveScoreService.CHANNEL);
-                r.put("channel", ch == null ? -1 : ch.getImportance());
-            }
+            android.app.NotificationChannel ch = c.getSystemService(android.app.NotificationManager.class).getNotificationChannel(LiveScoreService.CHANNEL);
+            r.put("channel", ch == null ? -1 : ch.getImportance());
         } catch (Exception e) {
             r.put("error", String.valueOf(e));
         }
@@ -134,13 +132,8 @@ public class LiveActivityPlugin extends Plugin {
         Context c = getContext();
         try {
             Intent i;
-            if (android.os.Build.VERSION.SDK_INT >= 26) {
-                i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.getPackageName());
-            } else {
-                i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                    .setData(android.net.Uri.fromParts("package", c.getPackageName(), null));
-            }
+            i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.getPackageName());
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             c.startActivity(i);
             call.resolve();
@@ -194,20 +187,18 @@ public class LiveActivityPlugin extends Plugin {
         Context c = getContext();
         JSObject r = new JSObject();
         boolean ignoring = true;
-        if (android.os.Build.VERSION.SDK_INT >= 23) {
-            android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
-            ignoring = pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName());
-            if (!ignoring && Boolean.TRUE.equals(call.getBoolean("ask", true))) {
+        android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
+        ignoring = pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName());
+        if (!ignoring && Boolean.TRUE.equals(call.getBoolean("ask", true))) {
+            try {
+                Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(i);
+            } catch (Exception e) {
                 try {
-                    Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                        android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    c.startActivity(i);
-                } catch (Exception e) {
-                    try {
-                        c.startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                    } catch (Exception ignored) {
-                    }
+                    c.startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Exception ignored) {
                 }
             }
         }

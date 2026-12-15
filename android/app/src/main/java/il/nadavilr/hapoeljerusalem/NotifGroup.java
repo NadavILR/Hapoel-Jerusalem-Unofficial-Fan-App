@@ -25,7 +25,6 @@ final class NotifGroup {
 
     /** Posts or removes the group's summary, by how many of the app's notifications are now in the group. */
     static synchronized void refresh(Context c) {
-        if (Build.VERSION.SDK_INT < 24) return; // no notification groups in the shade before Android 7
         int children = 0;
         try {
             NotificationManager nm = c.getSystemService(NotificationManager.class);

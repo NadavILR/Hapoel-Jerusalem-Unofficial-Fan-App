@@ -51,7 +51,7 @@ public class UpdaterPlugin extends Plugin {
     @PluginMethod
     public void canInstall(PluginCall call) {
         JSObject r = new JSObject();
-        r.put("allowed", Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getContext().getPackageManager().canRequestPackageInstalls());
+        r.put("allowed", getContext().getPackageManager().canRequestPackageInstalls());
         call.resolve(r);
     }
 
@@ -78,7 +78,7 @@ public class UpdaterPlugin extends Plugin {
                 session.fsync(os);
             }
             Intent done = new Intent(ctx, InstallReceiver.class);
-            int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE;
             session.commit(PendingIntent.getBroadcast(ctx, id, done, flags).getIntentSender());
         }
     }
@@ -118,7 +118,7 @@ public class UpdaterPlugin extends Plugin {
                     if (code != 200) throw new Exception("http " + code);
                     break;
                 }
-                long total = android.os.Build.VERSION.SDK_INT >= 24 ? c.getContentLengthLong() : c.getContentLength(), done = 0;
+                long total = c.getContentLengthLong(), done = 0;
                 int last = -1;
                 try (InputStream in = c.getInputStream(); OutputStream os = new FileOutputStream(out)) {
                     byte[] buf = new byte[65536];

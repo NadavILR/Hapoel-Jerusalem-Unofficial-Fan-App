@@ -179,8 +179,7 @@ final class LiveScheduler {
         long at = System.currentTimeMillis() + Math.max(1_000L, delay);
         PendingIntent pi = watchdog(c, PendingIntent.FLAG_UPDATE_CURRENT);
         try {
-            if (Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            else am.setExact(AlarmManager.RTC_WAKEUP, at, pi);
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
         } catch (Exception ignored) {
         }
     }
@@ -320,10 +319,8 @@ final class LiveScheduler {
             if (t <= now) continue;
             PendingIntent pi = alarm(c, slot++, t, PendingIntent.FLAG_UPDATE_CURRENT);
             try {
-                boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
-                if (exact && Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
-                else if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
-                else am.setExact(AlarmManager.RTC_WAKEUP, t, pi);
+                if (am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
+                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
             } catch (Exception ignored) {
             }
         }

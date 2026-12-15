@@ -296,7 +296,7 @@ public class NextGameWidget extends AppWidgetProvider {
             }
             v.setViewVisibility(R.id.w_chrono, View.VISIBLE);
             v.setChronometer(R.id.w_chrono, SystemClock.elapsedRealtime() + rest, null, true);
-            if (Build.VERSION.SDK_INT >= 24) v.setChronometerCountDown(R.id.w_chrono, true);
+            v.setChronometerCountDown(R.id.w_chrono, true);
         }
         v.setOnClickPendingIntent(R.id.w_root, LiveGame.open(c, d.t));
         return v;
@@ -371,15 +371,11 @@ public class NextGameWidget extends AppWidgetProvider {
         long base = SystemClock.elapsedRealtime() + rest;
         v.setChronometer(R.id.w_chrono, base, null, true);
         v.setChronometer(R.id.w_chrono2, base, null, true);
-        if (Build.VERSION.SDK_INT >= 24) {
-            v.setChronometerCountDown(R.id.w_chrono, true);
-            v.setChronometerCountDown(R.id.w_chrono2, true);
-        }
-        if (Build.VERSION.SDK_INT >= 31) {
-            float w = twoDigits(c, 16);
-            v.setViewLayoutWidth(R.id.w_mm_clip, w, android.util.TypedValue.COMPLEX_UNIT_PX);
-            v.setViewLayoutWidth(R.id.w_ss_clip, w, android.util.TypedValue.COMPLEX_UNIT_PX);
-        }
+        v.setChronometerCountDown(R.id.w_chrono, true);
+        v.setChronometerCountDown(R.id.w_chrono2, true);
+        float w = twoDigits(c, 16);
+        v.setViewLayoutWidth(R.id.w_mm_clip, w, android.util.TypedValue.COMPLEX_UNIT_PX);
+        v.setViewLayoutWidth(R.id.w_ss_clip, w, android.util.TypedValue.COMPLEX_UNIT_PX);
         return v;
     }
 
@@ -407,7 +403,7 @@ public class NextGameWidget extends AppWidgetProvider {
      */
     private static void fitRow(Context c, RemoteViews v, Bundle o, boolean land, Model d) {
         boolean live = d != null && d.live;
-        if (Build.VERSION.SDK_INT < 31 || o == null) return;
+        if (o == null) return;
         float w = o.getInt(land ? AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH : AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
         float h = o.getInt(land ? AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
         if (w < 100 || h < 30) return;
@@ -564,11 +560,8 @@ public class NextGameWidget extends AppWidgetProvider {
         try {
             // exact: the minutes and seconds count down by themselves and run past zero ("−00:17") if the redraw at the
             // turn of the hour comes late – an inexact alarm can be minutes late while the phone sleeps
-            boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
-            if (exact && Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            else if (exact) am.setExact(AlarmManager.RTC_WAKEUP, at, pi);
-            else if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            else am.set(AlarmManager.RTC_WAKEUP, at, pi);
+            if (am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
         } catch (Exception ignored) {
         }
     }

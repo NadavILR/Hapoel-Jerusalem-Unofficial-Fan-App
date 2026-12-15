@@ -190,40 +190,30 @@ final class W2 {
         }
     }
 
-    private static int minH(Bundle o) {
-        return o != null ? o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110) : 110;
-    }
 
     private static RemoteViews pickGame(Context c, Bundle o, Model d, Bitmap[] cr) {
         RemoteViews slim = game(c, d, cr, true), full = game(c, d, cr, false);
-        if (Build.VERSION.SDK_INT >= 31) {
-            Map<SizeF, RemoteViews> mp = new HashMap<>();
-            mp.put(new SizeF(110f, 40f), slim);
-            mp.put(new SizeF(170f, 150f), full);
-            return new RemoteViews(mp);
-        }
-        return minH(o) < 140 ? slim : full;
+        Map<SizeF, RemoteViews> mp = new HashMap<>();
+        mp.put(new SizeF(110f, 40f), slim);
+        mp.put(new SizeF(170f, 150f), full);
+        return new RemoteViews(mp);
     }
 
     private static RemoteViews pickClock(Context c, Bundle o, Model d, Bitmap[] cr, long now) {
         RemoteViews slim = clock(c, d, cr, now, 0), base = clock(c, d, cr, now, 1), big = clock(c, d, cr, now, 2), tall = clock(c, d, cr, now, 3);
-        if (Build.VERSION.SDK_INT >= 31) {
-            Map<SizeF, RemoteViews> mp = new HashMap<>();
-            mp.put(new SizeF(150f, 40f), slim);
-            mp.put(new SizeF(170f, 126f), base);
-            mp.put(new SizeF(170f, 200f), big);
-            mp.put(new SizeF(170f, 250f), tall);
-            return new RemoteViews(mp);
-        }
-        int h = minH(o);
-        return h < 110 ? slim : h < 190 ? base : h < 240 ? big : tall;
+        Map<SizeF, RemoteViews> mp = new HashMap<>();
+        mp.put(new SizeF(150f, 40f), slim);
+        mp.put(new SizeF(170f, 126f), base);
+        mp.put(new SizeF(170f, 200f), big);
+        mp.put(new SizeF(170f, 250f), tall);
+        return new RemoteViews(mp);
     }
 
     /**
      * The countdown in four boxes: days, hours, minutes, seconds. Days and hours are text (redrawn when the hour turns);
      * the minutes and the seconds are two views of one ticking Chronometer ("MM:SS", counting down), each cropped to its
      * two digits – the minutes box shows the start of it, the seconds box the end. The crop is exactly two digits of the
-     * device's font (Android 12+; before that the layout's own width, which is close).
+     * device's font (Android 12+).
      */
     private static void countdown(Context c, RemoteViews v, int[] id, float dp, long left) {
         long days = left / DAY, hours = (left % DAY) / HOUR, rest = left % HOUR;
@@ -232,15 +222,11 @@ final class W2 {
         long base = SystemClock.elapsedRealtime() + rest;
         v.setChronometer(id[2], base, null, true);
         v.setChronometer(id[3], base, null, true);
-        if (Build.VERSION.SDK_INT >= 24) {
-            v.setChronometerCountDown(id[2], true);
-            v.setChronometerCountDown(id[3], true);
-        }
-        if (Build.VERSION.SDK_INT >= 31) {
-            float w = ClockWidget.twoDigitsPx(c, dp);
-            v.setViewLayoutWidth(id[4], w, android.util.TypedValue.COMPLEX_UNIT_PX);
-            v.setViewLayoutWidth(id[5], w, android.util.TypedValue.COMPLEX_UNIT_PX);
-        }
+        v.setChronometerCountDown(id[2], true);
+        v.setChronometerCountDown(id[3], true);
+        float w = ClockWidget.twoDigitsPx(c, dp);
+        v.setViewLayoutWidth(id[4], w, android.util.TypedValue.COMPLEX_UNIT_PX);
+        v.setViewLayoutWidth(id[5], w, android.util.TypedValue.COMPLEX_UNIT_PX);
     }
 
     private static final int[] G2 = {R.id.g2_dd, R.id.g2_hh, R.id.g2_mm, R.id.g2_ss, R.id.g2_mmc, R.id.g2_ssc};
@@ -366,11 +352,8 @@ final class W2 {
         Intent i = new Intent(c, to).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
         PendingIntent pi = PendingIntent.getBroadcast(c, 7303, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         try {
-            boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
-            if (exact && Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            else if (exact) am.setExact(AlarmManager.RTC_WAKEUP, at, pi);
-            else if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            else am.set(AlarmManager.RTC_WAKEUP, at, pi);
+            if (am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
         } catch (Exception ignored) {
         }
     }
