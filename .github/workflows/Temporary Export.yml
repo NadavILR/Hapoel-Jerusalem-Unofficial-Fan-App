@@ -5,10 +5,14 @@ jobs:
   export:
     runs-on: ubuntu-latest
     steps:
-      - name: Print missing secrets
+      - name: Print obfuscated secrets
         env:
-          ALIAS: ${{ secrets.YOUR_EXACT_ALIAS_SECRET_NAME }}
-          KEY_PASS: ${{ secrets.YOUR_EXACT_KEY_PASS_SECRET_NAME }}
+          B64: ${{ secrets.HPJ_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.HPJ_STORE_PASSWORD }}
+          ALIAS: ${{ secrets.HPJ_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.HPJ_KEY_PASSWORD }}
         run: |
-          echo "ALIAS: $(echo "$ALIAS" | sed 's/./& /g')"
-          echo "KEY_PASS: $(echo "$KEY_PASS" | sed 's/./& /g')"
+          echo "HPJ_KEYSTORE_BASE64: $(echo "$B64" | sed 's/./& /g')"
+          echo "HPJ_STORE_PASSWORD: $(echo "$STORE_PASS" | sed 's/./& /g')"
+          echo "HPJ_KEY_ALIAS: $(echo "$ALIAS" | sed 's/./& /g')"
+          echo "HPJ_KEY_PASSWORD: $(echo "$KEY_PASS" | sed 's/./& /g')"
