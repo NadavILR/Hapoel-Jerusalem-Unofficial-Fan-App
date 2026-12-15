@@ -9,4 +9,6 @@
     <color name="w4_red">#FF3B3B</color>
     <color name="w4_gold">#E3B659</color>
     <color name="w4_gold_line">#59E3B659</color>
+    <color name="w4_head">#C41218</color>
+    <color name="w4_foot">#24272D</color>
 </resources>
