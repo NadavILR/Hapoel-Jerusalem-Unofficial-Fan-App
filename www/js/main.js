@@ -197,15 +197,17 @@ function App() {
     /* בדפדפן: אתרי הכרטיסים והחנות אוסרים הצגה בתוך אתר אחר – נפתחים בלשונית חדשה */
     if (p === 'tix' || p === 'shop') { window.open(p === 'tix' ? LINKS.tickets : EXT.shop, '_blank', 'noopener'); return; }
     if (T) T.hide().catch(() => { });
-    FR.n = 0; FR.skip = 0; setPg(p); setArg(a || null); setGame(null); setPlayer(null); window.scrollTo(0, 0);
+    FR.n = 0; FR.skip = 0; plFrom.current = null; setPg(p); setArg(a || null); setGame(null); setPlayer(null); window.scrollTo(0, 0);
   };
   /* "חזרה" בכותרת של אתר: קודם לעמוד הקודם בתוך האתר, ומהעמוד הראשון שלו – לעמוד "עוד" */
   const siteBack = () => { const T = TK(); if (isOvl(pg)) { T.back({ key: pg }).catch(() => go('more')); return; } if (FR.n > 1) { FR.n--; FR.skip++; history.back(); return; } go('more'); };
   /* מרכז ההתראות נפתח מעל האתר: החלון של האתר מוסתר בינתיים */
   useEffect(() => { if (!isOvl(pg)) return; const T = TK(); if (drawer) T.hide().catch(() => { }); else ovlShow(pg, false).catch(() => { }); }, [drawer]);
   const openGame = g => { retR.current = false; const T = TK(); if (isOvl(pg)) T.hide().catch(() => { }); setGame(g); window.scrollTo(0, 0); };
-  const openPlayer = p => { retR.current = false; setGame(null); if (pg !== 'roster') setPg('roster'); setPlayer(p); window.scrollTo(0, 0); };
-  const back = () => { retR.current = true; if (game) setGame(null); else if (player) setPlayer(null); };
+  const plFrom = useRef(null); // the page the player page was opened from (e.g. home): back returns there
+  const openPlayer = p => { retR.current = false; setGame(null); plFrom.current = pg !== 'roster' ? pg : null; if (pg !== 'roster') setPg('roster'); setPlayer(p); window.scrollTo(0, 0); };
+  const closePlayer = () => { const f = plFrom.current; plFrom.current = null; setPlayer(null); if (f) setPg(f); };
+  const back = () => { retR.current = true; if (game) setGame(null); else if (player) closePlayer(); };
   /* לחיצה על כרטיס הלייב במגש ההתראות: האפליקציה נפתחת בעמוד המשחק */
   const openAt = t => { retR.current = false; const f = DB.F.slice().sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0]; if (!f || Math.abs(f.t - t) > 6 * H) return; const T = TK(); if (T) T.hide().catch(() => { }); setSettings(false); setMenu0(false); setDrawer(false); setPlayer(null); setPg('home'); setGame(f); window.scrollTo(0, 0); };
   const openR = useRef(); openR.current = openAt;
@@ -219,7 +221,7 @@ function App() {
   /* ---------- כפתור "חזור" ---------- */
   const backR = useRef(); backR.current = () => {
     if (VIDC.close) { VIDC.close(); return true; } if (menu) { setMenu(false); return true; } if (settings) { setSettings(false); return true; } if (drawer) { setDrawer(false); return true; }
-    if (game) { setGame(null); return true; } if (player) { setPlayer(null); return true; }
+    if (game) { setGame(null); return true; } if (player) { closePlayer(); return true; }
     if (SUB.includes(pg)) { go('more'); return true; }
     if (pg !== 'home') { go('home'); return true; } return false;
   };

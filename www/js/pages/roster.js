@@ -50,7 +50,10 @@ export function Player({ p }) {
   const A = useApp(), [md, setMd] = useState('a'), { by, log } = pStats(p[7]), ks = Object.keys(COMPS).filter(k => by[k]);
   const tt = ks.reduce((t, k) => t.map((x, i) => x + by[k][i]), new Array(17).fill(0)), fm = md === 'a' ? avgRow : totRow, ag = ageOf(p[5]);
   const HD = ['מש׳', 'דק׳', 'נק׳', 'ריב׳', 'אס׳', 'חט׳', 'חס׳', md === 'a' ? 'FG%' : 'FG', md === 'a' ? '3P%' : '3P', md === 'a' ? 'FT%' : 'FT', 'ר״ה', 'ר״ג', 'איב׳', 'עב׳'];
-  const facts = Array.isArray(DB.FACTS[p[1]]) ? DB.FACTS[p[1]].filter(x => Array.isArray(x) && x.length > 1) : [];
+  // highlights, worked out from the game-by-game table (so they are always current and exist for every player)
+  const played = log.filter(([, w]) => !isDnp(w)), line = w => w[4] + ' נק׳ · ' + w[5] + ' ריב׳' + (w[6] ? ' · ' + w[6] + ' אס׳' : ''), gl = f => f.o + ' ' + f.r[0] + ':' + f.r[1] + (f.h ? '' : ' (חוץ)');
+  const last = played[0], best = played.reduce((m, x) => !m || x[1][4] > m[1][4] ? x : m, null);
+  const facts = [...(last ? [['המשחק האחרון · ' + gl(last[0]), line(last[1])]] : []), ...(best && best !== last && played.length > 2 ? [['המשחק הכי חזק · ' + gl(best[0]), line(best[1])]] : [])];
   return html`<div><${Back} onClick=${A.back}/>
     <div class="stack stg">
       <div class="glass-red r-lg row" style=${{ overflow: 'hidden', padding: 0, alignItems: 'stretch' }}>
