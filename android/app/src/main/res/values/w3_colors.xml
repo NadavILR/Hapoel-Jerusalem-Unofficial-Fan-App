@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The new widgets' colours (same as the app's flat design): the clock card is light by day, dark at night -->
-<resources>
-    <color name="w3_clock_bg">#FCFCFE</color>
-    <color name="w3_clock_stroke">#14000000</color>
-    <color name="w3_fg">#111114</color>
-    <color name="w3_mu">#6B6B73</color>
-    <color name="w3_chip">#F0F0F3</color>
-</resources>

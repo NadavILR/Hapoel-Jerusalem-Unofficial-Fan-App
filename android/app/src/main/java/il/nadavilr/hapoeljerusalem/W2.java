@@ -210,13 +210,13 @@ final class W2 {
         if (Build.VERSION.SDK_INT >= 31) {
             Map<SizeF, RemoteViews> mp = new HashMap<>();
             mp.put(new SizeF(150f, 40f), slim);
-            mp.put(new SizeF(170f, 122f), base);
-            mp.put(new SizeF(170f, 185f), big);
-            mp.put(new SizeF(170f, 240f), tall);
+            mp.put(new SizeF(170f, 126f), base);
+            mp.put(new SizeF(170f, 200f), big);
+            mp.put(new SizeF(170f, 250f), tall);
             return new RemoteViews(mp);
         }
         int h = minH(o);
-        return h < 110 ? slim : h < 175 ? base : h < 230 ? big : tall;
+        return h < 110 ? slim : h < 190 ? base : h < 240 ? big : tall;
     }
 
     /**
@@ -260,40 +260,38 @@ final class W2 {
         v.setViewVisibility(R.id.g2_live, View.GONE);
         v.setViewVisibility(R.id.g2_count, View.GONE);
         v.setViewVisibility(R.id.g2_scorebox, View.GONE);
-        v.setViewVisibility(R.id.g2_when, View.VISIBLE);
+        if (slim) v.setViewVisibility(R.id.g2_oc, View.VISIBLE);
         if (d == null) {
-            v.setTextViewText(R.id.g2_title, RLM + LiveGame.TEAM);
             v.setTextViewText(R.id.g2_comp, RLM + "אין משחקים קרובים");
-            v.setTextViewText(R.id.g2_when, "");
-            v.setViewVisibility(R.id.g2_when, View.GONE);
-            crest(v, R.id.g2_home_crest, LiveGame.hapoelCrest(c));
-            crest(v, R.id.g2_away_crest, null);
+            v.setTextViewText(R.id.g2_title, RLM + LiveGame.TEAM);
             return v;
         }
         String comp = ClockWidget.shortComp(d.comp);
-        v.setTextViewText(R.id.g2_title, RLM + d.home + " – " + d.away);
-        v.setTextViewText(R.id.g2_comp, comp.isEmpty() ? "" : RLM + comp);
-        crest(v, R.id.g2_home_crest, cr[0]);
-        crest(v, R.id.g2_away_crest, cr[1]);
+        v.setTextViewText(R.id.g2_title, RLM + "נגד " + d.opp());
         long left = d.t - System.currentTimeMillis();
         if (d.live) {
             String st = d.status + (d.clock.isEmpty() ? "" : (d.status.isEmpty() ? "" : " · ") + d.clock);
+            crest(v, R.id.g2_home_crest, cr[0]);   // the host on the right, the guest on the left
+            crest(v, R.id.g2_away_crest, cr[1]);
             v.setTextViewText(R.id.g2_mid, RLM + d.hs + " – " + d.as);
             v.setViewVisibility(R.id.g2_scorebox, View.VISIBLE);
-            v.setViewVisibility(R.id.g2_live, View.VISIBLE);
             if (slim) {
-                v.setTextViewText(R.id.g2_when, RLM + (st.isEmpty() ? "בלייב" : st));
+                v.setViewVisibility(R.id.g2_oc, View.GONE);
+                v.setTextViewText(R.id.g2_comp, RLM + "● לייב" + (st.isEmpty() ? "" : " · " + st));
             } else {
-                v.setViewVisibility(R.id.g2_when, View.GONE);
+                v.setViewVisibility(R.id.g2_live, View.VISIBLE);
+                v.setTextViewText(R.id.g2_comp, comp.isEmpty() ? "" : RLM + comp);
                 v.setTextViewText(R.id.g2_sub, RLM + st);
             }
         } else if (left <= 0) {
-            v.setTextViewText(R.id.g2_when, RLM + "המשחק התחיל");
+            v.setTextViewText(R.id.g2_comp, RLM + (comp.isEmpty() ? "" : comp + " · ") + "המשחק התחיל");
             v.setTextViewText(R.id.g2_mid, "VS");
             v.setViewVisibility(R.id.g2_scorebox, View.VISIBLE);
+            crest(v, R.id.g2_home_crest, cr[0]);
+            crest(v, R.id.g2_away_crest, cr[1]);
             if (!slim) v.setTextViewText(R.id.g2_sub, RLM + "התוצאה תופיע בקרוב");
         } else {
-            v.setTextViewText(R.id.g2_when, RLM + when(d.t));
+            v.setTextViewText(R.id.g2_comp, RLM + (comp.isEmpty() ? "" : comp + " · ") + when(d.t));
             v.setViewVisibility(R.id.g2_count, View.VISIBLE);
             countdown(c, v, G2, slim ? 17f : 28f, left);
         }

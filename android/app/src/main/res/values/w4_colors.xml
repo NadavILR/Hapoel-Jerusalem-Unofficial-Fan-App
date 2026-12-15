@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w4_card">#FFFFFF</color>
+    <color name="w4_bg">#F6F5F2</color>
+    <color name="w4_ink">#17171A</color>
+    <color name="w4_mu">#6E6E76</color>
+    <color name="w4_line">#DAD8D2</color>
+    <color name="w4_red">#D21919</color>
+    <color name="w4_gold">#B7791F</color>
+</resources>
