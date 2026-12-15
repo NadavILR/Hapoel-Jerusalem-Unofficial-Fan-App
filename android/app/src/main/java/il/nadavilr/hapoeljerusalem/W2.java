@@ -203,11 +203,11 @@ final class W2 {
         Map<SizeF, RemoteViews> mp = new HashMap<>();
         mp.put(new SizeF(150f, 40f), clock(c, d, cr, now, 0));
         mp.put(new SizeF(170f, 126f), clock(c, d, cr, now, 1));
-        mp.put(new SizeF(170f, 160f), clock(c, d, cr, now, 2));
-        mp.put(new SizeF(200f, 200f), clock(c, d, cr, now, 3));
-        mp.put(new SizeF(250f, 235f), clock(c, d, cr, now, 4));
-        mp.put(new SizeF(200f, 270f), clock(c, d, cr, now, 5));
-        mp.put(new SizeF(250f, 330f), clock(c, d, cr, now, 6));
+        mp.put(new SizeF(200f, 160f), clock(c, d, cr, now, 2));
+        mp.put(new SizeF(230f, 215f), clock(c, d, cr, now, 3));
+        mp.put(new SizeF(250f, 250f), clock(c, d, cr, now, 4));
+        mp.put(new SizeF(250f, 300f), clock(c, d, cr, now, 5));
+        mp.put(new SizeF(250f, 340f), clock(c, d, cr, now, 6));
         return new RemoteViews(mp);
     }
 
@@ -327,7 +327,7 @@ final class W2 {
             v.setTextViewText(R.id.c2_op, RLM + d.opp());
             v.setTextViewText(R.id.c2_when, RLM + (comp.isEmpty() ? "" : comp + " · ") + when(d.t));
             v.setViewVisibility(R.id.c2_count, View.VISIBLE);
-            countdown(c, v, C2, kind == 1 ? 16f : kind >= 4 && kind != 5 ? 20f : 18f, left);
+            countdown(c, v, C2, new float[]{0f, 16f, 18f, 18f, 20f, 22f, 24f}[kind], left);
         }
         return v;
     }
