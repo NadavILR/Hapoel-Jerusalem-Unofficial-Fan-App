@@ -192,20 +192,22 @@ final class W2 {
 
 
     private static RemoteViews pickGame(Context c, Bundle o, Model d, Bitmap[] cr) {
-        RemoteViews slim = game(c, d, cr, true), full = game(c, d, cr, false);
         Map<SizeF, RemoteViews> mp = new HashMap<>();
-        mp.put(new SizeF(110f, 40f), slim);
-        mp.put(new SizeF(170f, 150f), full);
+        mp.put(new SizeF(110f, 40f), game(c, d, cr, 0));
+        mp.put(new SizeF(170f, 110f), game(c, d, cr, 1));
+        mp.put(new SizeF(250f, 200f), game(c, d, cr, 2));
         return new RemoteViews(mp);
     }
 
     private static RemoteViews pickClock(Context c, Bundle o, Model d, Bitmap[] cr, long now) {
-        RemoteViews slim = clock(c, d, cr, now, 0), base = clock(c, d, cr, now, 1), big = clock(c, d, cr, now, 2), tall = clock(c, d, cr, now, 3);
         Map<SizeF, RemoteViews> mp = new HashMap<>();
-        mp.put(new SizeF(150f, 40f), slim);
-        mp.put(new SizeF(170f, 126f), base);
-        mp.put(new SizeF(170f, 200f), big);
-        mp.put(new SizeF(170f, 250f), tall);
+        mp.put(new SizeF(150f, 40f), clock(c, d, cr, now, 0));
+        mp.put(new SizeF(170f, 126f), clock(c, d, cr, now, 1));
+        mp.put(new SizeF(170f, 160f), clock(c, d, cr, now, 2));
+        mp.put(new SizeF(200f, 200f), clock(c, d, cr, now, 3));
+        mp.put(new SizeF(250f, 235f), clock(c, d, cr, now, 4));
+        mp.put(new SizeF(200f, 270f), clock(c, d, cr, now, 5));
+        mp.put(new SizeF(250f, 330f), clock(c, d, cr, now, 6));
         return new RemoteViews(mp);
     }
 
@@ -239,8 +241,10 @@ final class W2 {
 
     // ---------- the game card ----------
 
-    private static RemoteViews game(Context c, Model d, Bitmap[] cr, boolean slim) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), slim ? R.layout.w2_game_slim : R.layout.w2_game);
+    /** kind: 0 – one row, 1 – full, 2 – big. */
+    private static RemoteViews game(Context c, Model d, Bitmap[] cr, int kind) {
+        boolean slim = kind == 0;
+        RemoteViews v = new RemoteViews(c.getPackageName(), slim ? R.layout.w2_game_slim : kind == 1 ? R.layout.w2_game : R.layout.w2_game_big);
         v.setOnClickPendingIntent(R.id.g2_root, LiveGame.open(c, d == null ? 0 : d.t));
         // every visibility on every redraw: the launcher applies a redraw onto the views it already shows
         v.setViewVisibility(R.id.g2_live, View.GONE);
@@ -279,16 +283,17 @@ final class W2 {
         } else {
             v.setTextViewText(R.id.g2_comp, RLM + (comp.isEmpty() ? "" : comp + " · ") + when(d.t));
             v.setViewVisibility(R.id.g2_count, View.VISIBLE);
-            countdown(c, v, G2, slim ? 17f : 28f, left);
+            countdown(c, v, G2, slim ? 17f : kind == 1 ? 30f : 44f, left);
         }
         return v;
     }
 
     // ---------- the clock ----------
 
-    /** kind: 0 – one row, 1 – with the next game, 2 – taller (big time), 3 – also with the club's titles. */
+    /** kind: 0 – one row, 1 – base (with the next game), 2 – a bit taller, 3 – big time, 4 – huge time, 5 – also with the club's titles, 6 – tallest. */
     private static RemoteViews clock(Context c, Model d, Bitmap[] cr, long now, int kind) {
-        int layout = kind == 0 ? R.layout.w2_clock_slim : kind == 1 ? R.layout.w2_clock : kind == 2 ? R.layout.w2_clock_big : R.layout.w2_clock_tall;
+        int[] layouts = {R.layout.w2_clock_slim, R.layout.w2_clock, R.layout.w2_clock_mid, R.layout.w2_clock_big, R.layout.w2_clock_huge, R.layout.w2_clock_tall, R.layout.w2_clock_tall2};
+        int layout = layouts[kind];
         RemoteViews v = new RemoteViews(c.getPackageName(), layout);
         v.setOnClickPendingIntent(R.id.c2_root, LiveGame.open(c, d == null ? 0 : d.t));
         Calendar cal = Calendar.getInstance(IL);
@@ -322,7 +327,7 @@ final class W2 {
             v.setTextViewText(R.id.c2_op, RLM + d.opp());
             v.setTextViewText(R.id.c2_when, RLM + (comp.isEmpty() ? "" : comp + " · ") + when(d.t));
             v.setViewVisibility(R.id.c2_count, View.VISIBLE);
-            countdown(c, v, C2, 14f, left);
+            countdown(c, v, C2, kind == 1 ? 16f : kind >= 4 && kind != 5 ? 20f : 18f, left);
         }
         return v;
     }
