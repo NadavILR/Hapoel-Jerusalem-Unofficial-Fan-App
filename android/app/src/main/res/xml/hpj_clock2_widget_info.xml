@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The new clock: 4 columns × 2 rows by default; one row (clock and dates only) or three rows (with the club's titles) -->
+<!-- The clock: 4 columns × 2 rows by default (276×220dp on the launcher grid), from 2 columns × one row up; the layout follows the size -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp"
-    android:minHeight="118dp"
-    android:minResizeWidth="180dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="110dp"
     android:minResizeHeight="40dp"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
-    android:initialLayout="@layout/w2_clock"
-    android:previewLayout="@layout/w2_clock"
+    android:initialLayout="@layout/w2_clock_cr"
+    android:previewLayout="@layout/w2_clock_cr"
     android:description="@string/clock2_widget_desc"
     android:widgetCategory="home_screen" />

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Clock 2 columns, one row -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/c2_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/w4_card" android:clipToOutline="true" android:layoutDirection="rtl" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"><FrameLayout android:layout_width="8dp" android:layout_height="8dp" android:layout_marginEnd="6dp" android:background="@drawable/w4_dot" /><TextView android:fontFamily="@font/noto_sans_hebrew" android:textLocale="en" android:includeFontPadding="false" android:id="@+id/c2_day" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/w4_ink" android:textSize="17dp" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" /></LinearLayout>
+      <TextView android:fontFamily="@font/noto_sans_hebrew" android:textLocale="en" android:includeFontPadding="false" android:id="@+id/c2_greg" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/w4_mu" android:textSize="11dp" android:maxLines="1" android:ellipsize="end" android:layout_marginTop="1dp" /><TextView android:fontFamily="@font/noto_sans_hebrew" android:textLocale="en" android:includeFontPadding="false" android:id="@+id/c2_heb" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/w4_mu" android:textSize="11dp" android:maxLines="1" android:ellipsize="end" android:layout_marginTop="0dp" />
+    </LinearLayout>
+    
+  </LinearLayout>
+  <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="horizontal">
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="bottom" android:layoutDirection="ltr" android:orientation="horizontal">
+      <TextClock android:fontFamily="@font/noto_sans_hebrew" android:textLocale="en" android:includeFontPadding="false" android:id="@+id/c2_time" android:layout_width="wrap_content" android:layout_height="32dp" android:gravity="center" android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:letterSpacing="-0.03" android:maxLines="1" android:textColor="@color/w4_ink" android:textSize="32dp" android:textStyle="bold" />
+      <TextClock android:fontFamily="@font/noto_sans_hebrew" android:textLocale="en" android:includeFontPadding="false" android:id="@+id/c2_sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:layout_marginBottom="3dp" android:format12Hour="ss" android:format24Hour="ss" android:maxLines="1" android:textColor="@color/w4_red" android:textSize="12dp" android:textStyle="bold" />
+    </LinearLayout>
+  </LinearLayout>
+  <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+</LinearLayout>
