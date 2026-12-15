@@ -61,6 +61,7 @@ public class ClockWidget extends AppWidgetProvider {
     static void refresh(Context c) {
         final Context app = c.getApplicationContext();
         ONE.execute(() -> update(app));
+        W2.refresh(app); // the new widgets (game card and clock) follow the same changes
     }
 
     static void update(Context c) {
