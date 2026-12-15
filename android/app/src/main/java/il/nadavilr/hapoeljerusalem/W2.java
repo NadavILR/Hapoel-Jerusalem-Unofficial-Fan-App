@@ -199,23 +199,24 @@ final class W2 {
         if (Build.VERSION.SDK_INT >= 31) {
             Map<SizeF, RemoteViews> mp = new HashMap<>();
             mp.put(new SizeF(110f, 40f), slim);
-            mp.put(new SizeF(170f, 135f), full);
+            mp.put(new SizeF(170f, 150f), full);
             return new RemoteViews(mp);
         }
-        return minH(o) < 125 ? slim : full;
+        return minH(o) < 140 ? slim : full;
     }
 
     private static RemoteViews pickClock(Context c, Bundle o, Model d, Bitmap[] cr, long now) {
-        RemoteViews slim = clock(c, d, cr, now, 0), base = clock(c, d, cr, now, 1), tall = clock(c, d, cr, now, 2);
+        RemoteViews slim = clock(c, d, cr, now, 0), base = clock(c, d, cr, now, 1), big = clock(c, d, cr, now, 2), tall = clock(c, d, cr, now, 3);
         if (Build.VERSION.SDK_INT >= 31) {
             Map<SizeF, RemoteViews> mp = new HashMap<>();
             mp.put(new SizeF(150f, 40f), slim);
-            mp.put(new SizeF(170f, 116f), base);
-            mp.put(new SizeF(170f, 185f), tall);
+            mp.put(new SizeF(170f, 122f), base);
+            mp.put(new SizeF(170f, 185f), big);
+            mp.put(new SizeF(170f, 240f), tall);
             return new RemoteViews(mp);
         }
         int h = minH(o);
-        return h < 105 ? slim : h < 175 ? base : tall;
+        return h < 110 ? slim : h < 175 ? base : h < 230 ? big : tall;
     }
 
     /**
@@ -258,33 +259,27 @@ final class W2 {
         // every visibility on every redraw: the launcher applies a redraw onto the views it already shows
         v.setViewVisibility(R.id.g2_live, View.GONE);
         v.setViewVisibility(R.id.g2_count, View.GONE);
+        v.setViewVisibility(R.id.g2_scorebox, View.GONE);
         v.setViewVisibility(R.id.g2_when, View.VISIBLE);
         if (d == null) {
-            v.setTextViewText(R.id.g2_comp, RLM + "הפועל ירושלים");
-            v.setTextViewText(R.id.g2_when, RLM + "אין משחקים קרובים");
-            v.setTextViewText(R.id.g2_mid, "VS");
-            if (!slim) {
-                v.setTextViewText(R.id.g2_sub, "");
-                v.setTextViewText(R.id.g2_home_name, RLM + LiveGame.TEAM);
-                v.setTextViewText(R.id.g2_away_name, "");
-            }
+            v.setTextViewText(R.id.g2_title, RLM + LiveGame.TEAM);
+            v.setTextViewText(R.id.g2_comp, RLM + "אין משחקים קרובים");
+            v.setTextViewText(R.id.g2_when, "");
+            v.setViewVisibility(R.id.g2_when, View.GONE);
             crest(v, R.id.g2_home_crest, LiveGame.hapoelCrest(c));
             crest(v, R.id.g2_away_crest, null);
             return v;
         }
         String comp = ClockWidget.shortComp(d.comp);
+        v.setTextViewText(R.id.g2_title, RLM + d.home + " – " + d.away);
         v.setTextViewText(R.id.g2_comp, comp.isEmpty() ? "" : RLM + comp);
         crest(v, R.id.g2_home_crest, cr[0]);
         crest(v, R.id.g2_away_crest, cr[1]);
-        if (!slim) {
-            v.setTextViewText(R.id.g2_home_name, RLM + d.home);
-            v.setTextViewText(R.id.g2_away_name, RLM + d.away);
-            v.setTextViewText(R.id.g2_sub, "");
-        }
         long left = d.t - System.currentTimeMillis();
         if (d.live) {
             String st = d.status + (d.clock.isEmpty() ? "" : (d.status.isEmpty() ? "" : " · ") + d.clock);
             v.setTextViewText(R.id.g2_mid, RLM + d.hs + " – " + d.as);
+            v.setViewVisibility(R.id.g2_scorebox, View.VISIBLE);
             v.setViewVisibility(R.id.g2_live, View.VISIBLE);
             if (slim) {
                 v.setTextViewText(R.id.g2_when, RLM + (st.isEmpty() ? "בלייב" : st));
@@ -293,23 +288,23 @@ final class W2 {
                 v.setTextViewText(R.id.g2_sub, RLM + st);
             }
         } else if (left <= 0) {
-            v.setTextViewText(R.id.g2_mid, "VS");
             v.setTextViewText(R.id.g2_when, RLM + "המשחק התחיל");
+            v.setTextViewText(R.id.g2_mid, "VS");
+            v.setViewVisibility(R.id.g2_scorebox, View.VISIBLE);
             if (!slim) v.setTextViewText(R.id.g2_sub, RLM + "התוצאה תופיע בקרוב");
         } else {
-            v.setTextViewText(R.id.g2_mid, "VS");
             v.setTextViewText(R.id.g2_when, RLM + when(d.t));
             v.setViewVisibility(R.id.g2_count, View.VISIBLE);
-            countdown(c, v, G2, slim ? 17f : 22f, left);
+            countdown(c, v, G2, slim ? 17f : 28f, left);
         }
         return v;
     }
 
     // ---------- the clock ----------
 
-    /** kind: 0 – one row (clock and dates), 1 – with the next game, 2 – also with the club's titles. */
+    /** kind: 0 – one row, 1 – with the next game, 2 – taller (big time), 3 – also with the club's titles. */
     private static RemoteViews clock(Context c, Model d, Bitmap[] cr, long now, int kind) {
-        int layout = kind == 0 ? R.layout.w2_clock_slim : kind == 1 ? R.layout.w2_clock : R.layout.w2_clock_tall;
+        int layout = kind == 0 ? R.layout.w2_clock_slim : kind == 1 ? R.layout.w2_clock : kind == 2 ? R.layout.w2_clock_big : R.layout.w2_clock_tall;
         RemoteViews v = new RemoteViews(c.getPackageName(), layout);
         v.setOnClickPendingIntent(R.id.c2_root, LiveGame.open(c, d == null ? 0 : d.t));
         Calendar cal = Calendar.getInstance(IL);
