@@ -1,5 +1,5 @@
 ext {
-    minSdkVersion = 22
+    minSdkVersion = 24
     compileSdkVersion = 34
     // 30 on purpose: Android 12+ (targetSdk 31+) always wraps a custom notification in its template and adds an
     // expanded state with the app-name row. Targeting 30 lets the live score card be fully the app's own design
