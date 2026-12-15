@@ -210,12 +210,12 @@ final class W2 {
         if (Build.VERSION.SDK_INT >= 31) {
             Map<SizeF, RemoteViews> mp = new HashMap<>();
             mp.put(new SizeF(150f, 40f), slim);
-            mp.put(new SizeF(170f, 114f), base);
-            mp.put(new SizeF(170f, 190f), tall);
+            mp.put(new SizeF(170f, 116f), base);
+            mp.put(new SizeF(170f, 185f), tall);
             return new RemoteViews(mp);
         }
         int h = minH(o);
-        return h < 105 ? slim : h < 180 ? base : tall;
+        return h < 105 ? slim : h < 175 ? base : tall;
     }
 
     /**
@@ -300,7 +300,7 @@ final class W2 {
             v.setTextViewText(R.id.g2_mid, "VS");
             v.setTextViewText(R.id.g2_when, RLM + when(d.t));
             v.setViewVisibility(R.id.g2_count, View.VISIBLE);
-            countdown(c, v, G2, slim ? 14f : 19f, left);
+            countdown(c, v, G2, slim ? 17f : 22f, left);
         }
         return v;
     }
