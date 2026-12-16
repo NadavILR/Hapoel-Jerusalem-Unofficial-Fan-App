@@ -1,0 +1,6 @@
+{"level": 3, "use": "personal", "core": "next Hapoel Jerusalem basketball game: home and away team, competition and round, day, date and time, countdown in days, hours, minutes and seconds", "asked": "like the existing fan-app next-game widget: red ground, white text, countdown", "theme": null, "manner": "same style as the existing next-game widget: deep red ground, darker countdown boxes", "build": "holidays", "ideas": [
+{"name": "Red countdown boxes", "body": "count layout: match-up, competition, time, boxes for days hours minutes seconds", "move": "tiles", "holds": "each box holds one unit of time left", "own": true, "rows": "none", "fit": 5, "calm": false},
+{"name": "Plain digits", "body": "match-up over one big countdown line", "move": "digits", "holds": "digits are time left", "own": true, "rows": "none", "fit": 3, "calm": false},
+{"name": "Time bar", "body": "match-up and a bar that fills toward tip-off", "move": "bars", "holds": "bar is the share of the week passed", "own": true, "rows": "none", "fit": 2, "calm": false},
+{"name": "Quiet type", "body": "type and one box alone", "move": "digits", "holds": "digits are time left", "own": true, "rows": "none", "fit": 2, "calm": true}
+]}
