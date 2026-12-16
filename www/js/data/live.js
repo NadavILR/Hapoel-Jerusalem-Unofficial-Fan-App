@@ -56,7 +56,7 @@ export const topOf = (gs, jh) => {
   const best = (rows, k) => { let b = null; rows.forEach(r => { if (r[k] > 0 && (!b || r[k] > b.v)) b = { p: r[0], v: r[k] }; }); return b; }, J = gs.pl[0], O = gs.pl[1];
   return [['נקודות', 4], ['ריבאונדים', 5], ['אסיסטים', 6]].map(([n, k]) => ({ n, h: best(jh ? J : O, k), a: best(jh ? O : J, k) })).filter(c => c.h || c.a);
 };
-let elFull = 0, elBusy = false;
+let elFull = 0, elBusy = false, elBusyP = false;
 async function elLive(f, prev, patch) {
   const c = egCode(f); if (!c) return null;
   /* ה-API של היורוליג (Header, Boxscore) נשמר ב-CDN עד 60 שניות: פרמטר ייחודי בכל בקשה עוקף את המטמון, כדי שהתוצאה תגיע ברגע שהיא מתעדכנת */
@@ -76,15 +76,21 @@ async function elLive(f, prev, patch) {
   const same = prev && prev.app === f.id && prev.src === 'el', moved = !same || prev.r[0] !== L.r[0] || prev.r[1] !== L.r[1], qJ = per.map(x => jh ? x : [x[1], x[0]]);
   /* התוצאה והזמן מוצגים מיד (מה-Header); הסטטיסטיקה ומהלך המשחק נטענים ברקע ומתווספים כשהם מוכנים – בלי לעכב את התוצאה */
   L.gs = same && prev.gs ? { ...prev.gs, q: qJ } : null; L.top = same ? prev.top || [] : []; L.pbp = same ? prev.pbp : null;
+  /* מהלך המשחק נטען בנפרד ובכל בדיקה (ה-API שלו לא נשמר במטמון), ולא מחכה לסטטיסטיקה האיטית יותר */
+  const jobs = [];
+  if (!elBusyP) {
+    elBusyP = true;
+    jobs.push(pbpEuro(c, f).catch(() => null).then(pb => { if (pb && pb.length) { if (end) L.pbp = pb; else if (patch) patch(f.id, { pbp: pb }); } }).finally(() => { elBusyP = false; }));
+  }
   if ((moved || end || Date.now() - elFull >= 1e4 || !L.gs) && !elBusy) {
     elFull = Date.now(); elBusy = true;
-    const job = Promise.all([getJSON(ELAPI + 'Boxscore' + fresh).catch(() => null), pbpEuro(c, f).catch(() => null)]).then(([bx, pb]) => {
+    jobs.push(getJSON(ELAPI + 'Boxscore' + fresh).catch(() => null).then(bx => {
       let gs = null; try { gs = gsEl(bx, jh, qJ); } catch (e) { }
-      const P = {}; if (gs) { P.gs = gs; P.top = topOf(gs, jh); } if (pb && pb.length) P.pbp = pb;
-      if (end) Object.assign(L, P); else if (patch && (P.gs || P.pbp)) patch(f.id, P);
-    }).finally(() => { elBusy = false; });
-    if (end) await job; /* סיום המשחק: מחכים לסטטיסטיקה הסופית, היא נשמרת */
+      if (!gs) return; const P = { gs, top: topOf(gs, jh) };
+      if (end) Object.assign(L, P); else if (patch) patch(f.id, P);
+    }).finally(() => { elBusy = false; }));
   }
+  if (end) await Promise.all(jobs); /* סיום המשחק: מחכים לסטטיסטיקה ולמהלך הסופיים, הם נשמרים */
   return L;
 }
 
