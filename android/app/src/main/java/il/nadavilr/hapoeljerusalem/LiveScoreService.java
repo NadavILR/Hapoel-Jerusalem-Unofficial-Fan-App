@@ -416,24 +416,49 @@ public class LiveScoreService extends Service {
         // end of the 1st quarter a minute into the game
         boolean brk = st.contains("סיום") || st.contains("סוף") || st.contains("מחצית") || st.contains("הפסקה") || st.matches("(?i).*\\b(end|half|break)\\b.*");
         int q = quarter(st);
-        if (q == 0 && !brk) return;
-        int ended = brk ? (q > 0 ? q : st.contains("מחצית") || st.toLowerCase(java.util.Locale.ROOT).contains("half") ? 2 : 0)
-            : (lastQuarter > 0 && q > lastQuarter ? lastQuarter : 0);
+        // The play-by-play line says it too: "סיום Q2" (the quarter just ended) / "תחילת Q3" (the quarter just began)
+        String play = x.play == null ? "" : x.play;
+        int playEnd = playQuarter(END_PLAY, play), playStart = playQuarter(START_PLAY, play);
+        String clock = x.clock == null ? "" : x.clock;
+        // the game clock came back and runs: it shows (it is empty at a break) and differs from the previous check
+        boolean clockRuns = !clock.isEmpty() && !"00:00".equals(clock) && !clock.equals(prevClock);
+        prevClock = clock;
+        if (q == 0 && !brk && playEnd == 0 && playStart == 0) return;
+        // THE END of a quarter: as soon as the status or the play-by-play says "סיום Q#"
+        int ended = brk ? (q > 0 ? q : st.contains("מחצית") || st.toLowerCase(java.util.Locale.ROOT).contains("half") ? 2 : 0) : 0;
+        if (ended == 0 && playEnd > 0) ended = playEnd;
+        // only when neither said so (a missed check): the quarter number moved on, so the earlier one is over
+        if (ended == 0 && !brk && lastQuarter > 0 && q > lastQuarter) ended = lastQuarter;
         // a quarter takes at least 10 minutes: never an end of quarter N before N×10 minutes from the scheduled tip-off
         if (ended > 0 && System.currentTimeMillis() < tipOff + ended * 10L * MIN) ended = 0;
         // After the 4th quarter / an overtime only when the score is tied (another overtime follows); otherwise the
         // game is over and the final notification says it
         boolean announce = ended > 0 && (ended < 4 || x.hs == x.as || q > ended);
         if (announce && LiveScheduler.alertOnce(this, tipOff, "q" + ended)) GameAlerts.quarter(this, x, ended, tipOff);
-        // The start of a quarter / an overtime (2nd and on – the 1st is the tip-off notification): only when the previous
-        // quarter (or the break after it) was seen in this game, and never earlier than (N-1)×10 minutes from tip-off
-        if (q >= 2 && !brk && q > lastQuarter && (lastQuarter > 0 || sawBreak) && System.currentTimeMillis() >= tipOff + (q - 1) * 10L * MIN
-            && LiveScheduler.alertOnce(this, tipOff, "s" + q)) GameAlerts.quarterStart(this, x, q, tipOff);
+        // THE START of a quarter / an overtime (2nd and on – the 1st is the tip-off notification), apart from the end:
+        // when the play-by-play says "תחילת Q#", or the quarter is on and the game clock is back and running. Only when
+        // the previous quarter (or the break after it) was seen in this game, and never earlier than (N-1)×10 minutes
+        // from tip-off
+        int startQ = playStart >= 2 && (q == 0 || playStart >= q) ? playStart : (q >= 2 && !brk && clockRuns ? q : 0);
+        if (startQ >= 2 && startQ > ended && (lastQuarter > 0 || sawBreak) && System.currentTimeMillis() >= tipOff + (startQ - 1) * 10L * MIN
+            && LiveScheduler.alertOnce(this, tipOff, "s" + startQ)) GameAlerts.quarterStart(this, x, startQ, tipOff);
         if (brk) sawBreak = true;
         if (q > 0 && !brk) {
             lastQuarter = q;
             maxQuarter = Math.max(maxQuarter, q);
         }
+    }
+
+    private String prevClock = "";
+    private static final java.util.regex.Pattern END_PLAY = java.util.regex.Pattern.compile("סיום\\s*(Q|OT|רבע|הארכה)\\s*(\\d)?"),
+        START_PLAY = java.util.regex.Pattern.compile("תחילת\\s*(Q|OT|רבע|הארכה)\\s*(\\d)?");
+
+    /** The quarter named in a play line ("05:00 · סיום Q2" → 2, "תחילת OT1" → 5), 0 when the line names none. */
+    private static int playQuarter(java.util.regex.Pattern p, String play) {
+        java.util.regex.Matcher m = p.matcher(play);
+        if (!m.find()) return 0;
+        int n = m.group(2) == null ? 1 : Integer.parseInt(m.group(2));
+        return "Q".equals(m.group(1)) || "רבע".equals(m.group(1)) ? n : 4 + n;
     }
 
     private void finalAlert(LiveGame x) {
