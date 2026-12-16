@@ -138,9 +138,9 @@ function App() {
         const cur = liveR.current;
         if (cur && cur.status === 'live') { const g = DB.F.find(f => f.id === cur.app); if (!g || g.r || !n || n.id !== g.id || Date.now() - (cur.at || 0) > 30 * MIN) { liveR.current = null; setLive(null); LS.set('hpj-live-L', null); } }
         if (n && Date.now() >= n.t - 10 * MIN && Date.now() < n.t + 5 * H && visible()) {
-          wait = 20000; const prev = liveR.current, L = await pollLive(n, prev && prev.app === n.id ? prev : null, (id, P) => { const c = liveR.current; if (stop || !c || c.app !== id || c.status === 'end') return; const M = { ...c, ...P }; liveR.current = M; setLive(M); saveLive(M, n); }).catch(() => null);
+          wait = 20000; const t0 = Date.now(), prev = liveR.current, L = await pollLive(n, prev && prev.app === n.id ? prev : null).catch(() => null);
           if (L && !stop) {
-            if (L.status === 'live') wait = 2000; else if (L.status === 'pre' && Math.abs(Date.now() - n.t) < 10 * MIN) wait = 5000;
+            if (L.status === 'live') wait = n.c === 'euro' ? Math.max(250, 2000 - (Date.now() - t0)) : 3000; /* יורוקאפ: קצב קבוע של 2 שניות; שאר המפעלים כמו קודם */ else if (L.status === 'pre' && Math.abs(Date.now() - n.t) < 10 * MIN) wait = 5000;
             liveR.current = L; setLive(L); saveLive(L, n);
             /* "המשחק התחיל" – פעם אחת בכל משחק, ורק סביב שריקת הפתיחה (עד 45 דקות אחריה); פתיחת האפליקציה באמצע המשחק לא מודיעה שוב */
             if (L.status === 'live' && (!prev || prev.app !== n.id || prev.status !== 'live') && Date.now() < n.t + 45 * MIN && firedOnce('hpj-start', n.id)) { const m = NT.start(n); notify(NT.line(m), n.c, 'quarter', m); }
