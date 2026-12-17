@@ -25,7 +25,7 @@ export async function loadEuro() {
   const [a, b] = await Promise.all([last ? stOf(last) : null, stOf(last + 1)]), st = gp(b) > gp(a) ? b : a;
   if (st) {
     const G = {}; (st.teams || []).forEach(t => { (G[t.groupName] = G[t.groupName] || []).push(t); });
-    const ec = Object.keys(G).sort().map(k => [ECG[k] || ('בית ' + k), G[k].sort((x, y) => x.position - y.position).map(t => [t.club.code === 'JER' ? ME : EURO_TEAMS[t.club.code] || t.club.name, t.gamesWon, t.gamesLost, parseInt(t.pointsDifference, 10) || 0])]);
+    const ec = Object.keys(G).sort().map(k => [ECG[k] || ('בית ' + k), G[k].sort((x, y) => x.position - y.position).map(t => [t.club.code === 'JER' ? ME : EURO_TEAMS[t.club.code] || t.club.name, t.gamesWon, t.gamesLost, parseInt(t.pointsDifference, 10) || 0, t.qualified ? 'העפילה לפלייאוף' : ''])]);
     if (ec.length) DB.EC = ec;
   }
   return n;
