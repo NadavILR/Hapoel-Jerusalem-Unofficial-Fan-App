@@ -29,9 +29,9 @@ if (arg === '--list') {
   /* "@app: …" in a version's section: the app's update screen shows only that line, and GitHub shows the full list.
      The app reads the "- " lines of the release text, so the full list is written with "* " (the same list on GitHub)
      and the app's line sits in an HTML comment (hidden on GitHub) – this works in versions already installed too */
-  const lines = sections[v] || [], appLine = lines.map(l => /^@app:\s*(.+)$/.exec(l)).find(Boolean);
-  const body = (appLine ? lines.filter(l => !/^@app:/.test(l)).map(l => l.replace(/^(\s*)- /, '$1* ')).join('\n').trim() + '\n\n<!--\n- ' + appLine[1].trim() + '\n-->'
-    : lines.join('\n')).trim();
+  const lines = sections[v] || [], enLine = lines.map(l => /^@en:\s*(.+)$/.exec(l)).find(Boolean), appLine = lines.map(l => /^@app:\s*(.+)$/.exec(l)).find(Boolean);
+  const body = (appLine ? lines.filter(l => !/^@(app|en):/.test(l)).map(l => l.replace(/^(\s*)- /, '$1* ')).join('\n').trim() + '\n\n<!--\n- ' + appLine[1].trim() + (enLine ? '\nen: ' + enLine[1].trim() : '') + '\n-->'
+    : lines.filter(l => !/^@en:/.test(l)).join('\n').trim() + (enLine ? '\n\n<!--\nen: ' + enLine[1].trim() + '\n-->' : '')).trim();
   if (!body) { console.error('No notes for ' + v + ' in CHANGELOG.md'); process.exit(1); }
   console.log('## מה חדש בגרסה ' + v + '\n\n' + body + '\n\n---\n' +
     'להתקנה: מורידים מהטלפון את `hapoel-jerusalem-v' + v + '.apk` ופותחים אותו (מתקינים מעל הגרסה הקיימת). ' +

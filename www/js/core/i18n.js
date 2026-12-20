@@ -29,7 +29,7 @@ const P = [
   ['פלייאוף ליגת ווינר סל', 'Winner League playoffs'], ['פלייאוף היורוקאפ', 'EuroCup playoffs'], ['העפילה לפלייאוף', 'Qualified for playoffs'], ['פלייאוף', 'Playoffs'], ['פליי-אין', 'Play-in'], ['פליי', 'Play'],
   ['רבע גמר', 'Quarter-final'], ['חצי גמר', 'Semi-final'], ['שמינית גמר', 'Round of 16'], ['גמר', 'Final'], ['שלב הנוקאאוט', 'Knockout stage'], ['עולות לשלב הבא', 'Advance to next stage'], ['בית תחתון', 'Lower group'],
   ['הבראקט של עונת', 'Bracket, season'], ['הבראקט', 'Bracket'], ['בראקט', 'Bracket'], ['הטבלאות של עונת', 'Standings, season'], ['עונת', 'Season'], ['עונה', 'Season'],
-  ['רבע ראשון', '1st quarter'], ['רבע שני', '2nd quarter'], ['רבע שלישי', '3rd quarter'], ['רבע רביעי', '4th quarter'], ['רבע', 'Quarter'], ['מחצית', 'Halftime'], ['הארכה', 'Overtime'], ['סיום', 'End of'], ['תחילת', 'Start of'],
+  ['רבע ראשון', '1st quarter'], ['רבע שני', '2nd quarter'], ['רבע שלישי', '3rd quarter'], ['רבע רביעי', '4th quarter'], ['רבע', 'Quarter'], ['מחצית', 'Halftime'], ['הארכה', 'Overtime'], ['סיום', 'Final'], ['תחילת', 'Start of'],
   ['תוצאה לפי רבעים', 'Score by quarter'], ['התוצאה בלייב', 'Live score'], ['תוצאות', 'Results'], ['תוצאה', 'Score'], ['ממתין לתוצאה', 'Awaiting result'], ['ממתין', 'Waiting'],
   ['שחקנים בולטים', 'Top performers'], ['מובילי הפועל', 'Hapoel leaders'], ['שחקנים', 'Players'], ['שחקן', 'Player'], ['צוות האימון', 'Coaching staff'], ['בעלי תפקידים', 'Staff'], ['מאמן', 'Coach'],
   ['גארדים', 'Guards'], ['פורוורדים', 'Forwards'], ['סנטרים', 'Centers'], ['גארד', 'Guard'], ['פורוורד', 'Forward'], ['סנטר', 'Center'], ['עמדה', 'Position'], ['כל העמדות', 'All positions'], ['גובה', 'Height'], ['תאריך לידה', 'Date of birth'], ['ת.לידה', 'DOB'], ['אזרחות', 'Citizenship'], ['גיל', 'Age'], ['מדינה', 'Country'],
@@ -55,6 +55,7 @@ const P = [
   ['תל אביב', 'Tel Aviv'], ['באר שבע', 'Beer Sheva'], ['מכבי', 'Maccabi'], ['כן', 'Yes'], ['לא', 'No'], ['מתוך', 'of'],
 ];
 P.push(...[
+  ['סיום רבע ראשון','End of 1st quarter'],['התחלת רבע ראשון','Start of 1st quarter'],['סיום רבע שני','End of 2nd quarter'],['התחלת רבע שני','Start of 2nd quarter'],['סיום רבע שלישי','End of 3rd quarter'],['התחלת רבע שלישי','Start of 3rd quarter'],['סיום רבע רביעי','End of 4th quarter'],['התחלת רבע רביעי','Start of 4th quarter'],['סיום הארכה','End of overtime'],['התחלת הארכה','Start of overtime'],['סיום אחרי הארכה – ניצחון','Final after overtime – win'],['סיום אחרי הארכה – הפסד','Final after overtime – loss'],['סיום המשחק – ניצחון','Final – win'],['סיום המשחק – הפסד','Final – loss'],['סיום המשחק (לאחר הארכה)','Game over (after overtime)'],['סיום המשחק','Game over'],
   ['בורגוס','Burgos'],['וילנה','Vilnius'],['טורטונה','Tortona'],['לובליאנה','Ljubljana'],['מלחה','Malha Arena'],['רוסטוק','Rostock'],['ספורט1','Sport 1'],['ספורט3','Sport 3'],['ספורט4','Sport 4'],['(לא סופי)','(not final)'],
   ["סשה אוברדוביץ׳","Sasa Obradovic"],
   ["מאמן ראשי","Head Coach"],
@@ -159,6 +160,7 @@ P.push(...EXTRA);
 const GR = { 'א': 'A', 'ב': 'B', 'ג': 'C', 'ד': 'D' };
 const ORD = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10 < 4 ? n % 10 : 0]);
 const R = [
+  [/סיום Q(\d)/g, 'End of Q$1'], [/תחילת Q(\d)/g, 'Start of Q$1'],
   [/ניצחה ב-(\d+) מתוך (\d+) הרבעים וההארכות/g, 'won $1 of $2 quarters and overtimes'], [/ניצחה ב-(\d+) מתוך (\d+) הרבעים/g, 'won $1 of $2 quarters'],
   [/^נ$/, 'W'], [/^ה$/, 'L'], [/^(\d+) נ$/, '$1 W'], [/^(\d+) ה$/, '$1 L'],
   [/מקום (\d+)/g, (m, n) => ORD(+n) + ' place'],

@@ -13,7 +13,18 @@ export const setChannel = v => { LS.set('hpj-beta', v); const U = plug('Updater'
 const ready = (() => { const U = plug('Updater'); if (!U || !U.getBeta) return Promise.resolve();
   return Promise.race([U.getBeta().then(r => { if (r && r.known) LS.set('hpj-beta', r.on ? 1 : 0); else if (channel()) U.setBeta({ on: true }).catch(() => { }); }).catch(() => { }), new Promise(r => setTimeout(r, 1500))]); })();
 export const channelReady = () => ready;
-const notesOf = t => String(t || '').split('\n').map(l => /^\s*-\s+(.+)/.exec(l)).filter(Boolean).map(m => m[1].replace(/`|\*\*/g, '').trim()).filter(x => !/^להתקנה/.test(x)).slice(0, 60);
+/* הערות הגרסה מטקסט ה-release: שורות "- " / "* " (גם בתוך ההערה המוסתרת של @app); שורת "en: …" – הגרסה האנגלית.
+   גרסה בלי שום רשימה (פסקה רגילה) – הפסקה עצמה */
+const notesOf = t => {
+  const src = String(t || ''), lines = src.split('\n'), clean = x => x.replace(/`|\*\*/g, '').trim();
+  const en = lines.map(l => /^\s*en:\s+(.+)/.exec(l)).filter(Boolean).map(m => clean(m[1]));
+  let he = lines.map(l => /^\s*[-*]\s+(.+)/.exec(l)).filter(Boolean).map(m => clean(m[1]));
+  /* עם @app: שורת האפליקציה בהערה המוסתרת ("- ") קודמת לרשימה המלאה ("* ") */
+  const hid = /<!--([\s\S]*?)-->/.exec(src);
+  if (hid) { const h = hid[1].split('\n').map(l => /^\s*-\s+(.+)/.exec(l)).filter(Boolean).map(m => clean(m[1])); if (h.length) he = h; }
+  if (!he.length) he = src.replace(/<!--[\s\S]*?-->/g, '').split('\n').map(l => l.trim()).filter(l => l && !/^(#|---|להתקנה)/.test(l)).map(clean);
+  return { he: he.filter(x => !/^להתקנה/.test(x)).slice(0, 60), en: en.slice(0, 60) };
+};
 const unHtml = t => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 async function fromApi() {
   await ready;
@@ -23,7 +34,8 @@ async function fromApi() {
     const alpha = /-alpha$/.test(j.tag_name || ''); if (alpha) return null;
     const v = relVer(j.tag_name), a = (j.assets || []).find(x => /\.apk$/i.test(x.name || ''));
     if (j.draft || !/^\d+\.\d+(\.\d+)?$/.test(v) || !a || typeof a.browser_download_url !== 'string' || !a.browser_download_url.startsWith(DL)) return null;
-    return { v, url: a.browser_download_url, notes: notesOf(j.body), pre: !!j.prerelease, alpha };
+    const nn = notesOf(j.body);
+    return { v, url: a.browser_download_url, notes: nn.he, notesEn: nn.en, pre: !!j.prerelease, alpha };
   };
   const d = JSON.parse(raw); if (!ch) return one(d);
   let best = null; for (const j of Array.isArray(d) ? d : []) { const r = one(j); if (r && (!best || vcmp(r.v, best.v) > 0)) best = r; }

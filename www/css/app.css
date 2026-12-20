@@ -500,3 +500,4 @@ html.flat .bar { background: rgb(var(--card-rgb) / .72); border-color: transpare
 .en [style*="noteOut"] { animation-name: noteOutL; }
 @keyframes ltShineL { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
 .en .live-tag.on .lt-clip::after { transform: translateX(-110%); animation-name: ltShineL; }
+.en .gate svg[data-n="fwd"], .en .gate .row > svg:nth-child(2) { transform: scaleX(-1); }

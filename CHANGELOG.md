@@ -6,6 +6,7 @@
 ## 2.119
 
 גרסת בטא (ניסיונית). תיקוני כיוון משמאל לימין באנגלית, תרגום מלא של הממשק, וטעינת לוח המשחקים, האולמות, החדשות ושמות השחקנים מהאתר הרשמי בגרסתו האנגלית.
+@en: Beta (experimental). English layout (left-to-right) fixes, a fully translated interface, and club schedule, venues, news and player names loaded from the official English site.
 
 ## 2.118
 
