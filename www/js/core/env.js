@@ -51,7 +51,7 @@ export const ago = ts => {
 };
 
 /* ---------- אחסון מקומי. מפתחות של נתוני עונה נשמרים לכל עונה בנפרד ---------- */
-const SEASONAL = ['hpj-res', 'hpj-hl', 'hpj-gs365', 'hpj-lsid', 'hpj-lsmiss', 'hpj-livegs', 'hpj-final', 'hpj-fired', 'hpj-rem'];
+const SEASONAL = ['hpj-res', 'hpj-hl', 'hpj-gs365', 'hpj-gs365-en', 'hpj-lsid', 'hpj-lsmiss', 'hpj-livegs', 'hpj-livegs-en', 'hpj-final', 'hpj-fired', 'hpj-rem'];
 const key = k => SEASONAL.includes(k) ? k + ':' + SEASON : k;
 export const LS = {
   get(k, d) { try { let v = localStorage.getItem(key(k)); if (v == null && SEASON === '2026/27' && SEASONAL.includes(k)) v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },

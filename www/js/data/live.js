@@ -5,12 +5,16 @@ import { NATIVE, LS, H, D, ilToUtc } from '../core/env.js';
 import { ME, TEAM365 } from './constants.js';
 import { DB, egCode, url365, id365 } from './store.js';
 import { EL_SEASON } from './euro.js';
+import { isEn } from '../core/i18n.js';
 import { api, live365, gameDetail, gameStats, gs365 } from './s365.js';
 
 export const PBQ = q => q <= 4 ? 'Q' + q : 'OT' + (q - 4);
-const titleCase = x => String(x || '').toLowerCase().replace(/(^|[\s'-])\S/g, c => c.toUpperCase());
+const titleCase = x => String(x || '').toLowerCase().replace(/(^|[\s'-])\S/g, c => c.toUpperCase()).replace(/\b(Ii|Iii|Iv)\b/g, m => m.toUpperCase());
 const flipName = x => titleCase(String(x || '').split(',').reverse().join(' ').trim());
 const jerName = num => { const p = DB.PL.find(r => String(r[0]) === String(num).trim()); return p ? p[1] : ''; };
+/* ניסוח אירועי מהלך המשחק באנגלית */
+const EN_PT = { 'קליעה ל-2': '2-pointer made', 'החטאה ל-2': '2-pointer missed', 'שלשה': 'Three-pointer made', 'החטאה לשלוש': 'Three-pointer missed', 'קליעה מהעונשין': 'Free throw made', 'החטאה מהעונשין': 'Free throw missed', 'ריבאונד הגנה': 'Defensive rebound', 'ריבאונד התקפה': 'Offensive rebound', 'אסיסט': 'Assist', 'חטיפה': 'Steal', 'חסימה': 'Block', 'איבוד': 'Turnover', 'עבירת התקפה': 'Offensive foul', 'עבירה טכנית': 'Technical foul', 'עבירה בוטה': 'Flagrant foul', 'עבירה': 'Foul', 'פסק זמן': 'Timeout', 'אתגר מאמן': 'Coach challenge', 'שריקת פתיחה': 'Tip-off', 'סיום המשחק': 'Game over' };
+const X = t => (isEn() && EN_PT[t]) || t;
 const n0 = v => parseInt(v, 10) || 0, nv = v => +v || 0;
 
 /* ================= יורוקאפ ================= */
@@ -24,11 +28,11 @@ async function pbpEuro(code, f, bust) {
   const d = await elPbp(code, bust), jA = String(d.CodeTeamA || '').trim() === 'JER', out = [];
   ELQ.forEach((k, qi) => (d[k] || []).forEach(a => {
     const t = String(a.PLAYTYPE || '').trim(), q = qi + 1; let text = '', big = 0, side = null;
-    if (t === 'BP') text = 'תחילת ' + PBQ(q); else if (t === 'EP') text = 'סיום ' + PBQ(q); else if (t === 'EG') text = 'סיום המשחק';
+    if (t === 'BP') text = 'תחילת ' + PBQ(q); else if (t === 'EP') text = 'סיום ' + PBQ(q); else if (t === 'EG') text = X('סיום המשחק');
     else if (EUA[t]) {
       const team = String(a.CODETEAM || '').trim(), isJ = team === 'JER'; side = team ? (isJ ? 'j' : 'o') : null;
-      const who = a.PLAYER ? ((isJ && jerName(a.DORSAL)) || flipName(a.PLAYER)) : (isJ ? ME : (f && f.o) || a.TEAM || '');
-      text = (who ? who + ' – ' : '') + EUA[t][0]; big = EUA[t][1] || 0;
+      const who = a.PLAYER ? ((isJ && !isEn() && jerName(a.DORSAL)) || flipName(a.PLAYER)) : (isJ ? ME : (f && f.o) || a.TEAM || '');
+      text = (who ? who + ' – ' : '') + X(EUA[t][0]); big = EUA[t][1] || 0;
     }
     if (!text) return;
     const sc = a.POINTS_A != null && a.POINTS_B != null ? (jA ? [a.POINTS_A, a.POINTS_B] : [a.POINTS_B, a.POINTS_A]) : null;
@@ -41,7 +45,7 @@ function gsEl(bx, jh, q) {
   const S = bx && bx.Stats; if (!Array.isArray(S) || S.length < 2) return null; const J = S[jh ? 0 : 1], O = S[jh ? 1 : 0];
   const rows = (t, isJ) => ((t && t.PlayersStats) || []).map(p => {
     const d = String(p.Dorsal || '').trim(), pl = isJ ? DB.PL.find(r => String(r[0]) === d) : null;
-    return [isJ && pl ? pl[1] : flipName(p.Player), d === '' ? '' : (isNaN(+d) ? d : +d), p.IsStarter ? 1 : 0, elMin(p.Minutes), nv(p.Points), nv(p.TotalRebounds), nv(p.Assistances), nv(p.Steals), nv(p.BlocksFavour),
+    return [isJ && pl && !isEn() ? pl[1] : flipName(p.Player), d === '' ? '' : (isNaN(+d) ? d : +d), p.IsStarter ? 1 : 0, elMin(p.Minutes), nv(p.Points), nv(p.TotalRebounds), nv(p.Assistances), nv(p.Steals), nv(p.BlocksFavour),
       nv(p.FieldGoalsMade2) + nv(p.FieldGoalsMade3), nv(p.FieldGoalsAttempted2) + nv(p.FieldGoalsAttempted3), nv(p.FieldGoalsMade3), nv(p.FieldGoalsAttempted3), nv(p.FreeThrowsMade), nv(p.FreeThrowsAttempted), nv(p.OffensiveRebounds), nv(p.DefensiveRebounds), nv(p.Turnovers), nv(p.FoulsCommited), isJ && pl ? pl[7] || 0 : 0];
   }).sort((a, b) => (b[2] - a[2]) || ((a[3] === '0:00') - (b[3] === '0:00')) || ((+a[1] || 0) - (+b[1] || 0)));
   const T = t => (t && t.totr) || {}, a = T(J), b = T(O), two = k => [nv(a[k]), nv(b[k])], sh = (m, at) => [[m(a), at(a)], [m(b), at(b)]];
@@ -127,7 +131,8 @@ function applyLs(L, d) {
   }
   return L;
 }
-const lsNames = t => { const m = {}; ((t && t.players) || []).forEach(p => { const v = ((p.firstNameLocal || '') + ' ' + (p.lastNameLocal || '')).trim() || titleCase((p.firstName || '') + ' ' + (p.lastName || '')); m[String(p.id)] = v; m['#' + p.jerseyNumber] = v; }); return m; };
+const lsName = p => isEn() ? (titleCase(((p.firstName || '') + ' ' + (p.lastName || '')).trim()) || ((p.firstNameLocal || '') + ' ' + (p.lastNameLocal || '')).trim()) : (((p.firstNameLocal || '') + ' ' + (p.lastNameLocal || '')).trim() || titleCase((p.firstName || '') + ' ' + (p.lastName || '')));
+const lsNames = t => { const m = {}; ((t && t.players) || []).forEach(p => { const v = lsName(p); m[String(p.id)] = v; m['#' + p.jerseyNumber] = v; }); return m; };
 export function gsLs(d) {
   const gi = d.gameInfo || {}, bx = d.boxscore || {}, bg = bx.gameInfo || {}, jh = isJ(gi.homeTeam), J = jh ? bx.homeTeam : bx.awayTeam, O = jh ? bx.awayTeam : bx.homeTeam, JI = jh ? gi.homeTeam : gi.awayTeam, OI = jh ? gi.awayTeam : gi.homeTeam;
   const rows = (t, ti) => { const nm = lsNames(ti); return ((t && t.players) || []).map(p => { const f2 = nv(p.fg_2m), f2a = f2 + nv(p.fg_2mis), f3 = nv(p.fg_3m), f3a = f3 + nv(p.fg_3mis), ft = nv(p.ft_m), fta = ft + nv(p.ft_mis);
@@ -142,7 +147,7 @@ export function gsLs(d) {
 }
 function pbpLs(d, f) {
   const gi = d.gameInfo || {}, jh = isJ(gi.homeTeam), names = {};
-  [gi.homeTeam, gi.awayTeam].forEach((t, i) => ((t && t.players) || []).forEach(p => { names[(i + 1) + ':' + p.jerseyNumber] = ((p.firstNameLocal || '') + ' ' + (p.lastNameLocal || '')).trim() || titleCase((p.firstName || '') + ' ' + (p.lastName || '')); }));
+  [gi.homeTeam, gi.awayTeam].forEach((t, i) => ((t && t.players) || []).forEach(p => { names[(i + 1) + ':' + p.jerseyNumber] = lsName(p); }));
   const acts = (d.actions && d.actions.actions) || [], sc = [0, 0], out = [];
   for (const a of acts) {
     const P = a.parameters || {}, tm = P.team, side = tm === 1 ? (jh ? 'j' : 'o') : tm === 2 ? (jh ? 'o' : 'j') : null, who = tm && P.player != null ? (names[tm + ':' + P.player] || '') : '', q = a.quarter || 1;
@@ -158,6 +163,7 @@ function pbpLs(d, f) {
       case 'timeout': text = 'פסק זמן'; break; case 'challenge': text = 'אתגר מאמן'; break;
     }
     if (!text) continue;
+    text = X(text);
     if (['shot', 'freeThrow', 'rebound', 'assist', 'steal', 'block', 'turnover', 'foul'].includes(a.type)) text = (who || '') + (who ? ' – ' : '') + text;
     else if (side && a.type === 'timeout') text = (side === 'j' ? ME : f.o) + ' – ' + text;
     out.push({ q, clock: a.quarterTime || '', side, text, big, sc: big ? [sc[0], sc[1]] : null });

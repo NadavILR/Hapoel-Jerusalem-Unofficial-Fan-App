@@ -3,6 +3,7 @@ import { getJSON } from '../core/net.js';
 import { H, D, SEASON_Y, LS } from '../core/env.js';
 import { BRT, TEAM365 } from './constants.js';
 import { DB, setLabels, id365, gsCache, saveGsCache } from './store.js';
+import { isEn } from '../core/i18n.js';
 import { appName, tblKey, keyScore } from './names.js';
 
 export const S365 = 'https://webws.365scores.com/web/', Q365 = 'appTypeId=5&langId=2&timezoneName=Asia/Jerusalem&userCountryId=6';
@@ -105,8 +106,11 @@ export async function find365(f, kinds = ['games/current/', 'games/results/']) {
   for (const k of kinds) { const l = await api(k, '&competitors=' + TEAM365).catch(() => null), g = ((l && l.games) || []).find(x => Math.abs(Date.parse(x.startTime) - f.t) < 3 * H); if (g) return String(g.id); }
   return null;
 }
-export const gameDetail = id => api('game/', '&gameId=' + id + '&withExpanded=true').then(j => j.game);
-export const gameStats = id => api('game/stats/', '&games=' + id).catch(() => null);
+/* באנגלית: פרטי המשחק (שמות שחקנים, סטטוסים, קטגוריות) בשפה האנגלית; ההתאמה לקבוצות נעשית לפי מזהים */
+export const QL = () => isEn() ? Q365.replace('langId=2', 'langId=1') : Q365;
+const apiL = (path, q = '') => getJSON(S365 + path + '?' + QL() + q);
+export const gameDetail = id => apiL('game/', '&gameId=' + id + '&withExpanded=true').then(j => j.game);
+export const gameStats = id => apiL('game/stats/', '&games=' + id).catch(() => null);
 async function gsFetch(f) {
   const id = await find365(f); if (!id) return null;
   const det = await gameDetail(id); if (!det || det.statusGroup !== 4) return null;
@@ -130,6 +134,6 @@ export async function squadOf(f) {
   let c = (/-(\d+)-(\d+)-\d+#id=/.exec(DB.M365[f.id] || '') || []).slice(1).find(x => x !== String(TEAM365));
   if (!c) { const id = id365(f); if (!id) return []; const g = await gameDetail(id).catch(() => ({})) || {}; c = [g.homeCompetitor, g.awayCompetitor].map(x => x && String(x.id)).find(x => x && x !== String(TEAM365)); }
   if (!c) return [];
-  const sq = ((await api('squads/', '&competitors=' + c)).squads || [])[0];
+  const sq = ((await apiL('squads/', '&competitors=' + c)).squads || [])[0];
   return ((sq && sq.athletes) || []).filter(a => a.name && !/מאמן|coach/i.test((a.position && a.position.name) || '')).map(a => ({ n: String(a.name).replace(/'/g, '׳'), j: a.jerseyNum != null ? a.jerseyNum : '', id: a.id || 0 }));
 }

@@ -1,4 +1,5 @@
 /* מאגר הנתונים של העונה: נטען מ-data.json, מתעדכן מהמקורות החיים, ומודיע למסכים על כל שינוי */
+import { isEn } from '../core/i18n.js';
 import { LS, H, SEASON, NATIVE } from '../core/env.js';
 import { ME, COMPS, CN, OFFICIAL, isClubNews } from './constants.js';
 import { CREST_PATHS } from './crest-map.js';
@@ -84,11 +85,12 @@ export const compLabel = f => {
 export const setLabels = l => { DB.labels = l; LS.set('hpj-365lbl', { at: Date.now(), l }); changed(); };
 
 /* ---------- סטטיסטיקות משחק: הקובץ, ואחריו מה שהאפליקציה הורידה בעצמה ---------- */
+const SFX = isEn() ? '-en' : '';
 let GSX = null;
-export const gsCache = () => GSX || (GSX = LS.get('hpj-gs365', {}));
-export const saveGsCache = () => LS.set('hpj-gs365', Object.fromEntries(Object.entries(gsCache()).slice(-40)));
+export const gsCache = () => GSX || (GSX = LS.get('hpj-gs365' + SFX, {}));
+export const saveGsCache = () => LS.set('hpj-gs365' + SFX, Object.fromEntries(Object.entries(gsCache()).slice(-40)));
 let LGS = null;
-export const liveGsCache = () => LGS || (LGS = LS.get('hpj-livegs', {}));
+export const liveGsCache = () => LGS || (LGS = LS.get('hpj-livegs' + SFX, {}));
 /* ליגת ווינר / גביע ווינר: הסטטיסטיקה רק מ-LiveStats (מה ששמור מהמשחק בלייב), לא מ-365Scores */
 export const lsOnly = c => c === 'league' || c === 'wcup';
 export const gsOfG = f => lsOnly(f.c) ? (liveGsCache()[f.id] && liveGsCache()[f.id].src === 'ls' ? liveGsCache()[f.id] : null) : gsOf(f.id);

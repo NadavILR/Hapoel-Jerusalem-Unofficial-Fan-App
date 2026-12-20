@@ -5,7 +5,7 @@ import { isEn } from '../core/i18n.js';
 import { ME, CLUB_NEWS, isClubNews } from './constants.js';
 import { DB } from './store.js';
 import { norm, tokens } from './names.js';
-import { S365, Q365 } from './s365.js';
+import { S365, QL } from './s365.js';
 
 /* ---------- חדשות המועדון: רק מארכיון הכתבות של האתר הרשמי (https://hapoel.co.il/archive) ----------
    כל כתבה = קישור לכתבה באתר המועדון; מהפריט שלה: הכותרת, התאריך והתמונה הראשית. שום מקור אחר */
@@ -101,7 +101,7 @@ export async function hlScan() {
 /* ---------- מובילי הקבוצה לפי מפעל (365scores) ---------- */
 export const LCAT = [[1, 'נקודות', 'נק׳'], [3, 'ריבאונדים', 'ריב׳'], [2, 'אסיסטים', 'אס׳']];
 export async function loadLeaders() {
-  const u = c => S365 + 'stats/?' + Q365 + '&competitors=634' + (c ? '&competitions=' + c : '');
+  const u = c => S365 + 'stats/?' + QL() + '&competitors=634' + (c ? '&competitions=' + c : '');
   const base = await getJSON(u(0)), cs = (base.competitions || []).map(c => [c.id, c.name]);
   /* 365scores מחזיר את הטבלאות בשתי צורות: athletesStats.tables או athletesStats כרשימה ישירה – שתיהן נקראות */
   const tables = j => { const a = j && j.stats && j.stats.athletesStats; return Array.isArray(a) ? a : (a && a.tables) || []; };

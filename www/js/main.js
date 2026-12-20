@@ -147,7 +147,7 @@ function App() {
             if (L.status === 'live' && (!prev || prev.app !== n.id || prev.status !== 'live') && Date.now() < n.t + 45 * MIN && firedOnce('hpj-start', n.id)) { const m = NT.start(n); notify(NT.line(m), n.c, 'quarter', m); }
             if (L.status === 'end') {
               if (firedOnce('hpj-final', n.id)) { const m = NT.fin(n, L.r, (L.q || []).length > 4); notify(NT.line(m), n.c, 'quarter', m); }
-              if (L.gs) { const c = liveGsCache(); c[n.id] = { ...L.gs, src: L.src }; LS.set('hpj-livegs', c); }
+              if (L.gs) { const c = liveGsCache(); c[n.id] = { ...L.gs, src: L.src }; LS.set('hpj-livegs' + (isEn() ? '-en' : ''), c); }
               markResult(n.id, L.r); hlScan().catch(() => { }); return;
             }
           }
