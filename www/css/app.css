@@ -297,6 +297,7 @@ html.dark .crest-l { background: #fff; color: var(--ink); }
 .cd > div { border-radius: 12px; padding: 8px 0; text-align: center; }
 .cd .v { font-size: 24px; font-weight: 600; line-height: 1.33; font-variant-numeric: tabular-nums; }
 .cd .l { font-size: 11px; direction: rtl; }
+.en .cd .l, .en .bar2 { direction: ltr; }
 .cd-box { background: var(--faint); border: 1px solid var(--line); }
 /* כרטיס המשחק במסך הבית (מידות כמו ב-1.161) */
 .gc { position: relative; min-height: 100%; padding: 14px; border-radius: 16px; }

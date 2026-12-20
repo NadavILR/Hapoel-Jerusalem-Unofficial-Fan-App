@@ -1,4 +1,5 @@
 /* סביבת הריצה: Capacitor (אנדרואיד) או דפדפן, אחסון מקומי, זמנים ותאריכים בשעון ישראל */
+import { isEn } from './i18n.js';
 export const CAP = window.Capacitor;
 export const NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
 const PLG = {};
@@ -15,16 +16,17 @@ export const VERSION_LABEL = () => verLabel(VERSION(), window.APP_CHANNEL);
 const DTF_C = new Map();
 export const dtf = (l, o) => { const k = l + '|' + JSON.stringify(o || {}); let f = DTF_C.get(k); if (!f) { f = new Intl.DateTimeFormat(l, o); DTF_C.set(k, f); } return f; };
 const IL = { timeZone: 'Asia/Jerusalem' };
+const LC = () => isEn() ? 'en-GB' : 'he-IL';
 const part = (f, d, k) => (f.formatToParts(d).find(x => x.type === k) || {}).value || '';
 export const fmt = {
-  weekday: t => dtf('he-IL', { ...IL, weekday: 'long' }).format(t),
-  wd: t => dtf('he-IL', { ...IL, weekday: 'short' }).format(t),
+  weekday: t => dtf(LC(), { ...IL, weekday: 'long' }).format(t),
+  wd: t => dtf(LC(), { ...IL, weekday: 'short' }).format(t),
   dm: t => { const f = dtf('en-GB', { ...IL, day: '2-digit', month: '2-digit' }), d = new Date(t); return part(f, d, 'day') + '.' + part(f, d, 'month'); },
   dmy: t => { const f = dtf('en-GB', { ...IL, day: '2-digit', month: '2-digit', year: 'numeric' }), d = new Date(t); return part(f, d, 'day') + '.' + part(f, d, 'month') + '.' + part(f, d, 'year'); },
   day: t => +part(dtf('en-GB', { ...IL, day: 'numeric' }), new Date(t), 'day'),
-  month: t => dtf('he-IL', { ...IL, month: 'long' }).format(t),
+  month: t => dtf(LC(), { ...IL, month: 'long' }).format(t),
   monthKey: t => dtf('en-CA', { ...IL, year: 'numeric', month: '2-digit' }).format(t),
-  time: t => dtf('he-IL', { ...IL, hour: '2-digit', minute: '2-digit', hour12: false }).format(t),
+  time: t => dtf(LC(), { ...IL, hour: '2-digit', minute: '2-digit', hour12: false }).format(t),
   dateKey: t => dtf('en-CA', { ...IL, year: 'numeric', month: '2-digit', day: '2-digit' }).format(t),
 };
 /* "יום ראשון · 08.11.2026 · 20:15" */

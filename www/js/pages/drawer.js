@@ -1,4 +1,5 @@
 /* מרכז ההתראות, ומסך בדיקת ההתראות (3 לחיצות על הכותרת) */
+import { isEn } from '../core/i18n.js';
 import { html, useState, useEffect, useRef, Fragment, cx, portal } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
 import { useApp, FullPage } from '../ui/kit.js';
@@ -22,7 +23,7 @@ function NativeState({ P }) {
   const [x, setX] = useState(null);
   useEffect(() => { const load = () => P.state().then(setX).catch(e => setX({ error: String(e) })); load(); const i = setInterval(load, 3000); return () => clearInterval(i); }, []);
   if (!x) return null;
-  const t = v => v ? dtf('he-IL', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(+v).replace(',', '') : '—';
+  const t = v => v ? dtf(isEn() ? 'en-GB' : 'he-IL', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(+v).replace(',', '') : '—';
   const why = x.error ? x.error : !x.notif ? 'ההתראות של האפליקציה חסומות בהגדרות המכשיר' : !x.on ? 'כרטיס התוצאה כבוי בהגדרות האפליקציה' : x.channel === 0 ? 'הערוץ "תוצאה בלייב" כבוי בהגדרות ההתראות של המכשיר' : !x.games ? 'אין משחקים קרובים ברשימה של הטלפון' : x.current ? (x.shown ? 'פועל – הכרטיס מוצג' : 'משחק עכשיו, אבל הכרטיס לא מוצג') : x.done && x.done === x.next ? 'הכרטיס הוסר במשחק הזה – ייפתח שוב כשפותחים את האפליקציה' : 'אין משחק עכשיו (מופעל 10 דקות לפני שריקת הפתיחה)';
   return html`<div class="glass r-lg pad-s"><div class="b t-s">מצב כרטיס התוצאה בטלפון</div><div class="t-s">${why}</div>
     <div class="t-xs mu">משחק עכשיו: ${t(x.current)} · המשחק הבא: ${t(x.next)} · ברשימה: ${x.games} · מוצג: ${x.shown ? 'כן' : 'לא'} · ערוץ: ${x.channel} · Now Bar: ${x.nb} · רקע: ${x.bg ? 'כן' : 'לא'}</div></div>`;
