@@ -132,8 +132,9 @@ export default function Home() {
   const kinds = cards.map(c => c[0]), main = Math.max(0, kinds.indexOf('next')), back = A.returning() && CAR.k ? kinds.indexOf(CAR.k) : -1;
   return html`<div class="stack stg">
     <${Carousel} key=${nx ? nx.id : 'x'} start=${back >= 0 ? back : main} home=${main} kinds=${kinds} reset=${CAR.n} items=${cards.map(([k, g]) => html`<${GameCard} key=${k} kind=${k} g=${g} now=${now} L=${k === 'next' ? L : null}/>`)}/>
-    ${me || em ? html`<div class=${me && em ? 'grid2' : ''}>
+    ${me || em ? html`<div class=${me && em ? 'grid3' : ''}>
       ${me ? html`<button onClick=${() => A.go('stand', 'league')} class="glass r-lg pad-s press" style=${{ textAlign: 'center' }}><div class="t-xs mu">ליגת ווינר סל</div><div class="t-xs mu num">${me.w} נצ׳ · ${me.l} הפ׳ · ${me.p} נק׳</div><div class="t-xl num" style=${{ marginTop: 2 }}>${`מקום ${rk + 1}`}</div></button>` : null}
+      ${me && em ? html`<div class="glass r-lg pad-s" style=${{ textAlign: 'center' }}><div class="t-xs mu">סה״כ · 2 מפעלים</div><div class="t-xs mu num">${me.w + em[1]} נצ׳ · ${me.l + em[2]} הפ׳</div><div class="t-xl num" style=${{ marginTop: 2 }}>${Math.round((me.w + em[1]) / Math.max(1, me.w + em[1] + me.l + em[2]) * 100)}%</div></div>` : null}
       ${em ? html`<button onClick=${() => A.go('stand', 'euro')} class="glass r-lg pad-s press" style=${{ textAlign: 'center' }}><div class="t-xs mu">יורוקאפ · ${eg[0]}</div><div class="t-xs mu num">${em[1]} נצ׳ · ${em[2]} הפ׳</div><div class="t-xl num" style=${{ marginTop: 2 }}>${`מקום ${er + 1}`}</div></button>` : null}</div>` : null}
     <div class="grid-md2 stack"><${Leaders} v=${status.at}/><${News}/></div>
   </div>`;

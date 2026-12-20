@@ -55,6 +55,7 @@ const P = [
   ['תל אביב', 'Tel Aviv'], ['באר שבע', 'Beer Sheva'], ['מכבי', 'Maccabi'], ['כן', 'Yes'], ['לא', 'No'], ['מתוך', 'of'],
 ];
 P.push(...[
+  ['סה״כ · 2 מפעלים','Overall · 2 comps'],
   ["לפני שריקת הפתיחה","Before tip-off"],
   ["הרבעים","Quarters"],
   ["קליעה ל-2","2-point shots"],
