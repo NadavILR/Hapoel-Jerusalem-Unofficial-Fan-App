@@ -38,7 +38,7 @@ const P = [
   ['קליעה מהשדה', 'Field goals'], ['קליעה לשלוש', 'Three-pointers'], ['קליעה מהעונשין', 'Free throws'], ['החטאה לשלוש', 'Missed three'], ['החטאה מהעונשין', 'Missed free throw'], ['שלשה', 'Three-pointer'], ['עונשין', 'Free throw'], ['פסק זמן טלוויזיוני', 'TV timeout'], ['פסק זמן', 'Timeout'],
   ['עבירת התקפה', 'Offensive foul'], ['עבירה טכנית למאמן', 'Coach technical foul'], ['עבירה טכנית', 'Technical foul'], ['עבירה בוטה', 'Flagrant foul'], ['עבירה', 'Foul'], ['סה״כ', 'Total'], ['חמישייה', 'Starters'], ['קבוצתי', 'Team'], ['אישי', 'Personal'],
   ['נצ׳', 'W'], ['הפ׳', 'L'], ['מש׳', 'GP'], ['נק׳', 'Pts'], ['ריב׳', 'Reb'], ['אס׳', 'Ast'], ['חט׳', 'Stl'], ['חס׳', 'Blk'], ['איב׳', 'TO'], ['עב׳', 'PF'], ['דק׳', 'Min'], ['מ׳', 'M'], ['שנ׳', 'sec'],
-  ['מקום', 'Rank'], ['קבוצה', 'Team'], ['שם הקבוצה', 'Team name'], ['רצף', 'Streak'], ['מחזור', 'Round'], ['שלב', 'Stage'],
+  ['מקום', 'Rank'], ['קבוצה', 'Team'], ['שם הקבוצה', 'Team name'], ['רצף', 'Strk'], ['מחזור', 'Round'], ['שלב', 'Stage'],
   ['עכשיו', 'now'], ['אתמול', 'yesterday'], ['לפני דקה', 'a minute ago'], ['לפני שעה', 'an hour ago'], ['לפני שעתיים', '2 hours ago'], ['לפני יומיים', '2 days ago'], ['עודכן עכשיו', 'Updated just now'], ['עודכן לפני', 'Updated'],
   ['שעה טרם נקבעה', 'Time TBD'], ['מועד לא סופי', 'Date not final'], ['האולם טרם פורסם', 'Venue not announced'], ['טרם נקבע', 'TBD'], ['לא סופי', 'Not final'],
   ['שיתוף לסטורי', 'Share to story'], ['הצג פחות', 'Show less'], ['עוד כתבות', 'More articles'], ['לכל הכתבות', 'All articles'], ['הצג', 'Show'], ['הכל', 'All'], ['חזרה', 'Back'], ['סגירה', 'Close'], ['ביטול', 'Cancel'], ['שליחה', 'Send'], ['מחיקה', 'Delete'], ['טוען את האתר', 'Loading site'], ['טוען', 'Loading'],
@@ -235,6 +235,7 @@ P.push(...EXTRA);
 const GR = { 'א': 'A', 'ב': 'B', 'ג': 'C', 'ד': 'D' };
 const ORD = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10 < 4 ? n % 10 : 0]);
 const R = [
+  [/^נ(\d+)$/, '$1W'], [/^ה(\d+)$/, '$1L'],
   [/אין משחק עכשיו \(מופעל 10 דקות לפני שריקת הפתיחה\)/g, 'No game now (turns on 10 minutes before tip-off)'], [/הסמלים, התוצאה, הרבע, השעון ומהלך המשחק \(נעלם אחרי 20 שניות\)/g, 'Logos, score, quarter, clock and play by play (disappears after 20 seconds)'],
   [/סיום Q(\d)/g, 'End of Q$1'], [/תחילת Q(\d)/g, 'Start of Q$1'],
   [/ניצחה ב-(\d+) מתוך (\d+) הרבעים וההארכות/g, 'won $1 of $2 quarters and overtimes'], [/ניצחה ב-(\d+) מתוך (\d+) הרבעים/g, 'won $1 of $2 quarters'],

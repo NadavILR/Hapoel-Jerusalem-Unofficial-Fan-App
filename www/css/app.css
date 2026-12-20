@@ -502,3 +502,7 @@ html.flat .bar { background: rgb(var(--card-rgb) / .72); border-color: transpare
 .en .live-tag.on .lt-clip::after { transform: translateX(-110%); animation-name: ltShineL; }
 .en .gate svg[data-n="fwd"], .en .gate .row > svg:nth-child(2) { transform: scaleX(-1); }
 .en .back svg { transform: scaleX(-1); }
+.en .tbl td.mark, .en .tbl th.mark { padding: 0; width: 4px; }
+.en .tbl td.mark, .en .tbl th.mark { min-width: 4px; max-width: 4px; width: 4px; padding: 0; }
+.en .tbl { font-size: 12.5px; } .en .tbl th { font-size: 10.5px; }
+.en .tbl td, .en .tbl th { padding-left: 3px; padding-right: 3px; } .en .tbl .tn { font-size: 12px; } .en .tbl td:last-child, .en .tbl th:last-child { padding-right: 10px; }
