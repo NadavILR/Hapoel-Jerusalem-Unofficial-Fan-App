@@ -476,3 +476,27 @@ html.flat .glass-red { -webkit-backdrop-filter: none; backdrop-filter: none; bac
 html.flat .car .gc, html.flat .car .gc.glass-red { box-shadow: none; }
 html.flat .vid, html.flat .gate-foot::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.flat .bar { background: rgb(var(--card-rgb) / .72); border-color: transparent; box-shadow: none; -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); }
+
+/* ---------- אנגלית (LTR): היפוך כל מה שמוצמד פיזית לימין / לשמאל ---------- */
+.en .badge { left: auto; right: 2px; }
+.en .chips, .en .tabs-mask { -webkit-mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
+.en .seg-ind { right: auto; left: 4px; }
+.en .tg::after { right: auto; left: 3px; }
+.en .tg[aria-checked="true"]::after { transform: translateX(20px); }
+.en .nav-ind { right: auto; left: 0; }
+.en .menu { left: auto; right: 12px; transform-origin: bottom right; }
+.en .tbl .tn { text-align: left; }
+.en .tbl th:last-child, .en .tbl td:last-child { padding-left: 4px; padding-right: 14px; }
+.en .tbl th:first-child, .en .tbl td:first-child { padding-right: 4px; padding-left: 12px; }
+.en .tbl .mark + .pos, .en .tbl th.mark + th { padding-right: 4px; padding-left: 8px; }
+.en .legend i { margin-left: 0; margin-right: 5px; }
+.en .pbp-row .clk { text-align: left; }
+.en .box .names { border-left: 0; border-right: 1px solid var(--line); }
+.en .pcard { text-align: left; }
+.en .pcard .no, .en .pcard-no { right: auto; left: 8px; }
+.en .pull-bar { transform-origin: left center; }
+.en .t-r, .en [style*="text-align: right"] { text-align: left !important; }
+@keyframes noteOutL { to { opacity: 0; transform: translateX(48px); } }
+.en [style*="noteOut"] { animation-name: noteOutL; }
+@keyframes ltShineL { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
+.en .live-tag.on .lt-clip::after { transform: translateX(-110%); animation-name: ltShineL; }

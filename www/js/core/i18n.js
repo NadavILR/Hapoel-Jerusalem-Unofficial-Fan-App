@@ -54,6 +54,69 @@ const P = [
   ['לתקציר המשחק','Game recap'],['תופיע כאן ברגע שתתקבל','will appear here once received'],['אין','No'],['להצגה','to show'],['בגביע ווינר','in the Winner Cup'],['במשחקי הכנה','in friendlies'],['ימים','Days'],['שעות','Hours'],['דקות','Minutes'],['שניות','Seconds'],['א׳','A'],['ב׳','B'],['ג׳','C'],['ד׳','D'],['ליגת ווינר','Winner League'],['הערב','Tonight'],
   ['תל אביב', 'Tel Aviv'], ['באר שבע', 'Beer Sheva'], ['מכבי', 'Maccabi'], ['כן', 'Yes'], ['לא', 'No'], ['מתוך', 'of'],
 ];
+P.push(...[
+  ['מהלך','Plays'],
+  ['כל השלבים','All stages'],['שמינית גמר, רבע גמר, חצי גמר וגמר','Round of 16, quarter-final, semi-final and final'],
+  ['לתוצאה','result'],['ממתין','Awaiting'],
+  ['לב המושבה, נס ציונה','Lev HaMoshava, Ness Ziona'],['היובל, הרצליה','HaYovel, Herzliya'],['פיס ארנה, ירושלים','Pais Arena, Jerusalem'],['היכל מנורה מבטחים, ת״א','Menora Mivtachim Arena, Tel Aviv'],['היכל קבוצת שלמה, ת״א','Shlomo Group Arena, Tel Aviv'],['היכל טוטו, חולון','Toto Arena, Holon'],['אנרבוקס, חדרה','Enerbox, Hadera'],['הקריה, אשדוד','HaKirya, Ashdod'],['היכל הספורט, ','Sports Hall, '],['הבתים','Group stage'],['ירושלים','Jerusalem'],['חדרה','Hadera'],['אשדוד','Ashdod'],['חולון','Holon'],['הרצליה','Herzliya'],['נס ציונה','Ness Ziona'],['ת״א','Tel Aviv'],['באר שבע','Beer Sheva'],['רעננה','Ra\'anana'],['קריית אתא','Kiryat Ata'],['דימונה','Dimona'],['עפולה','Afula'],['חיפה','Haifa'],
+  ['אפליקציית אוהדים לא רשמית של הפועל ירושלים בכדורסל: לוח המשחקים והתוצאות, משחקים בלייב עם סטטיסטיקה ומהלך המשחק, הטבלאות והבראקטים, הסגל, החדשות והתקצירים, התראות על המשחקים, וגישה לכרטיסים, לחנות ולמנוי – הכל במקום אחד. האפליקציה לא שייכת למועדון ולא פועלת מטעמו.','Unofficial Hapoel Jerusalem basketball fan app: schedule and results, live games with stats and play by play, standings and brackets, the squad, news and highlights, game notifications, and access to tickets, the store and membership – all in one place. The app is not affiliated with the club and does not act on its behalf.'],
+  ['בגרסת הדפדפן האפליקציה מתעדכנת לבד.','In the browser version the app updates itself.'],
+['מאמן ראשי','Head coach'],['עוזר מאמן','Assistant coach'],['רכז','Point guard'],['פורוורד-סנטר','Forward-Center'],['גארד-פורוורד','Guard-Forward'],['ישראל','Israel'],['סרביה','Serbia'],['ארה׳׳ב','USA'],["ארה''ב",'USA'],['ארה״ב','USA'],['גאורגיה','Georgia'],
+  ['2 נק׳ לניצחון, נקודה להפסד','2 pts per win, 1 per loss'],['לפלייאוף','playoffs'],['לפליי-אין','play-in'],['בסדרות הטוב מ-3','best-of-3 series'],['בסדרות הטוב מ-5','best-of-5 series'],['בסדרות הטוב מ','best-of'],['נוקאאוט במשחק אחד','Single-game knockout'],['וגמר','and final'],
+  ['עוד לא פורסם. הצמדים יופיעו כאן כשייקבעו.','Not published yet. Matchups will appear here once set.'],['במפעל הזה עוד לא פורסמו.','Not published yet for this competition.'],
+  ['הטבלה: האתר הרשמי של מנהלת ליגת ווינר סל','Standings: official Winner League site'],['הטבלאות: האתר הרשמי של היורוקאפ (EuroLeague API)','Standings: official EuroCup site (EuroLeague API)'],['שמות הקבוצות, הסמלים, המפעל והשלב','Team names, logos, competition and stage'],['שמות הקבוצות, הסמלים והמפעלים','Team names, logos and competitions'],['שמות הקבוצות, הסמלים, המפעלים והשלבים','Team names, logos, competitions and stages'],['המועד והמיקום: האתר הרשמי של הפועל ירושלים','Date and venue: official Hapoel Jerusalem site'],['לוח המשחקים, התאריכים, השעות והמיקומים: האתר הרשמי של הפועל ירושלים','Schedule, dates, times and venues: official Hapoel Jerusalem site'],['השחקנים ותמונותיהם, צוות האימון ובעלי התפקידים: האתר הרשמי של הפועל ירושלים','Players and photos, coaching staff and staff: official Hapoel Jerusalem site'],['הסטטיסטיקה, התוצאות לפי רבעים ומהלך המשחק','Stats, quarter scores and play by play'],['המידע והסטטיסטיקה של השחקן','Player info and stats'],['הנתונים מ','Data from'],['האתר הרשמי','Official site'],['האתר הרשמי של היורוקאפ','Official EuroCup site'],['מנהלת ליגת ווינר סל','Winner League management'],['של הפועל ירושלים','of Hapoel Jerusalem'],
+  ['הסגל עוד לא נטען לאפליקציה.','The squad has not loaded yet.'],['לוח המשחקים עוד לא נטען לאפליקציה.','The schedule has not loaded yet.'],['משחקי העונה עוד לא נטענו לאפליקציה.','Season games have not loaded yet.'],['הסטטיסטיקה האישית של המשחק לא נטענה לאפליקציה.','Player stats for this game have not loaded.'],['הסטטיסטיקה המפורטת של המשחק לא נטענה לאפליקציה.','Detailed stats for this game have not loaded.'],['הסטטיסטיקה הקבוצתית של המשחק לא נטענה לאפליקציה.','Team stats for this game have not loaded.'],['סיכום הרבעים של המשחק לא נטען לאפליקציה.','Quarter summary for this game has not loaded.'],['הסטטיסטיקה של המשחק תופיע כאן אחרי שריקת הסיום','Game stats will appear here after the final whistle'],['השחקן לא נמצא ב-365Scores, ולכן אין לו סטטיסטיקה אישית.','Player not found on 365Scores, so no personal stats.'],['השחקן עוד לא נכלל בסגל של משחק עם נתונים העונה.','The player has not yet been in a game roster with data this season.'],
+  ['התוצאה תופיע כאן כשתתעדכן מהמקור הרשמי','The score will appear here once updated from the official source'],['התוצאה בלייב תופיע כאן ברגע שתתקבל','Live score will appear here once received'],['הסטטיסטיקה של המשחק','Game stats'],['המפגש הקודם העונה','Previous meeting this season'],['המשחקים האחרונים של הפועל','Hapoel recent games'],['המשחק האחרון','Last game'],['הרבעים וההארכות','Quarters and overtime'],['טבלה – אפשר לגלול לצד','Table – scroll sideways'],['משחק בית מול','Home game vs'],['משחק חוץ מול','Away game vs'],['משחק אחר משחק','Game by game'],['חמישייה · ר״ה = ריבאונד התקפה · ר״ג = ריבאונד הגנה','Starters · OR = offensive rebound · DR = defensive rebound'],['מש׳ = משחקים שבהם נכלל בסגל · ר״ה = ריבאונד התקפה · ר״ג = ריבאונד הגנה · בלי משחקי הכנה','GP = games on the roster · OR = offensive rebound · DR = defensive rebound · excludes friendlies'],['ר״ה','OR'],['ר״ג','DR'],
+  ['אנדרואיד','Android'],['כרטיס התוצאה בלייב קיים רק באפליקציית האנדרואיד','The live score card exists only in the Android app'],['האפליקציה בודקת עדכונים בכל פתיחה. כשיש גרסה חדשה צריך לעדכן כדי להמשיך.','The app checks for updates on every launch. When a new version is available you must update to continue.'],['האפליקציה מעודכנת לגרסה האחרונה','The app is up to date'],['לא ניתן לבדוק כרגע. נסו שוב בעוד כמה דקות','Cannot check right now. Try again in a few minutes'],['גרסאות בטא הופעלו','Beta versions enabled'],['גרסאות בטא בוטלו – יוצעו רק גרסאות רשמיות','Beta versions disabled – only official versions will be offered'],['גרסת אלפא חדשה','New alpha version'],['גרסת בטא חדשה','New beta version'],['כדי להמשיך להשתמש באפליקציה צריך לעדכן','You must update to keep using the app'],['מוריד את העדכון','Downloading update'],['הורדה דרך הדפדפן','Download via browser'],['נסו שוב, או הורידו את העדכון דרך הדפדפן ופתחו את הקובץ','Try again, or download the update via the browser and open the file'],['אשרו בהגדרות שנפתחו','Approve in the settings that opened'],['חזרו לכאן ולחצו שוב','Come back here and tap again'],['התרת התקנה ממקור זה','Allow installs from this source'],['במסך ההתקנה שנפתח לחצו','On the install screen, tap'],['אם הוא לא נפתח, לחצו שוב','If it did not open, tap again'],
+  ['אפליקציית אוהדים לא רשמית של הפועל ירושלים בכדורסל','Unofficial Hapoel Jerusalem basketball fan app'],['לא שייכת למועדון','not affiliated with the club'],['העיצוב המקורי של האפליקציה: זכוכית מעל הרקע האדום המונפש.','The original design: glass over the animated red background.'],['רקע חלק בלי הפסים המונפשים. הכותרת וסרגל הניווט נשארים מטושטשים.','Plain background without the animated stripes. The header and navigation bar stay blurred.'],
+  ['ההתראות הופעלו – עדכונים יופיעו גם במגש ההתראות של המכשיר','Notifications enabled – updates will also appear in the device notification tray'],['ההרשאה להתראות לא אושרה – אפשר לאשר אותה בהגדרות המכשיר','Notification permission was not granted – you can allow it in device settings'],['ההתראות כובו','Notifications turned off'],['ההתראות של האפליקציה חסומות בהגדרות המכשיר','App notifications are blocked in device settings'],['המכשיר או הדפדפן לא תומכים בהתראות','This device or browser does not support notifications'],['התזכורת בוטלה','Reminder cancelled'],['תזכורת שעה לפני המשחק הוגדרה','One-hour game reminder set'],['תזכורת פעילה – לחצו לביטול','Reminder active – tap to cancel'],['תזכורת למשחק','Game reminder'],['ביטול תזכורת','Cancel reminder'],['תזכורת שעה לפני שריקת הפתיחה','Reminder one hour before tip-off'],['כל ההתראות נקראו','All notifications read'],['החליקו התראה הצידה כדי למחוק אותה','Swipe a notification aside to delete it'],['פתיחת מכירת כרטיסים ומבצעים בחנות','Ticket sales and store promotions'],['עדכוני תוצאה בהתחלה ובסיום של כל רבע ובסיום המשחק','Score updates at the start and end of each quarter and at game end'],['עדכונים חיים','Live updates'],['במהלך המשחק','During the game'],['לפני המשחק','Before the game'],['תחילת רבע','Quarter start'],['סיום רבע','Quarter end'],['מצב בדיקה','Test mode'],['מצב בדיקה כובה','Test mode off'],['כרטיס התוצאה','Score card'],['כרטיס התוצאה בלייב','Live score card'],['מצב כרטיס התוצאה בטלפון','Phone score card mode'],['תצוגת הלייב','Live display'],['כללי','General'],['נתונים','Data'],['תצוגה','Display'],['ניווט ראשי','Main navigation'],['ניווט','Navigation'],['שליחה','Send'],['נשלחה:','Sent:'],['מרכז ההתראות','Notification center'],
+  ['הכרטיס נשמר – יימחק אוטומטית בעוד שבוע','Ticket saved – it will be deleted automatically in a week'],['יימחק אוטומטית בעוד','Deleted automatically in'],['יימחק אוטומטית היום','Deleted automatically today'],['נשמר עד שתמחקו אותו','Kept until you delete it'],['המנוי נשמר באפליקציה','Membership saved in the app'],['עוד לא שמרת כרטיסים. הכרטיס יופיע כאן, ובלחיצה ייפתח במסך מלא לסריקה בכניסה.','No tickets saved yet. A ticket will appear here and open full screen for scanning at the entrance.'],['למחוק את הכרטיס מהאפליקציה?','Delete the ticket from the app?'],['למחוק את המנוי מהאפליקציה?','Delete the membership from the app?'],['העלאת כרטיס (תמונה או PDF)','Upload ticket (image or PDF)'],['העלאת מנוי (תמונה או PDF)','Upload membership (image or PDF)'],['אפשר להעלות תמונה או PDF בלבד','Only an image or PDF can be uploaded'],['הקובץ גדול מדי (עד 25MB)','File too large (up to 25MB)'],['לא הצלחנו לשמור את הקובץ','Could not save the file'],['הגבירו את בהירות המסך לסריקה בכניסה','Turn up screen brightness for scanning at the entrance'],['קוד QR של הכרטיס','Ticket QR code'],['לא נמצא קוד QR בקובץ – מוצג הקובץ המלא','No QR code found in the file – showing the full file'],['מחפש את קוד ה-QR…','Looking for the QR code…'],['מחפש את הקוד…','Looking for the code…'],['ממיר את ה-PDF…','Converting the PDF…'],['שומר את הכרטיס…','Saving the ticket…'],['משחק אחר / לא מהרשימה','Other game / not on the list'],['לאיזה משחק?','Which game?'],['כרטיס למשחק','Game ticket'],['מנוי','Membership'],['לרכישת כרטיסים באתר הרשמי','Buy tickets on the official site'],['לחנות הרשמית','To the official store'],['למנוי ולאזור האישי','To membership and personal area'],['לתקציר המשחק ביוטיוב','Game recap on YouTube'],['מעלים צילום מסך או PDF של הכרטיס','Upload a screenshot or PDF of the ticket'],
+  ['האתר הרשמי לא מאפשר הצגה בתוך אפליקציות אחרות, ולכן הוא נפתח בלשונית נפרדת. אחרי הפעולה אפשר לחזור לכאן.','The official site cannot be shown inside other apps, so it opens in a separate tab. Afterwards you can return here.'],['התצוגה הנוכחית חוסמת אתרים חיצוניים בתוך האפליקציה, ולכן האתר נפתח בלשונית נפרדת.','This view blocks external sites inside the app, so the site opens in a separate tab.'],['טוען את האתר…','Loading site…'],['שיתוף לסטורי','Share to story'],['איזה סטורי לשתף?','Which story to share?'],['מכין תמונה לשיתוף…','Preparing image to share…'],['מכין סרטון לסטורי…','Preparing story video…'],['הסרטון נשמר – אפשר להעלות אותו לסטורי','Video saved – you can upload it to your story'],['התמונה נשמרה – אפשר להעלות אותה לסטורי','Image saved – you can upload it to your story'],
+  ['יושב סופר את הדקות... עוד שעה מתחילים!!!','Counting the minutes... one hour to go!!!'],['אין משחקים קרובים ברשימה של הטלפון','No upcoming games in the phone list'],['מה חדש','What is new'],['לכל הכתבות','All articles'],['חדשות המועדון','Club news'],['בטא','Beta'],['על האפליקציה','About'],
+  ['דקות','Minutes'],['עונת','Season'],
+]);
+P.push(...[
+  ["דבונטה קייקוק","Devontae Cacok"],
+  ["ג׳ארד הארפר","Jared Harper"],
+  ["קנת׳ לופטון ג׳וניור","Kenneth Lofton Jr."],
+  ["ג׳יילן סמית׳","Jaleen Smith"],
+  ["לורנזו בראון","Lorenzo Brown"],
+  ["שחר לוברבוים","Shahar Luberboim"],
+  ["יותם חנוכי","Yotam Hanochi"],
+  ["שייק מילטון","Shake Milton"],
+  ["דושאן מילטיץ׳","Dusan Miletic"],
+  ["רועי הובר","Roi Huber"],
+  ["נמרוד לוי","Nimrod Levi"],
+  ["ליאור הרשקו","Lior Hershko"],
+  ["דייויד רודי","David Roddy"],
+  ["גבריאל צאצאשוילי","Gabriel Chachashvili"],
+  ["איתן בורג","Ethan Burg"],
+  ["יובל זוסמן","Yovel Zoosman"],
+  ["דבונטיי קאקוק","Devontae Cacok"],
+  ["דבונטה קאקוק","Devontae Cacok"],
+  ["ג׳יילן סמית׳","Jaylen Smith"],
+  ["ג׳יילן סמית","Jaylen Smith"],
+  ["קנת לופטון ג׳וניור","Kenneth Lofton Jr."],
+  ["קנת׳ לופטון","Kenneth Lofton Jr."],
+  ["דייויד רודי","David Roddy"],
+  ["שייק מילטון","Shake Milton"],
+  ["דושאן מילטיץ׳","Dusan Miletic"],
+  ["סשה אוברדוביץ׳","Sasa Obradovic"],
+  ["סשה אוברדוביץ","Sasa Obradovic"],
+  ["סמית׳","Smith"],
+  ["קאקוק","Cacok"],
+  ["מילטון","Milton"],
+  ["לופטון","Lofton"],
+  ["רודי","Roddy"],
+  ["בראון","Brown"],
+  ["הארפר","Harper"],
+  ["מילטיץ׳","Miletic"],
+  ["הובר","Huber"],
+  ["חנוכי","Hanochi"],
+  ["לוברבוים","Luberboim"],
+  ["זוסמן","Zoosman"],
+  ["בורג","Burg"],
+]);
 const EXTRA = [['בינואר', 'Jan'], ['בפברואר', 'Feb'], ['במרץ', 'Mar'], ['באפריל', 'Apr'], ['במאי', 'May'], ['ביוני', 'Jun'], ['ביולי', 'Jul'], ['באוגוסט', 'Aug'], ['בספטמבר', 'Sep'], ['באוקטובר', 'Oct'], ['בנובמבר', 'Nov'], ['בדצמבר', 'Dec']];
 DAYS.forEach((d, i) => { P.push(['יום ' + d, DAYS_EN[i]]); });
 MONTHS.forEach((m, i) => P.push([m, MONTHS_EN[i]]));
@@ -63,6 +126,8 @@ P.push(...EXTRA);
 const GR = { 'א': 'A', 'ב': 'B', 'ג': 'C', 'ד': 'D' };
 const ORD = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10 < 4 ? n % 10 : 0]);
 const R = [
+  [/ניצחה ב-(\d+) מתוך (\d+) הרבעים וההארכות/g, 'won $1 of $2 quarters and overtimes'], [/ניצחה ב-(\d+) מתוך (\d+) הרבעים/g, 'won $1 of $2 quarters'],
+  [/^נ$/, 'W'], [/^ה$/, 'L'], [/^(\d+) נ$/, '$1 W'], [/^(\d+) ה$/, '$1 L'],
   [/מקום (\d+)/g, (m, n) => ORD(+n) + ' place'],
   [/בית ([א-ד])['׳]/g, (m, x) => 'Group ' + GR[x]], [/אין (\S+) להצגה/g, 'No $1 to show'],
   [/לפני (\d+) דקות/g, '$1 minutes ago'], [/לפני (\d+) שעות/g, '$1 hours ago'], [/לפני (\d+) ימים/g, '$1 days ago'],
@@ -87,6 +152,7 @@ const tr = s => {
   o = o.replace(RE, m => MAP.get(m));
   return HEB.test(o) && shortName(o) ? translit(o) : o;
 };
+export const hasHeb = s => HEB.test(String(s || ''));
 export const t = s => (L === 'en' ? tr(s) : s);
 
 const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];

@@ -1,4 +1,5 @@
 /* רכיבים משותפים */
+import { isEn } from '../core/i18n.js';
 import { html, useState, useEffect, useRef, useContext, createContext, portal, cx, memo } from './html.js';
 import { Icon } from './icons.js';
 import { subscribe, crestSrcs, crestBackup, crestDataOk } from '../data/store.js';
@@ -40,7 +41,7 @@ export function Photo({ u, k, alt = '', cls = '', fallback = '' }) {
 export function Seg({ items, val, set, cls = '', label }) {
   const i = Math.max(0, items.findIndex(x => x[0] === val)), n = items.length;
   return html`<div role="tablist" aria-label=${label} class=${cx('seg', cls)}>
-    <span class="seg-ind" style=${{ width: `calc((100% - 8px) / ${n})`, transform: `translateX(${-i * 100}%)` }}></span>
+    <span class="seg-ind" style=${{ width: `calc((100% - 8px) / ${n})`, transform: `translateX(${(isEn() ? 1 : -1) * i * 100}%)` }}></span>
     ${items.map(([k, l]) => html`<button key=${k} role="tab" aria-selected=${String(k === val)} onClick=${() => set(k)}>${l}</button>`)}
   </div>`;
 }

@@ -1,6 +1,7 @@
 /* חדשות המועדון, תקצירי יוטיוב ומובילי הקבוצה */
 import { getText, getJSON, decode } from '../core/net.js';
 import { LS, D } from '../core/env.js';
+import { isEn } from '../core/i18n.js';
 import { ME, CLUB_NEWS, isClubNews } from './constants.js';
 import { DB } from './store.js';
 import { norm, tokens } from './names.js';
@@ -48,7 +49,8 @@ export function parseClubNews(htmlText) {
   return out.filter(x => isClubNews(x.u));
 }
 export async function loadNews() {
-  const out = parseClubNews(await getText(CLUB_NEWS));
+  const en = isEn(), out = parseClubNews(await getText(CLUB_NEWS + (en ? '?lang=en' : '')));
+  if (en) out.forEach(x => { x.u += '&lang=en'; });
   if (out.length) { DB.NEWS = out.slice(0, 30); return out.length; }
   return 0;
 }
