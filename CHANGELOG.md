@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.121
+
+גרסת בטא (ניסיונית). באנגלית: כל נתוני עמודי המשחק (שמות שחקנים, מהלך המשחק, מובילים) באנגלית, טבלאות ליגה עם סימונים ורצף כמו בעברית (9W / 1L), כפתורי חזרה עם חץ הפוך ותרגום מלא של ההגדרות.
+@en: Beta (experimental). English: all game page data (player names, play by play, leaders) in English, league tables with markers and streaks like the Hebrew version (9W / 1L), reversed back arrows and fully translated settings.
+
 ## 2.120
 
 גרסת בטא (ניסיונית). עמוד העדכון מציג עכשיו "מה חדש" גם בגרסאות בטא, ומתורגם לאנגלית. ניסוחים באנגלית שופרו.
