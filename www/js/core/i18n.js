@@ -55,6 +55,81 @@ const P = [
   ['תל אביב', 'Tel Aviv'], ['באר שבע', 'Beer Sheva'], ['מכבי', 'Maccabi'], ['כן', 'Yes'], ['לא', 'No'], ['מתוך', 'of'],
 ];
 P.push(...[
+  ["לפני שריקת הפתיחה","Before tip-off"],
+  ["הרבעים","Quarters"],
+  ["קליעה ל-2","2-point shots"],
+  ["החטאה ל-2","Missed 2-pointer"],
+  ["– קליעה ל-2","– 2-point shot"],
+  ["מהשדה","from the field"],
+  ["שלוש","three"],
+  ["כל המשחק","Full game"],
+  ["אתגר מאמן","Coach challenge"],
+  ["יריבה","Opponent"],
+  ["הערוץ","The channel"],
+  ["תוצאה בלייב","Live score"],
+  ["לחיצה","tap"],
+  ["לחיצות","taps"],
+  ["לביטול גרסאות בטא","To disable beta versions"],
+  ["לגרסאות בטא","To enable beta versions"],
+  ["חסומות בהגדרות המכשיר","blocked in device settings"],
+  ["לכרטיסים","To tickets"],
+  ["עמוד","Page"],
+  ["של הכרטיס","of the ticket"],
+  ["הכרטיס","The ticket"],
+  ["הצגה","Display"],
+  ["סוג","Type"],
+  ["· הטוב מ-","· best of"],
+  ["גרסה חדשה","New version"],
+  ["עדכון","Update"],
+  ["קבוצת הפועל ירושלים","Hapoel Jerusalem team"],
+  ["ממתינים לשריקת הפתיחה","Waiting for tip-off"],
+  ["מקום למדבקה","Space for the sticker"],
+  ["כדי לראות את התוצאה בלייב במגש ההתראות יש לאשר התראות לאפליקציה בהגדרות המכשיר","To see the live score in the notification tray, allow notifications for the app in device settings"],
+  ["מצב בדיקה: המשחק הבא מוצג כמשחק בלייב","Test mode: the next game is shown as live"],
+  ["משחק בלייב:","Live game:"],
+  ["משחק עכשיו:","Game now:"],
+  ["בגרסה בלי הספירה לאחור נשאר מקום ריק – שם שמים את מדבקת הספירה לאחור של אינסטגרם","In the version without the countdown, a blank space is left – that is where you place the Instagram countdown sticker"],
+  ["LiveStats של מנהלת ליגת ווינר סל","LiveStats of the Winner League management"],
+  ["התוצאה מוצגת עכשיו גם ב-Now Bar","The score is now also shown in the Now Bar"],
+  ["אנדרואיד לא הציג את התוצאה ב-Now Bar","Android did not show the score in the Now Bar"],
+  ["כדי לראות את התוצאה ב-Now Bar יש להפעיל","To see the score in the Now Bar, turn on"],
+  ["לאפליקציה בהגדרות ההתראות של המכשיר","for the app in the device notification settings"],
+  ["כרטיס התוצאה כבוי בהגדרות האפליקציה","The score card is off in the app settings"],
+  ["כבוי בהגדרות ההתראות של המכשיר","off in the device notification settings"],
+  ["פועל – הכרטיס מוצג","active – the card is shown"],
+  ["משחק עכשיו, אבל הכרטיס לא מוצג","game now, but the card is not shown"],
+  ["הכרטיס הוסר במשחק הזה – ייפתח שוב כשפותחים את האפליקציה","The card was dismissed for this game – it will reopen when the app is opened"],
+  ["אין משחק עכשיו (מופעל 10 דקות לפני שריקת הפתיחה)","No game now (turns on 10 minutes before tip-off)"],
+  ["· ברשימה:","· in list:"],
+  ["· מוצג:","· shown:"],
+  ["· ערוץ:","· channel:"],
+  ["· רקע:","· background:"],
+  ["· שורה","· line"],
+  ["· טקסט","· text"],
+  ["סיום רבע רביעי (משחק עם הארכה)","End of 4th quarter (game with overtime)"],
+  ["הסמלים, התוצאה, הרבע, השעון ומהלך המשחק (נעלם אחרי 20 שניות)","Logos, score, quarter, clock and play by play (disappears after 20 seconds)"],
+  ["התראת בדיקה: ההתראות של הפועל ירושלים פועלות","Test notification: Hapoel Jerusalem notifications are working"],
+  ["כל ההתראות של האפליקציה בנוסח המדויק.","All app notifications, word for word."],
+  ["שולחת עכשיו למכשיר. הנתונים מהמשחק הבא (","sends to the device now. The data is from the next game ("],
+  ["); התוצאות לדוגמה.","); the scores are samples."],
+  ["לוח המשחקים באתר הרשמי","Schedule on the official site"],
+  ["Now Bar · שורה","Now Bar · line"],
+  ["Now Bar · טקסט","Now Bar · text"],
+  ["פעילות – יופיעו גם במגש ההתראות של המכשיר","on – they will also appear in the device notification tray"],
+  ["כבויות. הפעילו כדי לקבל תזכורות ועדכוני תוצאות","off. Turn on to get reminders and score updates"],
+  ["אפשר לאשר התראות בהגדרות המכשיר › אפליקציות","You can allow notifications in device settings › Apps"],
+  ["לפתיחת הגדרות ההתראות במכשיר","Open the device notification settings"],
+  ["במגש ההתראות ובמסך הנעילה","In the notification tray and on the lock screen"],
+  ["איך להציג את התוצאה בלייב","How to show the live score"],
+  ["כרטיס התוצאה של האפליקציה, עם סמלי הקבוצות.","The app score card, with team logos."],
+  ["מופעלים לאפליקציה). במכשיר אחר – כרטיס התוצאה של האפליקציה.","turned on for the app). On another device – the app score card."],
+  ["להמשיך לעקוב ברקע גם כשהאפליקציה סגורה","Keep following in the background even when the app is closed"],
+  ["כרטיס התוצאה ממשיך להתעדכן גם כשהאפליקציה סגורה לגמרי. אנדרואיד ישאל אם לאפשר פעולה בלי חיסכון בסוללה – כדאי לאשר.","The score card keeps updating even when the app is fully closed. Android will ask whether to allow running without battery saving – it is worth allowing."],
+  ["לא הצלחנו לקרוא את ה-PDF. נסו צילום מסך של הכרטיס","We could not read the PDF. Try a screenshot of the ticket"],
+  ["המכשיר לא מאפשר לשמור קבצים באפליקציה.","The device does not allow saving files in the app."],
+  ["מעלים צילום מסך או PDF של הכרטיס, והאפליקציה מציגה רק את קוד ה-QR שלו. הקובץ נשמר רק בטלפון שלך. כרטיס למשחק נמחק אחרי שבוע; מנוי נשמר עד שתמחקו אותו.","Upload a screenshot or PDF of the ticket, and the app shows only its QR code. The file is saved only on your phone. A game ticket is deleted after a week; a membership is kept until you delete it."],
+  ["הטבלאות והבראקט: 365Scores","Standings and bracket: 365Scores"],
+  ["הטבלאות והבראקט","Standings and bracket"],
   ['סיום רבע ראשון','End of 1st quarter'],['התחלת רבע ראשון','Start of 1st quarter'],['סיום רבע שני','End of 2nd quarter'],['התחלת רבע שני','Start of 2nd quarter'],['סיום רבע שלישי','End of 3rd quarter'],['התחלת רבע שלישי','Start of 3rd quarter'],['סיום רבע רביעי','End of 4th quarter'],['התחלת רבע רביעי','Start of 4th quarter'],['סיום הארכה','End of overtime'],['התחלת הארכה','Start of overtime'],['סיום אחרי הארכה – ניצחון','Final after overtime – win'],['סיום אחרי הארכה – הפסד','Final after overtime – loss'],['סיום המשחק – ניצחון','Final – win'],['סיום המשחק – הפסד','Final – loss'],['סיום המשחק (לאחר הארכה)','Game over (after overtime)'],['סיום המשחק','Game over'],
   ['בורגוס','Burgos'],['וילנה','Vilnius'],['טורטונה','Tortona'],['לובליאנה','Ljubljana'],['מלחה','Malha Arena'],['רוסטוק','Rostock'],['ספורט1','Sport 1'],['ספורט3','Sport 3'],['ספורט4','Sport 4'],['(לא סופי)','(not final)'],
   ["סשה אוברדוביץ׳","Sasa Obradovic"],
@@ -160,6 +235,7 @@ P.push(...EXTRA);
 const GR = { 'א': 'A', 'ב': 'B', 'ג': 'C', 'ד': 'D' };
 const ORD = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10 < 4 ? n % 10 : 0]);
 const R = [
+  [/אין משחק עכשיו \(מופעל 10 דקות לפני שריקת הפתיחה\)/g, 'No game now (turns on 10 minutes before tip-off)'], [/הסמלים, התוצאה, הרבע, השעון ומהלך המשחק \(נעלם אחרי 20 שניות\)/g, 'Logos, score, quarter, clock and play by play (disappears after 20 seconds)'],
   [/סיום Q(\d)/g, 'End of Q$1'], [/תחילת Q(\d)/g, 'Start of Q$1'],
   [/ניצחה ב-(\d+) מתוך (\d+) הרבעים וההארכות/g, 'won $1 of $2 quarters and overtimes'], [/ניצחה ב-(\d+) מתוך (\d+) הרבעים/g, 'won $1 of $2 quarters'],
   [/^נ$/, 'W'], [/^ה$/, 'L'], [/^(\d+) נ$/, '$1 W'], [/^(\d+) ה$/, '$1 L'],
@@ -186,6 +262,7 @@ const HEB = /[א-ת]/;
 const TL = { א: 'a', ב: 'b', ג: 'g', ד: 'd', ה: 'h', ו: 'v', ז: 'z', ח: 'h', ט: 't', י: 'y', כ: 'k', ך: 'k', ל: 'l', מ: 'm', ם: 'm', נ: 'n', ן: 'n', ס: 's', ע: 'a', פ: 'p', ף: 'f', צ: 'ts', ץ: 'ts', ק: 'k', ר: 'r', ש: 'sh', ת: 't', '׳': '' };
 /* תעתיק גס לשמות שאין להם תרגום במילון (שמות שחקנים וכד'), רק לטקסט קצר */
 const translit = w => w.replace(/[א-ת]+/g, h => { let o = ''; for (let i = 0; i < h.length; i++) { const c = h[i]; o += c === 'ו' && i > 0 && i < h.length - 1 ? 'o' : c === 'י' && i > 0 && i < h.length - 1 ? 'i' : (TL[c] != null ? TL[c] : ''); if (i === 0 && /[aeiou]/.test(o)) { } } return o.charAt(0).toUpperCase() + o.slice(1); });
+export const _audit = { translit: true };
 const shortName = s => s.length <= 28 && s.trim().split(/\s+/).length <= 3 && !/[.!?:,]/.test(s);
 const tr = s => {
   if (!HEB.test(s)) return s;
@@ -193,7 +270,7 @@ const tr = s => {
   for (const [re, to] of R) o = o.replace(re, to);
   if (DRE) o = o.replace(DRE, m => DYN.get(m));
   o = o.replace(RE, m => MAP.get(m));
-  return HEB.test(o) && shortName(o) ? translit(o) : o;
+  return HEB.test(o) && _audit.translit && shortName(o) ? translit(o) : o;
 };
 export const hasHeb = s => HEB.test(String(s || ''));
 export const t = s => (L === 'en' ? tr(s) : s);
