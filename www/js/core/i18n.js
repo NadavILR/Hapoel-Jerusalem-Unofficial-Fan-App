@@ -21,7 +21,7 @@ const P = [
   ['הכרטיסים שלי', 'My tickets'], ['כרטיסים', 'Tickets'], ['כרטיס', 'Ticket'], ['מנוי ואזור אישי', 'Membership & account'], ['מנוי', 'Membership'], ['אזור המנויים', 'Members area'],
   ['חנות המועדון', 'Club store'], ['החנות הרשמית', 'Official store'], ['חנות', 'Store'], ['הגדרות התראות', 'Notification settings'], ['הגדרות', 'Settings'],
   ['מרכז התראות', 'Notifications'], ['התראות', 'Notifications'], ['על האפליקציה', 'About'], ['עיצוב האפליקציה', 'App design'], ['עיצוב', 'Design'],
-  ['קלאסי', 'Classic'], ['ללא רקע מונפש', 'No animated background'], ['שפה', 'Language'], ['עברית', 'עברית'],
+  ['קלאסי', 'Classic'], ['ללא רקע מונפש', 'No animated background'], ['שפה', 'Language'], ['עברית', 'Hebrew'],
   ['המשחק הבא', 'Next game'], ['המשחק הקודם', 'Previous game'], ['המשחק שאחריו', 'The game after'], ['המשחקים הבאים', 'Upcoming games'], ['משחקי הבית הקרובים', 'Upcoming home games'],
   ['תחילת המשחק', 'Game start'], ['סיום המשחק', 'Game over'], ['מהלך המשחק', 'Play by play'], ['פרטי המשחק', 'Game details'], ['לעמוד המשחק', 'To game page'], ['תקציר המשחק', 'Game recap'], ['תקציר', 'Recap'],
   ['משחק בית', 'Home game'], ['משחק חוץ', 'Away game'], ['חוץ', 'Away'], ['מול', 'vs'], ['נגד', 'vs'], ['ניצחון', 'Win'], ['הפסד', 'Loss'], ['ניצחה ב', 'Won by '],
