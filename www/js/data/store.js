@@ -55,6 +55,16 @@ export function applyData(j) {
   return true;
 }
 
+/* ---------- עותק אחרון שנקלט ברשת: כשאין קליטה, האפליקציה מציגה אותו ולא את קובץ הנתונים שהותקן עם האפליקציה ----------
+   נשמר רק אחרי רענון שהצליח, ורק בגרסה הנוכחית של האפליקציה (אחרי עדכון האפליקציה קובץ הנתונים שבתוכה חדש יותר) */
+export function saveSnap(ver) {
+  if (!DB.ok) return;
+  const o = { season: SEASON, ver, at: Date.now() };
+  for (const k of ['F', 'LG', 'PL', 'ST', 'OF', 'TP', 'M365', 'PBP', 'GP', 'FACTS', 'LAST', 'AVG', 'EC', 'WC', 'BR', 'ASOF', 'updated', 'CR', 'NEWS']) o[k] = DB[k];
+  LS.set('hpj-snap', o);
+}
+export const loadSnap = ver => { const o = LS.get('hpj-snap', null); return o && o.season === SEASON && o.ver === ver && Array.isArray(o.F) ? o : null; };
+
 /* ---------- תוצאות סיום מהלייב: נשמרות עד שמגיעות גם בקובץ הנתונים ---------- */
 export function keepResults() {
   const rs = LS.get('hpj-res', {}); if (!Object.keys(rs).length) return;

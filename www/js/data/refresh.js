@@ -1,7 +1,7 @@
 /* רענון: קובץ הנתונים העדכני, ואחריו המקורות החיים (תוצאות, מועדים, טבלאות, בראקטים, חדשות) */
-import { NATIVE } from '../core/env.js';
+import { NATIVE, VERSION } from '../core/env.js';
 import { SITE } from './constants.js';
-import { DB, applyData, keepResults, changed } from './store.js';
+import { DB, applyData, keepResults, changed, saveSnap, loadSnap } from './store.js';
 import { loadLeague, loadBrackets, loadLabels } from './s365.js';
 import { loadIsrael, BK } from './basket.js';
 import { loadEuro } from './euro.js';
@@ -15,9 +15,13 @@ export function refresh() {
   running = (async () => {
     status.loading = true; changed();
     let fresh = false;
-    for (const u of NATIVE ? [SITE + 'data.json', 'data.json'] : ['data.json']) {
+    /* קודם הקובץ העדכני מהרשת; אם אין קליטה – העותק האחרון שנקלט (ולא קובץ הנתונים שהותקן עם האפליקציה, שעלול להיות ישן);
+       ורק אם אין עותק כזה – הקובץ שבתוך האפליקציה */
+    for (const u of NATIVE ? [SITE + 'data.json'] : ['data.json']) {
       try { const r = await fetch(u + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok && applyData(await r.json())) { fresh = true; break; } } catch (e) { }
     }
+    if (!fresh && !DB.ok) { const sn = loadSnap(VERSION()); if (sn) applyData(sn); }
+    if (!fresh && !DB.ok && NATIVE) { try { const r = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) fresh = applyData(await r.json()); } catch (e) { } }
     /* בזמן הרענון המסכים מציגים שלד: לא מציגים את קובץ הנתונים (שעלול להיות ישן) לפני שהמקורות החיים עדכנו אותו.
        המקורות החיים מקבלים עד 12 שניות, כדי שהשלד לא יישאר אם אחד מהם לא עונה */
     if (DB.ok) {
@@ -30,7 +34,7 @@ export function refresh() {
         NATIVE ? loadNews().then(() => 0).catch(() => 0) : 0,
         NATIVE ? loadRoster().catch(() => 0) : 0,
       ])]);
-      if (ok.some(n => n > 0) || fresh) status.at = new Date();
+      if (ok.some(n => n > 0) || fresh) { status.at = new Date(); try { saveSnap(VERSION()); } catch (e) { } }
       keepResults();
     }
     status.live = fresh; status.loading = false; changed();
