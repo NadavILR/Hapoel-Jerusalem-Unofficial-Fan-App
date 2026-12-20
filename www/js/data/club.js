@@ -6,15 +6,18 @@ import { SEASON_Y, ilToUtc, fmt } from '../core/env.js';
 import { DB, bgId } from './store.js';
 import { api } from './s365.js';
 import { TEAM365 } from './constants.js';
+import { isEn, addNames } from '../core/i18n.js';
+const MONTHS_EN = { January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, August: 8, September: 9, October: 10, November: 11, December: 12 };
 const MONTHS = { 'בינואר': 1, 'בפברואר': 2, 'במרץ': 3, 'באפריל': 4, 'במאי': 5, 'ביוני': 6, 'ביולי': 7, 'באוגוסט': 8, 'בספטמבר': 9, 'באוקטובר': 10, 'בנובמבר': 11, 'בדצמבר': 12 };
 const D = 864e5;
 export async function loadClub() {
-  const doc = new DOMParser().parseFromString(await getText('https://hapoel.co.il/games.asp?cYear=' + (SEASON_Y + 1) + '&cMode=2'), 'text/html'), byId = {}, byDay = {};
+  const doc = new DOMParser().parseFromString(await getText('https://hapoel.co.il/games.asp?cYear=' + (SEASON_Y + 1) + '&cMode=2' + (isEn() ? '&lang=en' : '')), 'text/html'), byId = {}, byDay = {};
   for (const g of doc.querySelectorAll('.games-container .game')) {
     const a = g.querySelector('.date-time a') || g.querySelector('.date-time'), txt = a ? a.textContent : '';
-    const m = /(\d{1,2})\s+([^\s,]+)/.exec(txt), mo = m && MONTHS[m[2]]; if (!mo) continue;
+    /* עברית: "31 באוגוסט, שני 13:00"; אנגלית: "August 31,  13:00" */
+    const me = /([A-Za-z]+)\s+(\d{1,2})/.exec(txt), m = me ? [me[0], me[2], me[1]] : /(\d{1,2})\s+([^\s,]+)/.exec(txt), mo = m && (me ? MONTHS_EN[m[2]] : MONTHS[m[2]]); if (!mo) continue;
     const tm = /(\d{1,2}):(\d\d)/.exec(txt), y = mo >= 8 ? SEASON_Y : SEASON_Y + 1;
-    const v = ((g.querySelector('.game-type .text') || {}).textContent || '').replace(/\s+/g, ' ').trim().replace(/"/g, '״');
+    const v = ((g.querySelector('.game-type .text') || {}).textContent || '').replace(/\s+/g, ' ').trim().replace(/"/g, isEn() ? '"' : '״');
     const x = { t: tm ? ilToUtc(y, mo, +m[1], +tm[1], +tm[2]) : ilToUtc(y, mo, +m[1], 12, 0), tbd: !tm, v };
     const id = (/GameId=(\d+)/.exec(a && a.getAttribute ? a.getAttribute('href') || '' : '') || [])[1];
     if (id) byId[id] = x;
@@ -39,6 +42,15 @@ export async function loadClub() {
 const heb = s => String(s || '').replace(/''/g, '״').replace(/'/g, '׳').replace(/\s+/g, ' ').trim();
 export async function loadRoster() {
   const doc = new DOMParser().parseFromString(await getText('https://hapoel.co.il/team'), 'text/html'), out = [];
+  /* באנגלית: אותו הסגל מהאתר באנגלית (לפי מזהה השחקן) – שמות השחקנים מתורגמים במסך */
+  if (isEn()) try {
+    const en = new DOMParser().parseFromString(await getText('https://hapoel.co.il/team?lang=en'), 'text/html'), eng = {};
+    for (const p of en.querySelectorAll('.players-container .player')) {
+      const id = (/PlayerId=(\d+)/.exec((p.querySelector('a[href*="PlayerId="]') || { getAttribute: () => '' }).getAttribute('href') || '') || [])[1], n = ((p.querySelector('.name') || {}).textContent || '').replace(/\s+/g, ' ').trim();
+      if (id && n) eng[id] = n;
+    }
+    addNames([...doc.querySelectorAll('.players-container .player')].map(p => [heb((p.querySelector('.name') || {}).textContent), eng[(/PlayerId=(\d+)/.exec((p.querySelector('a[href*="PlayerId="]') || { getAttribute: () => '' }).getAttribute('href') || '') || [])[1]]]));
+  } catch (e) { }
   for (const p of doc.querySelectorAll('.players-container .player')) {
     const id = +((/PlayerId=(\d+)/.exec((p.querySelector('a[href*="PlayerId="]') || { getAttribute: () => '' }).getAttribute('href') || '') || [])[1] || 0);
     const name = heb((p.querySelector('.name') || {}).textContent); if (!id || !name) continue;

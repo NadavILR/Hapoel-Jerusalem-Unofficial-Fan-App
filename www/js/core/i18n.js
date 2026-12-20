@@ -55,6 +55,39 @@ const P = [
   ['תל אביב', 'Tel Aviv'], ['באר שבע', 'Beer Sheva'], ['מכבי', 'Maccabi'], ['כן', 'Yes'], ['לא', 'No'], ['מתוך', 'of'],
 ];
 P.push(...[
+  ['בורגוס','Burgos'],['וילנה','Vilnius'],['טורטונה','Tortona'],['לובליאנה','Ljubljana'],['מלחה','Malha Arena'],['רוסטוק','Rostock'],['ספורט1','Sport 1'],['ספורט3','Sport 3'],['ספורט4','Sport 4'],['(לא סופי)','(not final)'],
+  ["סשה אוברדוביץ׳","Sasa Obradovic"],
+  ["מאמן ראשי","Head Coach"],
+  ["שי אולארצ׳יק","Shai Olerarczyk"],
+  ["עוזר מאמן","Assistant Coach"],
+  ["תאודורוס ינאקופולוס","Theodoros Giannakopoulos"],
+  ["בוריס פטה","Boris Pete"],
+  ["בעלים","Owner"],
+  ["מתן אדלסון","Matan Adelson"],
+  ["בעלים שותף","Co-Owner"],
+  ["גל מקל","Gal Mekel"],
+  ["מנכ\"ל","CEO"],
+  ["אורן אריאלי","Oren Arieli"],
+  ["מנהל מקצועי","Professional Director"],
+  ["דן שמיר","Dan Shamir"],
+  ["מנהל קבוצה","Team Manager"],
+  ["גיא לביא","Guy Lavi"],
+  ["מאמן יכולות אישיות","Personal Skills Coach"],
+  ["יאיר שבח","Yair Shevach"],
+  ["ראש מחלקת ביצועים","Head of performance"],
+  ["גיא גפני","Guy Gafni"],
+  ["מאמן יכולות גופניות","Physical Performance Coach"],
+  ["אפי אביב","Efi Aviv"],
+  ["רופא","Doctor"],
+  ["ד\"ר רון רוזנטל","Dr. Ron Rosenthal"],
+  ["פיזיותרפיסט","Physiotherapist"],
+  ["גיא בר זכאי","Guy Bar Zakai"],
+  ["מנהלת מחלקת הכנסות","Head of Sales Department"],
+  ["ליאת קידר","Liat Kedar"],
+  ["מנהל שיווק","Marketing"],
+  ["נועם פיקסלר","Noam Pixlar"],
+  ["מנכ״ל","CEO"],
+  ["ד״ר רון רוזנטל","Ron Rosenthal"],
   ['מהלך','Plays'],
   ['כל השלבים','All stages'],['שמינית גמר, רבע גמר, חצי גמר וגמר','Round of 16, quarter-final, semi-final and final'],
   ['לתוצאה','result'],['ממתין','Awaiting'],
@@ -138,6 +171,13 @@ const BOUND = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 P.sort((a, b) => b[0].length - a[0].length);
 const MAP = new Map(P);
 /* "ה", "ב", "ל", "מ", "ו", "ש" כתחילית דבוקה: ננסה גם בלי התחילית, ואז נשמור את משמעותה לפי כלל פשוט */
+const DYN_KEY = 'hpj-names';
+let DYN = new Map(), DRE = null;
+try { DYN = new Map(Object.entries(JSON.parse(localStorage.getItem(DYN_KEY) || '{}'))); } catch (e) { }
+const buildDyn = () => { DRE = DYN.size ? new RegExp('(?<![א-ת])(?:' + [...DYN.keys()].sort((a, b) => b.length - a.length).map(BOUND).join('|') + ')(?![א-ת])', 'g') : null; };
+buildDyn();
+/* שמות שנלמדו מהאתר הרשמי (עברית → אנגלית), נשמרים במכשיר */
+export const addNames = pairs => { let ch = 0; for (const [h, e] of pairs) if (h && e && DYN.get(h) !== e) { DYN.set(h, e); ch = 1; } if (ch) { buildDyn(); try { localStorage.setItem(DYN_KEY, JSON.stringify(Object.fromEntries(DYN))); } catch (e) { } } };
 const RE = new RegExp('(?<![א-ת])(?:' + P.map(p => BOUND(p[0])).join('|') + ')(?![א-ת])', 'g');
 const HEB = /[א-ת]/;
 
@@ -149,6 +189,7 @@ const tr = s => {
   if (!HEB.test(s)) return s;
   let o = s;
   for (const [re, to] of R) o = o.replace(re, to);
+  if (DRE) o = o.replace(DRE, m => DYN.get(m));
   o = o.replace(RE, m => MAP.get(m));
   return HEB.test(o) && shortName(o) ? translit(o) : o;
 };
