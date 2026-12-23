@@ -1,5 +1,6 @@
 /* שפת הממשק: עברית (ברירת מחדל) או אנגלית. האנגלית מתורגמת על ה-DOM בזמן ריצה:
    מילון ביטויים (הארוך קודם, בגבולות מילה) + כללים לביטויים עם מספרים. שינוי שפה טוען את האפליקציה מחדש. */
+import { TEAM_NAMES } from '../data/team-names.js';
 const KEY = 'hpj-lang';
 let L = 'he';
 try { L = localStorage.getItem(KEY) === 'en' ? 'en' : 'he'; } catch (e) { }
@@ -247,6 +248,17 @@ const R = [
   [/(\d+) דקות/g, '$1 min'], [/(\d+) שעות/g, '$1 hours'], [/(\d+) ימים/g, '$1 days'], [/(\d+) שניות/g, '$1 sec'],
 ];
 const BOUND = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/* שמות קבוצות כמו ב-365Scores. שם שהוא גם מילה רגילה או שם עיר (אולם, ריגה…) מוחלף רק כשהוא כל הטקסט */
+const CITY = new Set(['בוטבגרד', 'בוסנה', 'כמניץ', 'אולם', 'ריגה', 'רומא', 'ונציה', 'נאפולי', 'טרנטו', 'פרנקפורט', 'מנרסה', 'לה מאן']);
+const TEAM_EN = new Map(), TEAM_HE = new Map(), EXACT_EN = new Map();
+for (const [app, he, en] of TEAM_NAMES) for (const k of [app, he]) {
+  TEAM_HE.set(k, he);
+  if (CITY.has(k)) EXACT_EN.set(k, en); else TEAM_EN.set(k, en);
+}
+/* 365Scores עדיין כותבים את השם הישן */
+TEAM_HE.set('מכבי אשדוד/באר טוביה', 'מכבי אשדוד'); TEAM_EN.set('מכבי אשדוד/באר טוביה', 'Maccabi Ashdod');
+for (const [k, v] of TEAM_EN) P.push([k, v]);
+const teamRE = keys => new RegExp('(?<![א-תA-Za-z])(?:' + [...keys].sort((a, b) => b.length - a.length).map(BOUND).join('|') + ')(?![א-תA-Za-z])', 'g');
 P.sort((a, b) => b[0].length - a[0].length);
 const MAP = new Map(P);
 /* "ה", "ב", "ל", "מ", "ו", "ש" כתחילית דבוקה: ננסה גם בלי התחילית, ואז נשמור את משמעותה לפי כלל פשוט */
@@ -257,6 +269,14 @@ const buildDyn = () => { DRE = DYN.size ? new RegExp('(?<![א-ת])(?:' + [...DYN
 buildDyn();
 /* שמות שנלמדו מהאתר הרשמי (עברית → אנגלית), נשמרים במכשיר */
 export const addNames = pairs => { let ch = 0; for (const [h, e] of pairs) if (h && e && DYN.get(h) !== e) { DYN.set(h, e); ch = 1; } if (ch) { buildDyn(); try { localStorage.setItem(DYN_KEY, JSON.stringify(Object.fromEntries(DYN))); } catch (e) { } } };
+const HE_RE = teamRE([...TEAM_HE.keys()].filter(k => !CITY.has(k)));
+/* שם קבוצה לתצוגה (גם לציור על קנבס ולהתראות) */
+export const teamName = s => { const v = String(s || ''); if (L === 'en') return EXACT_EN.get(v) || t(v); return TEAM_HE.get(v) || v.replace(HE_RE, m => TEAM_HE.get(m)); };
+/* לחלק הנייטיב (ווידג'טים, כרטיס לייב) שהוא בעברית בלבד */
+export const teamNameHe = s => TEAM_HE.get(String(s || '')) || String(s || '');
+/* עיר המשחק: שלא תוחלף בשם הקבוצה שנקראת כמוה */
+const VENUE_EN = { 'אולם': 'Ulm', 'ריגה': 'Riga', 'רומא': 'Rome', 'ונציה': 'Venice', 'נאפולי': 'Naples', 'טרנטו': 'Trento', 'פרנקפורט': 'Frankfurt', 'מנרסה': 'Manresa', 'לה מאן': 'Le Mans' };
+export const venueName = v => L === 'en' && VENUE_EN[String(v || '').trim()] || v;
 const RE = new RegExp('(?<![א-ת])(?:' + P.map(p => BOUND(p[0])).join('|') + ')(?![א-ת])', 'g');
 const HEB = /[א-ת]/;
 
@@ -267,6 +287,7 @@ export const _audit = { translit: true };
 const shortName = s => s.length <= 28 && s.trim().split(/\s+/).length <= 3 && !/[.!?:,]/.test(s);
 const tr = s => {
   if (!HEB.test(s)) return s;
+  const ex = EXACT_EN.get(s.trim()); if (ex) return s.replace(s.trim(), ex);
   let o = s;
   for (const [re, to] of R) o = o.replace(re, to);
   if (DRE) o = o.replace(DRE, m => DYN.get(m));
@@ -278,12 +299,14 @@ export const t = s => (L === 'en' ? tr(s) : s);
 
 const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
 const done = new WeakMap();
-const fixText = n => { const v = n.nodeValue; if (!v || !HEB.test(v)) return; const o = tr(v); if (o !== v) n.nodeValue = o; };
+const fix = s => L === 'en' ? tr(s) : teamName(s);
+const need = s => L !== 'en' || HEB.test(s);
+const fixText = n => { const v = n.nodeValue; if (!v || !need(v)) return; const o = fix(v); if (o !== v) n.nodeValue = o; };
 const walk = el => {
   if (el.nodeType === 3) return fixText(el);
   if (el.nodeType !== 1) return;
   if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
-  for (const a of ATTRS) { const v = el.getAttribute && el.getAttribute(a); if (v && HEB.test(v)) { const o = tr(v); if (o !== v) el.setAttribute(a, o); } }
+  for (const a of ATTRS) { const v = el.getAttribute && el.getAttribute(a); if (v && need(v)) { const o = fix(v); if (o !== v) el.setAttribute(a, o); } }
   for (let c = el.firstChild; c; c = c.nextSibling) walk(c);
 };
 
@@ -291,6 +314,8 @@ if (L === 'en') {
   const root = document.documentElement;
   root.lang = 'en'; root.dir = 'ltr'; root.classList.add('en');
   try { document.title = tr(document.title); } catch (e) { }
+}
+{
   const go = () => {
     walk(document.body);
     new MutationObserver(ms => {

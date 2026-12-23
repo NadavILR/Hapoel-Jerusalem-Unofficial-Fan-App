@@ -7,6 +7,7 @@ import { plug, D, H, jsLoad, fdLong } from '../core/env.js';
 import { ME } from '../data/constants.js';
 import { compLabel, crestSrcs, crestBackup, crestDataOk } from '../data/store.js';
 import { NT } from './notify.js';
+import { teamName, isEn, venueName } from '../core/i18n.js';
 
 const W = 1080, HH = 1920, RED = '#D21919', INK = '#282828';
 export const isDark = () => document.documentElement.classList.contains('dark');
@@ -31,7 +32,7 @@ export async function storyCard(g, L, o = {}) {
   const x = c.getContext('2d'), dark = o.dark ?? isDark(), fg = dark ? '#fff' : INK, mu = dark ? 'rgba(255,255,255,.72)' : 'rgba(40,40,40,.68)';
   try { await document.fonts.load('800 80px "Noto Sans Hebrew"'); await document.fonts.load('400 40px "Noto Sans Hebrew"'); } catch (e) { }
   const F = (w, s) => w + ' ' + s + 'px "Noto Sans Hebrew", sans-serif';
-  const T = (t, y, w, s, col = fg, al = 'center', xx = W / 2) => { x.font = F(w, s); x.fillStyle = col; x.textAlign = al; x.direction = 'rtl'; x.fillText(t, xx, y); };
+  const T = (t, y, w, s, col = fg, al = 'center', xx = W / 2) => { x.font = F(w, s); x.fillStyle = col; x.textAlign = al; x.direction = isEn() ? 'ltr' : 'rtl'; x.fillText(teamName(t), xx, y); };
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
   const hm = g.h ? ME : g.o, aw = g.h ? g.o : ME, [ih, ia] = await Promise.all([crestImg(hm), crestImg(aw)]);
   /* משחק שהסתיים: אותו מבנה כמו משחק בלייב, עם "סיום" במקום "לייב" */
@@ -73,7 +74,7 @@ export async function storyCard(g, L, o = {}) {
     }
   } else {
     T('VS', top + cs / 2 + 22, '800', 56, mu);
-    T(fdLong(g), top + cs + 190, '500', 42); T(g.v || (g.h ? 'משחק בית' : 'משחק חוץ'), top + cs + 252, '400', 38, mu);
+    T(fdLong(g), top + cs + 190, '500', 42); T(venueName(g.v) || (g.h ? 'משחק בית' : 'משחק חוץ'), top + cs + 252, '400', 38, mu);
     if (!o.noCd) {
       const df = Math.max(0, g.t - (o.now || Date.now())), u = [['ימים', df / D | 0], ['שעות', (df % D) / H | 0], ['דקות', (df % H) / 6e4 | 0], ['שניות', (df % 6e4) / 1e3 | 0]], bw = 158, gap = 24, y0 = top + cs + 330, x0 = (W - (4 * bw + 3 * gap)) / 2;
       u.forEach(([l, v], i) => { const X = x0 + i * (bw + gap); rr(X, y0, bw, 176, 36); x.fillStyle = RED; x.fill(); T(String(v).padStart(2, '0'), y0 + 104, '800', 78, '#fff', 'center', X + bw / 2); T(l, y0 + 152, '500', 30, 'rgba(255,255,255,.92)', 'center', X + bw / 2); });

@@ -1,4 +1,5 @@
 /* עמוד משחק: תוצאה (או לייב), תקציר, רבעים, סטטיסטיקה קבוצתית ואישית, מהלך המשחק */
+import { venueName } from '../core/i18n.js';
 import { html, useState, useEffect, useRef, cx, portal } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
 import { useApp, useNow, Crest, Seg, Back, Src } from '../ui/kit.js';
@@ -31,7 +32,7 @@ function PreGame({ g }) {
   return html`<section class="glass r-lg" style=${{ overflow: 'hidden' }}>
     ${met.length ? html`<div class="li"><span class="grow"><span class="li-s" style=${{ display: 'block' }}>המפגש הקודם העונה</span><span class="b">${met[0].h ? ME + ' ' + met[0].r[0] + ' – ' + met[0].r[1] + ' ' + met[0].o : met[0].o + ' ' + met[0].r[1] + ' – ' + met[0].r[0] + ' ' + ME}</span></span><span class=${met[0].r[0] > met[0].r[1] ? 'res-w b t-s' : 'res-l b t-s'}>${met[0].r[0] > met[0].r[1] ? 'ניצחון' : 'הפסד'}</span></div>` : null}
     ${form.length ? html`<div class="li"><span class="grow li-s">${form.length} המשחקים האחרונים של הפועל</span><span class="row" style=${{ gap: 4 }} aria-label=${form.map(f => f.r[0] > f.r[1] ? 'ניצחון' : 'הפסד').join(', ')}>${form.slice().reverse().map(f => html`<span key=${f.id} class=${f.r[0] > f.r[1] ? 'res-w' : 'res-l'} style=${{ width: 24, height: 24, borderRadius: 8, background: 'currentColor', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style=${{ color: '#fff', fontSize: 12, fontWeight: 800 }}>${f.r[0] > f.r[1] ? 'נ' : 'ה'}</span></span>`)}</span></div>` : null}
-    <div class="li"><span class="grow"><span class="li-s" style=${{ display: 'block' }}>${g.h ? 'משחק בית' : 'משחק חוץ'}</span><span class="b">${g.v || 'האולם טרם פורסם'}</span></span>${g.h ? html`<a href=${LINKS.tickets} target="_blank" rel="noopener noreferrer" class="btn btn-red btn-s press">כרטיסים</a>` : null}</div>
+    <div class="li"><span class="grow"><span class="li-s" style=${{ display: 'block' }}>${g.h ? 'משחק בית' : 'משחק חוץ'}</span><span class="b">${venueName(g.v) || 'האולם טרם פורסם'}</span></span>${g.h ? html`<a href=${LINKS.tickets} target="_blank" rel="noopener noreferrer" class="btn btn-red btn-s press">כרטיסים</a>` : null}</div>
     <div class="li t-xs mu">הסטטיסטיקה של המשחק תופיע כאן אחרי שריקת הסיום</div>
   </section>`;
 }
@@ -64,7 +65,7 @@ export default function Game({ g: g0 }) {
           <div class="col" style=${{ alignItems: 'center', gap: 6, width: 110 }}><${Crest} n=${hm} s=${68}/><div class=${cx('t-s', wn === 0 ? 'xb' : 'md')}>${hm}</div></div>
           ${sc ? html`<div class="row num" style=${{ gap: 8, fontSize: 42 }}><span class=${wn === 0 ? 'xb' : 'lt'}>${sc[0]}</span><span style=${{ opacity: .55 }}>–</span><span class=${wn === 1 ? 'xb' : 'lt'}>${sc[1]}</span></div>` : html`<div class="t-l xb" style=${{ }}>VS</div>`}
           <div class="col" style=${{ alignItems: 'center', gap: 6, width: 110 }}><${Crest} n=${aw} s=${68}/><div class=${cx('t-s', wn === 1 ? 'xb' : 'md')}>${aw}</div></div></div>
-          <div class="t-xs row center" style=${{ marginTop: 12, gap: 4 }}><${Icon} n="pin" s=${13}/>${g.v || (g.h ? 'משחק בית' : 'משחק חוץ')}</div>`}
+          <div class="t-xs row center" style=${{ marginTop: 12, gap: 4 }}><${Icon} n="pin" s=${13}/>${venueName(g.v) || (g.h ? 'משחק בית' : 'משחק חוץ')}</div>`}
       </div>
       ${gs ? html`<${Seg} items=${tabs} val=${tab} set=${setTab} label="פרטי המשחק"/>
         <div key=${tab} class="stack fade-in">${tab === 'b' && plays ? html`<${PlayByPlay} pbp=${plays} g=${g}/>`

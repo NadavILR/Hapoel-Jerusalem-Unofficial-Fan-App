@@ -1,4 +1,5 @@
 /* לוח המשחקים: הבאים / הקודמים, סינון לפי מפעל. אריח תאריך אדום – בית, דיו – חוץ */
+import { venueName } from '../core/i18n.js';
 import { html, useState, useEffect, Fragment, cx } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
 import { useApp, Crest, Seg, Chips, HeaderSlot, Empty, ExtLink, Src } from '../ui/kit.js';
@@ -30,7 +31,7 @@ export default function Schedule() {
         <div role="button" tabindex="0" onClick=${() => open(f)} onKeyDown=${e => e.key === 'Enter' && open(f)} class="glass lite r-md pad-s row press cv" style=${{ gap: 12, cursor: 'pointer' }}>
           <div class=${cx('dt', f.h ? 'dt-h' : 'dt-a')}><div class="w">${fmt.wd(f.t)}</div><div class="d num">${fmt.day(f.t)}</div><div class="h num">${f.tbd ? 'לא סופי' : fmt.time(f.t)}</div></div>
           <${Crest} n=${f.o} s=${34}/>
-          <div class="grow"><div class="b trunc">${f.o}</div><div class="t-xs mu trunc">${compLabel(f)}</div>${f.v ? html`<div class="t-xs mu row trunc" style=${{ gap: 3 }}><${Icon} n="pin" s=${11}/><span class="trunc">${f.v}</span></div>` : null}</div>
+          <div class="grow"><div class="b trunc">${f.o}</div><div class="t-xs mu trunc">${compLabel(f)}</div>${f.v ? html`<div class="t-xs mu row trunc" style=${{ gap: 3 }}><${Icon} n="pin" s=${11}/><span class="trunc">${venueName(f.v)}</span></div>` : null}</div>
           ${isLv(f) ? html`<div class="col shrink0" style=${{ alignItems: 'center', gap: 2 }}><div class="row num" style=${{ gap: 4, fontSize: 17 }}><span class=${f.h ? 'xb' : 'md'}>${f.h ? LV.r[0] : LV.r[1]}</span><span class="mu">–</span><span class=${f.h ? 'md' : 'xb'}>${f.h ? LV.r[1] : LV.r[0]}</span></div><span class="live-pill">לייב</span></div>`
           : f.r ? html`<div class="col shrink0" style=${{ alignItems: 'center', gap: 2 }}><div class="row num" style=${{ gap: 4, fontSize: 17 }}><span class=${f.h ? 'xb' : 'md'}>${f.h ? f.r[0] : f.r[1]}</span><span class="mu">–</span><span class=${f.h ? 'md' : 'xb'}>${f.h ? f.r[1] : f.r[0]}</span></div><span class=${cx('t-xs b', w ? 'res-w' : 'res-l')}>${w ? 'ניצחון' : 'הפסד'}</span></div>`
           : pend ? html`<div class="t-xs mu shrink0" style=${{ textAlign: 'center', lineHeight: 1.25 }}>ממתין<br/>לתוצאה</div>`

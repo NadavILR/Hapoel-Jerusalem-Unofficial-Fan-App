@@ -2,6 +2,7 @@
 import { NATIVE, plug, H, LS } from '../core/env.js';
 import { ME, NGROUP } from '../data/constants.js';
 import { compLabel } from '../data/store.js';
+import { teamName } from '../core/i18n.js';
 export const LN = () => plug('LocalNotifications');
 export const NT = {
   home: f => f.h ? ME : f.o, away: f => f.h ? f.o : ME, match: f => NT.home(f) + ' מול ' + NT.away(f),
@@ -39,6 +40,8 @@ export function askPerm() {
 /* התראה במגש של המכשיר */
 export function deviceNotify(text, m) {
   try {
+    /* שמות הקבוצות כמו ב-365Scores, בשפת האפליקציה */
+    text = teamName(text); if (m) { const f = v => typeof v === 'string' ? teamName(v) : v; m = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, f(v)])); }
     const L = LN();
     if (L) { L.schedule({ notifications: [{ id: Math.floor(Math.random() * 2e9), ...(m ? NT.ln(m) : { title: ME, body: text }), ...base }] }).then(() => { const P = plug('LiveActivity'); if (P && P.group) return P.group(); }).catch(() => { }); return; }
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;

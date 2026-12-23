@@ -4,7 +4,7 @@ import { Icon } from './ui/icons.js';
 import { AppCtx, useDB, VIDC, Sheet, Skel, Back } from './ui/kit.js';
 import { storyImage } from './features/story.js';
 import { MiniScore } from './ui/score.js';
-import { isEn } from './core/i18n.js';
+import { isEn, teamNameHe } from './core/i18n.js';
 import './core/design.js';
 import { NATIVE, LS, H, MIN, plug, SEASON, VERSION, VERSION_LABEL, every, visible } from './core/env.js';
 import { ME, LINKS, COMPS, PF0 } from './data/constants.js';
@@ -166,7 +166,7 @@ function App() {
     const P = plug('LiveActivity'); if (!P || !DB.ok) return;
     const sync = () => {
       const games = DB.F.filter(f => !f.r && !f.tbd && f.t > Date.now() - 3 * H && (!f.c || !pf.comps || pf.comps[f.c])).sort((a, b) => a.t - b.t).slice(0, 8)
-        .map(f => ({ t: f.t, c: f.c || '', eg: f.c === 'euro' ? egCode(f) || 0 : 0, l: compLabel(f), o: f.o || '', h: f.h ? 1 : 0, v: f.v || '', img: crestSrcs(f.o)[0] || '' }));
+        .map(f => ({ t: f.t, c: f.c || '', eg: f.c === 'euro' ? egCode(f) || 0 : 0, l: compLabel(f), o: teamNameHe(f.o), h: f.h ? 1 : 0, v: f.v || '', img: crestSrcs(f.o)[0] || '' }));
       P.sync({ on: pf.on !== 0 && pf.live !== 0, games, jer: jerseyMap(), bg: pf.bg === 1, quarter: !!pf.quarter, comps: pf.comps || {}, nb: nbMode(pf) }).then(() => P.group && P.group()).catch(() => { });
     };
     sync(); const v = () => { if (document.visibilityState === 'visible') sync(); }; document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v);

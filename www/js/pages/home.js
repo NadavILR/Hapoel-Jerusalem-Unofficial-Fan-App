@@ -1,5 +1,5 @@
 /* מסך הבית: קרוסלת משחקים (קודם / הבא / שאחריו), מיקום בטבלאות, מובילי הקבוצה וחדשות */
-import { isEn, hasHeb } from '../core/i18n.js';
+import { isEn, hasHeb, venueName } from '../core/i18n.js';
 import { html, useState, useEffect, useRef, useLayoutEffect, memo, portal, cx } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
 import { useApp, useNow, Crest, Seg, Empty, ExtLink, VideoPop, usePhoto, Photo } from '../ui/kit.js';
@@ -64,7 +64,7 @@ function GameCard({ kind, g, now, L }) {
         <div class="grow" style=${{ textAlign: 'center' }}>${nm(hm)}${res ? html`<div class="row center num" style=${{ gap: 8, fontSize: 30, fontWeight: 600, margin: '4px 0', lineHeight: 1.2 }}><span>${g.h ? g.r[0] : g.r[1]}</span><span>–</span><span>${g.h ? g.r[1] : g.r[0]}</span></div>` : html`<div class=${cx('t-s ltr', sub)} style=${{ margin: '2px 0' }}>VS</div>`}${nm(aw)}</div>
         <${Crest} n=${aw} s=${60}/></div>
       <div class="t-s" style=${{ textAlign: 'center' }}>${fdLong(g)}</div>
-      <div class=${cx('t-s row center', sub)} style=${{ gap: 4, marginBottom: 12 }}><${Icon} n="pin" s=${14}/>${g.v || (g.h ? 'משחק בית' : 'משחק חוץ')}</div>
+      <div class=${cx('t-s row center', sub)} style=${{ gap: 4, marginBottom: 12 }}><${Icon} n="pin" s=${14}/>${venueName(g.v) || (g.h ? 'משחק בית' : 'משחק חוץ')}</div>
       ${res ? html`<div class="row center grow" style=${{ padding: '8px 0' }}><span class=${w ? 'green' : 'red'} style=${{ fontSize: 30, fontWeight: 800, lineHeight: '31px' }}>${w ? 'ניצחון' : 'הפסד'}</span></div>
           <button onClick=${() => ytId(g) ? setVid(true) : openExt(hlUrl(g))} class="gc-btn btn-red press" style=${{ marginTop: 12 }}><${Icon} n="play" s=${16}/>לתקציר המשחק</button>`
       : kind === 'pend' ? html`<div class="col center grow" style=${{ alignItems: 'center', padding: '8px 0' }}><span style=${{ fontSize: 24, fontWeight: 800 }}>ממתין לתוצאה</span><span class="t-s mu" style=${{ marginTop: 4 }}>התוצאה תופיע כאן כשתתעדכן מהמקור הרשמי</span></div>`
