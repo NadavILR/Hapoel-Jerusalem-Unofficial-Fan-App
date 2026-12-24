@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.151
+
+גרסת בטא (ניסיונית). עיצוב חדש בהגדרות, "סטודיו": השחקנים גזורים על קיר סטודיו בהיר, הטקסט על לוחות נקיים וכל התמונות בצבעים המקוריים, ביום ובלילה. עמוד המשחק ב"שידור" וב"פריים טיים" נבנה מחדש במבנה של "שידור חוזר": תמונה גדולה או תקציר המשחק למעלה, ומתחתיהם הקבוצות והתוצאה. בעמוד המשחק בשלושת העיצובים האלה ה-VS מופיע עכשיו בין השחקן לסמל היריבה.
+@en: Beta (experimental). A new design in Settings, "Studio": players cut out on a light studio wall, text on clean panels and every photo in its original colors, day and night. The game page in Broadcast and Prime Time was rebuilt with the structure of Replay: a large photo or the game highlights on top, with the teams and the score below. On the game page in these three designs, the VS now sits between the player and the opponent's logo.
+
 ## 2.150
 
 גרסת בטא (ניסיונית). שני עיצובים חדשים בהגדרות, עם סדר העמודים והאנימציות של "שידור" והגופנים של "פריים טיים", ביום ובלילה. "שלשה": צבעים מלאים, צורות עגולות ופינות שנלקחו מקשת השלוש, ותמונות גדולות במסגרת. "רק אדום": הכול בשחור-לבן, והצבע הבולט היחיד הוא האדום של הפועל, גם בתוך התמונות.
