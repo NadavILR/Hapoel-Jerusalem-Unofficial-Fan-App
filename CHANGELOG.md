@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.137
+
+גרסת בטא (ניסיונית). שלושה עמודים חדשים בכל העיצובים: "סטטיסטיקה" עם העונה במספרים, אחוזי קליעה, דירוג כל השחקנים ושיאי העונה, "תקצירים" עם כל תקצירי העונה במקום אחד, ו"חדשות" עם כל הכתבות מהמועדון. נכנסים אליהם מ"עוד", ממסך הבית ומהתוצאות. שני עיצובים חדשים: "אלבום מדבקות", שבו כל משחק הוא מדבקה, ו"תפאורה", עם פסיפס קלפים כמו ביציע. ועשרה עיצובים נבנו מחדש, לכל אחד סידור משלו לבית, למשחקים, לטבלאות ולסגל: כרזה, פרקט, עיתון, לוח תוצאות, מדים, יום/לילה, ירושלים, Neu, זכוכית נוזלית והקו האדום. בוחרים עיצוב בהגדרות, בחלק "עיצוב".
+@en: Beta (experimental). Three new pages in every design: Stats, with the season in numbers, shooting percentages, rankings of all the players and season highs; Highlights, with every game recap of the season in one place; and News, with all the club articles. Open them from More, the home screen and the results. Two new designs: Sticker Album, where every game is a sticker, and Tifo, with a card mosaic like the one in the stands. And ten designs were rebuilt, each with its own layout for home, games, standings and squad: Poster, Parquet, Newspaper, Scoreboard, Uniform, Day/Night, Jerusalem, Neu, Liquid Glass and Red Line. Choose a design in Settings under Design.
+
 ## 2.136
 
 גרסת בטא (ניסיונית). עיצוב חדש "זכוכית נוזלית": כותרת וסרגל ניווט צפים מזכוכית שמכופפת את מה שעובר מתחתיה, ועדשה שנוסעת בין הלשוניות ועוטפת את הסמל והטקסט, ביום ובלילה. בוחרים אותו בהגדרות, בחלק "עיצוב".
