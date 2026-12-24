@@ -866,71 +866,67 @@ html.kit .pcard-no { background: #fff; color: #C01414; font-size: 18px; min-widt
 html.kit main .btn-red { border: 2px solid #fff; }
 
 /* ==========================================================================
-   עיצוב "לילה": דשבורד כהה (לפי סרטון שהמשתמש שלח). כחול־שחור, אריחים עם זוהר כחול־סגול מהפינה,
-   תוויות קטנות עם ריבוע סימון, מספרים גדולים וצרים, והלשונית הפעילה בצהוב בהיר. כהה תמיד.
+   עיצוב "לילה": דשבורד כהה (לפי סרטון שהמשתמש שלח). שחור, אריחים עם זוהר אדום (אדום הפועל) מהפינה,
+   תוויות קטנות עם ריבוע סימון, מספרים גדולים וצרים, והלשונית הפעילה באדום. כהה תמיד.
    ========================================================================== */
-html.night, html.night.dark { --bg: #05060C; --bg-rgb: 5 6 12; --card: #0D0F1D; --peri: #94A2F2; --cream: #F6E7A8; --on: #10122A;
-  --red: #94A2F2; --red-rgb: 148 162 242; --red-tx: #B4BEFF; --tx: #F4F3EC; --tx-rgb: 244 243 236; --mu: rgb(232 232 245 / .64); --faint: rgb(148 162 242 / .1); --line: rgb(190 198 255 / .13); --green: #5BE49B;
-  --glass: #0D0F1D; --glass-2: #0D0F1D; --glass-3: #121528; --edge: rgb(190 198 255 / .16); --hi: inset 0 1px 0 rgb(255 255 255 / .06); --shadow: 0 10px 26px rgb(0 0 0 / .5); --shadow-lg: 0 18px 40px rgb(0 0 0 / .6);
+html.night, html.night.dark { --bg: #0A0808; --bg-rgb: 10 8 8; --card: #161212;
+  --red-tx: #FF5A5A; --tx: #fff; --tx-rgb: 255 255 255; --mu: rgb(255 255 255 / .66); --faint: rgb(255 255 255 / .07); --line: rgb(255 255 255 / .11); --green: #5BE49B;
+  --glass: #161212; --glass-2: #161212; --glass-3: #1D1718; --edge: rgb(255 255 255 / .12); --hi: inset 0 1px 0 rgb(255 255 255 / .06); --shadow: 0 10px 26px rgb(0 0 0 / .5); --shadow-lg: 0 18px 40px rgb(0 0 0 / .6);
   --r-lg: 20px; --r-md: 16px; --r-sm: 11px; --narrow: "Roboto Condensed", "sans-serif-condensed", "Arial Narrow", "Noto Sans Hebrew", sans-serif; color-scheme: dark; }
-html.night body::before, html.night .full-bg { background: radial-gradient(90% 55% at 100% 100%, rgb(64 76 190 / .34), transparent 70%), radial-gradient(70% 40% at 0 0, rgb(64 76 190 / .2), transparent 70%), var(--bg); }
+html.night body::before, html.night .full-bg { background: radial-gradient(90% 55% at 100% 100%, rgb(210 25 25 / .32), transparent 70%), radial-gradient(70% 40% at 0 0, rgb(210 25 25 / .18), transparent 70%), var(--bg); }
 html.night .home-bg { display: none; }
 html.night .glass, html.night .glass-2, html.night .glass-3, html.night .btn-glass, html.night .glass.lite { -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--edge);
-  background: radial-gradient(120% 90% at 0 100%, rgb(112 126 230 / .26), transparent 60%), var(--card); box-shadow: var(--hi), var(--shadow); }
+  background: radial-gradient(120% 90% at 0 100%, rgb(210 25 25 / .24), transparent 60%), var(--card); box-shadow: var(--hi), var(--shadow); }
 html.night .glass-3 { background-color: var(--glass-3); }
 /* האריח הראשי: זוהר כחול חזק */
-html.night .glass-red { -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid rgb(190 198 255 / .3); box-shadow: var(--hi), 0 12px 34px rgb(60 72 200 / .3);
-  background: radial-gradient(130% 100% at 0 100%, #5564C4, transparent 65%), linear-gradient(160deg, #151836, #262C63); }
+html.night .glass-red { -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid rgb(255 255 255 / .2); box-shadow: var(--hi), 0 12px 34px rgb(210 25 25 / .35);
+  background: radial-gradient(130% 100% at 0 100%, #D21919, transparent 68%), linear-gradient(160deg, #1D1213, #5A1012); }
 html.night .on-red { background: rgb(255 255 255 / .08); border-color: rgb(255 255 255 / .12); }
 html.night .car .gc, html.night .car .gc.glass-red { box-shadow: var(--hi); border-radius: 22px; }
-html.night .btn-white { background: var(--cream); color: var(--on); }
-html.night #hd.bar, html.night .full-hd { background: rgb(5 6 12 / .86); border: 0; border-bottom: 1px solid var(--line); box-shadow: none; }
+html.night .btn-white { background: #fff; color: #282828; }
+html.night #hd.bar, html.night .full-hd { background: rgb(10 8 8 / .88); border: 0; border-bottom: 1px solid var(--line); box-shadow: none; }
 html.night #hd .ttl { font-size: 18px; }
-html.night #hd .unofficial { background: var(--faint); color: var(--cream); }
+html.night #hd .unofficial { background: var(--faint); color: var(--red-tx); }
 /* ניווט: גלולה צפה, הפעיל בצהוב */
-html.night #nav.bar { left: 10px; right: 10px; bottom: calc(var(--sab) + 10px); padding-bottom: 0; max-width: 700px; margin-inline: auto; border: 1px solid var(--edge); border-radius: 26px; overflow: hidden; background: #0D0F1D; box-shadow: var(--shadow-lg); -webkit-backdrop-filter: none; backdrop-filter: none; }
-html.night .nav-ind::before, html.night.dark .nav-ind::before { background: var(--cream); }
-html.night #nav .nav-b[aria-current="page"], html.night #nav .nav-b.on { color: var(--cream); }
-html.night #nav .nav-b[aria-current="page"] .pill, html.night #nav .nav-b.on .pill { color: var(--on); }
+html.night #nav.bar { left: 10px; right: 10px; bottom: calc(var(--sab) + 10px); padding-bottom: 0; max-width: 700px; margin-inline: auto; border: 1px solid var(--edge); border-radius: 26px; overflow: hidden; background: #161212; box-shadow: var(--shadow-lg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.night .nav-ind::before, html.night.dark .nav-ind::before { background: var(--red); }
+html.night #nav .nav-b[aria-current="page"], html.night #nav .nav-b.on { color: #fff; }
+html.night #nav .nav-b[aria-current="page"] .pill, html.night #nav .nav-b.on .pill { color: #fff; }
 html.night main.wrap { padding-bottom: calc(var(--navh, 72px) + var(--sab) + 40px); }
 html.night .more-grid { bottom: calc(var(--navh, 72px) + var(--sab) + 22px); }
 html.night .toasts { bottom: calc(var(--navh, 72px) + var(--sab) + 22px); }
 /* בקרות */
-html.night .chip { background: rgb(148 162 242 / .09); border-color: var(--line); }
-html.night .chip.on, html.night .seg > button[aria-selected="true"] { color: var(--on); }
-html.night .chip.on, html.night .seg-ind { background: var(--cream); border-color: transparent; box-shadow: 0 0 18px rgb(246 231 168 / .28); }
+html.night .chip { background: rgb(255 255 255 / .06); border-color: var(--line); }
+html.night .chip.on, html.night .seg > button[aria-selected="true"] { color: #fff; }
+html.night .chip.on, html.night .seg-ind { background: var(--red); border-color: transparent; box-shadow: 0 0 18px rgb(210 25 25 / .5); }
 html.night .seg { border-radius: 999px; }
 html.night .seg-ind, html.night .seg > button { border-radius: 999px; }
 html.night .on-red-seg > button { color: rgb(255 255 255 / .8); }
-html.night .on-red-seg > button[aria-selected="true"] { color: var(--on); }
-html.night .btn-red { color: var(--on); box-shadow: 0 0 20px rgb(148 162 242 / .35); }
-html.night .ic-circle, html.night .badge { color: var(--on); }
+html.night .on-red-seg > button[aria-selected="true"] { color: #fff; }
+html.night .btn-red { color: #fff; box-shadow: 0 0 20px rgb(210 25 25 / .45); }
+html.night .ic-circle, html.night .badge { color: #fff; }
 html.night .btn, html.night .gc-btn { border-radius: 999px; }
 /* תוויות כמו בדשבורד: ריבוע סימון וכותרת קטנה */
 html.night .sec-t { font-size: 14px; letter-spacing: .06em; }
-html.night h2.sec-t::before, html.night div.sec-t::before { content: ""; display: inline-block; width: 18px; height: 18px; border-radius: 6px; margin-inline-end: 8px; vertical-align: -4px; background: radial-gradient(circle, var(--on) 3px, transparent 3.5px), var(--peri); }
-html.night .month { font-size: 30px; font-family: var(--narrow); color: var(--cream); }
+html.night h2.sec-t::before, html.night div.sec-t::before { content: ""; display: inline-block; width: 18px; height: 18px; border-radius: 6px; margin-inline-end: 8px; vertical-align: -4px; background: radial-gradient(circle, #fff 3px, transparent 3.5px), var(--red); }
+html.night .month { font-size: 30px; font-family: var(--narrow); color: #fff; }
 /* מספרים גדולים וצרים */
 html.night .cd .v, html.night .grid3 .t-xl, html.night .sc-big, html.night .dt .d, html.night .gc-name { font-family: var(--narrow); }
-html.night .cd .v { font-size: 34px; font-weight: 700; color: var(--cream); }
+html.night .cd .v { font-size: 34px; font-weight: 700; color: #fff; }
 html.night .cd > div, html.night .cd .cd-box { background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .1); border-radius: 14px; }
-html.night .grid3 .t-xl { font-size: 28px; color: var(--cream); }
+html.night .grid3 .t-xl { font-size: 28px; color: var(--red-tx); }
 html.night .dt .d { font-size: 26px; }
 html.night .dt { border: 1px solid var(--edge); border-radius: 14px; }
-html.night .dt-h { background: linear-gradient(160deg, #3A44A0, #6674D8); color: #fff; }
-html.night .dt-a, html.night.dark .dt-a { background: rgb(148 162 242 / .09); color: #fff; }
+html.night .dt-h { background: linear-gradient(160deg, #8F1114, #D21919); color: #fff; }
+html.night .dt-a, html.night.dark .dt-a { background: rgb(255 255 255 / .06); color: #fff; }
 html.night .dt .h, html.night.dark .dt-a .h { border-top-color: rgb(255 255 255 / .2); }
-html.night .legend i.dt-h { background: #6674D8; } html.night .legend i.dt-a { background: rgb(255 255 255 / .25); }
+html.night .legend i.dt-h { background: #D21919; } html.night .legend i.dt-a { background: rgb(255 255 255 / .25); }
 /* טבלאות */
 html.night .tbl th { color: var(--red-tx); text-transform: uppercase; }
-html.night .tbl tr.me td:not(.mark) { background: rgb(148 162 242 / .22); color: var(--cream); }
-html.night .tbl tr.me td:not(.mark) * { color: var(--cream); }
-/* האדום נשאר אדום היכן שהוא נושא משמעות: לייב, הפסד, בית תחתון */
-html.night .live-pill, html.night .live-tag.on, html.night .mk-r, html.night .tbl td.mk-r, html.night .tbl tr.me td.mk-r { --red: #E5383B; }
-html.night .live-pill { background: #E5383B; color: #fff; }
-html.night .res-l, html.night .legend i.mk-r { --red-tx: #FF6B6B; --red: #E5383B; }
+html.night .tbl tr.me td:not(.mark) { background: rgb(210 25 25 / .34); color: #fff; }
+html.night .tbl tr.me td:not(.mark) * { color: #fff; }
 html.night .brk .m { border-radius: 14px; }
-html.night .brk .st-t { background: var(--faint); color: var(--cream); }
+html.night .brk .st-t { background: var(--red); color: #fff; }
 html.night .pcard { border: 1px solid var(--edge); border-radius: 20px; }
-html.night .pcard-no { background: var(--cream); color: var(--on); }
-html.night .ph { background: linear-gradient(160deg, #3A44A0, #0D0F1D); }
+html.night .pcard-no { background: var(--red); color: #fff; }
+html.night .ph { background: linear-gradient(160deg, #8F1114, #161212); }
