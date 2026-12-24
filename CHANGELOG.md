@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.139
+
+גרסת בטא (ניסיונית). טבלאות מלאות בכל העיצובים: משחקים, ניצחונות, הפסדים, הפרש, רצף ונקודות, עם סימוני הצבע ליד המיקום כמו בקלאסי ומקרא מתחת לטבלה. רצף של שני משחקים ומעלה כתוב גם מתחת לשם הקבוצה, עכשיו גם בבתים של היורוקאפ וגביע ווינר, וכל שורות הקבוצות באותו גובה. בעיצוב "תפאורה" הצעיפים והדגלים הוחלפו בכרטיסי משחקים ובכרטיסי שחקנים עם תמונה, ובעיצוב "שידור" יש סרגל ניווט חדש. בעברית תוקנו מקומות שבהם טקסט לא היה מיושר לימין.
+@en: Beta (experimental). Full tables in every design: games, wins, losses, difference, streak and points, with the color markers beside the position as in Classic and a legend below the table. A streak of two games or more is also written under the team name, now in the EuroCup and Winner Cup groups too, and all team rows are the same height. In the Tifo design the scarves and flags were replaced by game cards and player cards with photos, and the Broadcast design has a new navigation bar. In Hebrew, places where text was not aligned to the right were fixed.
+
 ## 2.138
 
 גרסת בטא (ניסיונית). עיצוב חדש "שידור": האפליקציה כשידור טלוויזיה, עם תמונות על כל המסך, ערוצים במקום לשוניות ושלט למטה. ו-12 עיצובים נבנו מחדש, לכל אחד ניווט, מבנה עמודים וסדר נתונים משלו: כרזה, פרקט, עיתון, לוח תוצאות, מדים, יום/לילה, ירושלים, Neu, זכוכית נוזלית, אלבום מדבקות, הקו האדום ותפאורה. בין החידושים: חבילה יומית של שלוש מדבקות באלבום, חמישייה שבוחרים מהספסל בפרקט, כתבה שנכתבת מהנתונים בעיתון, ולוח שנה של משחקים ב-Neu. שמות הקבוצות בטבלאות של העיצובים החדשים נשארים בשורה אחת. בוחרים עיצוב בהגדרות, בחלק "עיצוב".
