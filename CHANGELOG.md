@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.130
+
+גרסת בטא (ניסיונית). עיצוב חדש "לילה": דשבורד כהה עם אריחים זוהרים בכחול־סגול, מספרים גדולים, הדגשה בצהוב בהיר וסרגל ניווט צף. בוחרים אותו בהגדרות, בחלק "עיצוב". בנוסף, בעיצובים הכהים סמלי שורת הסטטוס של הטלפון מוצגים בלבן כדי שיראו אותם.
+@en: Beta (experimental). New design, Night: a dark dashboard with blue-violet glowing tiles, big numbers, a pale yellow highlight and a floating navigation bar. Choose it in Settings under Design. In dark designs the phone's status bar icons are now white.
+
 ## 2.129
 
 גרסת בטא (ניסיונית). עוד עיצוב חדש לאפליקציה: "מדים", בהשראת חולצת המשחק, עם רקע אדום מפוספס, כרטיסים לבנים ועיטור צווארון, ובמצב כהה המדים השחורים. בוחרים אותו בהגדרות, בחלק "עיצוב".

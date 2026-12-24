@@ -159,8 +159,11 @@ public class MainActivity extends BridgeActivity {
 
     private boolean isDark() { return isDark(this); }
 
-    private void applyStatusBarIcons() {
-        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(!isDark());
+    /* Dark status bar icons only over a light page: not in the phone's dark theme, and not under an app design that is
+       always dark (the page says so through LiveActivityPlugin.statusBar) */
+    void applyStatusBarIcons() {
+        boolean darkDesign = getSharedPreferences("hpj-ui", MODE_PRIVATE).getBoolean("darkBars", false);
+        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(!isDark() && !darkDesign);
     }
 
     @Override

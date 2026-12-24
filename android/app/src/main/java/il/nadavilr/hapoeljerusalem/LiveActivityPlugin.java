@@ -37,6 +37,15 @@ public class LiveActivityPlugin extends Plugin {
     }
 
     /** After the app posted a notification (with the group key "hpj-all"): keep the app's notifications one group. */
+    /** The app design is dark at the top of the screen: white status bar icons, also in the phone's light theme. */
+    @PluginMethod
+    public void statusBar(PluginCall call) {
+        boolean dark = call.getBoolean("dark", false);
+        getContext().getSharedPreferences("hpj-ui", Context.MODE_PRIVATE).edit().putBoolean("darkBars", dark).apply();
+        if (getActivity() instanceof MainActivity) getActivity().runOnUiThread(() -> ((MainActivity) getActivity()).applyStatusBarIcons());
+        call.resolve();
+    }
+
     @PluginMethod
     public void group(PluginCall call) {
         NotifGroup.refresh(getContext());
