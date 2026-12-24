@@ -1,7 +1,7 @@
 /* עיצוב האפליקציה (הגדרות › עיצוב): קלאסי (הרקע המונפש), "ללא רקע מונפש" (רקע חלק, כותרת וניווט מטושטשים)
-   ו"כרזה" (כמו כרזת משחק: משטחים אטומים, כותרת אדומה, מסגרות דיו, פינות חדות), ו"פרקט" (מגרש כדורסל: רצפת עץ עם קווי מגרש, משטחים עגולים, ניווט צף), ו"עיתון" (עמוד ספורט: בלי כרטיסים, קווי דפוס, כותרות סריף), ו"לוח תוצאות" (מסכי LED שחורים במסגרת מתכת, ספרות אדומות). הכיתה על <html> מוחלת כבר ב-index.html */
-const KEY = 'hpj-design', DESIGNS = ['classic', 'flat', 'poster', 'court', 'paper', 'board'];
-const apply = v => { const c = document.documentElement.classList; c.toggle('flat', v === 'flat'); c.toggle('poster', v === 'poster'); c.toggle('court', v === 'court'); c.toggle('paper', v === 'paper'); c.toggle('board', v === 'board'); };
+   ו"כרזה" (כמו כרזת משחק: משטחים אטומים, כותרת אדומה, מסגרות דיו, פינות חדות), ו"פרקט" (מגרש כדורסל: רצפת עץ עם קווי מגרש, משטחים עגולים, ניווט צף), ו"עיתון" (עמוד ספורט: בלי כרטיסים, קווי דפוס, כותרות סריף), ו"לוח תוצאות" (מסכי LED שחורים במסגרת מתכת, ספרות אדומות), ו"מדים" (רקע אדום מפוספס כמו חולצת המשחק, כרטיסים לבנים עם עיטור צווארון). הכיתה על <html> מוחלת כבר ב-index.html */
+const KEY = 'hpj-design', DESIGNS = ['classic', 'flat', 'poster', 'court', 'paper', 'board', 'kit'];
+const apply = v => { const c = document.documentElement.classList; c.toggle('flat', v === 'flat'); c.toggle('poster', v === 'poster'); c.toggle('court', v === 'court'); c.toggle('paper', v === 'paper'); c.toggle('board', v === 'board'); c.toggle('kit', v === 'kit'); };
 export const getDesign = () => { try { const v = localStorage.getItem(KEY); return DESIGNS.includes(v) ? v : 'classic'; } catch (e) { return 'classic'; } };
 export const setDesign = v => { try { localStorage.setItem(KEY, v); } catch (e) { } apply(v); };
 apply(getDesign());

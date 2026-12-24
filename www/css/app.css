@@ -808,3 +808,59 @@ html.board .pcard { border-radius: 8px; border: 3px solid var(--metal); }
 html.board .pcard .cap { background: #0B0B0C; padding-top: 8px; border-top: 2px solid var(--red); }
 html.board .pcard-no { border-radius: 4px; background: #000; color: #FF5A5A; }
 html.board .menu { border-radius: 8px; }
+
+/* ==========================================================================
+   עיצוב "מדים": חולצת המשחק. אדום עם פסים אופקיים (כהה: המדים השחורים עם פסים אדומים),
+   כרטיסים לבנים שנגזרו כמו טלאי, עם פס צווארון בראשם; ספרות כמו מספר על חולצה.
+   ========================================================================== */
+html.kit { --bg: #C9171C; --bg-rgb: 201 23 28; --stripe: rgb(90 0 4 / .28); --card: #FFFFFF; --trim: #282828;
+  --glass: #FFFFFF; --glass-2: #FFFFFF; --glass-3: #FFFFFF; --edge: transparent; --hi: 0 0 0 transparent; --shadow: 0 8px 20px rgb(60 0 0 / .28); --shadow-lg: 0 16px 36px rgb(60 0 0 / .4); --r-lg: 16px; --r-md: 12px; --r-sm: 8px; }
+html.kit.dark { --bg: #161616; --bg-rgb: 22 22 22; --stripe: rgb(210 25 25 / .22); --card: #232323; --trim: #D21919; --glass: #232323; --glass-2: #232323; --glass-3: #232323; }
+html.kit body::before, html.kit .full-bg { background: repeating-linear-gradient(180deg, transparent 0 34px, var(--stripe) 34px 48px, transparent 48px 54px, var(--stripe) 54px 58px), var(--bg); }
+html.kit .home-bg { display: none; }
+/* טקסט שיושב ישירות על הבד – לבן; בתוך כרטיס חוזרים לצבעי הכרטיס */
+html.kit main.wrap, html.kit .full > .wrap { --tx: #fff; --tx-rgb: 255 255 255; --mu: rgb(255 255 255 / .9); --red-tx: #fff; --line: rgb(255 255 255 / .3); color: #fff; }
+html.kit .glass, html.kit .glass-2, html.kit .glass-3, html.kit .btn-glass, html.kit .menu, html.kit .sheet { --tx: #282828; --tx-rgb: 40 40 40; --mu: rgb(40 40 40 / .72); --red-tx: #C01414; --line: rgb(40 40 40 / .1); --faint: rgb(40 40 40 / .07); color: var(--tx); }
+html.kit.dark .glass, html.kit.dark .glass-2, html.kit.dark .glass-3, html.kit.dark .btn-glass, html.kit.dark .menu, html.kit.dark .sheet { --tx: #fff; --tx-rgb: 255 255 255; --mu: rgb(255 255 255 / .7); --red-tx: #FF5A5A; --line: rgb(255 255 255 / .12); --faint: rgb(255 255 255 / .08); }
+html.kit .glass, html.kit .glass-2, html.kit .glass-3, html.kit .btn-glass, html.kit .glass.lite { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); border: 0; box-shadow: var(--shadow); }
+/* עיטור הצווארון בראש כל כרטיס גדול */
+html.kit .glass.r-lg { border-top: 5px solid var(--trim); box-shadow: var(--shadow), inset 0 3px 0 var(--card), inset 0 6px 0 var(--red); }
+/* הכרטיס של המשחק: טלאי לבן־מסגרת עם המספר הגדול */
+html.kit .glass-red { -webkit-backdrop-filter: none; backdrop-filter: none; border: 3px solid #fff; box-shadow: inset 0 0 0 3px var(--trim), var(--shadow-lg);
+  background: repeating-linear-gradient(180deg, transparent 0 40px, rgb(0 0 0 / .16) 40px 52px), var(--red); }
+html.kit.dark .glass-red { background: repeating-linear-gradient(180deg, transparent 0 40px, rgb(210 25 25 / .35) 40px 52px), #1b1b1b; }
+html.kit .car .gc, html.kit .car .gc.glass-red { border-radius: 16px; box-shadow: inset 0 0 0 3px var(--trim), var(--shadow); }
+html.kit .on-red { background: #fff; color: #282828; border: 0; box-shadow: none; }
+html.kit .on-red .mu { color: rgb(40 40 40 / .7); }
+/* כותרת לבנה עם שני פסי צווארון; סרגל הניווט כמוה */
+html.kit #hd.bar, html.kit .full-hd, html.kit #nav.bar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); box-shadow: none; border: 0; }
+html.kit #hd.bar, html.kit .full-hd { --tx: #282828; --tx-rgb: 40 40 40; --mu: rgb(40 40 40 / .72); --red-tx: #C01414; --faint: rgb(40 40 40 / .07); --line: rgb(40 40 40 / .1); color: var(--tx); border-bottom: 5px solid var(--red); box-shadow: 0 3px 0 #fff, 0 6px 0 var(--trim); }
+html.kit #nav.bar { border-top: 5px solid var(--red); box-shadow: 0 -3px 0 #fff, 0 -6px 0 var(--trim); }
+html.kit.dark #hd.bar, html.kit.dark .full-hd, html.kit.dark #nav.bar { --tx: #fff; --tx-rgb: 255 255 255; --mu: rgb(255 255 255 / .7); --red-tx: #FF5A5A; --faint: rgb(255 255 255 / .08); --line: rgb(255 255 255 / .12); }
+html.kit #hd .ttl { font-size: 22px; font-weight: 800; }
+html.kit .nav-ind::before, html.kit.dark .nav-ind::before { background: var(--red); border-radius: 8px; }
+html.kit #nav .nav-b[aria-current="page"] .pill, html.kit #nav .nav-b.on .pill { color: #fff; }
+/* בקרות */
+html.kit main .chip, html.kit main .btn-ghost { background: var(--card); color: #282828; }
+html.kit.dark main .chip, html.kit.dark main .btn-ghost { color: #fff; }
+html.kit main .chip.on { background: var(--trim); color: #fff; }
+html.kit #hd .chip.on { background: var(--red); color: #fff; }
+html.kit main > .seg, html.kit main .stack > .seg { background: var(--card); border: 0; box-shadow: var(--shadow); --mu: rgb(40 40 40 / .72); }
+html.kit.dark main > .seg, html.kit.dark main .stack > .seg { --mu: rgb(255 255 255 / .7); }
+html.kit .dots button::before { background: rgb(255 255 255 / .5); }
+html.kit .dots button.on::before { background: #fff; }
+html.kit .month { color: #fff; font-size: 20px; }
+html.kit .sec-t { font-size: 18px; }
+/* מספרים כמו על חולצה: גדולים, עם קו מתאר */
+html.kit .dt { border: 3px solid var(--card); outline: 2px solid var(--trim); border-radius: 12px; }
+html.kit .dt-a { background: #282828; color: #fff; }
+html.kit .dt .d { font-size: 24px; }
+html.kit .cd .v { font-size: 30px; font-weight: 800; color: var(--red); }
+html.kit .grid3 .t-xl { font-size: 26px; color: var(--red-tx); }
+/* טבלאות */
+html.kit .tbl th { background: var(--red); color: #fff; padding-top: 8px; padding-bottom: 8px; }
+html.kit .tbl tr.me td:not(.mark) { background: rgb(210 25 25 / .12); }
+html.kit .pcard { border: 3px solid #fff; box-shadow: var(--shadow); }
+html.kit .pcard .cap { background: var(--red); padding-top: 8px; border-top: 3px solid #fff; }
+html.kit .pcard-no { background: #fff; color: #C01414; font-size: 18px; min-width: 36px; height: 36px; }
+html.kit main .btn-red { border: 2px solid #fff; }
