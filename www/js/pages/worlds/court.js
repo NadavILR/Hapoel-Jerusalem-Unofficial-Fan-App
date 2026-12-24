@@ -27,7 +27,7 @@ const arc = (n, i) => { const o = Math.min(n, n > 6 ? 5 : n), inn = n - o, out =
 const SEL = {};
 export function Sched() {
   const S = useSched({ at: .07 }), [, re] = useState(0);
-  return html`<div class="ct">${S.bar}${S.none || S.ms.map(([m, a]) => { const r = S.rec(a), has = a.includes(S.nx), f = a.find(x => x.id === SEL[m]) || (has ? S.nx : a.filter(x => x.r).pop() || a[0]); return html`<section key=${m} class="ct-m" ref=${has ? S.ref : null}><h2>${m}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2>
+  return html`<div class="ct">${S.bar}${S.none || S.cal || S.ms.map(([m, a]) => { const r = S.rec(a), has = a.includes(S.nx), f = a.find(x => x.id === SEL[m]) || (has ? S.nx : a.filter(x => x.r).pop() || a[0]); return html`<section key=${m} class="ct-m" ref=${has ? S.ref : null}><h2>${m}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2>
     <div class="ct-f half"><${Lines} half=${1}/>${a.map((x, i) => html`<button key=${x.id} class=${cx('ct-g', x === f && 'on', x.r ? won(x) ? 'w' : 'l' : 'u')} style=${arc(a.length, i)} onClick=${() => { SEL[m] = x.id; re(n => n + 1); }} aria-label=${x.o + ' ' + fmt.dm(x.t)}><${Crest} n=${x.o} s=${30}/><b class="num">${fmt.day(x.t)}</b></button>`)}</div>
     <div class=${cx('ct-b sl', f.h && 'red')} ...${tap(() => S.open(f))}><span><b>${f.o}</b><i>${fmt.wd(f.t)} ${fmt.dm(f.t)} · ${f.h ? 'בית' : 'חוץ'} · ${compLabel(f)}</i></span><${End} g=${f} lv=${S.lv(f)} now=${S.now}/></div></section>`; })}</div>`;
 }

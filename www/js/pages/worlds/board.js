@@ -27,7 +27,7 @@ export function Home() {
 }
 export function Sched() {
   const S = useSched();
-  return html`<div class="bo">${S.bar}${S.none || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="bo-x sd"><h2>${m}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2>${a.map(f => { const v = S.lv(f); return html`<div key=${f.id} ref=${f === S.nx ? S.ref : null} class=${cx('bo-g', f === S.nx && 'nx')} ...${tap(() => S.open(f))}><${Flap} t=${two(fmt.day(f.t))} max=${22} w=${50} cls=${f.h ? 'r' : ''}/><div><${Flap} t=${f.o} n=${13} max=${17} w=${216}/><p>${fmt.wd(f.t)} · ${HA(f)} · ${compLabel(f)}</p></div>
+  return html`<div class="bo">${S.bar}${S.none || S.cal || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="bo-x sd"><h2>${m}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2>${a.map(f => { const v = S.lv(f); return html`<div key=${f.id} ref=${f === S.nx ? S.ref : null} class=${cx('bo-g', f === S.nx && 'nx')} ...${tap(() => S.open(f))}><${Flap} t=${two(fmt.day(f.t))} max=${22} w=${50} cls=${f.h ? 'r' : ''}/><div><${Flap} t=${f.o} n=${13} max=${17} w=${216}/><p>${fmt.wd(f.t)} · ${HA(f)} · ${compLabel(f)}</p></div>
     <div class="e">${v ? html`<${Flap} t=${hv(v.hs, v.as)} w=${72} max=${14} cls="r"/><span class="live-pill">לייב</span>` : f.r ? html`<${Flap} t=${sc(f)} w=${72} max=${14}/><p class=${won(f) ? 'w' : 'ls'}>${res(f)}</p>` : isPend(f, S.now) ? html`<p>ממתין <br/>לתוצאה</p>` : html`${f.tbd ? html`<p>לא סופי</p>` : html`<${Flap} t=${fmt.time(f.t)} w=${72} max=${14}/>`}<${Bell} g=${f}/>`}</div></div>`; })}</section>`; })}</div>`;
 }
 export function Stand({ arg }) {

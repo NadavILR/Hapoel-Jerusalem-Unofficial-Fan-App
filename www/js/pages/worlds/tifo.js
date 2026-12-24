@@ -65,7 +65,7 @@ export function Home() {
 }
 export function Sched() {
   const S = useSched();
-  return html`<div class="ti">${S.bar}${S.none || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="ti-m"><header><h2>${m}</h2>${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}<div class="cs" aria-hidden="true">${a.map(f => html`<i key=${f.id} class=${f.r ? won(f) ? 'w' : 'l' : ''}></i>`)}</div></header>${a.map(f => html`<${Game} key=${f.id} f=${f} r=${f === S.nx ? S.ref : null} cls=${f === S.nx ? 'nx' : ''} open=${S.open} lv=${S.lv(f)} now=${S.now}/>`)}</section>`; })}</div>`;
+  return html`<div class="ti">${S.bar}${S.none || S.cal || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="ti-m"><header><h2>${m}</h2>${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}<div class="cs" aria-hidden="true">${a.map(f => html`<i key=${f.id} class=${f.r ? won(f) ? 'w' : 'l' : ''}></i>`)}</div></header>${a.map(f => html`<${Game} key=${f.id} f=${f} r=${f === S.nx ? S.ref : null} cls=${f === S.nx ? 'nx' : ''} open=${S.open} lv=${S.lv(f)} now=${S.now}/>`)}</section>`; })}</div>`;
 }
 /* כל קבוצה היא שורת קלפים: אדום לכל ניצחון, אפור לכל הפסד */
 const Seats = ({ r }) => { const w = r.w || 0, l = r.l || 0; return html`<span class="st" aria-hidden="true">${Array.from({ length: w + l }, (_, i) => html`<i key=${i} class=${i < w ? 'w' : ''}></i>`)}</span>`; };

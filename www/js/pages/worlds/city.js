@@ -17,7 +17,7 @@ export function Home() {
 const stair = i => { const k = i % 8; return (k < 5 ? k : 8 - k) * 15; };
 export function Sched() {
   const S = useSched(); let n = -1;
-  return html`<div class="ci">${S.bar}${S.none || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="ci-m"><h2 class="ci-tl">${m}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2>${a.map(f => { n++; const s = stair(n); return html`<div key=${f.id} ref=${f === S.nx ? S.ref : null} class=${cx('ci-sp', f.h ? 'h' : 'a', f === S.nx && 'nx')} style=${{ marginInlineStart: s + 'px', marginInlineEnd: 60 - s + 'px' }} ...${tap(() => S.open(f))}><b class="d num">${fmt.day(f.t)}</b><span><b>${f.o}</b><i>${fmt.wd(f.t)} · ${f.h ? 'בית' : 'חוץ'} · ${compLabel(f)}</i></span><${End} g=${f} lv=${S.lv(f)} now=${S.now}/></div>`; })}</section>`; })}</div>`;
+  return html`<div class="ci">${S.bar}${S.none || S.cal || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="ci-m"><h2 class="ci-tl">${m}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2>${a.map(f => { n++; const s = stair(n); return html`<div key=${f.id} ref=${f === S.nx ? S.ref : null} class=${cx('ci-sp', f.h ? 'h' : 'a', f === S.nx && 'nx')} style=${{ marginInlineStart: s + 'px', marginInlineEnd: 60 - s + 'px' }} ...${tap(() => S.open(f))}><b class="d num">${fmt.day(f.t)}</b><span><b>${f.o}</b><i>${fmt.wd(f.t)} · ${f.h ? 'בית' : 'חוץ'} · ${compLabel(f)}</i></span><${End} g=${f} lv=${S.lv(f)} now=${S.now}/></div>`; })}</section>`; })}</div>`;
 }
 /* טרסות: כל מקום נוסף הוא טרסה רחבה יותר במורד ההר */
 export function Stand({ arg }) {

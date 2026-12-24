@@ -22,7 +22,7 @@ export function Home() {
 }
 export function Sched() {
   const S = useSched();
-  return html`<div class="po">${S.bar}${S.none || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="po-m"><h2>${m}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2>${a.map(f => html`<div key=${f.id} ref=${f === S.nx ? S.ref : null} class=${cx('po-g', f.h ? 'h' : 'a', f === S.nx && 'nx', f.r && 'dn')} ...${tap(() => S.open(f))}><b class="d num">${fmt.day(f.t)}</b><span class="n" style=${{ fontSize: `min(${(56 / (name(f.o).length * .6)).toFixed(1)}vw, 38px)` }}>${f.o}</span><span class="m">${fmt.wd(f.t)} · ${f.h ? 'בית' : 'חוץ'} · ${compLabel(f)}</span><${End} g=${f} lv=${S.lv(f)} now=${S.now}/></div>`)}</section>`; })}</div>`;
+  return html`<div class="po">${S.bar}${S.none || S.cal || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="po-m"><h2>${m}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2>${a.map(f => html`<div key=${f.id} ref=${f === S.nx ? S.ref : null} class=${cx('po-g', f.h ? 'h' : 'a', f === S.nx && 'nx', f.r && 'dn')} ...${tap(() => S.open(f))}><b class="d num">${fmt.day(f.t)}</b><span class="n" style=${{ fontSize: `min(${(56 / (name(f.o).length * .6)).toFixed(1)}vw, 38px)` }}>${f.o}</span><span class="m">${fmt.wd(f.t)} · ${f.h ? 'בית' : 'חוץ'} · ${compLabel(f)}</span><${End} g=${f} lv=${S.lv(f)} now=${S.now}/></div>`)}</section>`; })}</div>`;
 }
 /* גודל האות הוא המקום בטבלה */
 export function Stand({ arg }) {

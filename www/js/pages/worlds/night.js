@@ -26,7 +26,7 @@ export function Home() {
 /* מסלול: הירחים מתנדנדים מצד לצד לאורך העונה */
 export function Sched() {
   const S = useSched();
-  return html`<div class="ni">${S.bar}${S.none || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="ni-m"><h2>${m}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2>${a.map((f, i) => html`<div key=${f.id} ref=${f === S.nx ? S.ref : null} class=${cx('ni-g', i % 2 && 'o', f === S.nx && 'nx')} ...${tap(() => S.open(f))}><${Moon} f=${f.r ? phase(f) : f === S.nx ? 1 : 0} s=${f === S.nx ? 104 : 74} cls=${f.r || f === S.nx ? '' : 'e'}><b class="num">${fmt.day(f.t)}</b><//><div><b>${f.o}</b><i>${fmt.wd(f.t)} · ${f.h ? 'בית' : 'חוץ'} · ${compLabel(f)}</i><${End} g=${f} lv=${S.lv(f)} now=${S.now}/></div></div>`)}</section>`; })}</div>`;
+  return html`<div class="ni">${S.bar}${S.none || S.cal || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="ni-m"><h2>${m}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2>${a.map((f, i) => html`<div key=${f.id} ref=${f === S.nx ? S.ref : null} class=${cx('ni-g', i % 2 && 'o', f === S.nx && 'nx')} ...${tap(() => S.open(f))}><${Moon} f=${f.r ? phase(f) : f === S.nx ? 1 : 0} s=${f === S.nx ? 104 : 74} cls=${f.r || f === S.nx ? '' : 'e'}><b class="num">${fmt.day(f.t)}</b><//><div><b>${f.o}</b><i>${fmt.wd(f.t)} · ${f.h ? 'בית' : 'חוץ'} · ${compLabel(f)}</i><${End} g=${f} lv=${S.lv(f)} now=${S.now}/></div></div>`)}</section>`; })}</div>`;
 }
 /* הגובה בשמיים: הרווח בין הקבוצות הוא הפרש הניצחונות */
 export function Stand({ arg }) {

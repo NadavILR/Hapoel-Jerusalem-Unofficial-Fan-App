@@ -18,7 +18,7 @@ export function Home() {
 /* לוח זמנים: שעה, יעד, רציף */
 export function Sched() {
   const S = useSched();
-  return html`<div class="ra">${S.bar}${S.none || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="ra-m"><h2>${m}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2>${a.map(f => html`<div key=${f.id} ref=${f === S.nx ? S.ref : null} class=${cx('ra-g', f === S.nx && 'nx', (f.r || isPend(f, S.now)) && 'dn')} ...${tap(() => S.open(f))}><span class="d"><b class="num">${fmt.day(f.t)}</b><i>${fmt.wd(f.t)}</i></span><u></u><span class="n"><b>${f.o}</b><i>${compLabel(f)}</i></span><span class="pf">${f.h ? 'בית' : 'חוץ'}</span><${End} g=${f} lv=${S.lv(f)} now=${S.now}/></div>`)}</section>`; })}</div>`;
+  return html`<div class="ra">${S.bar}${S.none || S.cal || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="ra-m"><h2>${m}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2>${a.map(f => html`<div key=${f.id} ref=${f === S.nx ? S.ref : null} class=${cx('ra-g', f === S.nx && 'nx', (f.r || isPend(f, S.now)) && 'dn')} ...${tap(() => S.open(f))}><span class="d"><b class="num">${fmt.day(f.t)}</b><i>${fmt.wd(f.t)}</i></span><u></u><span class="n"><b>${f.o}</b><i>${compLabel(f)}</i></span><span class="pf">${f.h ? 'בית' : 'חוץ'}</span><${End} g=${f} lv=${S.lv(f)} now=${S.now}/></div>`)}</section>`; })}</div>`;
 }
 /* כל קבוצה היא רכבת, והיא התקדמה במסילה לפי אחוז הניצחונות */
 export function Stand({ arg }) {

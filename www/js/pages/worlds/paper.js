@@ -21,7 +21,7 @@ export function Home() {
 }
 export function Sched() {
   const S = useSched();
-  return html`<div class="pa">${S.bar}${S.none || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="pa-m"><h2><span>${m}</span>${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2><div class="c2">${a.map(f => html`<div key=${f.id} ref=${f === S.nx ? S.ref : null} class=${cx('pa-g', f === S.nx && 'nx')} ...${tap(() => S.open(f))}><p><b class="num">${fmt.day(f.t)}</b> ${fmt.weekday(f.t)}</p><h3>${f.o}</h3><p class="i">${f.h ? 'בית' : 'חוץ'} · ${compLabel(f)}</p><${End} g=${f} lv=${S.lv(f)} now=${S.now}/></div>`)}</div></section>`; })}</div>`;
+  return html`<div class="pa">${S.bar}${S.none || S.cal || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="pa-m"><h2><span>${m}</span>${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2><div class="c2">${a.map(f => html`<div key=${f.id} ref=${f === S.nx ? S.ref : null} class=${cx('pa-g', f === S.nx && 'nx')} ...${tap(() => S.open(f))}><p><b class="num">${fmt.day(f.t)}</b> ${fmt.weekday(f.t)}</p><h3>${f.o}</h3><p class="i">${f.h ? 'בית' : 'חוץ'} · ${compLabel(f)}</p><${End} g=${f} lv=${S.lv(f)} now=${S.now}/></div>`)}</div></section>`; })}</div>`;
 }
 export function Stand({ arg }) {
   const S = useStand(arg), R0 = S.G[0] && S.G[0][1], me = R0 && R0.find(r => r.n === ME), ot = me && R0[me.i === 1 ? 1 : 0], gap = me && ot ? Math.abs(me.w - ot.w) : 0;

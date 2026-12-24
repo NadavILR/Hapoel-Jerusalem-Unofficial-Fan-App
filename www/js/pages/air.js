@@ -12,6 +12,7 @@ import { season, played, f1 } from '../data/season.js';
 import { SEASON } from '../core/env.js';
 import { useStand, Full } from './worlds/base.js';
 import { finalOf } from './home.js';
+import { useView, ViewBar, Calendar } from './looks/cal.js';
 import { Bracket, hasBracket } from './standings.js';
 
 const CH = [['stats', 'סטטיסטיקה'], ['clips', 'תקצירים'], ['news', 'חדשות']];
@@ -144,14 +145,14 @@ const Nums = ({ a }) => html`<div class="air-nm">${a.map(([l, v]) => html`<div k
 const Row = ({ f, open, now, lv, big }) => html`<div class=${cx('air-g', f.h ? 'h' : 'a', big && 'big', f.r && 'done')} ...${tap(open)}><span class="d"><b class="num">${fmt.day(f.t)}</b><i>${fmt.wd(f.t)}</i></span><${Crest} n=${f.o} s=${big ? 56 : 34}/><span class="m"><b style=${{ fontSize: fitK(f.o, big ? 120 : 140, big ? 46 : 31) }}>${f.o}</b><i>${f.h ? 'בית' : 'חוץ'} · ${compLabel(f)}</i></span><${End} g=${f} lv=${lv} now=${now}/></div>`;
 const MEM = { fl: 'all', y: 0, k: 'league', p: 0, sf: false };
 export function Sched() {
-  const A = useApp(), now = useNow(30000), [fl, setFl0] = useState(MEM.fl), nr = useRef(null), setFl = k => { MEM.fl = k; setFl0(k); }, done = useRef(false);
+  const A = useApp(), now = useNow(30000), [fl, setFl0] = useState(MEM.fl), [vw, setVw] = useView(), nr = useRef(null), setFl = k => { MEM.fl = k; setFl0(k); }, done = useRef(false);
   const LV = A.live && A.live.status === 'live' && A.live.r ? A.live : null, ls = DB.F.filter(f => fl === 'all' || f.c === fl).sort((a, b) => a.t - b.t), nx = ls.find(f => !f.r && !isPend(f, now)), monthOf = t => fmt.month(t) + ' ' + fmt.dmy(t).slice(-4);
-  const jump = () => { const e = nr.current; if (e && e.offsetHeight) { window.scrollTo(0, e.getBoundingClientRect().top + scrollY - innerHeight * .34); return true; } window.scrollTo(0, 0); return false; };
+  const jump = () => { if (vw === 'cal') { window.scrollTo(0, 0); return true; } const e = nr.current; if (e && e.offsetHeight) { window.scrollTo(0, e.getBoundingClientRect().top + scrollY - innerHeight * .34); return true; } window.scrollTo(0, 0); return false; };
   useEffect(() => { const y = A.returning() && MEM.y; MEM.y = 0; let n = 0; const go = () => { if (done.current) return true; if (y && document.body.scrollHeight > y) { window.scrollTo(0, y); return done.current = true; } return done.current = jump(); }; if (go()) return; const t = setInterval(() => { if (go() || ++n > 20) clearInterval(t); }, 150); return () => clearInterval(t); }, []);
-  const was = useRef(fl); useEffect(() => { if (was.current !== fl) { was.current = fl; jump(); } }, [fl]);
+  const was = useRef(fl); useEffect(() => { if (was.current !== fl) { was.current = fl; jump(); } }, [fl]); const wv = useRef(vw); useEffect(() => { if (wv.current !== vw) { wv.current = vw; jump(); } }, [vw]);
   const open = f => { MEM.y = scrollY; A.openGame(f); };
-  return html`<div class="air-sc"><${HeaderSlot}><${Chips} items=${[['all', 'הכל'], ...Object.keys(COMPS).filter(k => DB.F.some(f => f.c === k)).map(k => [k, CN[k] || COMPS[k]])]} val=${fl} set=${setFl} label="מפעל"/><//>
-    ${!ls.length ? html`<${Empty} title=${'עונת ' + SEASON} sub="לוח המשחקים עוד לא נטען לאפליקציה."/>` : months(ls, monthOf).map(([m, a]) => { const r = a.filter(f => f.r), w = r.filter(won).length; return html`<section key=${m}><h2><span>${m}</span>${r.length ? html`<i class="num">${w} נצ׳ · ${r.length - w} הפ׳</i>` : null}</h2>
+  return html`<div class="air-sc"><${HeaderSlot}><${ViewBar} items=${[['all', 'הכל'], ...Object.keys(COMPS).filter(k => DB.F.some(f => f.c === k)).map(k => [k, CN[k] || COMPS[k]])]} val=${fl} set=${setFl} view=${vw} setView=${setVw}/><//>
+    ${!ls.length ? html`<${Empty} title=${'עונת ' + SEASON} sub="לוח המשחקים עוד לא נטען לאפליקציה."/>` : vw === 'cal' ? html`<${Calendar} ls=${ls} nx=${nx} lv=${f => LV && LV.app === f.id ? LV : null} now=${now} open=${open}/>` : months(ls, monthOf).map(([m, a]) => { const r = a.filter(f => f.r), w = r.filter(won).length; return html`<section key=${m}><h2><span>${m}</span>${r.length ? html`<i class="num">${w} נצ׳ · ${r.length - w} הפ׳</i>` : null}</h2>
       ${a.map(f => html`${f === nx ? html`<div key="now" ref=${nr} class="air-now"><span>עכשיו</span></div>` : null}<${Row} key=${f.id} f=${f} now=${now} big=${f === nx} lv=${LV && LV.app === f.id ? LV : null} open=${() => open(f)}/>`)}</section>`; })}</div>`;
 }
 

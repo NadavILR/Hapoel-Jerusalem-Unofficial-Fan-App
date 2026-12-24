@@ -5,13 +5,14 @@ import { Icon } from '../ui/icons.js';
 import { useApp, Crest, Seg, Chips, HeaderSlot, Empty, ExtLink, Src } from '../ui/kit.js';
 import { ME, COMPS, CN, LINKS } from '../data/constants.js';
 import { DB, compLabel, won } from '../data/store.js';
+import { useView, ViewBar, Calendar } from './looks/cal.js';
 import { H, fmt, SEASON } from '../core/env.js';
 
 const MEM = { tab: 'up', fl: 'all', y: 0 };
 const isPend = (f, now) => !f.r && f.t < now - 4 * H;
 const monthOf = t => fmt.month(t) + ' ' + fmt.dmy(t).slice(-4);
 export default function Schedule() {
-  const A = useApp(), [tab, setTab0] = useState(MEM.tab), [fl, setFl0] = useState(MEM.fl);
+  const A = useApp(), [tab, setTab0] = useState(MEM.tab), [fl, setFl0] = useState(MEM.fl), [vw, setVw0] = useView(), setVw = k => { setVw0(k); window.scrollTo(0, 0); }, cal = vw === 'cal';
   const setTab = k => { MEM.tab = k; setTab0(k); window.scrollTo(0, 0); }, setFl = k => { MEM.fl = k; setFl0(k); };
   /* חזרה מעמוד משחק: למקום שבו היו ברשימה. כל כניסה אחרת – מראש העמוד */
   useEffect(() => { if (MEM.y && A.returning()) window.scrollTo(0, MEM.y); MEM.y = 0; }, []);
@@ -19,11 +20,12 @@ export default function Schedule() {
   /* משחק בלייב מופיע גם בהבאים וגם בתוצאות, עם התוצאה העדכנית */
   const LV = A.live && A.live.status === 'live' && A.live.r ? A.live : null, isLv = f => !!LV && LV.app === f.id;
   const ls = DB.F.filter(f => (isLv(f) || (!f.r && !isPend(f, now)) === (tab === 'up')) && (fl === 'all' || f.c === fl)).sort((a, b) => tab === 'up' ? a.t - b.t : b.t - a.t);
+  const cl = DB.F.filter(f => fl === 'all' || f.c === fl).sort((a, b) => a.t - b.t);
   const open = f => { MEM.y = window.scrollY; A.openGame(f); };
   return html`<div>
-    <${HeaderSlot}><div style=${{ paddingBottom: 8 }}><${Seg} items=${[['up', 'המשחקים הבאים'], ['past', 'תוצאות']]} val=${tab} set=${setTab} label="תצוגה"/></div>
-      <${Chips} items=${[['all', 'הכל'], ...comps.map(k => [k, CN[k] || COMPS[k]])]} val=${fl} set=${setFl} label="מפעל"/><//>
-    ${!DB.F.length ? html`<${Empty} title=${'עונת ' + SEASON} sub="לוח המשחקים עוד לא נטען לאפליקציה."><${ExtLink} href=${LINKS.club + '/games.asp'}>לוח המשחקים באתר הרשמי<//><//>` : html`
+    <${HeaderSlot}>${cal ? null : html`<div style=${{ paddingBottom: 8 }}><${Seg} items=${[['up', 'המשחקים הבאים'], ['past', 'תוצאות']]} val=${tab} set=${setTab} label="תצוגה"/></div>`}
+      <${ViewBar} items=${[['all', 'הכל'], ...comps.map(k => [k, CN[k] || COMPS[k]])]} val=${fl} set=${setFl} view=${vw} setView=${setVw}/><//>
+    ${!DB.F.length ? html`<${Empty} title=${'עונת ' + SEASON} sub="לוח המשחקים עוד לא נטען לאפליקציה."><${ExtLink} href=${LINKS.club + '/games.asp'}>לוח המשחקים באתר הרשמי<//><//>` : cal ? cl.length ? html`<${Calendar} ls=${cl} nx=${cl.find(f => !f.r && !isPend(f, now))} lv=${f => isLv(f) ? LV : null} now=${now} open=${open}/>` : null : html`
     <div class="legend sch-lg glass-2 r-full" style=${{ display: 'inline-flex', padding: '4px 12px', marginBottom: 4 }}><span><i class="dt-h"></i>משחק בית</span><span><i class="dt-a"></i>משחק חוץ</span></div>
     ${tab === 'past' ? html`<button onClick=${() => A.go('clips')} class="glass r-md press sx-to"><${Icon} n="play" s=${16}/>תקצירי המשחקים</button>` : null}
     <div key=${tab + fl} class="stack-s stg">${ls.length ? ls.map((f, i) => {

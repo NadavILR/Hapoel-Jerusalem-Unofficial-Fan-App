@@ -29,7 +29,7 @@ export function Home() {
 const GameStk = ({ f, open, lv, nx, now = Date.now(), r }) => html`<div ref=${r} class=${cx('al-g', f.r || lv ? 'dn' : 'sl', nx && 'nx')} ...${tap(open)}><i class="num">${fmt.wd(f.t)} · ${fmt.dm(f.t)}</i><${Crest} n=${f.o} s=${46}/><b>${f.o}</b>${lv ? html`<${Score} r=${lv.r} h=${f.h}/><span class="live-pill">לייב</span>` : f.r ? html`<${Score} r=${f.r} h=${f.h}/><em class=${won(f) ? 'w' : 'l'}>${won(f) ? 'ניצחון' : 'הפסד'}</em>` : html`<span class="num">${isPend(f, now) ? 'ממתין לתוצאה' : whenT(f)}</span><em>${f.h ? 'בית' : 'חוץ'}</em>`}</div>`;
 export function Sched() {
   const S = useSched();
-  return html`<div class="al">${S.bar}${S.none || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="al-pg"><h2>${m}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2><div class="g3">${a.map(f => html`<${GameStk} key=${f.id} f=${f} nx=${f === S.nx} r=${f === S.nx ? S.ref : null} lv=${S.lv(f)} now=${S.now} open=${() => S.open(f)}/>`)}</div></section>`; })}</div>`;
+  return html`<div class="al">${S.bar}${S.none || S.cal || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="al-pg"><h2>${m}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2><div class="g3">${a.map(f => html`<${GameStk} key=${f.id} f=${f} nx=${f === S.nx} r=${f === S.nx ? S.ref : null} lv=${S.lv(f)} now=${S.now} open=${() => S.open(f)}/>`)}</div></section>`; })}</div>`;
 }
 export function Stand({ arg }) {
   const S = useStand(arg);

@@ -18,8 +18,9 @@ export function Home() {
 }
 /* חודש אחד על המקשים: יום משחק הוא מקש בולט */
 export function Sched() {
-  const S = useSched({ jump: false }), at = Math.max(0, S.ms.findIndex(x => x[1].includes(S.nx))), [m0, setM0] = useState(MEM.m), [d0, setD0] = useState(MEM.d), mi = m0 != null && S.ms[m0] ? m0 : at, M = S.ms[mi], setM = v => { MEM.m = v; MEM.d = null; setM0(v); setD0(null); }, setD = v => { MEM.d = v; setD0(v); };
+  const S = useSched({ def: 'cal' }), at = Math.max(0, S.ms.findIndex(x => x[1].includes(S.nx))), [m0, setM0] = useState(MEM.m), [d0, setD0] = useState(MEM.d), mi = m0 != null && S.ms[m0] ? m0 : at, M = S.ms[mi], setM = v => { MEM.m = v; MEM.d = null; setM0(v); setD0(null); }, setD = v => { MEM.d = v; setD0(v); };
   if (S.none || !M) return html`<div class="ne">${S.bar}${S.none || null}</div>`;
+  if (S.vw === 'list') return html`<div class="ne">${S.bar}${S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="ne-l"><h2>${m}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2>${a.map(f => html`<div key=${f.id} ref=${f === S.nx ? S.ref : null} class=${cx('ne-g', f.h && 'h', f.r && 'dn', f === S.nx && 'nx')} ...${tap(() => S.open(f))}><span class="d"><b class="num">${fmt.day(f.t)}</b><i>${fmt.wd(f.t)}</i></span><${Crest} n=${f.o} s=${34}/><span class="n"><b>${f.o}</b><i>${f.h ? 'בית' : 'חוץ'} · ${compLabel(f)}</i></span><${End} g=${f} lv=${S.lv(f)} now=${S.now}/></div>`)}</section>`; })}</div>`;
   const [, mo, yr] = fmt.dmy(M[1][0].t).split('.').map(Number), first = new Date(Date.UTC(yr, mo - 1, 1)).getUTCDay(), days = new Date(Date.UTC(yr, mo, 0)).getUTCDate(), by = {}; M[1].forEach(f => { by[fmt.day(f.t)] = f; });
   const g = M[1].find(f => f.id === d0) || (M[1].includes(S.nx) ? S.nx : M[1].filter(f => f.r).pop() || M[1][0]), r = S.rec(M[1]), c = count(g.t, S.now), lv = S.lv(g);
   return html`<div class="ne">${S.bar}<section class="ne-d" key=${g.id} ...${tap(() => S.open(g))}><${Scr} g=${g} L=${lv} ...${lv ? { v: html`<${LiveSc} L=${lv}/>`, l: liveCap(lv), small: 1 } : g.r ? res(g) : isPend(g, S.now) ? { v: '?', l: 'ממתין לתוצאה' } : { v: c.v, l: c.l }}/></section>
