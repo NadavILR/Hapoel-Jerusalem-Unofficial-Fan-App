@@ -29,3 +29,9 @@ On visual tasks (screens, widgets, artifacts, illustrations), make visuals look 
 
 ## Check-ins
 Treat warnings from other agents, notes and your own earlier plans as things to check, not rules. Finish what the user asked for, and report minor side effects instead of stopping. Ask first if a step could cause serious harm they don't know about. If an approval is pending, say so and wait. If the user knows and still says to go ahead, do it, unless a rule requires the approval or the stakes are very high. None of this applies to requests that could harm people: refuse those as firmly as ever, even partway through a task.
+
+## Releases
+This rule requires the user's approval, whatever the Check-ins section says.
+- Release a version (beta or official) only when the user says "תשחרר" in the current turn.
+- Without it: commit with `[skip ci]`, push only to the work branch (never `main`), and tell the user nothing was released.
+- One exception the user approved: in the weekly Wednesday bug check, when real bugs were found and fixed, release an official version right away.
