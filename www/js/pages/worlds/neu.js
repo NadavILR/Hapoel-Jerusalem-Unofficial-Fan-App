@@ -27,7 +27,7 @@ export function Sched() {
     <${Acts} g=${g} L=${lv} kind=${g.r ? 'prev' : 'next'} finalOf=${finalOf}/>
     <div class="ne-mo"><button disabled=${!mi} onClick=${() => setM(mi - 1)} aria-label="החודש הקודם"><${Icon} n="back" s=${22}/></button><h2>${M[0]}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2><button disabled=${mi >= S.ms.length - 1} onClick=${() => setM(mi + 1)} aria-label="החודש הבא"><${Icon} n="fwd" s=${22}/></button></div>
     <div class="ne-cal">${tt(['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'], ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']).map(x => html`<i key=${x}>${x}</i>`)}${Array.from({ length: first }, (_, i) => html`<span key=${'e' + i}></span>`)}${Array.from({ length: days }, (_, i) => { const f = by[i + 1]; return f ? html`<button key=${i} class=${cx(f === g && 'on', f.r && (won(f) ? 'w' : 'l'))} aria-label=${f.o + ' ' + fmt.dm(f.t)} aria-pressed=${String(f === g)} onClick=${() => setD(f.id)}><${Crest} n=${f.o} s=${22}/><b class="num">${i + 1}</b></button>` : html`<span key=${i} class="num">${i + 1}</span>`; })}</div>
-    <p class="ne-lg"><span><i class="w"></i>ניצחון</span><span><i class="l"></i>הפסד</span></p></div>`;
+    <p class="ne-lg"><span><i class="w"></i>ניצחון</span><span><i class="l"></i>הפסד</span>${S.nx && mi !== at ? html`<button onClick=${() => { MEM.m = null; MEM.d = null; setM0(null); setD0(null); }}>המשחק הקרוב</button>` : null}</p></div>`;
 }
 /* מיקסר: הידית של כל קבוצה עומדת על אחוז הניצחונות שלה */
 export function Stand({ arg }) {

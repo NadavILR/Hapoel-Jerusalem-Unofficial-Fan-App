@@ -208,7 +208,9 @@ html.dark .glass-red { background: linear-gradient(150deg, rgb(var(--red-rgb) / 
 .nav-ind { position: absolute; top: 8px; right: 0; width: 20%; height: 32px; display: flex; justify-content: center; pointer-events: none; transition: transform .38s var(--ease); }
 .nav-ind::before { content: ""; width: 58px; height: 32px; border-radius: 999px; background: rgb(var(--red-rgb) / .13); }
 html.dark .nav-ind::before { background: rgb(var(--red-rgb) / .28); }
-main.wrap { padding-top: 12px; padding-bottom: calc(var(--navh, 72px) + 28px); }
+main.wrap { padding-top: 12px; padding-bottom: calc(var(--navh, 72px) + 14px); }
+/* כל עמוד מתוח משורת המצב ועד פס הניווט. נגלל רק מה שארוך יותר מהמסך */
+main.wrap { box-sizing: border-box; width: 100%; min-height: calc(100vh - var(--hdh, 64px)); min-height: calc(100dvh - var(--hdh, 64px)); } main.wrap, main.wrap > div, main.wrap > div > div:not([hidden]):not([class]) { display: flex; flex-direction: column; } main.wrap > div, main.wrap > div > div:not([hidden]):not([class]), main.wrap > div > div:not([hidden]):not([class]) > :last-child { flex: 1 0 auto; min-width: 0; }
 
 /* התוצאה בלייב בתוך סרגל הניווט */
 .dock { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 720px; margin: 0 auto; padding: 8px 14px; border-bottom: 1px solid var(--line); animation: fade .3s var(--ease) both; text-align: right; }

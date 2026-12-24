@@ -72,7 +72,7 @@ export default function MyTickets() {
       <input ref=${fr} type="file" accept="image/*,application/pdf" hidden onChange=${pick}/>
       <button disabled=${!!busy} onClick=${() => fr.current && fr.current.click()} class="btn btn-red press" style=${{ width: '100%' }}><${Icon} n=${busy ? 'sync' : 'upload'} s=${18} cls=${busy ? 'spin' : ''}/>${busy || (kind === 'season' ? 'העלאת מנוי (תמונה או PDF)' : 'העלאת כרטיס (תמונה או PDF)')}</button>
     </section>
-    ${items === null ? html`<${Skel} n=${2} h=${200}/>` : items.length ? items.map(it => html`<${TixCard} key=${it.id} it=${it} onOpen=${() => setView(it)} onDel=${() => del(it)}/>`) : html`<div class="t-s mu" style=${{ textAlign: 'center', padding: '20px 12px' }}>עוד לא שמרת כרטיסים. הכרטיס יופיע כאן, ובלחיצה ייפתח במסך מלא לסריקה בכניסה.</div>`}
+    ${items === null ? html`<${Skel} n=${2} h=${200}/>` : items.length ? items.map(it => html`<${TixCard} key=${it.id} it=${it} onOpen=${() => setView(it)} onDel=${() => del(it)}/>`) : html`<div class="glass r-lg tix-e"><${Icon} n="qr" s=${44}/><span>עוד לא שמרת כרטיסים. הכרטיס יופיע כאן, ובלחיצה ייפתח במסך מלא לסריקה בכניסה.</span></div>`}
     ${view ? html`<${Viewer} it=${view} onClose=${() => setView(null)}/>` : null}
   </div>`;
 }

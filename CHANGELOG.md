@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.143
+
+גרסת בטא (ניסיונית). בכל העיצובים כל עמוד נמתח משורת המצב ועד פס הניווט, ונגלל רק כשיש בו יותר תוכן; בלוח השנה נוסף כפתור "המשחק הקרוב" שמחזיר למשחק הבא אחרי שמדפדפים לחודש אחר; והכיתוב "אפליקציית אוהדים לא רשמית" מופיע רק במסך הבית ובהגדרות.
+@en: Beta (experimental). In every design each page stretches from the status bar to the navigation bar and scrolls only when it holds more; the calendar has a new "Next game" button that brings you back after browsing to another month; and the "unofficial fan app" note appears only on the home screen and in settings.
+
 ## 2.142
 
 גרסת בטא (ניסיונית). בכל העיצובים אפשר לעבור בעמוד המשחקים בין רשימה ללוח שנה, עם התוצאות והשעות בכל יום משחק; ובעיצוב "שידור" עמודי הסגל ו"עוד" מתאימים בדיוק לגובה המסך, בלי גלילה מיותרת.
