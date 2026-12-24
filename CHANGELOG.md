@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.153
+
+גרסת בטא (ניסיונית). הכותרות של העמודים עוצבו מחדש, וכל אחת מתאימה עכשיו לעיצוב שלה: שידור, פריים טיים, שלשה, רק אדום, סטודיו, שידור חוזר ואלבום מדבקות. גם מרכז ההתראות עוצב מחדש בכל העיצובים, ביום ובלילה. מהטבלאות הוסרו הקווים "עד כאן פלייאוף" ו"עד כאן פלייאין" (סימוני הצבעים נשארו), והוסרו כותרות כפולות בתוך העמודים. העיצובים עיתון, יום/לילה, Neu, זכוכית נוזלית, הקו האדום ותפאורה הוסרו; מי שבחר באחד מהם יעבור לעיצוב הקלאסי.
+@en: Beta (experimental). Page headers have been redesigned, and each one now matches its own design. The notification center has also been redesigned in every design, for day and night. The playoff and play-in divider lines were removed from the standings (the color markers stay), along with duplicate titles inside pages. Six designs were removed: Newspaper, Day/Night, Neu, Liquid Glass, Red Line and Tifo. If you were using one of them, the app switches to the Classic design.
+
 ## 2.152
 
 גרסת בטא (ניסיונית). בכל העיצובים החדשים יש עכשיו כותרת בכל עמוד, עם אותו טקסט ואותם כפתורים כמו בעיצוב "ללא רקע", ובצבעים ובגופנים של כל עיצוב. בעמודים הפנימיים (משחק, שחקן, סטטיסטיקה, תקצירים, חדשות והכרטיסים שלי) נוסף חץ חזרה לעמוד הקודם. מעל הספירה לאחור כתוב עכשיו "יושב סופר את הדקות...".
