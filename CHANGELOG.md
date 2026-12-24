@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.146
+
+גרסת בטא (ניסיונית). לוח השנה בעמוד המשחקים: מסגרת לכל יום, בכל העיצובים. בעיצוב "שידור": הצבעים אוזנו ביום ובלילה, השחקן המצטיין מופיע במסך הבית מיד אחרי תוצאת המשחק האחרון ולפני המיקום בטבלאות, והמאזן בעמוד "עוד" ובעמוד הסטטיסטיקה כתוב בסדר הנכון בעברית.
+@en: Beta (experimental). Calendar on the games page: every day now has a frame, in all designs. In the Broadcast design: the colors are balanced in day and night modes, the player of the game appears on the home screen right after the last result and before the standings, and the record on the More and Stats pages is in the right order in Hebrew.
+
 ## 2.145
 
 גרסת בטא (ניסיונית). הוסרו חמישה עיצובים: כרזה, פרקט, לוח תוצאות, מדים וירושלים. מי שהשתמש באחד מהם יעבור אוטומטית לעיצוב הקלאסי. בעיצוב "שידור" ירד הכיתוב בתחתית מסך הבית, ומצב הבדיקה של משחק לייב נפתח בשלוש לחיצות מהירות על כפתור הבית בפס הניווט.

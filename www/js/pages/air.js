@@ -186,7 +186,7 @@ export function GameHero({ g, L }) {
   return html`<section class="air-gh">${[hm, aw].map((n, i) => html`<div key=${i} class=${cx('tm', n === ME && 'me', s && s[i] < s[1 - i] && 'lo')}><${Crest} n=${n} s=${58}/><b style=${{ fontSize: fitK(n, s ? 160 : 230, 54) }}>${n}</b>${s ? html`<strong class="num">${s[i]}</strong>` : null}</div>`)}
     <div class="in">${L ? html`<p><span class="live-pill">לייב</span> ${liveCap(L)}</p>` : !g.r && !isPend(g, now) ? html`<div class="gc"><i>${c.l}</i>${c.v}</div>` : null}<p><b>${fdLong(g)}</b></p><p>${where(g)} · ${compLabel(g)}</p><${Quarters} L=${L} g=${g}/><${Acts} g=${g} L=${L} kind=${g.r ? 'prev' : 'next'} finalOf=${finalOf} go=${false}/></div></section>`;
 }
-export const AirStats = ({ s }) => html`<section class="air-ss"><b class="num ltr">${s.w}<i>–</i>${s.l}</b><p>ניצחונות והפסדים · <span class="ltr num">${s.pct}%</span></p></section>`;
+export const AirStats = ({ s }) => html`<section class="air-ss"><b class="num ltr">${isEn() ? s.w : s.l}<i>–</i>${isEn() ? s.l : s.w}</b><p>ניצחונות והפסדים · <span class="ltr num">${s.pct}%</span></p></section>`;
 
 /* ---------- מדריך הערוצים, במקום עמוד "עוד": כל שורה מספרת מה יש בפנים ---------- */
 export function Guide() {
