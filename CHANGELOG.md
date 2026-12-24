@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.150
+
+גרסת בטא (ניסיונית). שני עיצובים חדשים בהגדרות, עם סדר העמודים והאנימציות של "שידור" והגופנים של "פריים טיים", ביום ובלילה. "שלשה": צבעים מלאים, צורות עגולות ופינות שנלקחו מקשת השלוש, ותמונות גדולות במסגרת. "רק אדום": הכול בשחור-לבן, והצבע הבולט היחיד הוא האדום של הפועל, גם בתוך התמונות.
+@en: Beta (experimental). Two new designs in Settings, with the page order and animations of Broadcast and the fonts of Prime Time, day and night. "Three-Pointer": solid colors, round shapes and corners taken from the three-point arc, and large framed photos. "Only Red": everything in black and white, with Hapoel red as the one color that stands out, inside the photos too.
+
 ## 2.149
 
 גרסת בטא (ניסיונית). שני עיצובים חדשים בהגדרות. "פריים טיים": העמודים של "שידור" בגרפיקה חדשה, עם תמונות על כל המסך, כתוביות שידור חתוכות בלבן, אדום ושחור וספירה לאחור לרוחב המסך, ביום ובלילה. "שידור חוזר": עיצוב נוסף שנבנה מחדש לגמרי בהשראת "שידור". בנוסף תוקנו השוליים המיותרים שהופיעו בצדי העמודים בשבעה עיצובים מאז גרסה 2.148.
