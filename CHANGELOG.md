@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.132
+
+גרסת בטא (ניסיונית). עיצוב חדש "ירושלים": בראש כל מסך איור משלו (חומות העיר העתיקה, גשר המיתרים, פודיום, סל והאולם) עם כדורסל בתור שמש, כותרות בגופן סריף, כרטיסים לבנים מעוגלים ואריחים צבעוניים. במצב כהה האיורים הופכים לירושלים בלילה. בוחרים אותו בהגדרות, בחלק "עיצוב".
+@en: Beta (experimental). New design, Jerusalem: each screen has its own illustration (Old City walls, the Chords Bridge, a podium, a hoop and the arena) with a basketball for a sun, serif titles, rounded white cards and colorful tiles. In dark mode the illustrations turn to Jerusalem at night. Choose it in Settings under Design.
+
 ## 2.131
 
 גרסת בטא (ניסיונית). העיצוב "לילה" עבר לצבעים של הפועל: זוהר אדום, לשוניות וכפתורים באדום וטקסט לבן, במקום הכחול־סגול והצהוב.

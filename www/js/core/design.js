@@ -1,10 +1,10 @@
 /* עיצוב האפליקציה (הגדרות › עיצוב): קלאסי (הרקע המונפש), "ללא רקע מונפש" (רקע חלק, כותרת וניווט מטושטשים)
-   ו"כרזה" (כמו כרזת משחק: משטחים אטומים, כותרת אדומה, מסגרות דיו, פינות חדות), ו"פרקט" (מגרש כדורסל: רצפת עץ עם קווי מגרש, משטחים עגולים, ניווט צף), ו"עיתון" (עמוד ספורט: בלי כרטיסים, קווי דפוס, כותרות סריף), ו"לוח תוצאות" (מסכי LED שחורים במסגרת מתכת, ספרות אדומות), ו"מדים" (רקע אדום מפוספס כמו חולצת המשחק, כרטיסים לבנים עם עיטור צווארון), ו"לילה" (דשבורד כהה עם זוהר באדום הפועל). הכיתה על <html> מוחלת כבר ב-index.html */
-const KEY = 'hpj-design', DESIGNS = ['classic', 'flat', 'poster', 'court', 'paper', 'board', 'kit', 'night'];
+   ו"כרזה" (כמו כרזת משחק: משטחים אטומים, כותרת אדומה, מסגרות דיו, פינות חדות), ו"פרקט" (מגרש כדורסל: רצפת עץ עם קווי מגרש, משטחים עגולים, ניווט צף), ו"עיתון" (עמוד ספורט: בלי כרטיסים, קווי דפוס, כותרות סריף), ו"לוח תוצאות" (מסכי LED שחורים במסגרת מתכת, ספרות אדומות), ו"מדים" (רקע אדום מפוספס כמו חולצת המשחק, כרטיסים לבנים עם עיטור צווארון), ו"לילה" (דשבורד כהה עם זוהר באדום הפועל), ו"ירושלים" (באנר מאויר של העיר והמגרש בראש כל מסך, כותרות סריף ואריחים צבעוניים). הכיתה על <html> מוחלת כבר ב-index.html */
+const KEY = 'hpj-design', DESIGNS = ['classic', 'flat', 'poster', 'court', 'paper', 'board', 'kit', 'night', 'city'];
 /* עיצובים שחלקם העליון כהה תמיד: בנייטיב סמלי שורת הסטטוס לבנים */
 const DARK_TOP = ['board', 'night'];
 const apply = v => { const c = document.documentElement.classList;
-  try { const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LiveActivity; if (P && P.statusBar) P.statusBar({ dark: DARK_TOP.includes(v) }).catch(() => { }); } catch (e) { } c.toggle('flat', v === 'flat'); c.toggle('poster', v === 'poster'); c.toggle('court', v === 'court'); c.toggle('paper', v === 'paper'); c.toggle('board', v === 'board'); c.toggle('kit', v === 'kit'); c.toggle('night', v === 'night'); };
+  try { const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LiveActivity; if (P && P.statusBar) P.statusBar({ dark: DARK_TOP.includes(v) }).catch(() => { }); } catch (e) { } c.toggle('flat', v === 'flat'); c.toggle('poster', v === 'poster'); c.toggle('court', v === 'court'); c.toggle('paper', v === 'paper'); c.toggle('board', v === 'board'); c.toggle('kit', v === 'kit'); c.toggle('night', v === 'night'); c.toggle('city', v === 'city'); };
 export const getDesign = () => { try { const v = localStorage.getItem(KEY); return DESIGNS.includes(v) ? v : 'classic'; } catch (e) { return 'classic'; } };
 export const setDesign = v => { try { localStorage.setItem(KEY, v); } catch (e) { } apply(v); };
 apply(getDesign());

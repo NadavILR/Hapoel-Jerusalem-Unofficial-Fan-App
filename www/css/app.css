@@ -930,3 +930,62 @@ html.night .brk .st-t { background: var(--red); color: #fff; }
 html.night .pcard { border: 1px solid var(--edge); border-radius: 20px; }
 html.night .pcard-no { background: var(--red); color: #fff; }
 html.night .ph { background: linear-gradient(160deg, #8F1114, #161212); }
+
+/* ==========================================================================
+   עיצוב "ירושלים" (לפי סרטון שהמשתמש שלח): באנר מאויר בראש כל מסך, כותרות סריף, כרטיסים לבנים
+   מעוגלים ואריחים צבעוניים. האיורים ב-www/art (יום ולילה), מסך לכל לשונית; הבאנר נבחר לפי הלשונית הפעילה.
+   ========================================================================== */
+html.city { --bg: #EFF4FC; --bg-rgb: 239 244 252; --card: #FFFFFF; --art: url(../art/home.svg); --serif: "Frank Ruhl Libre", "Noto Serif Hebrew", "Noto Serif", serif;
+  --glass: #FFFFFF; --glass-2: #FFFFFF; --glass-3: #FFFFFF; --edge: transparent; --line: rgb(40 40 70 / .09); --faint: rgb(60 70 150 / .07); --hi: 0 0 0 transparent; --shadow: 0 6px 18px rgb(40 50 110 / .11); --shadow-lg: 0 14px 34px rgb(40 50 110 / .18); --r-lg: 22px; --r-md: 16px; --r-sm: 12px; }
+html.city.dark { --bg: #0E1020; --bg-rgb: 14 16 32; --card: #1A1D33; --art: url(../art/home-night.svg); --glass: #1A1D33; --glass-2: #1A1D33; --glass-3: #232742; --line: rgb(255 255 255 / .09); --faint: rgb(255 255 255 / .06); }
+html.city:has(#nav .nav-b:nth-of-type(2)[aria-current="page"]) { --art: url(../art/games.svg); }
+html.city:has(#nav .nav-b:nth-of-type(3)[aria-current="page"]) { --art: url(../art/tables.svg); }
+html.city:has(#nav .nav-b:nth-of-type(4)[aria-current="page"]) { --art: url(../art/squad.svg); }
+html.city:has(#nav .nav-b:nth-of-type(5)[aria-current="page"]) { --art: url(../art/more.svg); }
+html.city.dark:has(#nav .nav-b:nth-of-type(2)[aria-current="page"]) { --art: url(../art/games-night.svg); }
+html.city.dark:has(#nav .nav-b:nth-of-type(3)[aria-current="page"]) { --art: url(../art/tables-night.svg); }
+html.city.dark:has(#nav .nav-b:nth-of-type(4)[aria-current="page"]) { --art: url(../art/squad-night.svg); }
+html.city.dark:has(#nav .nav-b:nth-of-type(5)[aria-current="page"]) { --art: url(../art/more-night.svg); }
+html.city body::before, html.city .full-bg { background: radial-gradient(90% 45% at 0 100%, rgb(120 170 240 / .28), transparent 70%), radial-gradient(70% 35% at 100% 30%, rgb(214 130 220 / .13), transparent 70%), var(--bg); }
+html.city .home-bg { display: none; }
+html.city .glass, html.city .glass-2, html.city .glass-3, html.city .btn-glass, html.city .glass.lite { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); border: 0; box-shadow: var(--shadow); }
+/* באנר */
+html.city #hd.bar, html.city .full-hd { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); border: 0; box-shadow: 0 8px 18px -12px rgb(30 40 90 / .35); }
+html.city #hd .hd-in, html.city .full-hd .hd-in { min-height: 112px; align-items: flex-start; margin: 8px 0; padding: 10px 12px; border-radius: 22px; background: var(--art) center bottom / cover no-repeat; color: #fff; box-shadow: var(--shadow); }
+html.city #hd .ttl, html.city .full-hd .ttl { font-family: var(--serif); font-size: 24px; color: #fff; text-shadow: 0 1px 8px rgb(0 0 0 / .45); }
+html.city #hd .hd-in .sub, html.city .full-hd .sub { color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / .6); }
+html.city #hd .logo { background: #fff; border-radius: 50%; padding: 3px; }
+html.city #hd .hd-in .icon-btn, html.city #hd .hd-in .back { background: rgb(20 10 30 / .34); color: #fff; border: 0; box-shadow: none; border-radius: 50%; }
+html.city #hd .hd-in .back { border-radius: 999px; }
+html.city #hd .unofficial { background: #fff; color: #B3141A; text-shadow: none; }
+html.city #hd-slot { padding-bottom: 2px; }
+/* ניווט וכפתורים */
+html.city #nav.bar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); border: 0; border-radius: 22px 22px 0 0; box-shadow: 0 -8px 24px rgb(40 50 110 / .14); }
+html.city .nav-ind::before, html.city.dark .nav-ind::before { background: var(--red); border-radius: 12px; }
+html.city #nav .nav-b[aria-current="page"] .pill, html.city #nav .nav-b.on .pill { color: #fff; }
+html.city .chip { border: 0; background: var(--card); box-shadow: var(--shadow); }
+html.city .chip.on { background: #191C3A; color: #fff; }
+html.city.dark .chip.on { background: #fff; color: #191C3A; }
+/* טיפוגרפיה */
+html.city .sec-t, html.city .month, html.city .gc-name, html.city .sc-big { font-family: var(--serif); }
+html.city .sec-t { font-size: 19px; }
+html.city h2.sec-t::before, html.city div.sec-t::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-inline-end: 8px; vertical-align: -1px; border-radius: 50%; background: radial-gradient(circle, transparent 5px, rgb(0 0 0 / .18) 6px), linear-gradient(transparent 46%, #8A3A12 46% 56%, transparent 56%), linear-gradient(90deg, transparent 46%, #8A3A12 46% 56%, transparent 56%), #F59B3C; }
+/* הכרטיס של המשחק: כחול־ערב עם מגרש */
+html.city .glass-red { -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; background: radial-gradient(circle at 50% 108%, transparent 62px, rgb(255 255 255 / .16) 63px 65px, transparent 66px), linear-gradient(155deg, #8F0F16, #D21919 55%, #F0663F); box-shadow: var(--shadow-lg); }
+html.city .car .gc, html.city .car .gc.glass-red { border-radius: 24px; }
+/* אריחים צבעוניים */
+html.city .grid3 > .glass:nth-child(1) { background: #FFE9EA; } html.city .grid3 > .glass:nth-child(2) { background: #E7F0FF; } html.city .grid3 > .glass:nth-child(3) { background: #E6F7EC; }
+html.city.dark .grid3 > .glass:nth-child(1) { background: #3A1B2A; } html.city.dark .grid3 > .glass:nth-child(2) { background: #1B2850; } html.city.dark .grid3 > .glass:nth-child(3) { background: #15352E; }
+html.city .grid3 .t-xl { font-family: var(--serif); font-size: 24px; }
+html.city .cd .v { font-family: var(--serif); font-size: 30px; }
+html.city .cd > div, html.city .cd .cd-box { border-radius: 16px; }
+html.city .dt { border-radius: 14px; border: 0; }
+html.city .dt-h { background: linear-gradient(160deg, #F0663F, #D21919); color: #fff; }
+html.city .dt-a, html.city.dark .dt-a { background: linear-gradient(160deg, #6A72E8, #3A3FA8); color: #fff; }
+html.city .dt .d { font-family: var(--serif); font-size: 24px; }
+html.city .legend i.dt-h { background: #D21919; } html.city .legend i.dt-a { background: #4A51C0; }
+html.city .tbl tr.me td:not(.mark) { background: rgb(210 25 25 / .1); }
+html.city.dark .tbl tr.me td:not(.mark) { background: rgb(210 25 25 / .3); }
+html.city .pcard { border: 0; border-radius: 22px; box-shadow: var(--shadow); }
+html.city .month { font-size: 22px; color: var(--tx); margin-top: 6px; }
+html.city #hd .ttl { font-size: 22px; }
