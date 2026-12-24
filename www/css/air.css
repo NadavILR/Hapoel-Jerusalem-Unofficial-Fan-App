@@ -95,3 +95,8 @@ html.air .ft-s { padding-top: 0; } html.air .ft-s > h2 { font-size: 42px; line-h
 .air-s .cn:has(.lk-cd) { position: relative; top: auto; inset-inline-start: auto; width: auto; margin-bottom: -35px; padding: 40px 14px 45px; background: var(--ink); clip-path: polygon(0 34px, 100% 0, 100% 100%, 0 100%); } .air-s .cn:has(.lk-cd) > i { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); } .air-s .cn b:has(.lk-cd) { color: #fff; } .air-s .cn .lk-cd { --g: .3em; --cl: 14px; font-size: min(19vw, 104px); font-weight: 700; line-height: .8; }
 @media (max-height: 700px) { .air-s .cn .lk-cd { font-size: min(15vw, 104px); } .air-s .cn:has(.lk-cd) { padding-top: 34px; } }
 .air-gh .gc { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 14px; } .air-gh .gc > i { font-style: normal; font-size: 16px; font-weight: 600; } .air-gh .gc .lk-cd { --g: .3em; --cl: 14px; font-family: var(--kf); font-weight: 700; font-size: min(18.6vw, 104px); line-height: .8; color: var(--red-tx); } .air-gh .gc small { color: var(--tx); }
+/* VS לפני סמל היריבה: מימין בעברית, משמאל באנגלית */
+.air-s .cr { display: flex; align-items: center; gap: 7px; } .air-s .cr > b { font-family: var(--kf); font-size: 34px; font-weight: 700; line-height: .8; color: #17181A; } @media (max-height: 760px) { .air-s .cr > b { font-size: 30px; } }
+/* מסך נמוך בלייב: בלי לוח הרבעים (הוא בעמוד המשחק), כדי שהתוצאה לא תוסתר */
+@media (max-height: 700px) { .air-s.nx:has(.cn .lk-sc) .pn > .on-red { display: none; } }
+.air-s .cn b.s:has(.lk-sc) { font-size: 52px; } .air-s .cn:has(.lk-sc) > i { width: fit-content; white-space: nowrap; }

@@ -122,7 +122,7 @@ export function Home() {
   const c = nx && count(nx.t, now), rank = (i, l, w, ls2, x) => html`<button class="rk" onClick=${() => A.go('stand', x)}><b class="num">${i + 1}</b><span><em>${`מקום ${i + 1}`}</em>${l}<i class="num">${w} נצ׳ · ${ls2} הפ׳</i></span></button>`;
   const S = [
     nx && html`<section key="nx" class="air-s nx">${face ? html`<${Pl} p=${face} no=${false}/>` : null}
-      <div class="cn"><b class=${cx('num ltr', L && 's')}>${L ? liveScore(L) : c.v}</b><i>${L ? liveCap(L) : c.l}</i></div><span class="cr"><${Crest} n=${nx.o} s=${76}/></span>
+      <div class="cn"><b class=${cx('num', L ? 's' : 'ltr')}>${L ? liveScore(L) : c.v}</b><i>${L ? liveCap(L) : c.l}</i></div><span class="cr"><b>VS</b><${Crest} n=${nx.o} s=${76}/></span>
       <div class="pn"><p class="k">${L ? html`<span class="live-pill">לייב</span>` : nx.h ? 'הפועל מארחת את' : 'הפועל מתארחת אצל'}</p><h2 style=${{ fontSize: vh(fitK(nx.o, 322, 104), 12) }}>${nx.o}</h2>
         <div class="sp r">${fdLong(nx)}</div><div class="sp">${where(nx)} · ${compLabel(nx)}</div><${Quarters} L=${L} g=${nx}/><${Acts} g=${nx} L=${L} finalOf=${finalOf}/></div></section>`,
     ls && html`<section key="ls" class="air-s ls"><${Still} g=${ls}/>${ytId(ls) ? html`<button class="play" onClick=${() => setVid(ls)} aria-label="לתקציר המשחק"><${Icon} n="play" s=${34}/></button>` : null}
