@@ -1108,3 +1108,58 @@ html.neu .ph { background: linear-gradient(var(--na), var(--w2), var(--w1)); }
 .neu-light input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -8px; border-radius: 50%; background: radial-gradient(circle, #D21919 5px, transparent 5.6px), linear-gradient(var(--na), #DEDAD8, #fff); box-shadow: calc(var(--nx) * 4px) calc(var(--ny) * 4px) 8px rgb(0 0 0 / .35); }
 @media (prefers-contrast: more) { html.neu .glass, html.neu .glass-2, html.neu .chip, html.neu .seg, html.neu .btn-ghost { outline: 1px solid rgb(var(--tx-rgb) / .5); outline-offset: -1px; } }
 html.neu .seg > button { padding-inline: 2px; }
+
+/* ==========================================================================
+   עיצוב "זכוכית נוזלית": כותרת וניווט כקפסולות צפות ששוברות את התוכן שמתחתן, ועדשה שנוסעת בין הלשוניות.
+   הפילטרים (‎--lq-*‎) נבנים ב-features/liquid.js; בלעדיהם נשאר טשטוש רגיל. הזכוכית יושבת ב-::before, כדי
+   שהעדשה תראה גם את התוכן שמאחורי הסרגל ולא רק את הסמלים.
+   ========================================================================== */
+html.liquid { --glass: rgb(255 255 255 / .56); --glass-2: rgb(255 255 255 / .66); --glass-3: rgb(255 255 255 / .84); --edge: rgb(255 255 255 / .75); --line: rgb(40 40 40 / .09); --mu: rgb(40 40 40 / .74); --r-lg: 28px; --r-md: 20px; --r-sm: 14px;
+  --cap: rgb(255 255 255 / .72); --cap-nav: rgb(255 255 255 / .7); --rim: inset 0 0 0 1px rgb(255 255 255 / .5), inset 1.5px 1.5px 1px -.5px #fff, inset -1.5px -1.5px 1px -.5px rgb(255 255 255 / .85), inset 0 -8px 14px -10px rgb(40 40 40 / .22);
+  --hi: inset 1px 1px 0 rgb(255 255 255 / .9), inset -1px -1px 0 rgb(255 255 255 / .45); --shadow: 0 8px 26px rgb(70 10 12 / .13); --shadow-lg: 0 14px 38px rgb(60 10 12 / .24); }
+html.liquid.dark { --glass: rgb(34 32 33 / .56); --glass-2: rgb(34 32 33 / .68); --glass-3: rgb(34 32 33 / .88); --edge: rgb(255 255 255 / .14); --line: rgb(255 255 255 / .1); --mu: rgb(255 255 255 / .74);
+  --cap: rgb(24 22 23 / .58); --cap-nav: rgb(24 22 23 / .66); --rim: inset 0 0 0 1px rgb(255 255 255 / .1), inset 1.5px 1.5px 1px -.5px rgb(255 255 255 / .55), inset -1.5px -1.5px 1px -.5px rgb(255 255 255 / .3), inset 0 -8px 14px -10px rgb(0 0 0 / .6);
+  --hi: inset 1px 1px 0 rgb(255 255 255 / .2), inset -1px -1px 0 rgb(255 255 255 / .08); --shadow: 0 8px 26px rgb(0 0 0 / .3); --shadow-lg: 0 14px 38px rgb(0 0 0 / .5); }
+/* קפסולת הכותרת */
+html.liquid #hd.bar { background: linear-gradient(rgb(var(--bg-rgb) / .92), rgb(var(--bg-rgb) / .6)) top / 100% var(--sat) no-repeat; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding-bottom: 8px; }
+html.liquid #hd.bar::before { content: ""; position: absolute; z-index: -1; top: var(--sat); bottom: 8px; left: 50%; width: min(100% - 16px, 704px); transform: translateX(-50%); border-radius: 28px; background: var(--cap); box-shadow: var(--rim), var(--shadow-lg); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: var(--lq-hd, blur(12px) saturate(1.4)); }
+html.liquid #hd .wrap { padding-inline: 20px; }
+html.liquid #hd .chips { margin-inline: -12px; padding-inline: 14px; }
+html.liquid .full-hd { background: var(--glass-3); }
+/* קפסולת הניווט */
+html.liquid #nav.bar { left: 14px; right: 14px; bottom: calc(var(--sab) + 12px); padding-bottom: 0; max-width: 560px; margin-inline: auto; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.liquid #nav .nav-in { max-width: none; }
+html.liquid #nav .nav-in::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 34px; background: var(--cap-nav); box-shadow: var(--rim), var(--shadow-lg); -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: var(--lq-nav, blur(10px) saturate(1.4)); }
+html.liquid #nav .nav-b { color: var(--tx); padding: 9px 0 8px; }
+html.liquid #nav .nav-b[aria-current="page"], html.liquid #nav .nav-b.on { color: var(--red-tx); }
+/* העדשה: מעל הסמלים, מגדילה ומכופפת אותם; מתנפחת בזמן התנועה */
+html.liquid .nav-ind { z-index: 2; top: 4px; height: 38px; transition: transform .5s cubic-bezier(.3, 1.35, .5, 1); }
+html.liquid .nav-ind::before, html.liquid.dark .nav-ind::before { width: 68px; height: 38px; flex-shrink: 0; border-radius: 19px; transform-origin: 50% 100%; background: rgb(var(--red-rgb) / .09); box-shadow: var(--rim), 0 5px 14px rgb(60 10 12 / .2); backdrop-filter: var(--lq-lens, none); transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+html.liquid.dark .nav-ind::before { background: rgb(var(--red-rgb) / .2); }
+html.liquid .nav-ind.mv::before { transform: scale(1.18, 1.1); }
+html.liquid #nav .nav-in:active .nav-ind::before { transform: scale(1.1); }
+html.liquid main.wrap { padding-bottom: calc(var(--navh, 72px) + var(--sab) + 44px); }
+html.liquid .more-grid { bottom: calc(var(--navh, 72px) + var(--sab) + 26px); }
+html.liquid .toasts { bottom: calc(var(--navh, 72px) + var(--sab) + 24px); }
+/* כרטיס המשחק: זכוכית אדומה */
+html.liquid .glass-red, html.liquid.dark .glass-red { background: radial-gradient(120% 80% at 15% 0, rgb(255 255 255 / .2), transparent 55%), linear-gradient(150deg, rgb(214 24 24 / .9), rgb(150 10 12 / .92)); border: 0; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22), inset 1.5px 1.5px 1px -.5px rgb(255 255 255 / .85), inset -1.5px -1.5px 1px -.5px rgb(255 255 255 / .5), 0 14px 34px rgb(140 10 12 / .3); }
+html.liquid .car .gc, html.liquid .car .gc.glass-red { border-radius: 30px; }
+html.liquid .on-red, html.liquid .cd > div { border: 0; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), inset 1px 1px 1px rgb(255 255 255 / .55), inset -1px -1px 1px rgb(255 255 255 / .22); }
+html.liquid .cd > div { border-radius: 18px; }
+/* בקרות */
+html.liquid .btn, html.liquid .gc-btn { border-radius: 999px; }
+html.liquid .chip { background: rgb(255 255 255 / .5); border: 0; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5), inset 1px 1px 0 #fff, 0 2px 8px rgb(60 10 12 / .09); }
+html.liquid.dark .chip { background: rgb(255 255 255 / .1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), inset 1px 1px 0 rgb(255 255 255 / .28); }
+html.liquid .chip.on, html.liquid.dark .chip.on, html.liquid .seg-ind { background: linear-gradient(180deg, rgb(255 255 255 / .22), transparent 55%), var(--red); box-shadow: inset 1px 1px 1px rgb(255 255 255 / .65), inset -1px -1px 1px rgb(255 255 255 / .3), 0 4px 12px rgb(var(--red-rgb) / .35); }
+html.liquid .seg { border-radius: 999px; border: 0; background: rgb(40 40 40 / .07); box-shadow: inset 0 1px 3px rgb(40 10 12 / .14); }
+html.liquid.dark .seg { background: rgb(0 0 0 / .28); }
+html.liquid .seg-ind, html.liquid .seg > button { border-radius: 999px; }
+html.liquid .on-red-seg .seg-ind { background: #fff; }
+html.liquid .dt { border-radius: 18px; box-shadow: inset 1px 1px 1px rgb(255 255 255 / .5), inset -1px -1px 1px rgb(255 255 255 / .2); }
+html.liquid .btn-red, html.liquid .ic-circle { box-shadow: inset 1px 1px 1px rgb(255 255 255 / .6), inset -1px -1px 1px rgb(255 255 255 / .3), 0 6px 18px rgb(var(--red-rgb) / .3); }
+html.liquid .pcard { border-radius: 26px; }
+@media (prefers-reduced-transparency: reduce) { html.liquid { --cap: rgb(255 255 255 / .94); } html.liquid.dark { --cap: rgb(34 32 33 / .95); } }
+html.liquid #hd .sub, html.liquid #hd .seg > button:not([aria-selected="true"]) { color: rgb(var(--tx-rgb) / .86); }
+html.liquid .seg > button { padding-inline: 2px; }
+html.liquid #nav .nav-b { padding: 7px 0 9px; gap: 3px; }
+html.liquid.dark #nav .nav-b.on .pill, html.liquid.dark #nav .nav-b[aria-current="page"] .pill { color: #fff; }
