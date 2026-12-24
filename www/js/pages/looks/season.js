@@ -1,4 +1,4 @@
-/* עמודי הנתונים של עשרת העיצובים (מתוך "עוד" וממסך הבית): סטטיסטיקה, תקצירים וחדשות.
+/* עמודי הנתונים (מתוך "עוד" וממסך הבית): סטטיסטיקה, תקצירים וחדשות.
    הפתיח של הסטטיסטיקה (Stats) וצורת המספרים (Num) באים מהעיצוב עצמו; הסידור והצבעים ב-css/looks.css */
 import { html, useState, cx, useApp, Crest, Photo, compLabel, won, fmt, tap, split, isEn, stop, Icon, Score, DB } from './common.js';
 import { useEffect } from '../../ui/html.js';
@@ -8,6 +8,9 @@ import { ME, COMPS, CN, CLUB_NEWS } from '../../data/constants.js';
 import { ytId } from '../../data/media.js';
 import { season, played, f1, CATS } from '../../data/season.js';
 import { SEASON } from '../../core/env.js';
+import { getDesign } from '../../core/design.js';
+import { AlbumStats } from '../album.js';
+import { TifoStats } from '../tifo.js';
 import { look } from './index.js';
 
 const MEM = { c: 'all', k: 'pts', v: 'all', y: {} };
@@ -21,9 +24,17 @@ const Plain = ({ v }) => html`<span class="num ltr">${v}</span>`;
 const Box = ({ t, cls, children }) => html`<section class=${cx('glass r-lg sx-b', cls)}><h2 class="sec-t">${t}</h2>${children}</section>`;
 const compItems = G => [['all', 'הכל'], ...Object.keys(COMPS).filter(k => G.some(f => f.c === k)).map(k => [k, CN[k] || COMPS[k]])];
 
+/* הפתיח של "קלאסי" ו"ללא רקע מונפש": טבעת שמתמלאת לפי אחוז ההצלחה, והמשחקים האחרונים */
+function RingStats({ s }) {
+  const C = 2 * Math.PI * 52;
+  return html`<div class="glass-red r-lg sx-ring"><div class="rg"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="t"/><circle cx="60" cy="60" r="52" class="v" strokeDasharray=${C} strokeDashoffset=${C * (1 - s.pct / 100)}/></svg><b class="num ltr">${s.pct}%</b></div>
+    <div class="tx"><h2>${s.w} ניצחונות<br/>${s.l === 1 ? 'הפסד אחד' : s.l + ' הפסדים'}</h2><p>המשחקים האחרונים</p><span class="fm">${s.G.slice(0, 6).reverse().map(f => html`<i key=${f.id} class=${won(f) ? 'w' : 'l'}><${Crest} n=${f.o} s=${22}/></i>`)}</span></div></div>`;
+}
+const HERO = { album: AlbumStats, tifo: TifoStats };
+
 /* ---------- סטטיסטיקה ---------- */
 export function StatsPage() {
-  const A = useApp(), X = look(), N = X.Num || Plain, [c, setC0] = useState(MEM.c), [k, setK0] = useState(MEM.k), keep = useSpot('stats');
+  const A = useApp(), X = look() || {}, N = X.Num || Plain, Hero = X.Stats || HERO[getDesign()] || RingStats, [c, setC0] = useState(MEM.c), [k, setK0] = useState(MEM.k), keep = useSpot('stats');
   const setC = v => { MEM.c = v; setC0(v); }, setK = v => { MEM.k = v; setK0(v); };
   const all = played(), s = season(c), rank = s.pl.slice().sort((a, b) => b.avg[k] - a.avg[k]).filter(x => x.avg[k] > 0), mx = rank.length ? rank[0].avg[k] : 1;
   if (!all.length) return html`<div><${Back} onClick=${A.back}/><${Empty} title="אין עדיין נתונים" sub=${'עונת ' + SEASON}/></div>`;
@@ -34,7 +45,7 @@ export function StatsPage() {
   const ind = (l, x, i) => x ? html`<div class="sx-r" ...${tap(() => keep(() => A.openGame(x.f)))}><span class="im"><${Photo} u=${x.p[6]} k=${x.p[9]} fallback="" cls="abs-fill"/></span><span><i>${l}</i><b>${x.p[1]}</b><small>${x.f.h ? 'בית' : 'חוץ'} · ${x.f.o}</small></span><em><b><${N} v=${x.r[i]}/></b></em></div>` : null;
   return html`<div class="sx sx-stats"><${Back} onClick=${A.back}/>
     <${Chips} items=${compItems(all)} val=${c} set=${setC} label="מפעל"/>
-    <div key=${c} class="sx-col"><${X.Stats} s=${s}/>
+    <div key=${c} class="sx-col"><${Hero} s=${s}/>
       <${Box} t="ממוצע למשחק">${pair('נקודות', [s.pf, s.pa])}${pair('ריבאונדים', s.reb)}${pair('אסיסטים', s.ast)}${pair('חטיפות', s.stl)}${pair('איבודים', s.to)}<p class="sx-key"><span><i></i>הפועל</span><span><i class="o"></i>היריבות</span></p><//>
       ${s.fg[0] != null ? html`<${Box} t="אחוזי קליעה" cls="sx-sh"><div class="sx-3">${[['מהשדה', s.fg], ['שלשות', s.p3], ['עונשין', s.ft]].map(([l, a]) => html`<div key=${l}><b class="num">${pc(a[0])}</b><span>${l}</span><i>היריבות <span class="num">${pc(a[1])}</span></i></div>`)}</div><//>` : null}
       ${s.q ? html`<${Box} t="נקודות בכל רבע"><div class="sx-q">${s.q.map((a, i) => html`<div key=${i}><span class="bars"><i style=${{ height: a[0] / qm * 100 + '%' }}><b class="num">${f1(a[0])}</b></i><i class="o" style=${{ height: a[1] / qm * 100 + '%' }}><b class="num">${f1(a[1])}</b></i></span><em>${['רבע ראשון', 'רבע שני', 'רבע שלישי', 'רבע רביעי'][i]}</em></div>`)}</div><//>` : null}

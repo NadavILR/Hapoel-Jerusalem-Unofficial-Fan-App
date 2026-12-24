@@ -88,3 +88,6 @@ export function AlbumSquad({ list }) {
     <span class="ph-w"><${Photo} u=${p[6]} k=${p[9]} fallback=${p[0]} cls="abs-fill"/><b class="no num">${p[0]}</b></span>
     <span class="nm"><i>${a}</i><b>${b.join(' ')}</b></span><span class="ps">${p[2]}</span></button>`; })}</div>`;
 }
+
+/* ---------- סטטיסטיקה: המאזן בשלוש מדבקות ---------- */
+export const AlbumStats = ({ s }) => html`<div class="al-next glass-red al-stats">${[['ניצחונות', s.w], ['אחוז הצלחה', s.pct + '%'], ['הפסדים', s.l]].map(([l, v], i) => html`<div key=${l} class=${cx('al-st', i === 1 && 'big')}><b class="num ltr">${v}</b><span>${l}</span></div>`)}</div>`;

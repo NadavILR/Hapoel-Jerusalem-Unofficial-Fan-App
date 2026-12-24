@@ -109,17 +109,17 @@ const Leaders = memo(function Leaders({ v }) {
       <div class="t-xs mu b" style=${{ marginBottom: 6 }}>${l}</div>
       ${a ? html`<button onClick=${() => open(a)} class="pcard press" style=${{ width: '100%' }}>${face(a)}<div class="cap"><div class="num" style=${{ fontSize: 24, fontWeight: 800, lineHeight: 1 }}>${a.v}</div><div class="t-xs b trunc">${a.n}</div></div></button>` : html`<div class="mu t-s" style=${{ padding: 20 }}>—</div>`}
       ${rr.slice(1).map((x, i) => html`<button key=${x.id} onClick=${() => open(x)} class="row between t-xs" style=${{ width: '100%', gap: 4, minHeight: 30 }}><span class="trunc"><span class="mu">${i + 2}.</span> ${x.n}</span><b class="num">${x.v}</b></button>`)}
-    </div>`; })}</div>${look() ? html`<button onClick=${() => A.go('stats')} class="li press red b t-s sx-go">לכל הסטטיסטיקה</button>` : null}</section>`;
+    </div>`; })}</div><button onClick=${() => A.go('stats')} class="li press red b t-s sx-go">לכל הסטטיסטיקה</button></section>`;
 });
 function News() {
-  const A = useApp(), [all, setAll] = useState(false);
+  const A = useApp();
   /* באנגלית: רק כתבות שיש להן כותרת באנגלית (באנדרואיד נטענות מהארכיון האנגלי) */
   const NW = isEn() ? DB.NEWS.filter(n => !hasHeb(n.t)) : DB.NEWS;
   if (!NW.length) return null;
-  const L = all ? NW : NW.slice(0, 4), more = NW.length - 4, dd = d => { const m = /^\d{4}-(\d\d)-(\d\d)/.exec(d || ''); return m ? (+m[2]) + '.' + (+m[1]) : ''; };
+  const L = NW.slice(0, 4), more = NW.length - 4, dd = d => { const m = /^\d{4}-(\d\d)-(\d\d)/.exec(d || ''); return m ? (+m[2]) + '.' + (+m[1]) : ''; };
   return html`<section class="glass r-lg" style=${{ overflow: 'hidden' }}><div class="row between pad-x" style=${{ paddingTop: 14, height: 38, boxSizing: "border-box", marginBottom: 1 }}><h2 class="sec-t" style=${{ margin: 0 }}>חדשות המועדון</h2><${ExtLink} href=${CLUB_NEWS} cls="link t-xs tap" style=${{ margin: '-10px 0' }}>לכל הכתבות<//></div>
     ${L.map(n => html`<a key=${n.u || n.t} href=${n.u || undefined} target="_blank" rel="noopener noreferrer" class="li press">${n.i ? html`<${NewsImg} src=${n.i}/>` : null}<div class="grow"><div class="t-s b clamp3" style=${{ lineHeight: 1.4 }}>${n.t}</div>${n.d || n.h ? html`<div class="t-xs mu num" style=${{ marginTop: 3 }}>${[dd(n.d), n.h].filter(Boolean).join(' · ')}</div>` : null}</div></a>`)}
-    ${more > 0 ? html`<button onClick=${() => look() ? A.go('news') : setAll(!all)} class="li press red b t-s" style=${{ width: '100%', justifyContent: 'center' }}>${all ? 'הצג פחות' : 'עוד כתבות (' + more + ')'}</button>` : null}</section>`;
+    ${more > 0 ? html`<button onClick=${() => A.go('news')} class="li press red b t-s" style=${{ width: '100%', justifyContent: 'center' }}>${'עוד כתבות (' + more + ')'}</button>` : null}</section>`;
 }
 function NewsImg({ src }) { const [bad, setBad] = useState(false); return bad ? null : html`<img src=${src} alt="" loading="lazy" referrerPolicy="no-referrer" onError=${() => setBad(true)} style=${{ width: 92, height: 62, borderRadius: 12, objectFit: 'cover', flexShrink: 0, background: 'var(--faint)' }}/>`; }
 

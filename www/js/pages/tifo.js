@@ -104,3 +104,6 @@ export function TifoSquad({ list }) {
   return html`<div class="tf-squad">${list.map(p => { const [a, ...b] = (isEn() ? tr(String(p[1])) : String(p[1])).split(' '); return html`<button key=${p[0] + p[1]} onClick=${() => A.openPlayer(p)} class="tf-p" aria-label=${p[1]}>
     <span class="im"><${Photo} u=${p[6]} k=${p[9]} fallback="" cls="abs-fill"/></span><b class="no num">${p[0]}</b><span class="nm"><i>${a}</i><b>${b.join(' ')}</b><small>${p[2]} · ${p[3]} מ׳</small></span></button>`; })}</div>`;
 }
+
+/* ---------- סטטיסטיקה: אחוז ההצלחה בפסיפס ---------- */
+export const TifoStats = ({ s }) => html`<div class="tf-hero rank tf-stats"><${Mosaic} text=${String(s.pct)} rows=${20}/><div class="tf-cap"><span class="num ltr">${s.pct}%</span> הצלחה · ${s.w} ניצחונות · ${s.l === 1 ? 'הפסד אחד' : s.l + ' הפסדים'}</div></div>`;

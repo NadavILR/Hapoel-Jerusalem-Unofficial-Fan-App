@@ -30,7 +30,7 @@ export default function Schedule() {
       <${Chips} items=${[['all', 'הכל'], ...comps.map(k => [k, CN[k] || COMPS[k]])]} val=${fl} set=${setFl} label="מפעל"/><//>
     ${!DB.F.length ? html`<${Empty} title=${'עונת ' + SEASON} sub="לוח המשחקים עוד לא נטען לאפליקציה."><${ExtLink} href=${LINKS.club + '/games.asp'}>לוח המשחקים באתר הרשמי<//><//>` : html`
     ${X ? null : html`<div class="legend sch-lg glass-2 r-full" style=${{ display: 'inline-flex', padding: '4px 12px', marginBottom: 4 }}><span><i class="dt-h"></i>משחק בית</span><span><i class="dt-a"></i>משחק חוץ</span></div>`}
-    ${X && tab === 'past' ? html`<button onClick=${() => A.go('clips')} class="glass r-md press sx-to"><${Icon} n="play" s=${16}/>תקצירי המשחקים</button>` : null}
+    ${tab === 'past' ? html`<button onClick=${() => A.go('clips')} class="glass r-md press sx-to"><${Icon} n="play" s=${16}/>תקצירי המשחקים</button>` : null}
     <div key=${tab + fl} class="stack-s stg">${ls.length && getDesign() === 'tifo' ? html`<${TifoList} ls=${ls} open=${open} monthOf=${monthOf} LV=${LV}/>` : ls.length && X ? html`<${X.List} ls=${ls} open=${open} monthOf=${monthOf} LV=${LV}/>` : ls.length && getDesign() === 'album' ? html`<${AlbumGrid} ls=${ls} open=${open} monthOf=${monthOf} LV=${LV}/>` : ls.length ? ls.map((f, i) => {
       const mo = monthOf(f.t), newMo = !i || monthOf(ls[i - 1].t) !== mo, w = won(f), pend = isPend(f, now);
       return html`<${Fragment} key=${f.id}>${newMo ? html`<div class="month">${mo}</div>` : null}
