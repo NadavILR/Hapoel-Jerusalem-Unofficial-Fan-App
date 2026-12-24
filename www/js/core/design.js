@@ -4,7 +4,7 @@
    עיצוב שהוסר ונשאר שמור אצל המשתמש: חוזרים לקלאסי */
 const KEY = 'hpj-design', DESIGNS = ['classic', 'flat', 'paper', 'night', 'neu', 'liquid', 'album', 'line', 'tifo', 'air', 'prime', 'three', 'mono', 'studio', 'replay'];
 /* עיצובים שחלקם העליון כהה תמיד: בנייטיב סמלי שורת הסטטוס לבנים */
-const DARK_TOP = ['album', 'tifo'];
+const DARK_TOP = ['album', 'tifo', 'air'];
 let lq = false;
 const apply = v => { const c = document.documentElement.classList;
   try { const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LiveActivity; if (P && P.statusBar) P.statusBar({ dark: DARK_TOP.includes(v) }).catch(() => { }); } catch (e) { } DESIGNS.forEach(k => c.toggle(k, k !== 'classic' && (k === v || k === 'air' && ['prime', 'three', 'mono', 'studio'].includes(v)))); c.toggle('wd', !['classic', 'flat', 'air', 'prime', 'three', 'mono', 'studio'].includes(v));

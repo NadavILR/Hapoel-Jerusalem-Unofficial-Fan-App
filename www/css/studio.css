@@ -79,3 +79,5 @@ html.studio:has(.air-gd) main .air-gd { padding-bottom: 12px !important; } html.
 html.studio .air-s.one .air-pl.cu .ph { top: calc(var(--sat) + 50px); }
 @media (max-width: 370px) { html.studio .air-g.big { gap: 9px; } html.studio .air-g.big .d { flex-basis: 70px; } html.studio .air-g.big .d b { font-size: 66px; } html.studio .air-g.big .crest { width: 48px !important; height: 48px !important; } html.studio .air-g.big .m b { font-size: 24px !important; } }
 html.studio .air-s.nx .air-pl:not(.cu) .ph { left: 64%; width: 130%; max-width: none; } html.studio.en .air-s.nx .air-pl:not(.cu) .ph { left: 36%; }
+/* הכותרת: לוח נקי כמו פס הניווט, והחזרה בלוחית אדומה */
+html.studio #hd.bar { background: linear-gradient(var(--pn), var(--pn)) 0 0 / 100% calc(var(--sat) + 56px) no-repeat, var(--bg); } html.studio #hd .hd-in { color: var(--tx); } html.studio #hd .sub { color: var(--mu); } html.studio #hd .unofficial { color: var(--red-tx); } html.studio #hd .ttl { font-size: 28px; } html.studio #hd .hd-bk, html.studio.en #hd .hd-bk { width: 40px; padding: 0; clip-path: none; border-radius: var(--rr); background: #D21919; }

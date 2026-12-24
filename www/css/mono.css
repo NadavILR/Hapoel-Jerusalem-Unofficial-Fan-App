@@ -70,3 +70,5 @@ html.mono .air-s.pr > .air-pl::after { background: linear-gradient(transparent 4
   html.mono .air-s.nw > .air-im img { height: 52%; } html.mono .air-s.nw > .air-im::after { background: linear-gradient(transparent 26%, rgb(var(--bg-rgb) / .9) 43%, var(--bg) 50%); }
 }
 @media (max-width: 370px) { html.mono.en .air-s .k { font-size: 13.5px; white-space: nowrap; } }
+/* הכותרת: קו שחור דק מתחת, והחזרה במסגרת שחורה */
+html.mono #hd.bar { background: linear-gradient(var(--tx), var(--tx)) 0 calc(var(--sat) + 55px) / 100% 1px no-repeat, var(--bg); } html.mono #hd .hd-in { color: var(--tx); } html.mono #hd .sub { color: var(--mu); } html.mono #hd .unofficial { color: var(--rd); } html.mono #hd .ttl { font-size: 28px; } html.mono #hd .hd-bk, html.mono.en #hd .hd-bk { width: 40px; padding: 0; clip-path: none; background: var(--tx); color: var(--bg); }

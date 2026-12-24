@@ -73,3 +73,5 @@ html.three .rks .rk > b { width: min(27vh, 54vw); height: min(27vh, 54vw); font-
 /* לייב: השחקן יורד מתחת ללוח התוצאה */
 html.three .air-s.nx:has(.cn .lk-sc) .air-pl .ph { top: 66px; } @media (max-height: 760px) { html.three .air-s.nx:has(.cn .lk-sc) .air-pl .ph { top: 34px; } }
 html.three.en .air-gd .clips .im img { object-position: 37% 0; transform: scale(1.4); }
+/* הכותרת: החזרה בעיגול אדום */
+html.three #hd.bar { background: var(--bg); } html.three #hd .hd-in { color: var(--tx); } html.three #hd .sub { color: var(--mu); } html.three #hd .unofficial { color: var(--red-tx); } html.three #hd .ttl { font-size: 28px; } html.three #hd .icon-btn { background: var(--pn); } html.three #hd .hd-bk, html.three.en #hd .hd-bk { width: 40px; padding: 0; clip-path: none; background: var(--red); }

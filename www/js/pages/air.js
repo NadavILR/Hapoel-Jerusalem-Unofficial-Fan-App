@@ -108,7 +108,7 @@ function usePager(ref, ready) {
   useEffect(() => {
     const el = ref.current, main = el && el.closest('main'); if (!main) return;
     const max = () => document.documentElement.scrollHeight - innerHeight, set = y => window.scrollTo({ top: y, behavior: 'instant' });
-    const stops = () => { const m = max(), nav = document.getElementById('nav'), view = innerHeight - (nav ? nav.offsetHeight : 0), o = []; [...el.querySelectorAll(':scope > .air-s')].forEach(x => { const t = x.getBoundingClientRect().top + scrollY; o.push(t); if (x.offsetHeight > view + 8) o.push(t + x.offsetHeight - view); }); o.push(m); return o.map(y => Math.max(0, Math.min(m, Math.round(y)))).sort((a, b) => a - b).filter((y, i, a) => !i || y - a[i - 1] > 8); };
+    const stops = () => { const m = max(), nav = document.getElementById('nav'), hd = document.getElementById('hd'), hh = hd ? hd.offsetHeight : 0, view = innerHeight - (nav ? nav.offsetHeight : 0) - hh, o = []; [...el.querySelectorAll(':scope > .air-s')].forEach(x => { const t = x.getBoundingClientRect().top + scrollY - hh; o.push(t); if (x.offsetHeight > view + 8) o.push(t + x.offsetHeight - view); }); o.push(m); return o.map(y => Math.max(0, Math.min(m, Math.round(y)))).sort((a, b) => a - b).filter((y, i, a) => !i || y - a[i - 1] > 8); };
     const near = S => S.reduce((b, y, i) => Math.abs(y - scrollY) < Math.abs(S[b] - scrollY) ? i : b, 0);
     let S = stops(), at = near(S), raf = 0, st = null, moved = false, lastW = 0;
     const go = i => {

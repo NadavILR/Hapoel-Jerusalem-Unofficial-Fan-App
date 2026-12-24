@@ -28,7 +28,7 @@ export function Cd({ t }) {
   return html`<span class="lk-cd" role="timer" aria-label="ספירה לאחור">${[[l.d, 'ימים'], [l.h, 'שעות'], [l.m, 'דקות'], [l.sec, 'שניות']].map(([v, n]) => html`<span key=${n} class="u"><span class="n">${two(v)}</span><small>${n}</small></span>`)}</span>`;
 }
 export const isCd = v => !!v && v.type === Cd;
-export const count = (t, now) => t > now ? { v: html`<${Cd} t=${t}/>`, l: 'עד המשחק' } : { v: '0', l: 'המשחק התחיל' };
+export const count = (t, now) => t > now ? { v: html`<${Cd} t=${t}/>`, l: 'יושב סופר את הדקות...' } : { v: '0', l: 'המשחק התחיל' };
 export const liveCap = L => html`<${Fragment}>${L.status === 'live' ? L.st : 'ממתינים לשריקת הפתיחה'}${L.status === 'live' && L.clock ? html` · <span class="ltr num">${L.clock}</span>` : null}<//>`;
 /* התוצאה: המארחת ראשונה. j – המספר של הפועל */
 export const Score = ({ r, h }) => html`<span class="lk-sc num"><span class=${h ? 'j' : ''}>${h ? r[0] : r[1]}</span><i>–</i><span class=${h ? '' : 'j'}>${h ? r[1] : r[0]}</span></span>`;
