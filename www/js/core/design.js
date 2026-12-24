@@ -1,6 +1,7 @@
 /* עיצוב האפליקציה (הגדרות › עיצוב): קלאסי, ללא רקע מונפש, אלבום מדבקות (pages/album.js), תפאורה (pages/tifo.js),
+   שידור (pages/air.js, css/air.css),
    ועשרה עיצובים עם פריסה משלהם (pages/looks, css/looks.css). הכיתה על <html> מוחלת כבר ב-index.html */
-const KEY = 'hpj-design', DESIGNS = ['classic', 'flat', 'poster', 'court', 'paper', 'board', 'kit', 'night', 'city', 'neu', 'liquid', 'album', 'line', 'tifo'];
+const KEY = 'hpj-design', DESIGNS = ['classic', 'flat', 'poster', 'court', 'paper', 'board', 'kit', 'night', 'city', 'neu', 'liquid', 'album', 'line', 'tifo', 'air'];
 /* עיצובים שחלקם העליון כהה תמיד: בנייטיב סמלי שורת הסטטוס לבנים */
 const DARK_TOP = ['court', 'board', 'album', 'tifo'];
 let lq = false;

@@ -50,7 +50,7 @@ const quartersOf = async g => {
   } catch (e) { }
   const e = (g.c !== 'euro' && gsOfG(g)) || {}; return Array.isArray(e.q) ? e.q : [];
 };
-const finalOf = async g => { const q = await quartersOf(g), hi = p => g.h ? p[0] : p[1], ai = p => g.h ? p[1] : p[0];
+export const finalOf = async g => { const q = await quartersOf(g), hi = p => g.h ? p[0] : p[1], ai = p => g.h ? p[1] : p[0];
   return { status: 'end', jh: !!g.h, hs: g.h ? g.r[0] : g.r[1], as: g.h ? g.r[1] : g.r[0], q: q.map((p, i) => ({ n: i < 4 ? 'Q' + (i + 1) : 'OT' + (i - 3), h: hi(p), a: ai(p) })) }; };
 /* כרטיס משחק במסך הבית – המידות והמרווחים כמו בגרסה 1.161 */
 function GameCard({ kind, g, now, L }) {

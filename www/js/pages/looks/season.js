@@ -10,6 +10,7 @@ import { season, played, f1, CATS } from '../../data/season.js';
 import { SEASON } from '../../core/env.js';
 import { getDesign } from '../../core/design.js';
 import { AlbumStats } from '../album.js';
+import { AirStats } from '../air.js';
 import { TifoStats } from '../tifo.js';
 import { look } from './index.js';
 
@@ -30,7 +31,7 @@ function RingStats({ s }) {
   return html`<div class="glass-red r-lg sx-ring"><div class="rg"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="t"/><circle cx="60" cy="60" r="52" class="v" strokeDasharray=${C} strokeDashoffset=${C * (1 - s.pct / 100)}/></svg><b class="num ltr">${s.pct}%</b></div>
     <div class="tx"><h2>${s.w} ניצחונות<br/>${s.l === 1 ? 'הפסד אחד' : s.l + ' הפסדים'}</h2><p>המשחקים האחרונים</p><span class="fm">${s.G.slice(0, 6).reverse().map(f => html`<i key=${f.id} class=${won(f) ? 'w' : 'l'}><${Crest} n=${f.o} s=${22}/></i>`)}</span></div></div>`;
 }
-const HERO = { album: AlbumStats, tifo: TifoStats };
+const HERO = { album: AlbumStats, tifo: TifoStats, air: AirStats };
 
 /* ---------- סטטיסטיקה ---------- */
 export function StatsPage() {

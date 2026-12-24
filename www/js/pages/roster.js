@@ -51,7 +51,7 @@ const avgRow = a => [a[0], f1(a[1] / 60 / a[0]), f1(a[2] / a[0]), f1(a[3] / a[0]
 const totRow = a => [a[0], Math.round(a[1] / 60), a[2], a[3], a[4], a[5], a[6], a[7] + '/' + a[8], a[9] + '/' + a[10], a[11] + '/' + a[12], a[13], a[14], a[15], a[16]];
 const PH = ['דק׳', 'נק׳', 'ריב׳', 'אס׳', 'חט׳', 'חס׳', 'מהשדה', 'שלוש', 'עונשין', 'ר״ה', 'ר״ג', 'איב׳', 'עב׳'];
 const prw = w => [w[3], w[4], w[5], w[6], w[7], w[8], w[9] + '/' + w[10], w[11] + '/' + w[12], w[13] + '/' + w[14], w[15], w[16], w[17], w[18]];
-export function Player({ p }) {
+export function Player({ p, Hero }) {
   const A = useApp(), [md, setMd] = useState('a'), { by, log } = pStats(p[7]), ks = Object.keys(COMPS).filter(k => by[k]);
   const tt = ks.reduce((t, k) => t.map((x, i) => x + by[k][i]), new Array(17).fill(0)), fm = md === 'a' ? avgRow : totRow, ag = ageOf(p[5]);
   const HD = ['מש׳', 'דק׳', 'נק׳', 'ריב׳', 'אס׳', 'חט׳', 'חס׳', md === 'a' ? 'FG%' : 'FG', md === 'a' ? '3P%' : '3P', md === 'a' ? 'FT%' : 'FT', 'ר״ה', 'ר״ג', 'איב׳', 'עב׳'];
@@ -61,10 +61,10 @@ export function Player({ p }) {
   const facts = [...(last ? [['המשחק האחרון · ' + gl(last[0]), line(last[1])]] : []), ...(best && best !== last && played.length > 2 ? [['המשחק הכי חזק · ' + gl(best[0]), line(best[1])]] : [])];
   return html`<div><${Back} onClick=${A.back}/>
     <div class="stack stg">
-      <div class="glass-red r-lg row" style=${{ overflow: 'hidden', padding: 0, alignItems: 'stretch' }}>
+      ${Hero ? html`<${Hero} p=${p}/>` : html`<div class="glass-red r-lg row" style=${{ overflow: 'hidden', padding: 0, alignItems: 'stretch' }}>
         <div class="rel shrink0" style=${{ width: 136, aspectRatio: '4/5' }}><${Photo} u=${p[6]} k=${p[9]} fallback=${p[0]} cls="abs-fill"/></div>
         <div class="col pad" style=${{ justifyContent: 'center' }}><div class="num" style=${{ fontSize: 46, fontWeight: 800, lineHeight: 1, opacity: .92 }}>${p[0]}</div><div class="t-l xb" style=${{ marginTop: 4 }}>${p[1]}</div><div class="t-s" style=${{ opacity: .85 }}>${p[2]}</div></div></div>
-      <div class="grid2">${[['גובה', p[3] ? p[3] + ' מ׳' : '—'], ['אזרחות', p[4] || '—'], ['תאריך לידה', (p[5] || '—') + (ag !== '' ? ' · גיל ' + ag : '')], ['עמדה', p[2] || '—']].map(([l, v]) => html`<div key=${l} class="glass r-md pad-s"><div class="t-xs mu">${l}</div><div class="t-s b">${v}</div></div>`)}</div>
+      <div class="grid2">${[['גובה', p[3] ? p[3] + ' מ׳' : '—'], ['אזרחות', p[4] || '—'], ['תאריך לידה', (p[5] || '—') + (ag !== '' ? ' · גיל ' + ag : '')], ['עמדה', p[2] || '—']].map(([l, v]) => html`<div key=${l} class="glass r-md pad-s"><div class="t-xs mu">${l}</div><div class="t-s b">${v}</div></div>`)}</div>`}
       ${facts.length ? html`<div class="glass r-lg" style=${{ overflow: 'hidden' }}>${facts.map(([l, v], i) => html`<div key=${i} class="li"><span class="grow t-s">${l}</span><b class="t-s num">${v}</b></div>`)}</div>` : null}
       <section class="glass r-lg pad-s"><div class="sec-t" style=${{ padding: '2px 4px 8px' }}>סטטיסטיקה אישית · עונת ${SEASON}</div>
         ${ks.length ? html`<${Seg} items=${[['a', 'ממוצע למשחק'], ['t', 'סה״כ']]} val=${md} set=${setMd} label="תצוגה"/>
