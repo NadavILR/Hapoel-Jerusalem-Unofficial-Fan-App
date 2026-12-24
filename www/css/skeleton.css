@@ -36,6 +36,6 @@ html.replay { --skr: 3px; --ski: 4px; --ska: .15; } html.replay .sk-bars i::afte
 html.replay .rp-tk .sk-src *, html.replay .sk-src .rp-tk .t { animation: none; } @media (prefers-reduced-motion: reduce) { html.replay .sk-bars i::after { animation: none; } }
 html.three { --skr: 14px; --ski: 14px; } html.three .sk-bars i { transform: none; } html.three .sk-src img.crest { clip-path: none; }
 html.mono .sk-bars i { transform: none; } html.mono .sk-src img.crest { clip-path: none; }
-html.giant .sk-bars i { transform: none; } html.giant .sk-src img.crest { clip-path: none; }
+html.studio .sk-bars i { transform: none; } html.studio .sk-src img.crest { clip-path: none; }
 html.replay .sk-src .rp-fr :is(img, .air-im) { opacity: 0; }
 html.replay.dark .sk-src .rp-h .sb .im { background: #3A3A41; }

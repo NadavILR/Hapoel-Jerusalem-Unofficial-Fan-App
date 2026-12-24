@@ -13,7 +13,7 @@ import { lang, setLang } from '../core/i18n.js';
 export const NbPick = ({ pf, setPf }) => html`<${Seg} items=${[['c', 'כרטיס התוצאה'], ['m', 'Now Bar · שורה'], ['t', 'Now Bar · טקסט']]} val=${nbMode(pf)} set=${k => setPf({ ...pf, nb: k })} label="תצוגת הלייב"/>`;
 /* מה מיוחד בכל עיצוב */
 const DESC = {
-  giant: 'השחור-לבן של "רק אדום" בגדול: שמות ומספרים לכל רוחב המסך, והשחקן עומד לפניהם.',
+  studio: 'קיר של סטודיו לצילום: השחקנים והתמונות בצבעים המקוריים שלהם, והטקסט על לוחות נקיים.',
   mono: 'העמודים והאנימציות של "שידור" בשחור-לבן: הצבע היחיד שנשאר הוא האדום של הפועל, גם בתוך התמונות.',
   three: 'העמודים והאנימציות של "שידור" בעולם אחר: צבעים מלאים, צורות עגולות ופינות שנלקחו מקשת השלוש, ותמונות גדולות במסגרת.',
   prime: 'העמודים של "שידור" בגרפיקה חדשה: תמונות על כל המסך, ועליהן כתוביות שידור חתוכות בלבן, אדום ושחור.',
@@ -66,7 +66,7 @@ export default function Settings({ onClose }) {
     <section class="glass r-lg pad stack-s"><h2 class="sec-t" style=${{ margin: 0 }}>שפה</h2>
       <${Seg} items=${[['he', 'עברית'], ['en', 'English']]} val=${lang()} set=${k => { if (k !== lang()) setLang(k); }} label="שפה"/></section>
     <section class="glass r-lg pad stack-s"><h2 class="sec-t" style=${{ margin: 0 }}>עיצוב</h2>
-      <div class="row wrapx" style=${{ gap: 8 }} role="group" aria-label="עיצוב האפליקציה">${[['classic', 'קלאסי'], ['flat', 'ללא רקע'], ['paper', 'עיתון'], ['night', 'יום/לילה'], ['neu', 'Neu'], ['liquid', 'זכוכית נוזלית'], ['album', 'אלבום מדבקות'], ['line', 'הקו האדום'], ['tifo', 'תפאורה'], ['air', 'שידור'], ['prime', 'פריים טיים'], ['three', 'שלשה'], ['mono', 'רק אדום'], ['giant', 'בגדול'], ['replay', 'שידור חוזר']].map(([k, l]) => html`<button key=${k} class=${'chip' + (ds === k ? ' on' : '')} aria-pressed=${ds === k} onClick=${() => { setDs(k); setDesign(k); }}>${l}</button>`)}</div>
+      <div class="row wrapx" style=${{ gap: 8 }} role="group" aria-label="עיצוב האפליקציה">${[['classic', 'קלאסי'], ['flat', 'ללא רקע'], ['paper', 'עיתון'], ['night', 'יום/לילה'], ['neu', 'Neu'], ['liquid', 'זכוכית נוזלית'], ['album', 'אלבום מדבקות'], ['line', 'הקו האדום'], ['tifo', 'תפאורה'], ['air', 'שידור'], ['prime', 'פריים טיים'], ['three', 'שלשה'], ['mono', 'רק אדום'], ['studio', 'סטודיו'], ['replay', 'שידור חוזר']].map(([k, l]) => html`<button key=${k} class=${'chip' + (ds === k ? ' on' : '')} aria-pressed=${ds === k} onClick=${() => { setDs(k); setDesign(k); }}>${l}</button>`)}</div>
       <div class="t-xs mu">${DESC[ds] || (ds === 'flat' ? 'רקע חלק בלי הפסים המונפשים. הכותרת וסרגל הניווט נשארים מטושטשים.' : 'העיצוב המקורי של האפליקציה: זכוכית מעל הרקע האדום המונפש.')}</div>
       ${ds === 'neu' ? html`<label class="neu-light"><span class="t-s b">כיוון האור</span><input type="range" dir="ltr" min="225" max="495" step="5" value=${lt} style=${{ '--p': (lt - 225) / 2.7 + '%' }} onInput=${e => { const v = +e.target.value; setLt(v); setLight(v); }}/></label>` : null}</section>
     <section class="glass r-lg pad stack-s"><div class="row" style=${{ gap: 12 }}><img src="icons/club-logo.png" alt="" style=${{ width: 44, height: 44 }}/><div><h2 class="sec-t" style=${{ margin: 0 }}>על האפליקציה</h2><span class="unofficial">לא רשמית</span></div></div>
