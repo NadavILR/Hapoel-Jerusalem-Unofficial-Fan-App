@@ -109,3 +109,16 @@ html.air .ft-s { padding-top: 0; } html.air .ft-s > h2 { font-size: 42px; line-h
 .air-s.pr .air-pl .ph { --mk: linear-gradient(transparent, #000 26%), radial-gradient(34% 24% at 50% 22%, #000 82%, transparent); -webkit-mask-image: var(--mk); mask-image: var(--mk); } @media (max-height: 700px) { .air-s.pr .air-pl .ph { --mk: radial-gradient(50% 62% at 50% 46%, #000 72%, transparent); } }
 /* מסך הבית נגמר בחלק האחרון, בלי שורה מתחתיו */
 html.air:has(.air-home) main.wrap { padding-bottom: var(--navh, 60px); }
+/* ליטוש */
+/* חדשות בבית: התמונה מגיעה עד החיתוך של הפאנל, בלי פס אפור מתחתיה */
+.air-s.nw { justify-content: stretch; } .air-s.nw .air-im { position: relative; inset: auto; flex: 1; min-height: 0; margin-bottom: -36px; } .air-s.nw .air-im img { position: absolute; inset: 0; object-position: 30% 50%; } .air-s.nw .pn { flex: 0 0 auto; }
+/* מיקום בטבלאות: המספר הוא המקום, ולידו שם המפעל */
+.rks .rk em { font-size: 58px; white-space: nowrap; } .rks .rk i { margin-top: 6px; font-family: var(--kf); font-size: 30px; line-height: 1; opacity: 1; }
+/* בהמשך: שורות שממלאות את החלק */
+html.air .air-s.up .air-g .d { flex-basis: 50px; } .air-s.up .air-g { gap: 9px; } .air-s.up .air-g .m b { white-space: nowrap; } html.air .air-s.up .air-g .d b { font-size: 58px; } html.air .air-s.up .air-g .lk-end > b { font-size: 36px; } html.air .air-s.up .air-g .lk-end > b.tbd { font-size: 24px; }
+.air-g .m i { text-wrap: pretty; } .air-g.big .m i { font-size: 13.5px; }
+/* "עוד": המאזן למעלה והשם למטה; בתמונת התקצירים בלי הכיתוב של יוטיוב */
+.air-gd .stats .im { align-items: flex-start; padding: 16px 0 0; } .air-gd .im strong { font-size: min(12vh, 24vw, 100px); } .air-gd .ch .stats i { max-width: 100%; } .air-gd .clips .im img { object-position: 29% 0; transform: scale(1.25); transform-origin: 0 0; }
+html.en .air-gd .stats .im { clip-path: none; } html.en .air-gd .clips .im img { object-position: 30% 0; } html.en .rks .rk em { font-size: min(11.6vw, 46px); }
+/* עמוד המשחק */
+.air-gh .lk-acts:not(:has(.go, .tx)) button { flex: 1; } html.air .fmb { border-radius: 0 !important; clip-path: polygon(0 0, 100% 0, 100% 100%, 5px 100%); } html.air.en .fmb { clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }

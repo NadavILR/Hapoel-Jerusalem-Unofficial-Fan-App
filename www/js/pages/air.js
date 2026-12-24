@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useMemo } from '../ui/html.js';
 import { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, liveCap, Score, Bell, End, Acts, Quarters, where, months, split, name, tap, stop, isEn, venueName } from './looks/common.js';
 import { useNow, Chips, HeaderSlot, Empty, Src, ExtLink, VideoPop } from '../ui/kit.js';
-import { hasHeb } from '../core/i18n.js';
+import { hasHeb, teamName } from '../core/i18n.js';
 import { COMPS, CN, LINKS } from '../data/constants.js';
 import { gsOf } from '../data/store.js';
 import { pastEl } from '../data/live.js';
@@ -17,7 +17,8 @@ import { Bracket, hasBracket } from './standings.js';
 
 const CH = [['stats', 'סטטיסטיקה'], ['clips', 'תקצירים'], ['news', 'חדשות']];
 /* קרנטינה צרה: fitK – המילה הארוכה נכנסת לרוחב w והשם כולו בשתי שורות לכל היותר; fit1 – שורה אחת */
-const len = n => name(n).length, fitK = (n, w, max) => Math.floor(Math.min(max, w / (Math.max(...name(n).split(' ').map(x => x.length)) * .43), 1.3 * w / (len(n) * .3))) + 'px';
+/* לפי השם שמוצג בפועל */
+const len = n => teamName(n).length, fitK = (n, w, max) => Math.floor(Math.min(max, w / (Math.max(...teamName(n).split(' ').map(x => x.length)) * .43), 1.3 * w / (len(n) * .3))) + 'px';
 const fit1 = (n, w, max) => Math.floor(Math.min(max, w / (len(n) * .3))) + 'px', vh = (s, v) => `min(${s}, ${v}vh)`;
 const ageOf = b => { const m = /^(\d+)\/(\d+)\/(\d{4})$/.exec(b || ''); return m ? Math.floor((Date.now() - Date.UTC(+m[3], m[2] - 1, +m[1])) / (365.25 * D)) : 0; };
 const nextOf = now => DB.F.filter(f => !f.r && !isPend(f, now)).sort((a, b) => a.t - b.t);
@@ -121,7 +122,7 @@ export function Home() {
   const oneR = useRef(null); useLayoutEffect(() => { const e = oneR.current; if (!e) return; const f = () => { e.style.setProperty('--h1', ''); if (innerHeight > 880) return; e.style.setProperty('--h1', '50px'); const r = document.createRange(); r.selectNodeContents(e); const w = r.getBoundingClientRect().width; e.style.setProperty('--h1', Math.floor(Math.min(innerHeight > 760 ? 60 : 44, 50 * e.clientWidth / Math.max(1, w))) + 'px'); }; f(); addEventListener('resize', f); try { document.fonts.ready.then(f); } catch (x) { } const mo = new MutationObserver(f); mo.observe(e, { childList: true, characterData: true, subtree: true }); return () => { mo.disconnect(); removeEventListener('resize', f); }; }, [nx && nx.o, isEn()]);
   const box = useRef(null); usePager(box, !!(nx || ls));
   if (!nx && !ls) return html`<${Empty} title=${'עונת ' + SEASON} sub="משחקי העונה עוד לא נטענו לאפליקציה."/>`;
-  const c = nx && count(nx.t, now), rank = (i, l, w, ls2, x) => html`<button class="rk" onClick=${() => A.go('stand', x)}><b class="num">${i + 1}</b><span><em>${`מקום ${i + 1}`}</em>${l}<i class="num">${w} נצ׳ · ${ls2} הפ׳</i></span></button>`;
+  const c = nx && count(nx.t, now), rank = (i, l, w, ls2, x) => html`<button class="rk" onClick=${() => A.go('stand', x)}><b class="num">${i + 1}</b><span><em>${l}</em><i class="num">${w} נצ׳ · ${ls2} הפ׳</i></span></button>`;
   const S = [
     nx && html`<section key="nx" class="air-s nx">${face ? html`<${Pl} p=${face} no=${false}/>` : null}
       <div class="cn"><b class=${cx('num', L ? 's' : 'ltr')}>${L ? liveScore(L) : c.v}</b><i>${L ? liveCap(L) : c.l}</i></div><span class="cr"><b>VS</b><${Crest} n=${nx.o} s=${76}/></span>
@@ -137,20 +138,20 @@ export function Home() {
       ${last.length > 2 ? html`<div class="fm"><p>הפרש הנקודות במשחקים האחרונים</p><div>${last.map(f => { const d = f.r[0] - f.r[1]; return html`<span key=${f.id} class=${d > 0 ? 'w' : 'l'}><b class="num ltr">${d > 0 ? '+' : '−'}${Math.abs(d)}</b><i style=${{ height: 8 + Math.abs(d) / mx * 78 + 'px' }}></i><${Crest} n=${f.o} s=${22}/></span>`; })}</div></div>` : null}</section>`,
     NW.length > 0 && html`<section key="nw" class="air-s nw"><${Img} u=${NW[0].i}/><div class="pn"><p class="k">חדשות המועדון</p><a href=${NW[0].u} target="_blank" rel="noopener noreferrer"><h2>${NW[0].t}</h2></a>
       <ul>${NW.slice(1, 4).map(n => html`<li key=${n.u || n.t}><a href=${n.u} target="_blank" rel="noopener noreferrer">${n.t}</a></li>`)}</ul><button class="mr" onClick=${() => A.go('news')}>לכל החדשות</button></div></section>`,
-    up.length > 1 && html`<section key="up" class="air-s up"><h2>בהמשך</h2><div>${up.slice(1, 6).map(f => html`<${Row} key=${f.id} f=${f} now=${now} open=${() => A.openGame(f)}/>`)}</div><button class="mr" onClick=${() => A.go('sched')}>לכל המשחקים</button></section>`].filter(Boolean);
+    up.length > 1 && html`<section key="up" class="air-s up"><h2>בהמשך</h2><div>${up.slice(1, 6).map(f => html`<${Row} key=${f.id} f=${f} now=${now} mid open=${() => A.openGame(f)}/>`)}</div><button class="mr" onClick=${() => A.go('sched')}>לכל המשחקים</button></section>`].filter(Boolean);
   return html`<div class="air-home" ref=${box}>${S}<${Ticks} n=${S.length}/>${vid ? html`<${VideoPop} id=${ytId(vid)} title=${vid.h ? ME + ' – ' + vid.o : vid.o + ' – ' + ME} onClose=${() => setVid(null)}/>` : null}</div>`;
 }
 const Name = ({ p, h = 'h2' }) => { const [a, b] = split(p[1]); return html`<${h} class="nm"><small>${a}</small><span style=${{ fontSize: vh(fitK(b || a, 322, 112), 13.5) }}>${b || a}</span><//>`; };
 const Nums = ({ a }) => html`<div class="air-nm">${a.map(([l, v]) => html`<div key=${l}><b class="num ltr">${v}</b><i>${l}</i></div>`)}</div>`;
 
 /* ---------- משחקים: כל העונה על ציר אחד, נפתח על "עכשיו" ---------- */
-const Row = ({ f, open, now, lv, big }) => html`<div class=${cx('air-g', f.h ? 'h' : 'a', big && 'big', f.r && 'done')} ...${tap(open)}><span class="d"><b class="num">${fmt.day(f.t)}</b><i>${fmt.wd(f.t)}</i></span><${Crest} n=${f.o} s=${big ? 56 : 34}/><span class="m"><b style=${{ fontSize: fitK(f.o, big ? 120 : 140, big ? 46 : 31) }}>${f.o}</b><i>${f.h ? 'בית' : 'חוץ'} · ${compLabel(f)}</i></span><${End} g=${f} lv=${lv} now=${now}/></div>`;
+const Row = ({ f, open, now, lv, big, mid }) => html`<div class=${cx('air-g', f.h ? 'h' : 'a', big && 'big', f.r && 'done')} ...${tap(open)}><span class="d"><b class="num">${fmt.day(f.t)}</b><i>${fmt.wd(f.t)}</i></span><${Crest} n=${f.o} s=${big ? 56 : mid ? 40 : 34}/><span class="m"><b style=${{ fontSize: mid ? fit1(f.o, Math.min(158, innerWidth - 244), 38) : big && !isEn() ? fit1(f.o, Math.min(150, innerWidth - 250), 46) : fitK(f.o, big ? 120 : 140, big ? 46 : 31) }}>${f.o}</b><i>${f.h ? 'בית' : 'חוץ'} · ${compLabel(f)}</i></span><${End} g=${f} lv=${lv} now=${now}/></div>`;
 const MEM = { fl: 'all', y: 0, k: 'league', p: 0, sf: false };
 export function Sched() {
   const A = useApp(), now = useNow(30000), [fl, setFl0] = useState(MEM.fl), [vw, setVw] = useView(), nr = useRef(null), setFl = k => { MEM.fl = k; setFl0(k); }, done = useRef(false);
   const LV = A.live && A.live.status === 'live' && A.live.r ? A.live : null, ls = DB.F.filter(f => fl === 'all' || f.c === fl).sort((a, b) => a.t - b.t), nx = ls.find(f => !f.r && !isPend(f, now)), monthOf = t => fmt.month(t) + ' ' + fmt.dmy(t).slice(-4);
-  const jump = () => { if (vw === 'cal') { window.scrollTo(0, 0); return true; } const e = nr.current; if (e && e.offsetHeight) { window.scrollTo(0, e.getBoundingClientRect().top + scrollY - innerHeight * .34); return true; } window.scrollTo(0, 0); return false; };
-  useEffect(() => { const y = A.returning() && MEM.y; MEM.y = 0; let n = 0; const go = () => { if (done.current) return true; if (y && document.body.scrollHeight > y) { window.scrollTo(0, y); return done.current = true; } return done.current = jump(); }; if (go()) return; const t = setInterval(() => { if (go() || ++n > 20) clearInterval(t); }, 150); return () => clearInterval(t); }, []);
+  const jump = () => { if (vw === 'cal') { window.scrollTo(0, 0); return true; } const e = nr.current; if (e && e.offsetHeight) { const hd = document.querySelector('.air-sc h2'), lim = (parseFloat(getComputedStyle(hd).top) || 0) + hd.offsetHeight, y = e.getBoundingClientRect().top + scrollY - innerHeight * .34, G = [...document.querySelectorAll('.air-sc .air-g')].map(x => x.getBoundingClientRect().top + scrollY - lim); window.scrollTo(0, G.reduce((b, v) => Math.abs(v - y) < Math.abs(b - y) ? v : b, G[0])); return true; } window.scrollTo(0, 0); return false; };
+  useEffect(() => { const y = A.returning() && MEM.y; MEM.y = 0; let n = 0; const go = () => { if (done.current) return true; if (y && document.body.scrollHeight > y) { window.scrollTo(0, y); return done.current = true; } if (!jump()) return false; /* השמות והגופן מתייצבים רגע אחרי הפתיחה; מי שכבר גולל נשאר במקומו */ let mv = false; const hit = () => { mv = true; }; ['touchstart', 'wheel', 'keydown'].forEach(k => addEventListener(k, hit, { once: true, passive: true })); setTimeout(() => { if (!mv && document.querySelector('.air-sc')) jump(); ['touchstart', 'wheel', 'keydown'].forEach(k => removeEventListener(k, hit)); }, 200); return done.current = true; }; if (go()) return; const t = setInterval(() => { if (go() || ++n > 20) clearInterval(t); }, 150); return () => clearInterval(t); }, []);
   const was = useRef(fl); useEffect(() => { if (was.current !== fl) { was.current = fl; jump(); } }, [fl]); const wv = useRef(vw); useEffect(() => { if (wv.current !== vw) { wv.current = vw; jump(); } }, [vw]);
   const open = f => { MEM.y = scrollY; A.openGame(f); };
   return html`<div class="air-sc"><${HeaderSlot}><${ViewBar} items=${[['all', 'הכל'], ...Object.keys(COMPS).filter(k => DB.F.some(f => f.c === k)).map(k => [k, CN[k] || COMPS[k]])]} val=${fl} set=${setFl} view=${vw} setView=${setVw}/><//>
