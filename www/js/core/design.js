@@ -1,17 +1,17 @@
 /* עיצוב האפליקציה (הגדרות › עיצוב): קלאסי, ללא רקע מונפש, שידור (pages/air.js, css/air.css),
    ו-8 עיצובים שלכל אחד מהם עולם משלו (pages/worlds, css/worlds.css). הכיתות על <html> מוחלות כבר ב-index.html.
-   "פריים טיים" הוא "שידור" במראה אחר (css/prime.css), ולכן על <html> יש גם air.
+   "פריים טיים" (css/prime.css) ו"שלשה" (css/three.css) הם "שידור" במראה אחר, ולכן על <html> יש גם air.
    עיצוב שהוסר ונשאר שמור אצל המשתמש: חוזרים לקלאסי */
-const KEY = 'hpj-design', DESIGNS = ['classic', 'flat', 'paper', 'night', 'neu', 'liquid', 'album', 'line', 'tifo', 'air', 'prime', 'replay'];
+const KEY = 'hpj-design', DESIGNS = ['classic', 'flat', 'paper', 'night', 'neu', 'liquid', 'album', 'line', 'tifo', 'air', 'prime', 'three', 'replay'];
 /* עיצובים שחלקם העליון כהה תמיד: בנייטיב סמלי שורת הסטטוס לבנים */
 const DARK_TOP = ['album', 'tifo'];
 let lq = false;
 const apply = v => { const c = document.documentElement.classList;
-  try { const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LiveActivity; if (P && P.statusBar) P.statusBar({ dark: DARK_TOP.includes(v) }).catch(() => { }); } catch (e) { } DESIGNS.forEach(k => c.toggle(k, k !== 'classic' && (k === v || k === 'air' && v === 'prime'))); c.toggle('wd', !['classic', 'flat', 'air', 'prime'].includes(v));
+  try { const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LiveActivity; if (P && P.statusBar) P.statusBar({ dark: DARK_TOP.includes(v) }).catch(() => { }); } catch (e) { } DESIGNS.forEach(k => c.toggle(k, k !== 'classic' && (k === v || k === 'air' && ['prime', 'three'].includes(v)))); c.toggle('wd', !['classic', 'flat', 'air', 'prime', 'three'].includes(v));
   if (v === 'liquid' || lq) import('../features/liquid.js').then(m => { lq = getDesign() === 'liquid'; if (lq) m.startLiquid(); else m.stopLiquid(); }).catch(() => { }); };
 export const getDesign = () => { try { const v = localStorage.getItem(KEY); return DESIGNS.includes(v) ? v : 'classic'; } catch (e) { return 'classic'; } };
-/* "שידור" ו"פריים טיים" הם אותם עמודים (pages/air.js) בשני מראות */
-export const isAir = () => ['air', 'prime'].includes(getDesign());
+/* "שידור", "פריים טיים" ו"שלשה" הם אותם עמודים (pages/air.js) בשלושה מראות */
+export const isAir = () => ['air', 'prime', 'three'].includes(getDesign());
 export const setDesign = v => { try { localStorage.setItem(KEY, v); } catch (e) { } apply(v); };
 /* כיוון האור של Neu במעלות, עם כיוון השעון מלמעלה (315 = שמאל למעלה). ה-CSS מקבל וקטור צל מוכן, כדי שיעבוד גם ב-WebView בלי sin/cos */
 const LKEY = 'hpj-neu-light';

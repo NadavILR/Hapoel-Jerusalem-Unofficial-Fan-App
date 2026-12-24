@@ -18,8 +18,8 @@ import { Bracket, hasBracket } from './standings.js';
 const CH = [['stats', 'סטטיסטיקה'], ['clips', 'תקצירים'], ['news', 'חדשות']];
 /* קרנטינה צרה: fitK – המילה הארוכה נכנסת לרוחב w והשם כולו בשתי שורות לכל היותר; fit1 – שורה אחת */
 /* לפי השם שמוצג בפועל */
-/* במראה "פריים טיים" האות רחבה יותר */
-const prime = () => document.documentElement.classList.contains('prime'), wd = () => prime() ? 1.1 : 1;
+/* ב"פריים טיים" וב"שלשה" האות רחבה יותר; ב"שלשה" המעבר בין העמודים הוא קשת ולא אלכסון */
+const has = k => document.documentElement.classList.contains(k), wd = () => has('prime') || has('three') ? 1.1 : 1;
 const len = n => teamName(n).length, fitK = (n, w, max) => Math.floor(Math.min(max, w / (Math.max(...teamName(n).split(' ').map(x => x.length)) * .43 * wd()), 1.3 * w / (len(n) * .3 * wd()))) + 'px';
 const fit1 = (n, w, max) => Math.floor(Math.min(max, w / (len(n) * .3 * wd()))) + 'px', vh = (s, v) => `min(${s}, ${v}vh)`;
 const ageOf = b => { const m = /^(\d+)\/(\d+)\/(\d{4})$/.exec(b || ''); return m ? Math.floor((Date.now() - Date.UTC(+m[3], m[2] - 1, +m[1])) / (365.25 * D)) : 0; };
@@ -38,7 +38,7 @@ export function wipe(fn, to, from) {
   if (WP) { WP.el.remove(); WP = null; }
   const el = document.createElement('div'), [a, b, tx] = ['i', 'i', 'span'].map(t => el.appendChild(document.createElement(t))), dir = (ORD.indexOf(to) >= ORD.indexOf(from) ? -1 : 1) * (isEn() ? -1 : 1);
   el.className = 'air-wipe'; el.setAttribute('aria-hidden', 'true'); tx.textContent = nm; document.body.appendChild(el);
-  const x = p => `translateX(${p}%) skewX(-12deg)`, o = (duration, delay, easing) => ({ duration, delay, easing, fill: 'both' }), IN = 'cubic-bezier(.3, 0, .15, 1)', OUT = 'cubic-bezier(.6, 0, .4, 1)', W = WP = { el, tx, fn };
+  const sk = has('three') ? '' : ' skewX(-12deg)', x = p => `translateX(${p}%)${sk}`, o = (duration, delay, easing) => ({ duration, delay, easing, fill: 'both' }), IN = 'cubic-bezier(.3, 0, .15, 1)', OUT = 'cubic-bezier(.6, 0, .4, 1)', W = WP = { el, tx, fn };
   a.animate([{ transform: x(dir * 105) }, { transform: x(0) }], o(230, 0, IN)); b.animate([{ transform: x(dir * 105) }, { transform: x(0) }], o(230, 50, IN));
   tx.animate([{ opacity: 0, transform: `translateX(${dir * 60}px)` }, { opacity: 1, transform: 'none' }], o(200, 110, IN));
   setTimeout(() => { W.open = 1; W.fn(); setTimeout(() => requestAnimationFrame(() => {

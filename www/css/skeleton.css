@@ -34,5 +34,6 @@ html.air { --skr: 0; --ski: 0; --ska: .2; } html.air .sk-bars i { transform: ske
 /* שידור חוזר: כל פס הוא נגן שנטען. החלק האדום מתקדם על המסילה */
 html.replay { --skr: 3px; --ski: 4px; --ska: .15; } html.replay .sk-bars i::after { background: linear-gradient(var(--red), var(--red)) 100% 100% / 100% 3px no-repeat; opacity: 1; transform: scaleX(0); transform-origin: right; animation: skp 1.5s cubic-bezier(.4, 0, .3, 1) infinite; animation-delay: calc(var(--d) * .4); } html.replay.en .sk-bars i::after { transform-origin: left; animation-name: skp; } @keyframes skp { 0% { transform: scaleX(0); opacity: 1; } 75% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
 html.replay .rp-tk .sk-src *, html.replay .sk-src .rp-tk .t { animation: none; } @media (prefers-reduced-motion: reduce) { html.replay .sk-bars i::after { animation: none; } }
+html.three { --skr: 14px; --ski: 14px; } html.three .sk-bars i { transform: none; } html.three .sk-src img.crest { clip-path: none; }
 html.replay .sk-src .rp-fr :is(img, .air-im) { opacity: 0; }
 html.replay.dark .sk-src .rp-h .sb .im { background: #3A3A41; }
