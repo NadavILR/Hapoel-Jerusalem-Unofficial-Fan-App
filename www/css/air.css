@@ -122,3 +122,20 @@ html.air .air-s.up .air-g .d { flex-basis: 50px; } .air-s.up .air-g { gap: 9px; 
 html.en .air-gd .stats .im { clip-path: none; } html.en .air-gd .clips .im img { object-position: 30% 0; } html.en .rks .rk em { font-size: min(11.6vw, 46px); }
 /* עמוד המשחק */
 .air-gh .lk-acts:not(:has(.go, .tx)) button { flex: 1; } html.air .fmb { border-radius: 0 !important; clip-path: polygon(0 0, 100% 0, 100% 100%, 5px 100%); } html.air.en .fmb { clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+/* עמוד משחק ב"שידור" וב"פריים טיים": הצילום מתחיל בשורת המצב וכפתור החזרה יושב עליו; מתחתיו לוח של שתי שורות */
+.air-gx { margin-inline: -14px; } html.air main .back-row:has(+ .stack .air-gx:not(.vd)) { margin-bottom: -48px; padding-top: 0; }
+.air-gx .gxp { position: relative; height: 268px; overflow: hidden; isolation: isolate; background: var(--fld); } .air-gx .gxp .air-im { inset: 0; } .air-gx .gxp .air-im img { object-position: 50% 30%; }
+.air-gx .gxp .air-pl { background: none; } .air-gx .gxp .air-pl .ph { top: 10px; left: 27%; width: 66%; max-width: 330px; } html.en .air-gx .gxp .air-pl .ph { left: 73%; } .air-gx .gxp .air-pl.cu .ph { mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none; }
+.air-gx .vs { position: absolute; top: 58px; bottom: 34px; inset-inline-start: 18px; display: flex; flex-direction: row-reverse; align-items: center; gap: 10px; } .air-gx .vs b { font-family: var(--kf); font-size: 36px; line-height: .8; font-weight: 700; color: var(--onp); }
+.air-gx .play { position: absolute; bottom: 44px; inset-inline-start: 18px; width: 66px; height: 60px; display: flex; align-items: center; justify-content: center; background: var(--red); color: #fff; clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); } .air-gx .play:active { background: var(--ink); }
+.air-gx .in { position: relative; margin-top: -30px; padding: 40px 18px 18px; background: var(--pn); clip-path: polygon(0 30px, 100% 0, 100% 100%, 0 100%); } html.en .air-gx .in { clip-path: polygon(0 0, 100% 30px, 100% 100%, 0 100%); } .air-gx p { margin: 0; }
+.air-gx .k { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 15px; line-height: 1.4; } .air-gx .k b { font-weight: 700; color: var(--red-tx); } .air-gx .k > span { color: var(--mu); }
+.air-gx .gc { margin-top: 12px; } .air-gx .gc .lk-cd { --g: .3em; --cl: 13px; width: 100%; margin: 0; font-family: var(--kf); font-weight: 700; font-size: min(18vw, 84px); line-height: .8; } .air-gx .gc small { color: var(--mu); }
+.air-gx .ts { margin-top: 12px; } .air-gx .tm { display: flex; align-items: center; gap: 12px; min-height: 58px; border-top: 1px solid var(--line); } .air-gx .tm > b { flex: 1; min-width: 0; font-family: var(--kf); line-height: .9; font-weight: 700; white-space: nowrap; } .air-gx .tm strong { font-family: var(--kf); font-size: 52px; line-height: .8; } .air-gx .tm.me strong { color: var(--red-tx); } .air-gx .tm.lo strong { font-weight: 400; opacity: .62; }
+.air-gx .wh { padding-top: 11px; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.4; color: var(--mu); text-wrap: pretty; } .air-gx .lk-acts:not(:has(.go, .tx)) button { flex: 1; }
+.air-gx .in > .on-red { margin-top: 10px; border: 0; border-radius: 0; background: var(--soft) !important; color: var(--tx); }
+@media (max-height: 700px) { .air-gx .gxp { height: 226px; } .air-gx .vs .crest { width: 88px !important; height: 88px !important; } }
+/* יש תקציר: בתמונה עצמה כתובים הכותרת והתוצאה, לכן היא מוצגת שלמה מתחת לכפתור החזרה ושום דבר לא מכסה אותה */
+.air-gx.vd .gxp { height: auto; aspect-ratio: 16 / 9; background: #0E0F11; } .air-gx.vd .in, html.en .air-gx.vd .in { margin-top: 0; padding-top: 14px; clip-path: none; } .air-gx.vd .play { bottom: 16px; inset-inline-start: auto; right: 16px; }
+/* הגופנים בעמוד המשחק: כמו ב"סטודיו". Prime מוגדר ב-css/prime.css ו-Digits Latin ב-css/studio.css, ושניהם נטענים תמיד */
+html.air main:has(.air-gx) { --kf: "Air Digits", "Prime", "Noto Sans Hebrew", sans-serif; } html.air.en main:has(.air-gx) { --kf: "Air Digits", "Digits Latin", "Prime", "Noto Sans Hebrew", sans-serif; }

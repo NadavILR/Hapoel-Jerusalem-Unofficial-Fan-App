@@ -205,7 +205,20 @@ export function Squad() {
 export const PlayerHero = ({ p }) => { const s = useMemo(() => season('all'), [p[7]]); return html`<section class="air-s pr one"><${Slide} p=${p} s=${s} h="h1"/></section>`; };
 
 /* ---------- עמוד משחק ---------- */
-export function GameHero({ g, L }) {
+/* "שידור" ו"פריים טיים": תמונה (התקציר, או שחקן מול סמל היריבה), ומתחתיה לוח של שתי שורות.
+   גודל השמות והתוצאה מכוון כך שהאותיות והספרות ייראו בגובה של "שידור חוזר" (17 ו-34 פיקסלים). הגופנים כמו ב"סטודיו". שאר המראות: שני לוחות גדולים */
+function GameCard({ g, L }) {
+  const now = useNow(15000), [v, setV] = useState(false), id = g.r && ytId(g), hm = g.h ? ME : g.o, aw = g.h ? g.o : ME, s = L ? [L.hs, L.as] : g.r ? (g.h ? g.r : [g.r[1], g.r[0]]) : null, c = count(g.t, now), wait = !g.r && !L && isPend(g, now);
+  /* שחקן אחר מהמובילים בכל משחק */
+  const T = useMemo(() => season('all').pl.sort((a, b) => b.avg.pts - a.avg.pts).slice(0, 6), [DB.PL.length, DB.F.length]), p = T.length ? T[DB.F.filter(x => x.t < g.t).length % T.length].p : DB.PL[0];
+  return html`<section class=${cx('air-gx', id && 'vd')}><div class="gxp">${id ? html`<${Still} key=${g.id} g=${g}/><button class="play" onClick=${() => setV(true)} aria-label="לתקציר המשחק"><${Icon} n="play" s=${28}/></button>` : html`${p ? html`<${CutPl} p=${p}/>` : null}<span class="vs"><b>VS</b><${Crest} n=${g.o} s=${112}/></span>`}</div>
+    <div class="in"><p class="k"><b>${L ? html`<span class="live-pill">לייב</span> ${liveCap(L)}` : g.r ? won(g) ? 'ניצחון' : 'הפסד' : wait ? 'ממתין לתוצאה' : c.l}</b><span>${fdLong(g)}</span></p>
+      ${!s && !wait ? html`<div class="gc">${c.v}</div>` : null}
+      <div class="ts">${[hm, aw].map((n, i) => html`<div key=${i} class=${cx('tm', n === ME && 'me', s && s[i] < s[1 - i] && 'lo')}><${Crest} n=${n} s=${38}/><b style=${{ fontSize: Math.min(isEn() ? 29 : 36, (innerWidth - (s ? 190 : 100)) / (len(n) * (isEn() ? .33 : .36))) + 'px' }}>${n}</b>${s ? html`<strong class="num">${s[i]}</strong>` : null}</div>`)}</div>
+      <p class="wh">${where(g)} · ${compLabel(g)}</p><${Quarters} L=${L} g=${g}/><${Acts} g=${g} L=${L} kind=${g.r ? 'prev' : 'next'} finalOf=${finalOf} go=${false}/></div>${v ? html`<${VideoPop} id=${id} title=${hm + ' – ' + aw} onClose=${() => setV(false)}/>` : null}</section>`;
+}
+export const GameHero = q => ['three', 'mono', 'studio'].some(has) ? html`<${GameDuel} ...${q}/>` : html`<${GameCard} ...${q}/>`;
+function GameDuel({ g, L }) {
   const now = useNow(15000), hm = g.h ? ME : g.o, aw = g.h ? g.o : ME, s = L ? [L.hs, L.as] : g.r ? (g.h ? g.r : [g.r[1], g.r[0]]) : null, c = count(g.t, now);
   return html`<section class="air-gh">${[hm, aw].map((n, i) => html`<div key=${i} class=${cx('tm', n === ME && 'me', s && s[i] < s[1 - i] && 'lo')}><${Crest} n=${n} s=${58}/><b style=${{ fontSize: fitK(n, s ? 160 : 230, 54) }}>${n}</b>${s ? html`<strong class="num">${s[i]}</strong>` : null}</div>`)}
     <div class="in">${L ? html`<p><span class="live-pill">לייב</span> ${liveCap(L)}</p>` : !g.r && !isPend(g, now) ? html`<div class="gc"><i>${c.l}</i>${c.v}</div>` : null}<p><b>${fdLong(g)}</b></p><p>${where(g)} · ${compLabel(g)}</p><${Quarters} L=${L} g=${g}/><${Acts} g=${g} L=${L} kind=${g.r ? 'prev' : 'next'} finalOf=${finalOf} go=${false}/></div></section>`;
