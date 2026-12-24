@@ -1,6 +1,6 @@
 /* עיצוב "שידור": האפליקציה כשידור טלוויזיה. אין כותרת, אין לשוניות ואין כרטיסים: "ערוצים" שעוברים ביניהם בפס שלמטה,
    מסך הבית הוא רצף שוטים על כל המסך, כל המשחקים על ציר אחד, והסגל הוא הצגת שחקנים. העיצוב עצמו ב-css/air.css */
-import { useEffect, useRef, useMemo } from '../ui/html.js';
+import { useEffect, useLayoutEffect, useRef, useMemo } from '../ui/html.js';
 import { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, liveCap, Score, Bell, End, Acts, Quarters, where, months, split, name, tap, stop, isEn, venueName } from './looks/common.js';
 import { useNow, Chips, HeaderSlot, Empty, Src, ExtLink, VideoPop } from '../ui/kit.js';
 import { hasHeb } from '../core/i18n.js';
@@ -14,7 +14,7 @@ import { useStand, Full } from './worlds/base.js';
 import { finalOf } from './home.js';
 import { Bracket, hasBracket } from './standings.js';
 
-const CH = [['home', 'בית'], ['sched', 'משחקים'], ['stand', 'טבלאות'], ['roster', 'סגל'], ['stats', 'סטטיסטיקה'], ['clips', 'תקצירים'], ['news', 'חדשות']];
+const CH = [['stats', 'סטטיסטיקה'], ['clips', 'תקצירים'], ['news', 'חדשות']];
 /* קרנטינה צרה: fitK – המילה הארוכה נכנסת לרוחב w והשם כולו בשתי שורות לכל היותר; fit1 – שורה אחת */
 const len = n => name(n).length, fitK = (n, w, max) => Math.floor(Math.min(max, w / (Math.max(...name(n).split(' ').map(x => x.length)) * .43), 1.3 * w / (len(n) * .3))) + 'px';
 const fit1 = (n, w, max) => Math.floor(Math.min(max, w / (len(n) * .3))) + 'px', vh = (s, v) => `min(${s}, ${v}vh)`;
@@ -24,14 +24,32 @@ const liveScore = L => html`<${Score} r=${[L.jh ? L.hs : L.as, L.jh ? L.as : L.h
 
 /* ---------- פס הערוצים: חמישה ערוצים גלויים ולוחית אדומה שמחליקה לערוץ הפתוח. בלייב נוספת מעליו שורת תוצאה ---------- */
 const TABS = [['home', 'בית', 'home'], ['sched', 'משחקים', 'cal'], ['stand', 'טבלאות', 'table'], ['roster', 'סגל', 'users'], ['more', 'עוד', 'more']];
+/* מעבר בין עמודים: פאנל אדום מכסה את המסך, העמוד מתחלף מתחתיו, והפאנל ממשיך באותו כיוון – לפי הסדר בפס הניווט */
+const ORD = ['home', 'sched', 'stand', 'roster', 'more', 'stats', 'clips', 'news', 'mytix'], still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let WP = null;
+export function wipe(fn, to, from) {
+  if (still() || document.hidden || !document.body.animate) return fn();
+  const nm = name((TABS.concat(CH).find(x => x[0] === to) || ['', to === 'mytix' ? 'הכרטיסים שלי' : ''])[1]);
+  if (WP && !WP.open) { WP.fn = fn; WP.tx.textContent = nm; return; }
+  if (WP) { WP.el.remove(); WP = null; }
+  const el = document.createElement('div'), [a, b, tx] = ['i', 'i', 'span'].map(t => el.appendChild(document.createElement(t))), dir = (ORD.indexOf(to) >= ORD.indexOf(from) ? -1 : 1) * (isEn() ? -1 : 1);
+  el.className = 'air-wipe'; el.setAttribute('aria-hidden', 'true'); tx.textContent = nm; document.body.appendChild(el);
+  const x = p => `translateX(${p}%) skewX(-12deg)`, o = (duration, delay, easing) => ({ duration, delay, easing, fill: 'both' }), IN = 'cubic-bezier(.3, 0, .15, 1)', OUT = 'cubic-bezier(.6, 0, .4, 1)', W = WP = { el, tx, fn };
+  a.animate([{ transform: x(dir * 105) }, { transform: x(0) }], o(230, 0, IN)); b.animate([{ transform: x(dir * 105) }, { transform: x(0) }], o(230, 50, IN));
+  tx.animate([{ opacity: 0, transform: `translateX(${dir * 60}px)` }, { opacity: 1, transform: 'none' }], o(200, 110, IN));
+  setTimeout(() => { W.open = 1; W.fn(); setTimeout(() => requestAnimationFrame(() => {
+    b.animate([{ transform: x(0) }, { transform: x(-dir * 105) }], o(270, 0, OUT)); a.animate([{ transform: x(0) }, { transform: x(-dir * 105) }], o(270, 50, OUT));
+    tx.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dir * 90}px)` }], o(170, 0, OUT));
+    setTimeout(() => { el.remove(); if (WP === W) WP = null; }, 340); }), 90); }, 290);
+}
 export function Remote({ pg, sub, L }) {
   const A = useApp(), on = sub === 'g' ? 'sched' : sub === 'p' ? 'roster' : TABS.some(t => t[0] === pg) ? pg : 'more', i = TABS.findIndex(t => t[0] === on), g = L && DB.F.find(f => f.id === L.app), un = A.notes.filter(n => !n.r).length;
-  const was = useRef(pg), first = was.current === pg; useEffect(() => { was.current = pg; }, [pg]);
-  const [w, setW] = useState(null); useEffect(() => { if (first) return; setW(pg); const t = setTimeout(() => setW(null), 620); return () => clearTimeout(t); }, [pg]);
-  const wi = CH.findIndex(x => x[0] === w);
+  const [tg, setTg] = useState(null), at = tg == null ? i : tg, at0 = pg + sub, was = useRef(at0), dp = useRef(!!sub);
+  /* הלוחית זזה מיד בלחיצה; פתיחה של משחק או שחקן וחזרה ממנו: הזזה קצרה לכיוון הנכון */
+  useEffect(() => { if (tg == null) return; const t = setTimeout(() => setTg(null), 700); return () => clearTimeout(t); }, [tg]);
+  useLayoutEffect(() => { if (was.current === at0) return; was.current = at0; setTg(null); const d = !!sub, back = dp.current && !d; dp.current = d; const e = document.querySelector('main .pg-in'); if (WP || still() || !e || !e.animate) return; e.animate([{ opacity: 0, transform: `translateX(${(back ? 32 : -32) * (isEn() ? -1 : 1)}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' }); }, [at0]);
   return html`${g && sub !== 'g' && pg !== 'home' ? html`<button class="air-lv" onClick=${() => A.openGame(g)}><span class="live-pill">לייב</span><${Crest} n=${g.o} s=${26}/><b>${g.o}</b><i>${liveCap(L)}</i><em class="num">${liveScore(L)}</em></button>` : null}
-    <div class="air-tb"><span class="pl" style=${{ transform: `translateX(${i * (isEn() ? 100 : -100)}%)` }} aria-hidden="true"></span>${TABS.map(([k, l, ic]) => html`<button key=${k} class=${on === k ? 'on' : ''} aria-current=${on === k ? 'page' : undefined} onClick=${() => A.go(k)}><${Icon} n=${ic} s=${21}/><span>${l}</span>${k === 'more' && un ? html`<em class="num">${un}</em>` : null}</button>`)}</div>
-    ${w && wi >= 0 ? html`<div class="air-wipe" key=${w} aria-hidden="true"><span><b class="num">${wi + 1}</b>${CH[wi][1]}</span></div>` : null}`;
+    <div class="air-tb"><span class="pl" style=${{ transform: `translateX(${at * (isEn() ? 100 : -100)}%)` }} aria-hidden="true"></span>${TABS.map(([k, l, ic], j) => html`<button key=${k} class=${at === j ? 'on' : ''} aria-current=${on === k ? 'page' : undefined} onClick=${() => { setTg(j); A.go(k); }}><${Icon} n=${ic} s=${21}/><span>${l}</span>${k === 'more' && un ? html`<em class="num">${un}</em>` : null}</button>`)}</div>`;
 }
 
 /* ---------- תמונות ---------- */
@@ -69,7 +87,7 @@ export function Home() {
   const c = nx && count(nx.t, now), rank = (i, l, w, ls2, x) => html`<button class="rk" onClick=${() => A.go('stand', x)}><b class="num">${i + 1}</b><span><em>${`מקום ${i + 1}`}</em>${l}<i class="num">${w} נצ׳ · ${ls2} הפ׳</i></span></button>`;
   const S = [
     nx && html`<section key="nx" class="air-s nx">${face ? html`<${Pl} p=${face} no=${false}/>` : null}
-      <div class="cn"><b class=${cx('num ltr', (L || c.hm) && 's')}>${L ? liveScore(L) : c.v}</b><i>${L ? liveCap(L) : c.l}</i></div><span class="cr"><${Crest} n=${nx.o} s=${76}/></span>
+      <div class="cn"><b class=${cx('num ltr', L && 's')}>${L ? liveScore(L) : c.v}</b><i>${L ? liveCap(L) : c.l}</i></div><span class="cr"><${Crest} n=${nx.o} s=${76}/></span>
       <div class="pn"><p class="k">${L ? html`<span class="live-pill">לייב</span>` : nx.h ? 'הפועל מארחת את' : 'הפועל מתארחת אצל'}</p><h2 style=${{ fontSize: vh(fitK(nx.o, 322, 104), 12) }}>${nx.o}</h2>
         <div class="sp r">${fdLong(nx)}</div><div class="sp">${where(nx)} · ${compLabel(nx)}</div><${Quarters} L=${L} g=${nx}/><${Acts} g=${nx} L=${L} finalOf=${finalOf}/></div></section>`,
     ls && html`<section key="ls" class="air-s ls"><${Still} g=${ls}/>${ytId(ls) ? html`<button class="play" onClick=${() => setVid(ls)} aria-label="לתקציר המשחק"><${Icon} n="play" s=${34}/></button>` : null}
@@ -117,10 +135,10 @@ export function Squad() {
   useEffect(() => { if (MEM.p) to(MEM.p); }, [n > 0]);
   useEffect(() => { MEM.p = i; const e = rl.current && rl.current.children[i]; if (e) rl.current.scrollTo({ left: e.offsetLeft - rl.current.clientWidth / 2 + e.offsetWidth / 2, behavior: 'smooth' }); }, [i]);
   if (!n && DB.ok) return html`<${Empty} title=${'עונת ' + SEASON} sub="הסגל עוד לא נטען לאפליקציה."><${ExtLink} href=${LINKS.club + '/team'}>הסגל באתר הרשמי<//><//>`;
-  return html`<div class="air-sq"><div class="sl" ref=${sc} onScroll=${e => { const w = e.currentTarget.clientWidth; if (w) setI(Math.min(n, Math.round(Math.abs(e.currentTarget.scrollLeft) / w))); }}>
+  return html`<div class="air-sq"><div class="rl" ref=${rl}>${DB.PL.map((p, j) => html`<button key=${p[0] + p[1]} class=${cx('num', j === i && 'on')} onClick=${() => to(j, 1)} aria-label=${p[1]}>${p[0]}</button>`)}<button class=${cx('tx', i === n && 'on')} onClick=${() => to(n, 1)}>הצוות</button></div>
+    <div class="sl" ref=${sc} onScroll=${e => { const w = e.currentTarget.clientWidth; if (w) setI(Math.min(n, Math.round(Math.abs(e.currentTarget.scrollLeft) / w))); }}>
       ${DB.PL.map(p => html`<section key=${p[0] + p[1]} class="air-s pr" aria-label=${p[1]} ...${tap(() => A.openPlayer(p))}><${Slide} p=${p} s=${s}/></section>`)}
-      <section class="air-s sf"><div><h2>צוות האימון</h2>${DB.ST.map((x, j) => html`<p key=${j}><b>${x[1]}</b><i>${x[0]}</i></p>`)}${DB.OF.length ? html`<h2>בעלי תפקידים</h2>${DB.OF.map((x, j) => html`<p key=${j}><b>${x[1]}</b><i>${x[0]}</i></p>`)}` : null}</div></section></div>
-    <div class="rl" ref=${rl}>${DB.PL.map((p, j) => html`<button key=${p[0] + p[1]} class=${cx('num', j === i && 'on')} onClick=${() => to(j, 1)} aria-label=${p[1]}>${p[0]}</button>`)}<button class=${cx('tx', i === n && 'on')} onClick=${() => to(n, 1)}>הצוות</button></div></div>`;
+      <section class="air-s sf"><div><h2>צוות האימון</h2>${DB.ST.map((x, j) => html`<p key=${j}><b>${x[1]}</b><i>${x[0]}</i></p>`)}${DB.OF.length ? html`<h2>בעלי תפקידים</h2>${DB.OF.map((x, j) => html`<p key=${j}><b>${x[1]}</b><i>${x[0]}</i></p>`)}` : null}</div></section></div></div>`;
 }
 export const PlayerHero = ({ p }) => { const s = useMemo(() => season('all'), [p[7]]); return html`<section class="air-s pr one"><${Slide} p=${p} s=${s} h="h1"/></section>`; };
 
@@ -128,14 +146,15 @@ export const PlayerHero = ({ p }) => { const s = useMemo(() => season('all'), [p
 export function GameHero({ g, L }) {
   const now = useNow(15000), hm = g.h ? ME : g.o, aw = g.h ? g.o : ME, s = L ? [L.hs, L.as] : g.r ? (g.h ? g.r : [g.r[1], g.r[0]]) : null, c = count(g.t, now);
   return html`<section class="air-gh">${[hm, aw].map((n, i) => html`<div key=${i} class=${cx('tm', n === ME && 'me', s && s[i] < s[1 - i] && 'lo')}><${Crest} n=${n} s=${58}/><b style=${{ fontSize: fitK(n, s ? 160 : 230, 54) }}>${n}</b>${s ? html`<strong class="num">${s[i]}</strong>` : null}</div>`)}
-    <div class="in">${L ? html`<p><span class="live-pill">לייב</span> ${liveCap(L)}</p>` : !g.r && !isPend(g, now) ? html`<div class="cd"><b class="num ltr">${c.v}</b><span>${c.l}</span></div>` : null}<p><b>${fdLong(g)}</b></p><p>${where(g)} · ${compLabel(g)}</p><${Quarters} L=${L} g=${g}/><${Acts} g=${g} L=${L} kind=${g.r ? 'prev' : 'next'} finalOf=${finalOf} go=${false}/></div></section>`;
+    <div class="in">${L ? html`<p><span class="live-pill">לייב</span> ${liveCap(L)}</p>` : !g.r && !isPend(g, now) ? html`<div class="gc"><i>${c.l}</i>${c.v}</div>` : null}<p><b>${fdLong(g)}</b></p><p>${where(g)} · ${compLabel(g)}</p><${Quarters} L=${L} g=${g}/><${Acts} g=${g} L=${L} kind=${g.r ? 'prev' : 'next'} finalOf=${finalOf} go=${false}/></div></section>`;
 }
 export const AirStats = ({ s }) => html`<section class="air-ss"><b class="num ltr">${s.w}<i>–</i>${s.l}</b><p>ניצחונות והפסדים · <span class="ltr num">${s.pct}%</span></p></section>`;
 
 /* ---------- מדריך הערוצים, במקום עמוד "עוד": כל שורה מספרת מה יש בפנים ---------- */
 export function Guide() {
-  const A = useApp(), now = Date.now(), nx = nextOf(now)[0], li = DB.LG.findIndex(r => r.n === ME), s = season('all'), nc = played().filter(ytId).length, NW = isEn() ? DB.NEWS.filter(n => !hasHeb(n.t)) : DB.NEWS, un = A.notes.filter(n => !n.r).length;
-  const sub = { home: 'השידור המרכזי', sched: nx ? html`${fmt.wd(nx.t)} ${fmt.dm(nx.t)} · ${nx.o}` : '', stand: li >= 0 ? html`${`מקום ${li + 1}`} · ליגת ווינר` : '', roster: DB.PL.length + ' שחקנים', stats: html`${s.w} נצ׳ · ${s.l} הפ׳`, clips: nc + ' סרטונים', news: NW[0] ? NW[0].t : '' };
-  return html`<div class="air-gd"><div class="ch">${CH.map(([k, l], i) => html`<button key=${k} onClick=${() => A.go(k)}><b class="num">${i + 1}</b><span>${l}</span><i>${sub[k]}</i></button>`)}</div>
+  const A = useApp(), s = season('all'), nc = played().filter(ytId).length, NW = isEn() ? DB.NEWS.filter(n => !hasHeb(n.t)) : DB.NEWS, un = A.notes.filter(n => !n.r).length;
+  /* רק מה שאין בפס הניווט */
+  const lv = played().find(ytId), sub = { stats: 'המאזן, הממוצעים והמובילים', clips: nc + ' סרטונים', news: NW[0] ? NW[0].t : '' }, art = { stats: html`<strong class="num ltr">${s.w}–${s.l}</strong>`, clips: lv && html`<${Still} g=${lv}/>`, news: DB.NEWS.length > 0 && html`<${Img} u=${(NW[0] || DB.NEWS[0]).i}/>` };
+  return html`<div class="air-gd"><div class="ch">${CH.map(([k, l]) => html`<button key=${k} class=${k} onClick=${() => A.go(k)}><span class="im">${art[k]}</span><b>${l}</b><i>${sub[k]}</i></button>`)}</div>
     <div class="ot">${[['הכרטיסים שלי', 'qr', () => A.go('mytix')], ['כרטיסים', 'tix', () => A.go('tix')], ['חנות', 'bag', () => A.go('shop')], ['מנוי', 'card', () => A.go('mem')], ['התראות', 'bell', A.openDrawer, un], ['הגדרות', 'cog', A.openSettings]].map(([l, ic, fn, n]) => html`<button key=${l} onClick=${fn}><${Icon} n=${ic} s=${22}/>${l}${n ? html`<em class="num">${n}</em>` : null}</button>`)}</div></div>`;
 }

@@ -9,10 +9,10 @@ import { SEASON } from '../../core/env.js';
 import { finalOf } from '../home.js';
 import { Bracket, hasBracket, run, grpRun, streakTx, pctTx, eqRows, useFit } from '../standings.js';
 import { useStar } from '../air.js';
-import { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, liveCap, Score, Bell, End, Acts, Quarters, where, months, split, tap, stop, isEn, venueName, posGroups } from '../looks/common.js';
+import { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, isCd, liveCap, Score, Bell, End, Acts, Quarters, where, months, split, tap, stop, isEn, venueName, posGroups } from '../looks/common.js';
 
 export { useEffect, useRef, useMemo, useNow, Chips, HeaderSlot, Empty, Src, ExtLink, VideoPop, COMPS, CN, LINKS, ytId, season, played, f1, SEASON, finalOf, useStar };
-export { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, liveCap, Score, Bell, End, Acts, Quarters, where, months, split, tap, stop, isEn, venueName, posGroups };
+export { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, isCd, liveCap, Score, Bell, End, Acts, Quarters, where, months, split, tap, stop, isEn, venueName, posGroups };
 
 /* שם כמו ב-365Scores, בשפת האפליקציה. צריך אותו במקום שבו מפצלים או מודדים את הטקסט */
 export const name = n => teamName(n);
@@ -35,7 +35,7 @@ export const LiveSc = ({ L }) => html`<${Score} r=${[L.jh ? L.hs : L.as, L.jh ? 
 export function useGames(ms = 15000) {
   const A = useApp(), now = useNow(ms), up = nextUp(now), nx = up[0], ls = DB.F.filter(f => f.r).sort((a, b) => b.t - a.t)[0];
   const L = A.live && nx && A.live.app === nx.id && (A.live.status !== 'pre' || now >= nx.t) && A.live.status !== 'end' ? A.live : null, c = nx && count(nx.t, now);
-  return { A, now, up, nx, ls, L, v: L ? html`<${LiveSc} L=${L}/>` : c && c.v, l: L ? liveCap(L) : c && c.l, small: !!(L || (c && c.hm)), pd: DB.F.filter(f => isPend(f, now)).sort((a, b) => b.t - a.t)[0] };
+  return { A, now, up, nx, ls, L, v: L ? html`<${LiveSc} L=${L}/>` : c && c.v, l: L ? liveCap(L) : c && c.l, small: !!L, pd: DB.F.filter(f => isPend(f, now)).sort((a, b) => b.t - a.t)[0] };
 }
 export const Gate = ({ g, children }) => g.nx || g.ls ? children : html`<${Empty} title=${'עונת ' + SEASON} sub="משחקי העונה עוד לא נטענו לאפליקציה."/>`;
 /* המקום של הפועל בליגה וביורוקאפ */

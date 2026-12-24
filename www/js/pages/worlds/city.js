@@ -1,10 +1,10 @@
 /* "ירושלים": שלטי רחוב מקרמיקה על קיר אבן. הספירה היא מספר בית, לוח המשחקים – מדרגות, והטבלה – מדרון של טרסות */
-import { html, cx, useApp, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, name, tap, isPend, isEn, useGames, Gate, places, useStar, statLine, news, NewsList, useSched, useStand, Full, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap } from './base.js';
+import { html, cx, useApp, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, isCd, Score, End, Acts, Quarters, where, split, name, tap, isPend, isEn, useGames, Gate, places, useStar, statLine, news, NewsList, useSched, useStand, Full, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap } from './base.js';
 
 const fs = (s, w, max) => ({ fontSize: `min(${(w / (Math.max(...name(s).split(' ').map(x => x.length)) * (isEn() ? .56 : .54))).toFixed(1)}vw, ${max}px)` });
 export const Nav = ({ on, go }) => html`<div class="ci-nav">${NAVS.map(([k, l, ic]) => html`<button key=${k} class=${on === k ? 'on' : ''} aria-current=${on === k ? 'page' : undefined} onClick=${() => go(k)}><span><${Icon} n=${ic} s=${23}/></span>${l}${k === 'more' ? html`<${Dot}/>` : null}</button>`)}</div>`;
-const Sign = ({ g, L, v, l, small, one }) => html`<section class="ci-sg"><div class="ci-tl sign"><i>${g.h ? 'הפועל מארחת את' : 'הפועל מתארחת אצל'}</i><${one ? 'h1' : 'h2'} style=${fs(g.o, 72, 62)}>${g.o}<//><p>${where(g)}</p></div>
-  <div class="two"><div class="ci-tl num0"><b class=${cx('num ltr', small && 's')}>${v}</b><i>${l}</i></div><div class="ci-tl cr"><${Crest} n=${g.o} s=${88}/></div></div>
+const Sign = ({ g, L, v, l, small, one }) => html`<section class="ci-sg"><div class="ci-tl sign"><i>${g.h ? 'הפועל מארחת את' : 'הפועל מתארחת אצל'}</i><${one ? 'h1' : 'h2'} style=${fs(g.o, 72, 62)}>${g.o}<//><p>${where(g)}</p>${isCd(v) ? html`<${Crest} n=${g.o} s=${76}/>` : null}</div>
+  <div class=${isCd(v) ? 'one' : 'two'}><div class="ci-tl num0"><b class=${cx('num ltr', small && 's')}>${v}</b><i>${l}</i></div>${isCd(v) ? null : html`<div class="ci-tl cr"><${Crest} n=${g.o} s=${88}/></div>`}</div>
   <div class="ci-w"><p>${L ? html`<span class="live-pill">לייב</span> ` : null}<b>${fdLong(g)}</b><br/>${compLabel(g)}</p><${Quarters} L=${L} g=${g}/><${Acts} g=${g} L=${L} kind=${g.r ? 'prev' : 'next'} finalOf=${finalOf} go=${!one}/></div></section>`;
 export function Home() {
   const G = useGames(), star = useStar(G.ls), l = G.ls, P = places(), w = star && star.rows[0];
@@ -32,7 +32,7 @@ export function Squad() {
 export const Guide = () => html`<div class="ci"><div class="ci-gd">${useLinks().map(([l, ic, fn, , n]) => html`<button key=${l} onClick=${fn}><span><${Icon} n=${ic} s=${34}/></span><b class="ci-tl">${l}</b>${n ? html`<em class="w-dot num">${n}</em>` : null}</button>`)}</div></div>`;
 export function GameHero({ g, L }) {
   const now = Date.now(), c = count(g.t, now), p = isPend(g, now);
-  return html`<div class="ci">${html`<${Sign} g=${g} L=${L} one=${1} small=${!!(L || g.r || p || c.hm)} v=${L ? html`<${LiveSc} L=${L}/>` : g.r ? html`<${Score} r=${g.r} h=${g.h}/>` : p ? '?' : c.v} l=${L ? liveCap(L) : g.r ? (won(g) ? 'ניצחון' : 'הפסד') : p ? 'ממתין לתוצאה' : c.l}/>`}</div>`;
+  return html`<div class="ci">${html`<${Sign} g=${g} L=${L} one=${1} small=${!!(L || g.r || p)} v=${L ? html`<${LiveSc} L=${L}/>` : g.r ? html`<${Score} r=${g.r} h=${g.h}/>` : p ? '?' : c.v} l=${L ? liveCap(L) : g.r ? (won(g) ? 'ניצחון' : 'הפסד') : p ? 'ממתין לתוצאה' : c.l}/>`}</div>`;
 }
 export const PlayerHero = ({ p }) => { const s = useSeason(); return html`<div class="ci ci-ph"><div class="ci-arch"><${Photo} u=${p[6]} k=${p[9]} fallback=${p[0]}/></div><div class="ci-tl sign"><b class="no num">${p[0]}</b><h1 style=${fs(p[1], 60, 44)}>${p[1]}</h1><p>${bio(p)}</p></div><div class="ci-w"><${Avgs} x=${avgOf(s, p)}/></div></div>`; };
 export const Stats = ({ s }) => html`<section class="ci-rk s0"><div class="ci-tl"><i>ניצחונות</i><b class="num">${s.w}</b></div><div class="ci-tl"><i>הפסדים</i><b class="num">${s.l}</b></div></section>`;

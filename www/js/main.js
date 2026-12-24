@@ -204,7 +204,8 @@ function App() {
     /* בדפדפן: אתרי הכרטיסים והחנות אוסרים הצגה בתוך אתר אחר – נפתחים בלשונית חדשה */
     if (p === 'tix' || p === 'shop') { window.open(p === 'tix' ? LINKS.tickets : EXT.shop, '_blank', 'noopener'); return; }
     if (T) T.hide().catch(() => { });
-    FR.n = 0; FR.skip = 0; plFrom.current = null; if (SUB.includes(p)) subFrom.current = pg === 'home' || pg === 'sched' ? pg : 'more'; setPg(p); setArg(a || null); setGame(null); setPlayer(null); window.scrollTo(0, 0);
+    FR.n = 0; FR.skip = 0; plFrom.current = null; const set = () => { if (SUB.includes(p)) subFrom.current = pg === 'home' || pg === 'sched' ? pg : 'more'; setPg(p); setArg(a || null); setGame(null); setPlayer(null); window.scrollTo(0, 0); };
+    if (getDesign() === 'air' && (p !== pg || game || player)) air.wipe(set, p, pg); else set();
   };
   /* "חזרה" בכותרת של אתר: קודם לעמוד הקודם בתוך האתר, ומהעמוד הראשון שלו – לעמוד "עוד" */
   const siteBack = () => { const T = TK(); if (isOvl(pg)) { T.back({ key: pg }).catch(() => go('more')); return; } if (FR.n > 1) { FR.n--; FR.skip++; history.back(); return; } go('more'); };

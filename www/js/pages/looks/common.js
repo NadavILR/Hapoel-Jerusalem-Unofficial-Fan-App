@@ -2,7 +2,7 @@
 import { venueName, isEn, t as tr } from '../../core/i18n.js';
 import { html, Fragment, useState, cx } from '../../ui/html.js';
 import { Icon } from '../../ui/icons.js';
-import { useApp, Crest, Photo, usePhoto, VideoPop } from '../../ui/kit.js';
+import { useApp, Crest, Photo, usePhoto, VideoPop, useNow } from '../../ui/kit.js';
 import { LiveQ } from '../../ui/score.js';
 import { ME } from '../../data/constants.js';
 import { DB, compLabel, won, posGroups } from '../../data/store.js';
@@ -22,8 +22,13 @@ export const split = n => { const [a, ...b] = name(n).split(' '); return [a, b.j
 /* גודל גופן שבו המילה הארוכה בשם נכנסת לרוחב w */
 export const fit = (n, w, max) => Math.min(max, Math.floor(w / (Math.max(...name(n).split(' ').map(x => x.length)) * (isEn() ? .62 : .6)))) + 'px';
 export const left = (t, now) => { const s = Math.max(0, t - now); return { s, d: s / D | 0, h: (s % D) / H | 0, m: (s % H) / 6e4 | 0, sec: (s % 6e4) / 1e3 | 0 }; };
-/* הספירה כמספר אחד: ימים, וביממה האחרונה שעות:דקות */
-export const count = (t, now) => { const l = left(t, now); return l.d ? { v: String(l.d), l: l.d === 1 ? 'יום אחד עד המשחק' : 'ימים עד המשחק' } : l.s ? { v: two(l.h) + ':' + two(l.m), l: 'שעות ודקות עד המשחק', hm: 1 } : { v: '0', l: 'המשחק התחיל' }; };
+/* הספירה לאחור של כל העיצובים: ימים, שעות, דקות ושניות משמאל לימין, כמו שעון. מתקתקת לבד, בלי לצייר מחדש את כל העמוד */
+export function Cd({ t }) {
+  const l = left(t, useNow());
+  return html`<span class="lk-cd" role="timer" aria-label="ספירה לאחור">${[[l.d, 'ימים'], [l.h, 'שעות'], [l.m, 'דקות'], [l.sec, 'שניות']].map(([v, n]) => html`<span key=${n} class="u"><span class="n">${two(v)}</span><small>${n}</small></span>`)}</span>`;
+}
+export const isCd = v => !!v && v.type === Cd;
+export const count = (t, now) => t > now ? { v: html`<${Cd} t=${t}/>`, l: 'עד המשחק' } : { v: '0', l: 'המשחק התחיל' };
 export const liveCap = L => html`<${Fragment}>${L.status === 'live' ? L.st : 'ממתינים לשריקת הפתיחה'}${L.status === 'live' && L.clock ? html` · <span class="ltr num">${L.clock}</span>` : null}<//>`;
 /* התוצאה: המארחת ראשונה. j – המספר של הפועל */
 export const Score = ({ r, h }) => html`<span class="lk-sc num"><span class=${h ? 'j' : ''}>${h ? r[0] : r[1]}</span><i>–</i><span class=${h ? '' : 'j'}>${h ? r[1] : r[0]}</span></span>`;

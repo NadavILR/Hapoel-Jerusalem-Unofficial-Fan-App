@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.140
+
+גרסת בטא (ניסיונית). בכל העיצובים הספירה לאחור למשחק מציגה עכשיו ימים, שעות, דקות ושניות, משמאל לימין כמו שעון רגיל, גם במסך הבית וגם בעמוד המשחק. בעיצוב "שידור": מעבר חדש בין עמודים שמכסה את המסך לפני שהעמוד מתחלף ונע לפי הסדר בפס הניווט, בלי מספרי עמודים; בעמוד "עוד" נשארו רק העמודים שאין בפס הניווט; ובעמוד הסגל מספרי השחקנים נמצאים בראש העמוד.
+@en: Beta (experimental). In every design, the countdown to a game now shows days, hours, minutes and seconds, like a regular clock, on the home screen and on the game page. In the "Broadcast" design: a new page transition that covers the screen before the page changes and follows the order of the navigation bar, with no page numbers; the "More" page lists only pages that are not in the navigation bar; and in the squad page the player numbers are at the top.
+
 ## 2.139
 
 גרסת בטא (ניסיונית). טבלאות מלאות בכל העיצובים: משחקים, ניצחונות, הפסדים, הפרש, רצף ונקודות, עם סימוני הצבע ליד המיקום כמו בקלאסי ומקרא מתחת לטבלה. רצף של שני משחקים ומעלה כתוב גם מתחת לשם הקבוצה, עכשיו גם בבתים של היורוקאפ וגביע ווינר, וכל שורות הקבוצות באותו גובה. בעיצוב "תפאורה" הצעיפים והדגלים הוחלפו בכרטיסי משחקים ובכרטיסי שחקנים עם תמונה, ובעיצוב "שידור" יש סרגל ניווט חדש. בעברית תוקנו מקומות שבהם טקסט לא היה מיושר לימין.
