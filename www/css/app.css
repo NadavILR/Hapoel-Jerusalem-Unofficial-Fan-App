@@ -998,3 +998,28 @@ html.city.scrolled #hd .hd-in .sub, html.city.scrolled #hd .hd-in .unofficial { 
 html.city.scrolled #hd .hd-in .ttl { font-size: 20px; }
 @media (prefers-reduced-motion: reduce) { html.city #hd.bar, html.city #hd .hd-in { transition: none; } }
 html.city #hd.bar { display: flow-root; }
+
+/* "יום/לילה" במצב בהיר: אותו דשבורד על לבן-חם, עם זוהר אדום רך */
+html.night:not(.dark) { --bg: #F7F3F2; --bg-rgb: 247 243 242; --card: #FFFFFF; --red-tx: #B3141A; --tx: #221C1D; --tx-rgb: 34 28 29; --mu: rgb(34 28 29 / .66); --faint: rgb(120 20 24 / .06); --line: rgb(70 20 24 / .11); --green: #15803D;
+  --glass: #FFFFFF; --glass-2: #FFFFFF; --glass-3: #FFFFFF; --edge: rgb(120 20 24 / .1); --hi: 0 0 0 transparent; --shadow: 0 8px 22px rgb(90 20 25 / .1); --shadow-lg: 0 16px 36px rgb(90 20 25 / .18); color-scheme: light; }
+html.night:not(.dark) body::before, html.night:not(.dark) .full-bg { background: radial-gradient(90% 55% at 100% 100%, rgb(210 25 25 / .14), transparent 70%), radial-gradient(70% 40% at 0 0, rgb(210 25 25 / .09), transparent 70%), var(--bg); }
+html.night:not(.dark) .glass, html.night:not(.dark) .glass-2, html.night:not(.dark) .glass-3, html.night:not(.dark) .btn-glass, html.night:not(.dark) .glass.lite { background: radial-gradient(120% 90% at 0 100%, rgb(210 25 25 / .1), transparent 60%), var(--card); }
+html.night:not(.dark) .glass-red { --tx: #fff; --tx-rgb: 255 255 255; --mu: rgb(255 255 255 / .85); --red-tx: #fff; --line: rgb(255 255 255 / .2); color: #fff; border-color: transparent;
+  background: radial-gradient(130% 100% at 0 100%, #F0463B, transparent 68%), linear-gradient(160deg, #8F1114, #D21919); }
+html.night:not(.dark) .on-red { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .22); }
+html.night:not(.dark) .glass-red .btn-white { background: #fff; color: #282828; }
+html.night:not(.dark) #hd.bar, html.night:not(.dark) .full-hd { background: rgb(247 243 242 / .9); }
+html.night:not(.dark) #nav.bar { background: #fff; }
+html.night:not(.dark) #nav .nav-b[aria-current="page"], html.night:not(.dark) #nav .nav-b.on { color: var(--red-tx); }
+html.night:not(.dark) #nav .nav-b[aria-current="page"] .pill, html.night:not(.dark) #nav .nav-b.on .pill { color: #fff; }
+html.night:not(.dark) .chip { background: #fff; }
+html.night:not(.dark) .chip.on { background: var(--red); color: #fff; }
+html.night:not(.dark) .month, html.night:not(.dark) .cd .v { color: var(--tx); }
+html.night:not(.dark) .cd > div, html.night:not(.dark) .cd .cd-box { background: #fff; border-color: var(--edge); }
+html.night:not(.dark) .glass-red .cd .v { color: #fff; }
+html.night:not(.dark) .glass-red .cd > div, html.night:not(.dark) .glass-red .cd .cd-box { background: rgb(255 255 255 / .14); border-color: rgb(255 255 255 / .2); }
+html.night:not(.dark) .dt-a { background: #282828; color: #fff; }
+html.night:not(.dark) .legend i.dt-a { background: #282828; }
+html.night:not(.dark) .tbl tr.me td:not(.mark) { background: rgb(210 25 25 / .12); color: var(--tx); }
+html.night:not(.dark) .tbl tr.me td:not(.mark) * { color: var(--tx); }
+html.night:not(.dark) .ph { background: linear-gradient(160deg, #F3D9D9, #fff); }
