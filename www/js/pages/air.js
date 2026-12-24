@@ -57,7 +57,7 @@ export function Remote({ pg, sub, L }) {
 /* ---------- תמונות ---------- */
 const Pl = ({ p, no = true }) => html`<div class="air-pl">${no ? html`<b class="no num" aria-hidden="true">${p[0]}</b>` : null}<${Photo} u=${p[6]} k=${p[9]} fallback=""/></div>`;
 /* תמונת התקציר באיכות מלאה; כשאין כזו יוטיוב מחזיר תמונה אפורה קטנה – ואז האיכות הרגילה */
-function Still({ g }) {
+export function Still({ g }) {
   const id = ytId(g), [q, setQ] = useState('maxresdefault'), [tp, err] = usePhoto(DB.TP, 'team'), low = () => setQ(q === 'maxresdefault' ? 'hqdefault' : '');
   return html`<div class="air-im">${id && q ? html`<img src=${'https://i.ytimg.com/vi/' + id + '/' + q + '.jpg'} alt="" referrerPolicy="no-referrer" onError=${low} onLoad=${e => { if (e.target.naturalWidth < 200) low(); }}/>` : tp ? html`<img src=${tp} alt="" referrerPolicy="no-referrer" onError=${err}/>` : null}</div>`;
 }

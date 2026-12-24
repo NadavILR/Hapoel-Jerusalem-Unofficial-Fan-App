@@ -23,7 +23,7 @@ function bars(src, box) {
   out.sort((a, b) => Math.abs(a[1] - b[1]) > 2 ? a[1] - b[1] : a[0] - b[0]); const f = document.createDocumentFragment(); let p = null; const add = () => { if (!p) return; const i = document.createElement('i'); i.style.cssText = `left:${(p[0] - o.left).toFixed(1)}px;top:${(p[1] - o.top).toFixed(1)}px;width:${(p[2] - p[0]).toFixed(1)}px;height:${p[3].toFixed(1)}px;color:${p[4]};--d:${Math.round(p[1] * .9)}ms`; f.appendChild(i); };
   for (const b of out) { if (p && Math.abs(p[1] - b[1]) < 3 && Math.abs(p[3] - b[3]) < 3 && b[0] - p[2] < 7 && b[0] >= p[0] && p[4] === b[4]) p[2] = Math.max(p[2], b[2]); else { add(); p = b.slice(); } } add(); box.appendChild(f);
 }
-export function Skeletal({ on, children }) {
+export function Skeletal({ on, hidden, children }) {
   const src = useRef(null), box = useRef(null), was = useRef(false);
   useLayoutEffect(() => {
     const e = src.current, b = box.current; if (!e || !b) return;
@@ -32,5 +32,5 @@ export function Skeletal({ on, children }) {
     const mo = new MutationObserver(q); mo.observe(e, { childList: true, characterData: true, subtree: true }); addEventListener('scroll', q, { passive: true }); addEventListener('resize', q);
     return () => { cancelAnimationFrame(raf); mo.disconnect(); removeEventListener('scroll', q); removeEventListener('resize', q); };
   }, [on]);
-  return html`<div ref=${src} class=${on ? 'sk-src' : ''} aria-busy=${on ? 'true' : undefined}>${children}</div><div ref=${box} class="sk-bars" aria-hidden="true"></div>`;
+  return html`<div ref=${src} hidden=${hidden} class=${on ? 'sk-src' : ''} aria-busy=${on ? 'true' : undefined}>${children}</div><div ref=${box} class="sk-bars" aria-hidden="true"></div>`;
 }

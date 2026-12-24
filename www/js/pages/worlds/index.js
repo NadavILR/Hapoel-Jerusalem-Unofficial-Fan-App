@@ -6,4 +6,5 @@ import * as liquid from './liquid.js';
 import * as album from './album.js';
 import * as line from './line.js';
 import * as tifo from './tifo.js';
-export const WORLDS = { paper, night, neu, liquid, album, line, tifo };
+import * as replay from './replay.js';
+export const WORLDS = { paper, night, neu, liquid, album, line, tifo, replay };
