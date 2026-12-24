@@ -44,7 +44,7 @@ const Img = ({ u }) => { const [bad, setBad] = useState(!u); return html`<div cl
 
 /* ---------- בית: רצף שוטים ---------- */
 /* הסטטיסטיקה של המשחק האחרון; ביורוקאפ היא נטענת מה-API. אין – המשחק האחרון שיש לו */
-function useStar(ls) {
+export function useStar(ls) {
   const [el, setEl] = useState(null), k = ls && ls.id;
   useEffect(() => { setEl(null); if (!ls || ls.c !== 'euro' || (gsOf(k) && gsOf(k).pl)) return; let on = true; Promise.resolve(pastEl(ls)).then(d => { if (on && d && d.gs) setEl(d.gs); }).catch(() => { }); return () => { on = false; }; }, [k]);
   const ok = e => e && e.pl && e.pl[0] && e.pl[0].length, own = el || (ls && gsOf(k)), g = ok(own) ? ls : played().find(f => ok(gsOf(f.id))), e = ok(own) ? own : g && gsOf(g.id);

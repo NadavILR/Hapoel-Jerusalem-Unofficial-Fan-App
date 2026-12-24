@@ -1,12 +1,11 @@
-/* עיצוב האפליקציה (הגדרות › עיצוב): קלאסי, ללא רקע מונפש, אלבום מדבקות (pages/album.js), תפאורה (pages/tifo.js),
-   שידור (pages/air.js, css/air.css),
-   ועשרה עיצובים עם פריסה משלהם (pages/looks, css/looks.css). הכיתה על <html> מוחלת כבר ב-index.html */
+/* עיצוב האפליקציה (הגדרות › עיצוב): קלאסי, ללא רקע מונפש, שידור (pages/air.js, css/air.css),
+   ו-12 עיצובים שלכל אחד מהם עולם משלו (pages/worlds, css/worlds.css). הכיתות על <html> מוחלות כבר ב-index.html */
 const KEY = 'hpj-design', DESIGNS = ['classic', 'flat', 'poster', 'court', 'paper', 'board', 'kit', 'night', 'city', 'neu', 'liquid', 'album', 'line', 'tifo', 'air'];
 /* עיצובים שחלקם העליון כהה תמיד: בנייטיב סמלי שורת הסטטוס לבנים */
-const DARK_TOP = ['court', 'board', 'album', 'tifo'];
+const DARK_TOP = ['album', 'tifo'];
 let lq = false;
 const apply = v => { const c = document.documentElement.classList;
-  try { const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LiveActivity; if (P && P.statusBar) P.statusBar({ dark: DARK_TOP.includes(v) }).catch(() => { }); } catch (e) { } DESIGNS.forEach(k => c.toggle(k, k === v && k !== 'classic'));
+  try { const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LiveActivity; if (P && P.statusBar) P.statusBar({ dark: DARK_TOP.includes(v) }).catch(() => { }); } catch (e) { } DESIGNS.forEach(k => c.toggle(k, k === v && k !== 'classic')); c.toggle('wd', !['classic', 'flat', 'air'].includes(v));
   if (v === 'liquid' || lq) import('../features/liquid.js').then(m => { lq = getDesign() === 'liquid'; if (lq) m.startLiquid(); else m.stopLiquid(); }).catch(() => { }); };
 export const getDesign = () => { try { const v = localStorage.getItem(KEY); return DESIGNS.includes(v) ? v : 'classic'; } catch (e) { return 'classic'; } };
 export const setDesign = v => { try { localStorage.setItem(KEY, v); } catch (e) { } apply(v); };

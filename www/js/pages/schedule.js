@@ -5,10 +5,6 @@ import { Icon } from '../ui/icons.js';
 import { useApp, Crest, Seg, Chips, HeaderSlot, Empty, ExtLink, Src } from '../ui/kit.js';
 import { ME, COMPS, CN, LINKS } from '../data/constants.js';
 import { DB, compLabel, won } from '../data/store.js';
-import { getDesign } from '../core/design.js';
-import { AlbumGrid } from './album.js';
-import { look } from './looks/index.js';
-import { TifoList } from './tifo.js';
 import { H, fmt, SEASON } from '../core/env.js';
 
 const MEM = { tab: 'up', fl: 'all', y: 0 };
@@ -24,14 +20,13 @@ export default function Schedule() {
   const LV = A.live && A.live.status === 'live' && A.live.r ? A.live : null, isLv = f => !!LV && LV.app === f.id;
   const ls = DB.F.filter(f => (isLv(f) || (!f.r && !isPend(f, now)) === (tab === 'up')) && (fl === 'all' || f.c === fl)).sort((a, b) => tab === 'up' ? a.t - b.t : b.t - a.t);
   const open = f => { MEM.y = window.scrollY; A.openGame(f); };
-  const X = look();
   return html`<div>
     <${HeaderSlot}><div style=${{ paddingBottom: 8 }}><${Seg} items=${[['up', 'המשחקים הבאים'], ['past', 'תוצאות']]} val=${tab} set=${setTab} label="תצוגה"/></div>
       <${Chips} items=${[['all', 'הכל'], ...comps.map(k => [k, CN[k] || COMPS[k]])]} val=${fl} set=${setFl} label="מפעל"/><//>
     ${!DB.F.length ? html`<${Empty} title=${'עונת ' + SEASON} sub="לוח המשחקים עוד לא נטען לאפליקציה."><${ExtLink} href=${LINKS.club + '/games.asp'}>לוח המשחקים באתר הרשמי<//><//>` : html`
-    ${X ? null : html`<div class="legend sch-lg glass-2 r-full" style=${{ display: 'inline-flex', padding: '4px 12px', marginBottom: 4 }}><span><i class="dt-h"></i>משחק בית</span><span><i class="dt-a"></i>משחק חוץ</span></div>`}
+    <div class="legend sch-lg glass-2 r-full" style=${{ display: 'inline-flex', padding: '4px 12px', marginBottom: 4 }}><span><i class="dt-h"></i>משחק בית</span><span><i class="dt-a"></i>משחק חוץ</span></div>
     ${tab === 'past' ? html`<button onClick=${() => A.go('clips')} class="glass r-md press sx-to"><${Icon} n="play" s=${16}/>תקצירי המשחקים</button>` : null}
-    <div key=${tab + fl} class="stack-s stg">${ls.length && getDesign() === 'tifo' ? html`<${TifoList} ls=${ls} open=${open} monthOf=${monthOf} LV=${LV}/>` : ls.length && X ? html`<${X.List} ls=${ls} open=${open} monthOf=${monthOf} LV=${LV}/>` : ls.length && getDesign() === 'album' ? html`<${AlbumGrid} ls=${ls} open=${open} monthOf=${monthOf} LV=${LV}/>` : ls.length ? ls.map((f, i) => {
+    <div key=${tab + fl} class="stack-s stg">${ls.length ? ls.map((f, i) => {
       const mo = monthOf(f.t), newMo = !i || monthOf(ls[i - 1].t) !== mo, w = won(f), pend = isPend(f, now);
       return html`<${Fragment} key=${f.id}>${newMo ? html`<div class="month">${mo}</div>` : null}
         <div role="button" tabindex="0" onClick=${() => open(f)} onKeyDown=${e => e.key === 'Enter' && open(f)} class="glass lite r-md pad-s row press cv" style=${{ gap: 12, cursor: 'pointer' }}>

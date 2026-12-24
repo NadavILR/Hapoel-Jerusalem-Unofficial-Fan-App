@@ -23,6 +23,7 @@ import Game from './pages/game.js';
 import MyTickets from './pages/mytickets.js';
 import External, { FR, EXT } from './pages/external.js';
 import * as air from './pages/air.js';
+import { WORLDS } from './pages/worlds/index.js';
 import { getDesign } from './core/design.js';
 import { StatsPage, ClipsPage, NewsPage } from './pages/looks/season.js';
 import Settings from './pages/settings.js';
@@ -86,7 +87,7 @@ function App() {
   useLayoutEffect(() => { try { history.scrollRestoration = 'manual'; } catch (e) { } }, []);
   /* כל עמוד נפתח בראש העמוד: גוללים למעלה מיד, ושוב כמה פעמים בשבריר השנייה הראשון (אם התוכן עוד משנה גובה) – אלא אם המשתמש כבר גולל */
   useLayoutEffect(() => {
-    const keep = () => getDesign() === 'air' && pg === 'sched' && !game && !player || retR.current && ['sched', 'stats', 'clips', 'news'].includes(pg) && !game && !player; if (keep()) return;
+    const keep = () => (getDesign() === 'air' || WORLDS[getDesign()]) && pg === 'sched' && !game && !player || retR.current && ['sched', 'stats', 'clips', 'news'].includes(pg) && !game && !player; if (keep()) return;
     let user = false; const u = () => { user = true; }, top = () => { if (!user && !keep() && window.scrollY) window.scrollTo(0, 0); };
     window.scrollTo(0, 0); addEventListener('touchstart', u, { passive: true }); addEventListener('wheel', u, { passive: true });
     const r = requestAnimationFrame(top), ts = [80, 200, 450].map(d => setTimeout(top, d));
@@ -263,7 +264,7 @@ function App() {
   const A = { returning: () => retR.current, pg, go, openGame, openPlayer, back, toast, rem, togRem, notes, setNotes, pf, setPf, perm, setPerm, notify, live: L, refresh, checkUpdate: checkUpd, openSettings: () => setSettings(true), openDrawer: () => setDrawer(true), storyUI };
   /* בעמוד משחק: המפעל והשלב ככותרת, והמשחק (בשמות המלאים) ככותרת משנה */
   const title = game ? compLabel(game) : player ? player[1] : TITLES[pg], gsub = game ? (game.h ? ME + ' – ' + game.o : game.o + ' – ' + ME) : '';
-  const X = getDesign() === 'air' ? air : null;
+  const X = getDesign() === 'air' ? air : WORLDS[getDesign()];
   const page = game ? html`<${Game} g=${game} Hero=${X && X.GameHero}/>` : player ? html`<${Player} p=${player} Hero=${X && X.PlayerHero}/>` : X && pg === 'home' ? html`<${X.Home}/>` : X && pg === 'sched' ? html`<${X.Sched}/>` : X && pg === 'stand' ? html`<${X.Stand} arg=${arg}/>` : X && pg === 'roster' ? html`<${X.Squad}/>` : X && pg === 'more' ? html`<${X.Guide}/>` : pg === 'home' ? html`<${Home}/>` : pg === 'sched' ? html`<${Schedule}/>` : pg === 'stand' ? html`<${Standings} arg=${arg}/>` : pg === 'roster' ? html`<${Roster}/>` : pg === 'more' ? html`<${MorePage} go=${go}/>` : pg === 'stats' ? html`<${StatsPage}/>` : pg === 'clips' ? html`<${ClipsPage}/>` : pg === 'news' ? html`<${NewsPage}/>` : pg === 'mytix' ? html`<${Back} onClick=${() => go('more')}/><${MyTickets}/>` : pg === 'tix' || isOvl(pg) ? html`<div class="t-s mu" style=${{ textAlign: 'center', padding: 40 }}>טוען את האתר…</div>` : html`<${External} k=${pg}/>`;
   /* בזמן רענון (וגם בפתיחה): שלד במקום הנתונים. העמוד עצמו נשאר מוסתר, כדי שהמסננים בכותרת לא ייעלמו */
   const skel = status.loading && !game && !player && ['home', 'sched', 'stand', 'roster'].includes(pg);
@@ -277,16 +278,16 @@ function App() {
         ${pg === 'home' && !game && !player ? html`<button onClick=${() => setSettings(true)} class="icon-btn press" aria-label="הגדרות"><${Icon} n="cog" s=${22}/></button>` : null}
         <button onClick=${() => setDrawer(true)} class="icon-btn press" aria-label=${'התראות' + (unread ? ', ' + unread + ' חדשות' : '')}><${Icon} n="bell" s=${22}/>${unread > 0 ? html`<span class="badge">${unread}</span>` : null}</button>
       </div>
-      <div id="hd-slot"></div></div></header>
+      ${X && X.Top ? html`<${X.Top} on=${navOn} go=${go}/>` : null}<div id="hd-slot"></div></div></header>
     <div class="toasts" aria-live="polite">${toasts.map(t => html`<div key=${t.id} class=${cx('toast', t.out && 'out')}>${t.t}</div>`)}</div>
     <main class="wrap"><div key=${game ? 'g' + game.id : player ? 'p' + player[1] : 'p' + pg} class=${ext ? '' : 'pg-in'}>${skel ? skeleton : null}${skel && pg === 'home' ? null : html`<div hidden=${skel}>${page}</div>`}</div>
       ${ext || pg === 'more' ? null : html`<footer class="col" style=${{ alignItems: 'center', gap: 8, marginTop: 28, textAlign: 'center' }}>
         <span onClick=${tapFoot} class="glass-2 r-md t-xs mu" style=${{ padding: '6px 16px', userSelect: 'none', lineHeight: 1.6 }}>${demo ? html`<b class="red">מצב בדיקה · </b>` : null}אפליקציית אוהדים לא רשמית<br/>נדב רובינסון © גרסה ${VERSION_LABEL()}</span>
         ${game || player || pg === 'stand' ? null : html`<a href=${LINKS.club} target="_blank" rel="noopener noreferrer" class="glass-2 r-full t-xs mu tap row" style=${{ padding: '4px 16px', textDecoration: 'underline' }}>לאתר הרשמי של המועדון</a>`}</footer>`}</main>
     <nav id="nav" class="bar" aria-label="ניווט ראשי" ref=${el => { if (el) document.documentElement.style.setProperty('--navh', el.offsetHeight + 'px'); }}>
-      ${X ? html`<${X.Remote} pg=${pg} sub=${game ? 'g' : player ? 'p' : ''} L=${L && L.status === 'live' ? L : null}/>` : html`${dockL && dockG ? html`<button class="dock press" onClick=${() => openAt(dockG.t)} aria-label=${'משחק בלייב: ' + ME + ' ' + dockL.r[0] + ' – ' + dockL.r[1] + ' ' + dockG.o + '. לעמוד המשחק'}><${MiniScore} g=${dockG} L=${dockL}/></button>` : null}
-      <div class="nav-in"><span class="nav-ind" style=${{ transform: `translateX(${(isEn() ? 1 : -1) * navI * 100}%)`, opacity: navI < 0 ? 0 : 1 }}></span>
-        ${NAV.map(([k, l, ic]) => { const on = k === navOn; return html`<button key=${k} class=${cx('nav-b', on && 'on')} aria-current=${on && k !== 'more' ? 'page' : undefined} onClick=${() => go(k)}><span class="pill"><${Icon} n=${ic} s=${22} w=${on ? 2.3 : 2}/></span>${l}</button>`; })}</div>`}</nav>
+      ${X && X.Remote ? html`<${X.Remote} pg=${pg} sub=${game ? 'g' : player ? 'p' : ''} L=${L && L.status === 'live' ? L : null}/>` : html`${dockL && dockG ? html`<button class="dock press" onClick=${() => openAt(dockG.t)} aria-label=${'משחק בלייב: ' + ME + ' ' + dockL.r[0] + ' – ' + dockL.r[1] + ' ' + dockG.o + '. לעמוד המשחק'}><${MiniScore} g=${dockG} L=${dockL}/></button>` : null}
+      ${X ? X.Nav ? html`<${X.Nav} on=${navOn} go=${go}/>` : null : html`<div class="nav-in"><span class="nav-ind" style=${{ transform: `translateX(${(isEn() ? 1 : -1) * navI * 100}%)`, opacity: navI < 0 ? 0 : 1 }}></span>
+        ${NAV.map(([k, l, ic]) => { const on = k === navOn; return html`<button key=${k} class=${cx('nav-b', on && 'on')} aria-current=${on && k !== 'more' ? 'page' : undefined} onClick=${() => go(k)}><span class="pill"><${Icon} n=${ic} s=${22} w=${on ? 2.3 : 2}/></span>${l}</button>`; })}</div>`}`}</nav>
     ${drawer ? html`<${Drawer} onClose=${() => setDrawer(false)}/>` : null}
     ${settings ? html`<${Settings} onClose=${() => setSettings(false)}/>` : null}
     ${pick ? html`<${StoryPick} g=${pick.g} kicker=${pick.kicker} done=${v => { pick.done(v); setPick(null); }}/>` : null}

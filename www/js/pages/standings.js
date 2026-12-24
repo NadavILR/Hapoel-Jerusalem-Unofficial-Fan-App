@@ -4,10 +4,6 @@ import { useApp, Crest, Chips, HeaderSlot, Empty, Src } from '../ui/kit.js';
 import { ME, BRT } from '../data/constants.js';
 import { DB } from '../data/store.js';
 import { brData } from '../data/s365.js';
-import { getDesign } from '../core/design.js';
-import { Podium } from './album.js';
-import { look } from './looks/index.js';
-import { TifoRank } from './tifo.js';
 import { SEASON, fdShort } from '../core/env.js';
 
 const MK = { g: ['mk-g', 'פלייאוף'], p: ['mk-p', 'פליי-אין'], r: ['mk-r', 'בית תחתון'] };
@@ -57,12 +53,11 @@ export default function Standings({ arg }) {
   const [k, setK0] = useState(arg || MEM.k), setK = v => { MEM.k = v; setK0(v); window.scrollTo(0, 0); };
   const none = k === 'league' ? !DB.LG.length : k === 'euro' ? !DB.EC.length : k === 'wcup' ? (!DB.WC.G.length && !DB.WC.KO) : false;
   const src = { league: 'הטבלה: האתר הרשמי של מנהלת ליגת ווינר סל · הבראקט: 365Scores', euro: 'הטבלאות: האתר הרשמי של היורוקאפ (EuroLeague API) · הבראקט: 365Scores', cup: 'הבראקט: 365Scores', wcup: 'הטבלאות והבראקט: 365Scores' }[k] + ' · שמות הקבוצות, הסמלים והמפעלים: 365Scores';
-  const X = look(), mi = DB.LG.findIndex(r => r.n === ME);
   return html`<div>
     <${HeaderSlot}><${Chips} items=${[['league', 'ליגת ווינר סל'], ['euro', 'יורוקאפ'], ['cup', 'גביע המדינה'], ['wcup', 'גביע ווינר סל']]} val=${k} set=${setK} label="מפעל"/><//>
     <div key=${k} class="stack stg">
       ${none ? html`<${Empty} title="אין עדיין נתונים" sub=${'הטבלאות של עונת ' + SEASON + ' במפעל הזה עוד לא פורסמו.'}/>`
-      : k === 'league' ? html`${getDesign() === 'album' ? html`<${Podium} rows=${DB.LG}/>` : getDesign() === 'tifo' ? html`<${TifoRank} rows=${DB.LG}/>` : X && mi >= 0 ? html`<${X.Rank} i=${mi} r=${DB.LG[mi]}/>` : null}<${Table} heads=${['מש׳', 'נצ׳', 'הפ׳', PM, 'רצף', 'נק׳']} rows=${DB.LG.map(r => ({ n: r.n, cells: [r.g ?? (r.w + r.l), r.w, r.l, sgn(r.d), streak(r.s), r.p] }))} mark=${i => i < 6 ? 'g' : i < 10 ? 'p' : 'r'} legend=${[['g'], ['p'], ['r']]}/><${Note}>2 נק׳ לניצחון, נקודה להפסד · מקום 1–6 לפלייאוף, 7–10 לפליי-אין<//>`
+      : k === 'league' ? html`<${Table} heads=${['מש׳', 'נצ׳', 'הפ׳', PM, 'רצף', 'נק׳']} rows=${DB.LG.map(r => ({ n: r.n, cells: [r.g ?? (r.w + r.l), r.w, r.l, sgn(r.d), streak(r.s), r.p] }))} mark=${i => i < 6 ? 'g' : i < 10 ? 'p' : 'r'} legend=${[['g'], ['p'], ['r']]}/><${Note}>2 נק׳ לניצחון, נקודה להפסד · מקום 1–6 לפלייאוף, 7–10 לפליי-אין<//>`
       : k === 'euro' ? html`${DB.EC.map(([n, t]) => html`<${Table} key=${n} title=${n} heads=${['מש׳', 'נצ׳', 'הפ׳', PM, '% נצ׳']} rows=${groupRows(t)} mark=${i => i < 4 ? 'g' : ''}/>`)}<div class="legend glass-2 r-full" style=${{ display: 'inline-flex', padding: '4px 12px' }}><span><i class="mk-g"></i>עולות לשלב הבא</span></div>`
       : k === 'wcup' ? html`${DB.WC.G.map(([n, t]) => html`<${Table} key=${n} title=${n} heads=${['מש׳', 'נצ׳', 'הפ׳', PM, '% נצ׳']} rows=${groupRows(t)} mark=${(i, r) => /רבע/.test(r.tag) ? 'g' : /פליי/.test(r.tag) ? 'p' : ''}/>`)}<div class="legend glass-2 r-full" style=${{ display: 'inline-flex', padding: '4px 12px' }}><span><i class="mk-g"></i>רבע גמר</span><span><i class="mk-p"></i>פליי-אין</span></div>`
       : null}

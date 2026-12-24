@@ -9,10 +9,8 @@ import { ytId } from '../../data/media.js';
 import { season, played, f1, CATS } from '../../data/season.js';
 import { SEASON } from '../../core/env.js';
 import { getDesign } from '../../core/design.js';
-import { AlbumStats } from '../album.js';
 import { AirStats } from '../air.js';
-import { TifoStats } from '../tifo.js';
-import { look } from './index.js';
+import { WORLDS } from '../worlds/index.js';
 
 const MEM = { c: 'all', k: 'pts', v: 'all', y: {} };
 /* חזרה מעמוד משחק או שחקן: למקום שבו היו */
@@ -31,11 +29,10 @@ function RingStats({ s }) {
   return html`<div class="glass-red r-lg sx-ring"><div class="rg"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="t"/><circle cx="60" cy="60" r="52" class="v" strokeDasharray=${C} strokeDashoffset=${C * (1 - s.pct / 100)}/></svg><b class="num ltr">${s.pct}%</b></div>
     <div class="tx"><h2>${s.w} ניצחונות<br/>${s.l === 1 ? 'הפסד אחד' : s.l + ' הפסדים'}</h2><p>המשחקים האחרונים</p><span class="fm">${s.G.slice(0, 6).reverse().map(f => html`<i key=${f.id} class=${won(f) ? 'w' : 'l'}><${Crest} n=${f.o} s=${22}/></i>`)}</span></div></div>`;
 }
-const HERO = { album: AlbumStats, tifo: TifoStats, air: AirStats };
 
 /* ---------- סטטיסטיקה ---------- */
 export function StatsPage() {
-  const A = useApp(), X = look() || {}, N = X.Num || Plain, Hero = X.Stats || HERO[getDesign()] || RingStats, [c, setC0] = useState(MEM.c), [k, setK0] = useState(MEM.k), keep = useSpot('stats');
+  const A = useApp(), d = getDesign(), N = Plain, Hero = d === 'air' ? AirStats : (WORLDS[d] || {}).Stats || RingStats, [c, setC0] = useState(MEM.c), [k, setK0] = useState(MEM.k), keep = useSpot('stats');
   const setC = v => { MEM.c = v; setC0(v); }, setK = v => { MEM.k = v; setK0(v); };
   const all = played(), s = season(c), rank = s.pl.slice().sort((a, b) => b.avg[k] - a.avg[k]).filter(x => x.avg[k] > 0), mx = rank.length ? rank[0].avg[k] : 1;
   if (!all.length) return html`<div><${Back} onClick=${A.back}/><${Empty} title="אין עדיין נתונים" sub=${'עונת ' + SEASON}/></div>`;

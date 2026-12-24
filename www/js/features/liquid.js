@@ -5,7 +5,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const SURF = [
   /* סלקטור, משתנה CSS, רדיוס, רוחב השוליים, עוצמת השבירה (px), הגדלה במרכז, טשטוש, פיזור צבע */
   { sel: '#nav .nav-in', id: 'nav', r: 30, b: 22, f: 26, m: 0, blur: 4, disp: .1 },
-  { sel: '#nav .nav-ind', id: 'lens', r: 25, b: 6, f: 4, m: 1, blur: 0, disp: .16, box: true },
+  { sel: '#nav .nav-in .on', id: 'lens', r: 26, b: 6, f: 4, m: 1, blur: 0, disp: .16 },
   { sel: '#hd', id: 'hd', r: 28, b: 20, f: 24, m: 0, blur: 3, disp: 0, cap: true }
 ];
 let svg = null, ro = null, tries = 0;
@@ -26,7 +26,7 @@ function map(w, h, r, b, f, m) {
 
 function build(s) {
   const host = document.querySelector(s.sel); if (!host || !svg) return;
-  let w, h; if (s.box) { w = host.offsetWidth + 8; h = host.offsetHeight; } else { const q = host.getBoundingClientRect(), st = parseFloat(getComputedStyle(host).paddingTop) || 0; w = Math.round(s.cap ? Math.min(q.width, 720) - 16 : q.width); h = Math.round(s.cap ? q.height - st - 8 : q.height); }
+  let w, h; { const q = host.getBoundingClientRect(), st = parseFloat(getComputedStyle(host).paddingTop) || 0; w = Math.round(s.cap ? Math.min(q.width, 720) - 16 : q.width); h = Math.round(s.cap ? q.height - st - 8 : q.height); }
   if (w < 20 || h < 20 || s.k === w + 'x' + h) return; s.k = w + 'x' + h;
   const old = svg.querySelector('#lq-' + s.id); if (old) old.remove();
   const F = el('filter', { id: 'lq-' + s.id, filterUnits: 'userSpaceOnUse', x: 0, y: 0, width: w, height: h, 'color-interpolation-filters': 'sRGB' }, svg);
@@ -42,8 +42,8 @@ function build(s) {
   document.documentElement.style.setProperty('--lq-' + s.id, `url(#lq-${s.id})` + (s.id === 'lens' ? '' : ' saturate(1.35)'));
 }
 
-/* גם האנימציה של ::before מדווחת על nav-ind, ולכן מסננים לפי pseudoElement */
-const moving = e => { if (!e.pseudoElement && e.target.classList.contains('nav-ind') && e.propertyName === 'transform') e.target.classList.toggle('mv', e.type === 'transitionrun'); };
+/* העדשה נבנית מחדש כשהלשונית הפעילה סיימה להתרחב */
+const moving = e => { if (e.propertyName === 'flex-grow') SURF.forEach(build); };
 export function startLiquid() {
   if (svg || !/Chrom(e|ium)\//.test(navigator.userAgent)) return;
   const nav = document.getElementById('nav'), hd = document.getElementById('hd');
@@ -51,10 +51,10 @@ export function startLiquid() {
   svg = el('svg', { width: 0, height: 0, 'aria-hidden': 'true', style: 'position:absolute' }, document.body);
   SURF.forEach(s => { s.k = ''; build(s); });
   let t = 0; ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => SURF.forEach(build), 50); }); ro.observe(nav); ro.observe(hd);
-  ['transitionrun', 'transitionend', 'transitioncancel'].forEach(k => nav.addEventListener(k, moving));
+  nav.addEventListener('transitionend', moving);
 }
 export function stopLiquid() {
   if (!svg) return; ro.disconnect(); svg.remove(); svg = ro = null; tries = 0;
   SURF.forEach(s => document.documentElement.style.removeProperty('--lq-' + s.id));
-  const nav = document.getElementById('nav'); if (nav) ['transitionrun', 'transitionend', 'transitioncancel'].forEach(k => nav.removeEventListener(k, moving));
+  const nav = document.getElementById('nav'); if (nav) nav.removeEventListener('transitionend', moving);
 }
