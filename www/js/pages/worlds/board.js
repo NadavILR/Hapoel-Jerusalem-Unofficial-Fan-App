@@ -1,5 +1,5 @@
 /* "לוח תוצאות": לוח מתהפך כמו באולם נוסעים. כל אות היא קלף, וכשנתון משתנה הקלפים מתהפכים אליו */
-import { html, cx, useApp, useState, useEffect, useRef, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, left, two, count, Acts, Quarters, Bell, where, split, name, tap, isPend, isEn, useGames, Gate, places, useStar, news, NewsList, useSched, useStand, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, liveCap, tt, played, f1, statLine } from './base.js';
+import { html, cx, useApp, useState, useEffect, useRef, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, left, two, count, Acts, Quarters, Bell, where, split, name, tap, isPend, isEn, useGames, Gate, places, useStar, news, NewsList, useSched, useStand, Full, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, liveCap, tt, played, f1, statLine } from './base.js';
 
 /* שורת קלפים ברוחב n. התרגום קודם לפיצול לאותיות */
 export function Flap({ t, n = 0, cls, w = 340, max = 22 }) {
@@ -32,7 +32,7 @@ export function Sched() {
 }
 export function Stand({ arg }) {
   const S = useStand(arg);
-  return S.none || html`<div class="bo" key=${S.k}>${S.bar}${S.G.map(([t, R, cut]) => html`<section key=${t} class="bo-x st">${t ? html`<h2>${t}</h2>` : null}${R.map((r, i) => html`<div key=${r.n} class=${cx('bo-g', r.n === ME && 'me')}><${Flap} t=${two(r.i)} max=${17} w=${40} cls=${r.n === ME ? 'r' : ''}/><${Crest} n=${r.n} s=${26}/><div><${Flap} t=${r.n} n=${13} max=${15} w=${190} cls=${r.n === ME ? 'r' : ''}/></div><div class="e"><${Flap} t=${(r.w ?? 0) + '-' + (r.l ?? 0)} n=${4} w=${60} max=${14}/><p class="num ltr">${r.d == null ? '' : plus(r.d)}</p></div></div>${cut[i + 1] && R.length > i + 1 ? html`<p class="cut" key=${'c' + i}>${cut[i + 1]}</p>` : null}`)}</section>`)}${S.foot}</div>`;
+  return S.none || html`<div class="bo" key=${S.k}>${S.bar}<${Full} S=${S}/>${S.foot}</div>`;
 }
 const MEM = { i: 0 };
 /* מסך אחד גדול, ומתחתיו שורות. בחירת שורה מחליפה את השחקן שעל הלוח */

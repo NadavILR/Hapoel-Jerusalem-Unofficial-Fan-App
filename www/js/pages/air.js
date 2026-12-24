@@ -10,6 +10,7 @@ import { pastEl } from '../data/live.js';
 import { ytId } from '../data/media.js';
 import { season, played, f1 } from '../data/season.js';
 import { SEASON } from '../core/env.js';
+import { useStand, Full } from './worlds/base.js';
 import { finalOf } from './home.js';
 import { Bracket, hasBracket } from './standings.js';
 
@@ -102,20 +103,10 @@ export function Sched() {
       ${a.map(f => html`${f === nx ? html`<div key="now" ref=${nr} class="air-now"><span>עכשיו</span></div>` : null}<${Row} key=${f.id} f=${f} now=${now} big=${f === nx} lv=${LV && LV.app === f.id ? LV : null} open=${() => open(f)}/>`)}</section>`; })}</div>`;
 }
 
-/* ---------- טבלאות: כל שורה היא פס באורך אחוז הניצחונות. הכל נכנס לרוחב, בלי גלילה לצד ---------- */
-const run = s => s > 1 ? s + ' ניצחונות ברצף' : s < -1 ? -s + ' הפסדים ברצף' : '';
-function Race({ t, rows, cut = {} }) {
-  return html`<section class="air-rc">${t ? html`<h2>${t}</h2>` : null}${rows.map((r, i) => html`<div key=${r.n} class=${cx('r', r.n === ME && 'me')}><u style=${{ width: (r.w + r.l ? r.w / (r.w + r.l) * 100 : 0) + '%' }}></u><b class="i num">${i + 1}</b><${Crest} n=${r.n} s=${r.n === ME ? 40 : 28}/><span class="m"><b style=${{ fontSize: fit1(r.n, r.n === ME ? 126 : 172, r.n === ME ? 38 : 28) }}>${r.n}</b>${r.x ? html`<i>${r.x}</i>` : null}</span><span class="v"><b class="num ltr">${r.w ?? '—'}–${r.l ?? '—'}</b><i class="num ltr">${r.d == null ? '' : (r.d > 0 ? '+' : r.d < 0 ? '−' : '') + Math.abs(r.d)}</i></span></div>${cut[i + 1] && rows.length > i + 1 ? html`<p key=${'c' + i} class="cut"><span>${cut[i + 1]}</span></p>` : null}`)}</section>`;
-}
-const grp = t => t.map(r => ({ n: r[0], w: r[1], l: r[2], d: r[3], x: r[4] || '' })), mine = G => G.slice().sort((a, b) => b[1].some(r => r[0] === ME) - a[1].some(r => r[0] === ME));
+/* ---------- טבלאות: הרקע של כל שורה הוא פס באורך אחוז הניצחונות ---------- */
 export function Stand({ arg }) {
-  const [k0, setK0] = useState(arg || MEM.k), setK = v => { MEM.k = v; setK0(v); window.scrollTo(0, 0); };
-  const has = { league: DB.LG.length, euro: DB.EC.length, wcup: DB.WC.G.length || hasBracket('wcup'), cup: hasBracket('cup') }, ks = Object.keys(has).filter(k => has[k]), k = ks.includes(k0) ? k0 : ks[0];
-  if (!k) return html`<${Empty} title="אין עדיין נתונים" sub=${'עונת ' + SEASON}/>`;
-  return html`<div class="air-st"><${HeaderSlot}><${Chips} items=${ks.map(x => [x, CN[x] || COMPS[x]])} val=${k} set=${setK} label="מפעל"/><//><div key=${k}>
-    ${k === 'league' ? html`<${Race} rows=${DB.LG.map(r => ({ ...r, x: run(r.s) }))} cut=${{ 6: 'עד כאן פלייאוף', 10: 'עד כאן פליי-אין' }}/>` : k === 'euro' ? mine(DB.EC).map(([n, t]) => html`<${Race} key=${n} t=${n} rows=${grp(t)} cut=${{ 4: 'עד כאן השלב הבא' }}/>`) : k === 'wcup' ? mine(DB.WC.G).map(([n, t]) => html`<${Race} key=${n} t=${n} rows=${grp(t)}/>`) : null}
-    ${hasBracket(k) ? html`<div class="air-br"><${Bracket} k=${k}/></div>` : null}
-    <p class="air-src">אורך הפס: אחוז הניצחונות · המספר הקטן: הפרש הסלים</p><${Src}>הנתונים: הטבלאות הרשמיות של המפעלים ו-365Scores<//></div></div>`;
+  const S = useStand(arg);
+  return S.none || html`<div class="air-st" key=${S.k}>${S.bar}<${Full} S=${S}/>${S.foot}</div>`;
 }
 
 /* ---------- סגל: הצגת שחקנים, אחד בכל מסך ---------- */

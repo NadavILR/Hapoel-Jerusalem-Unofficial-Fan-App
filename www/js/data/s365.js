@@ -36,6 +36,18 @@ export async function loadLeague() {
   DB.LG = out; return 1;
 }
 
+/* הרצף הנוכחי של כל קבוצה בבתים (יורוקאפ וגביע ווינר). השמות שונים בין המקורות, אז מזהים שורה לפי הבית, המאזן והפרש הסלים */
+export async function loadStreaks() {
+  const one = async (comp, G) => {
+    const d = await api('standings/', '&competitions=' + comp), M = {};
+    (((d.standings || [])[0] || {}).rows || []).forEach(r => { const g = [r.groupNum, r.gamesWon, r.gamesLost].join(); [g, g + ',' + Math.round(r.ratio)].forEach(k => { M[k] = k in M ? 0 : r.strike; }); });
+    return G.map(([n, t], i) => [n, t.map(r => { const g = [i + 1, r[1], r[2]].join(), s = M[g + ',' + r[3]] || M[g]; return s ? [r[0], r[1], r[2], r[3], r[4] || '', s] : r; })]);
+  };
+  const [a, b] = await Promise.all([one(329, DB.EC).catch(() => null), DB.WC.G.length ? one(609, DB.WC.G).catch(() => null) : null]);
+  if (a) DB.EC = a; if (b) DB.WC = { ...DB.WC, G: b };
+  return 0;
+}
+
 /* הבראקטים של העונה הנוכחית */
 const BR365 = { euro: 329, league: 47, cup: 51, wcup: 609 };
 export const brData = k => k === 'wcup' ? (DB.WC && DB.WC.KO ? [DB.WC.KO.qf || [], DB.WC.KO.sf || [], DB.WC.KO.f || []] : []) : (DB.BR[k] || []);

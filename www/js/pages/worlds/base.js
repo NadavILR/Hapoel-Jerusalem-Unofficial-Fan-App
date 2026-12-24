@@ -7,7 +7,7 @@ import { ytId } from '../../data/media.js';
 import { season, played, f1 } from '../../data/season.js';
 import { SEASON } from '../../core/env.js';
 import { finalOf } from '../home.js';
-import { Bracket, hasBracket } from '../standings.js';
+import { Bracket, hasBracket, run, grpRun, streakTx, pctTx, eqRows, useFit } from '../standings.js';
 import { useStar } from '../air.js';
 import { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, liveCap, Score, Bell, End, Acts, Quarters, where, months, split, tap, stop, isEn, venueName, posGroups } from '../looks/common.js';
 
@@ -60,17 +60,24 @@ export function useSched({ jump = true, at = .3 } = {}) {
     bar: html`<${HeaderSlot}><${Chips} items=${items} val=${fl} set=${k => { MEM.fl = k; setFl0(k); }} label="מפעל"/><//>`, none: ls.length ? null : html`<${Empty} title=${'עונת ' + SEASON} sub="לוח המשחקים עוד לא נטען לאפליקציה."/>` };
 }
 /* הטבלאות: שורות אחידות לכל המפעלים. G – [[כותרת, שורות, {מקום: כיתוב הקו}]] */
-const grp = t => t.map((r, i) => ({ n: r[0], i: i + 1, w: r[1], l: r[2], d: r[3], x: r[4] || '' })), mine = G => G.slice().sort((a, b) => b[1].some(r => r[0] === ME) - a[1].some(r => r[0] === ME));
-export const run = s => s > 1 ? s + ' ניצחונות ברצף' : s < -1 ? -s + ' הפסדים ברצף' : '';
+const grp = t => t.map((r, i) => ({ n: r[0], i: i + 1, w: r[1], l: r[2], d: r[3], s: grpRun(r), tag: r[4] || '' })), mine = G => G.slice().sort((a, b) => b[1].some(r => r[0] === ME) - a[1].some(r => r[0] === ME));
+export { run };
 export const pct = r => r.w + r.l ? r.w / (r.w + r.l) : 0;
 /* שם קבוצה בטבלה תמיד בשורה אחת: אם אין לו מקום הכתב קטן */
-const NM = '.po-t .n, .ct-t .n b, .pa-t td b, .ki-st .tp b, .ni-t .n b, .ci-t .n b, .ne-t .n, .lz-t .n, .al-t .r .n b, .ra-t .trn b, .ti-t .nm';
-const fitNames = () => document.querySelectorAll(NM).forEach(e => { e.style.whiteSpace = 'nowrap'; e.style.fontSize = ''; const p = e.parentElement, c = getComputedStyle(p), r = document.createRange(); r.selectNodeContents(e); const w = r.getBoundingClientRect().width, q = e.getBoundingClientRect(), m = p.getBoundingClientRect(), rtl = c.direction === 'rtl', own = e.matches('.po-t .n, .ne-t .n, .lz-t .n, .ti-t .nm') ? q.width : rtl ? q.right - m.left - parseFloat(c.paddingLeft) : m.right - parseFloat(c.paddingRight) - q.left; if (w > own + .5) e.style.fontSize = Math.max(10.5, parseFloat(getComputedStyle(e).fontSize) * own / w * .985) + 'px'; });
+const fitNames = () => document.querySelectorAll('.ft .fn b').forEach(e => { e.style.fontSize = ''; const w = e.getBoundingClientRect().width, own = e.parentElement.clientWidth - 6; if (w > own + .5) e.style.fontSize = Math.max(9.5, parseFloat(getComputedStyle(e).fontSize) * own / w * .985) + 'px'; });
+/* הטבלה המלאה של כל העיצובים: משחקים, ניצחונות, הפסדים, הפרש, רצף ונקודות (בבתים: אחוז ניצחונות). רצף של שני משחקים ומעלה כתוב גם מתחת לשם. כל עיצוב מצייר אותה ב-css, וב-x אפשר להוסיף שורה משלו */
+/* סימון הצבע שליד המיקום, כמו בקלאסי: ירוק, סגול ואדום לפי מה שהמקום נותן, ומקרא מתחת */
+const MARK = { league: (r, i) => i < 6 ? 'g' : i < 10 ? 'p' : 'r', euro: (r, i) => i < 4 ? 'g' : '', wcup: r => /רבע/.test(r.tag) ? 'g' : /פליי/.test(r.tag) ? 'p' : '' };
+const LEG = { league: [['g', 'פלייאוף'], ['p', 'פליי-אין'], ['r', 'בית תחתון']], euro: [['g', 'עולות לשלב הבא']], wcup: [['g', 'רבע גמר'], ['p', 'פליי-אין']] };
+export const Full = ({ S, x }) => html`${S.G.map(([t, R, cut]) => { const L = R.some(r => r.p != null), H = ['מש׳', 'נצ׳', 'הפ׳', html`<span class="ltr">+/-</span>`, 'רצף', L ? 'נק׳' : '% נצ׳'];
+  return html`<section key=${t} class="ft-s">${t ? html`<h2>${t}</h2>` : null}<div class=${cx('ft', !L && 'g')} role="table"><div class="fr fh" role="row"><span role="columnheader">#</span><span></span><span role="columnheader" class="fn">קבוצה</span>${H.map((h, i) => html`<span key=${i} role="columnheader">${h}</span>`)}</div>
+    ${R.map((r, i) => { const e = r.w == null, c = [e ? '—' : r.w + r.l, r.w ?? '—', r.l ?? '—', r.d == null ? '—' : html`<span class="ltr">${plus(r.d)}</span>`, streakTx(r.s), L ? r.p : e ? '—' : pctTx(r.w, r.l)], q = cut[i + 1] && R.length > i + 1, mk = MARK[S.k] && MARK[S.k](r, i);
+      return html`<div key=${r.n} class=${cx('fr', r.n === ME && 'me', q && 'q')} role="row" style=${{ '--p': Math.round(pct(r) * 100) + '%' }}><span class="fi num" role="cell">${r.i}</span><span class="fc"><${Crest} n=${r.n} s=${24}/></span><span class="fn" role="cell"><b>${r.n}</b>${run(r.s) ? html`<i>${run(r.s)}</i>` : null}${r.tag ? html`<i class="ft-q">${r.tag}</i>` : null}</span>${c.map((v, j) => html`<span key=${j} class=${cx('num', 'k' + j)} role="cell">${v}</span>`)}${x ? x(r) : null}${mk ? html`<span class=${'fm mk-' + mk}></span>` : null}</div>${q ? html`<p class="fq" key=${'c' + i}><span>${cut[i + 1]}</span></p>` : null}`; })}</div></section>`; })}${S.G.length && LEG[S.k] ? html`<div class="legend ft-l">${LEG[S.k].map(([c, l]) => html`<span key=${c}><i class=${'mk-' + c}></i>${l}</span>`)}</div>` : null}`;
 export function useStand(arg) {
   const [k0, setK0] = useState(arg || MEM.k), has = { league: DB.LG.length, euro: DB.EC.length, wcup: DB.WC.G.length || hasBracket('wcup'), cup: hasBracket('cup') }, ks = Object.keys(has).filter(k => has[k]), k = ks.includes(k0) ? k0 : ks[0];
   const set = v => { MEM.k = v; setK0(v); window.scrollTo(0, 0); };
-  const G = k === 'league' ? [['', DB.LG.map((r, i) => ({ ...r, i: i + 1, g: r.g ?? r.w + r.l, x: run(r.s) })), { 6: 'עד כאן פלייאוף', 10: 'עד כאן פליי-אין' }]] : k === 'euro' ? mine(DB.EC).map(([n, t]) => [n, grp(t), { 4: 'עד כאן השלב הבא' }]) : k === 'wcup' ? mine(DB.WC.G).map(([n, t]) => [n, grp(t), {}]) : [];
-  useEffect(() => { const f = () => fitNames(), a = requestAnimationFrame(f); document.fonts && document.fonts.ready.then(f); addEventListener('resize', f); return () => { cancelAnimationFrame(a); removeEventListener('resize', f); }; });
+  const G = k === 'league' ? [['', DB.LG.map((r, i) => ({ ...r, i: i + 1, g: r.g ?? r.w + r.l })), { 6: 'עד כאן פלייאוף', 10: 'עד כאן פליי-אין' }]] : k === 'euro' ? mine(DB.EC).map(([n, t]) => [n, grp(t), { 4: 'עד כאן השלב הבא' }]) : k === 'wcup' ? mine(DB.WC.G).map(([n, t]) => [n, grp(t), {}]) : [];
+  useFit(() => { fitNames(); eqRows(); });
   return { k, G, bar: html`<${HeaderSlot}><${Chips} items=${ks.map(x => [x, CN[x] || COMPS[x]])} val=${k} set=${set} label="מפעל"/><//>`, none: k ? null : html`<${Empty} title="אין עדיין נתונים" sub=${'עונת ' + SEASON}/>`,
     foot: html`${hasBracket(k) ? html`<div class="w-br"><${Bracket} k=${k}/></div>` : null}<${Src}>הנתונים: הטבלאות הרשמיות של המפעלים ו-365Scores<//>` };
 }

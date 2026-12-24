@@ -1,5 +1,5 @@
 /* "פרקט": האפליקציה היא המגרש. היריבה מתחת לסל אחד, החמישייה שבחרת מתחת לשני, והעונה היא מפת זריקות */
-import { html, cx, useApp, useState, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, tap, isPend, useGames, Gate, places, news, NewsList, useSched, useStand, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, store, f1, whenT } from './base.js';
+import { html, cx, useApp, useState, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, tap, isPend, useGames, Gate, places, news, NewsList, useSched, useStand, Full, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, store, f1, whenT } from './base.js';
 
 const Lines = ({ half }) => html`<svg class="ct-l" viewBox=${half ? '0 0 390 330' : '0 0 390 620'} preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3">
   <rect x="135" y="-4" width="120" height="146" class="pt"/><path d="M147 142a48 48 0 0 0 96 0M165 26H225M183 40a12 12 0 1 0 24 0a12 12 0 1 0-24 0M34-4V62A172 172 0 0 0 356 62V-4"/>
@@ -34,7 +34,7 @@ export function Sched() {
 /* הצבע: הקבוצות מסתדרות משני צידי הרחבה כמו לזריקת עונשין */
 export function Stand({ arg }) {
   const S = useStand(arg);
-  return S.none || html`<div class="ct" key=${S.k}>${S.bar}${S.G.map(([t, R, cut]) => html`<section key=${t} class="ct-t">${t ? html`<h2>${t}</h2>` : null}<div class="ln">${R.map((r, i) => html`<div key=${r.n} class=${cx('r', r.n === ME && 'me', i % 2 && 'o', cut[i + 1] && 'ct')}><span class="n"><${Crest} n=${r.n} s=${28}/><b>${r.n}</b></span><b class="i num">${r.i}</b><span class="v"><b class="num ltr">${r.w ?? '—'}–${r.l ?? '—'}</b><i class="num ltr">${r.d == null ? '' : plus(r.d)}</i></span>${cut[i + 1] && R.length > i + 1 ? html`<em>${cut[i + 1]}</em>` : null}</div>`)}</div></section>`)}${S.foot}</div>`;
+  return S.none || html`<div class="ct" key=${S.k}>${S.bar}<${Full} S=${S}/>${S.foot}</div>`;
 }
 export function Squad() {
   const A = useApp(), F = useFive(), sum = k => f1(F.five.reduce((t, p) => t + ((avgOf(F.s, p) || { avg: {} }).avg[k] || 0), 0));

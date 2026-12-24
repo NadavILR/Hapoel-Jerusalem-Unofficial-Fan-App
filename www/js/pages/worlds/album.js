@@ -1,5 +1,5 @@
 /* "אלבום מדבקות": חבילה חדשה בכל יום. המדבקות שנפתחות נשמרות במכשיר ומודבקות בעמודי הסגל והיריבות */
-import { html, cx, useApp, useState, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, Bell, where, split, tap, isPend, useGames, Gate, places, news, NewsList, useSched, useStand, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, store, whenT, f1 } from './base.js';
+import { html, cx, useApp, useState, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, Bell, where, split, tap, isPend, useGames, Gate, places, news, NewsList, useSched, useStand, Full, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, store, whenT, f1 } from './base.js';
 
 const KEY = 'hpj-stickers', day = () => fmt.dmy(Date.now());
 /* כל המדבקות באלבום: השחקנים, ואחריהם היריבות של העונה */
@@ -33,8 +33,7 @@ export function Sched() {
 }
 export function Stand({ arg }) {
   const S = useStand(arg);
-  return S.none || html`<div class="al" key=${S.k}>${S.bar}${S.G.map(([t, R, cut]) => html`<section key=${t} class="al-pg al-t">${t ? html`<h2>${t}</h2>` : null}${R.length > 4 ? html`<div class="pod">${[1, 0, 2].map(i => R[i]).map(r => html`<div key=${r.n} class=${cx('al-k', 'p' + r.i, r.n === ME && 'me')}><span class="im"><${Crest} n=${r.n} s=${r.i === 1 ? 70 : 50}/></span><b>${r.n}</b><i class="num">${r.i}</i></div>`)}</div>` : null}
-    ${R.map((r, i) => html`<div key=${r.n} class=${cx('r', r.n === ME && 'me')}><b class="i num">${r.i}</b><span class="c"><${Crest} n=${r.n} s=${26}/></span><span class="n"><b>${r.n}</b>${r.x ? html`<i>${r.x}</i>` : null}</span><b class="num ltr">${r.w ?? '—'}–${r.l ?? '—'}</b><i class="num ltr">${r.d == null ? '' : plus(r.d)}</i></div>${cut[i + 1] && R.length > i + 1 ? html`<p class="cut" key=${'c' + i}>${cut[i + 1]}</p>` : null}`)}</section>`)}${S.foot}</div>`;
+  return S.none || html`<div class="al" key=${S.k}>${S.bar}${(R => R.length > 4 ? html`<div class="al-pg al-t"><div class="pod">${[1, 0, 2].map(i => R[i]).map(r => html`<div key=${r.n} class=${cx('al-k', 'p' + r.i, r.n === ME && 'me')}><span class="im"><${Crest} n=${r.n} s=${r.i === 1 ? 70 : 50}/></span><b>${r.n}</b><i class="num">${r.i}</i></div>`)}</div></div>` : null)(S.G[0] ? S.G[0][1] : [])}<${Full} S=${S}/>${S.foot}</div>`;
 }
 export function Squad() {
   const A = useApp(), K = useStickers(), pl = K.S.filter(x => x.p), tm = K.S.filter(x => !x.p);

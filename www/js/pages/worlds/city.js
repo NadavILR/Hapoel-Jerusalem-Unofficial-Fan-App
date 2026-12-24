@@ -1,5 +1,5 @@
 /* "ירושלים": שלטי רחוב מקרמיקה על קיר אבן. הספירה היא מספר בית, לוח המשחקים – מדרגות, והטבלה – מדרון של טרסות */
-import { html, cx, useApp, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, name, tap, isPend, isEn, useGames, Gate, places, useStar, statLine, news, NewsList, useSched, useStand, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap } from './base.js';
+import { html, cx, useApp, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, name, tap, isPend, isEn, useGames, Gate, places, useStar, statLine, news, NewsList, useSched, useStand, Full, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap } from './base.js';
 
 const fs = (s, w, max) => ({ fontSize: `min(${(w / (Math.max(...name(s).split(' ').map(x => x.length)) * (isEn() ? .56 : .54))).toFixed(1)}vw, ${max}px)` });
 export const Nav = ({ on, go }) => html`<div class="ci-nav">${NAVS.map(([k, l, ic]) => html`<button key=${k} class=${on === k ? 'on' : ''} aria-current=${on === k ? 'page' : undefined} onClick=${() => go(k)}><span><${Icon} n=${ic} s=${23}/></span>${l}${k === 'more' ? html`<${Dot}/>` : null}</button>`)}</div>`;
@@ -22,7 +22,7 @@ export function Sched() {
 /* טרסות: כל מקום נוסף הוא טרסה רחבה יותר במורד ההר */
 export function Stand({ arg }) {
   const S = useStand(arg);
-  return S.none || html`<div class="ci" key=${S.k}>${S.bar}${S.G.map(([t, R, cut]) => html`<section key=${t} class="ci-t">${t ? html`<h2 class="ci-tl">${t}</h2>` : null}${R.map((r, i) => html`<div key=${r.n} class=${cx('r', r.n === ME && 'me')} style=${{ marginInlineEnd: Math.round((1 - i / Math.max(1, R.length - 1)) * 58) + 'px' }}><b class="i num">${r.i}</b><${Crest} n=${r.n} s=${28}/><span class="n"><b>${r.n}</b>${r.x ? html`<i>${r.x}</i>` : null}</span><span class="v"><b class="num ltr">${r.w ?? '—'}–${r.l ?? '—'}</b><i class="num ltr">${r.d == null ? '' : plus(r.d)}</i></span></div>${cut[i + 1] && R.length > i + 1 ? html`<p class="cut" key=${'c' + i}>${cut[i + 1]}</p>` : null}`)}</section>`)}${S.foot}</div>`;
+  return S.none || html`<div class="ci" key=${S.k}>${S.bar}<${Full} S=${S}/>${S.foot}</div>`;
 }
 export function Squad() {
   const A = useApp(), s = useSeason();

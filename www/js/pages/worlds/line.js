@@ -1,5 +1,5 @@
 /* "הקו האדום": העונה היא קו של הרכבת הקלה. מסך הבית הוא הקו עצמו, הטבלה היא מסילות, והסגל יושב בקרונות */
-import { html, cx, useApp, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, name, tap, isPend, isEn, useGames, Gate, places, useStar, statLine, news, NewsList, useSched, useStand, plus, pct, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, whenT, tt } from './base.js';
+import { html, cx, useApp, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, name, tap, isPend, isEn, useGames, Gate, places, useStar, statLine, news, NewsList, useSched, useStand, Full, plus, pct, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, whenT, tt } from './base.js';
 
 export const Nav = ({ on, go }) => html`<div class="ra-nav"><div class="tr">${NAVS.map(([k, l, ic]) => html`<button key=${k} class=${on === k ? 'on' : ''} aria-current=${on === k ? 'page' : undefined} onClick=${() => go(k)}><span><${Icon} n=${ic} s=${22}/></span>${l}${k === 'more' ? html`<${Dot}/>` : null}</button>`)}</div></div>`;
 /* שלט תחנה */
@@ -23,7 +23,7 @@ export function Sched() {
 /* כל קבוצה היא רכבת, והיא התקדמה במסילה לפי אחוז הניצחונות */
 export function Stand({ arg }) {
   const S = useStand(arg);
-  return S.none || html`<div class="ra" key=${S.k}>${S.bar}${S.G.map(([t, R, cut]) => html`<section key=${t} class="ra-t">${t ? html`<h2>${t}</h2>` : null}${R.map((r, i) => html`<div key=${r.n} class=${cx('r', r.n === ME && 'me')}><b class="i num">${r.i}</b><div class="tk"><div class="trn" style=${{ width: 62 + pct(r) * 38 + '%' }}><${Crest} n=${r.n} s=${24}/><b>${r.n}</b></div></div><span class="v"><b class="num ltr">${r.w ?? '—'}–${r.l ?? '—'}</b><i class="num ltr">${r.d == null ? '' : plus(r.d)}</i></span></div>${cut[i + 1] && R.length > i + 1 ? html`<p class="cut" key=${'c' + i}>${cut[i + 1]}</p>` : null}`)}</section>`)}${S.foot}</div>`;
+  return S.none || html`<div class="ra" key=${S.k}>${S.bar}<${Full} S=${S}/>${S.foot}</div>`;
 }
 export function Squad() {
   const A = useApp(), s = useSeason(), C = []; DB.PL.forEach((p, i) => { if (i % 3) C[C.length - 1].push(p); else C.push([p]); });

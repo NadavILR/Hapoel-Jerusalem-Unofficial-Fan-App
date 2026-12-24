@@ -1,5 +1,5 @@
 /* Neu: מכשיר אחד. צג שקוע למעלה, מקשים בולטים למטה, ומה שלוחצים מופיע בצג */
-import { html, cx, useApp, useState, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, tap, isPend, useGames, Gate, places, useStar, statLine, news, NewsList, useSched, useStand, plus, pct, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, top, f1, streak, tt } from './base.js';
+import { html, cx, useApp, useState, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, tap, isPend, useGames, Gate, places, useStar, statLine, news, NewsList, useSched, useStand, Full, plus, pct, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, top, f1, streak, tt } from './base.js';
 
 export const Nav = ({ on, go }) => html`<div class="ne-nav"><span class="kn" style=${{ '--p': NAVS.findIndex(x => x[0] === on) }}></span>${NAVS.map(([k, l, ic]) => html`<button key=${k} class=${on === k ? 'on' : ''} aria-current=${on === k ? 'page' : undefined} onClick=${() => go(k)}><${Icon} n=${ic} s=${22}/>${l}${k === 'more' ? html`<${Dot}/>` : null}</button>`)}</div>`;
 /* משחק בתוך הצג */
@@ -31,7 +31,7 @@ export function Sched() {
 /* מיקסר: הידית של כל קבוצה עומדת על אחוז הניצחונות שלה */
 export function Stand({ arg }) {
   const S = useStand(arg);
-  return S.none || html`<div class="ne" key=${S.k}>${S.bar}${S.G.map(([t, R, cut]) => html`<section key=${t} class="ne-t">${t ? html`<h2>${t}</h2>` : null}${R.map((r, i) => html`<div key=${r.n} class=${cx('r', r.n === ME && 'me')}><p><b class="i num">${r.i}</b><b class="n">${r.n}</b><span class="num ltr">${r.w ?? '—'}–${r.l ?? '—'}</span><i class="num ltr">${r.d == null ? '' : plus(r.d)}</i></p><div class="gv"><u style=${{ width: 6 + pct(r) * 88 + '%' }}></u><span style=${{ insetInlineStart: 6 + pct(r) * 88 + '%' }}><${Crest} n=${r.n} s=${24}/></span></div></div>${cut[i + 1] && R.length > i + 1 ? html`<p class="cut" key=${'c' + i}>${cut[i + 1]}</p>` : null}`)}</section>`)}${S.foot}</div>`;
+  return S.none || html`<div class="ne" key=${S.k}>${S.bar}<${Full} S=${S}/>${S.foot}</div>`;
 }
 export function Squad() {
   const A = useApp(), s = useSeason(), [i, setI0] = useState(MEM.i), p = DB.PL[i] || DB.PL[0], setI = v => { MEM.i = v; setI0(v); };

@@ -1,5 +1,5 @@
 /* "זכוכית נוזלית": מרכז בקרה. כל נתון הוא מודול זכוכית, המחוונים מתמלאים לפי אחוז הניצחונות, והמשחקים הם כרטיסים בארנק */
-import { html, cx, useApp, useState, useEffect, useRef, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, tap, isPend, useGames, Gate, places, useStar, statLine, news, NewsList, useSched, useStand, plus, pct, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap } from './base.js';
+import { html, cx, useApp, useState, useEffect, useRef, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, tap, isPend, useGames, Gate, places, useStar, statLine, news, NewsList, useSched, useStand, Full, plus, pct, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap } from './base.js';
 
 /* קפסולה אחת לארבעת העמודים; רק הפעיל מציג את השם שלו, בתוך העדשה. "עוד" הוא כפתור עגול לידה */
 export const Nav = ({ on, go }) => html`<div class="lz-nav"><div class="nav-in">${NAVS.slice(0, 4).map(([k, l, ic]) => html`<button key=${k} class=${on === k ? 'on' : ''} aria-label=${l} aria-current=${on === k ? 'page' : undefined} onClick=${() => go(k)}><${Icon} n=${ic} s=${24}/><span>${l}</span></button>`)}</div>
@@ -24,7 +24,7 @@ export function Sched() {
 /* מבחנות: הנוזל עולה לפי אחוז הניצחונות */
 export function Stand({ arg }) {
   const S = useStand(arg);
-  return S.none || html`<div class="lz" key=${S.k}>${S.bar}${S.G.map(([t, R, cut]) => html`<section key=${t} class="lz-t">${t ? html`<h2>${t}</h2>` : null}${R.map((r, i) => html`<div key=${r.n} class=${cx('r', r.n === ME && 'me')}><u style=${{ width: 10 + pct(r) * 90 + '%' }}></u><b class="i num">${r.i}</b><${Crest} n=${r.n} s=${28}/><span class="n">${r.n}</span><b class="num ltr">${r.w ?? '—'}–${r.l ?? '—'}</b><i class="num ltr">${r.d == null ? '' : plus(r.d)}</i></div>${cut[i + 1] && R.length > i + 1 ? html`<p class="cut" key=${'c' + i}>${cut[i + 1]}</p>` : null}`)}</section>`)}${S.foot}</div>`;
+  return S.none || html`<div class="lz" key=${S.k}>${S.bar}<${Full} S=${S}/>${S.foot}</div>`;
 }
 const MEM = { i: 0 };
 /* קאבר-פלואו: הכרטיס שבמרכז ישר, והשאר מוטים לעומק */

@@ -1,5 +1,5 @@
 /* "כרזה": קיר של אותיות. כל מילה נמתחת לרוחב, כל מסך הוא גיליון בצבע אחד, והתפריט כתוב לאורך השוליים */
-import { html, cx, useApp, useState, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, name, tap, isEn, isPend, useGames, Gate, places, useStar, statLine, news, NewsList, useSched, useStand, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap } from './base.js';
+import { html, cx, useApp, useState, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, name, tap, isEn, isPend, useGames, Gate, places, useStar, statLine, news, NewsList, useSched, useStand, Full, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap } from './base.js';
 
 /* כל מילה בשורה משלה, ברוחב המלא */
 const Wall = ({ t, w = 78, cap = 30, vh = 14, h: H = 'h2' }) => html`<${H} class="po-w">${name(t).split(' ').map((x, i) => html`<span key=${i} style=${{ fontSize: `min(${Math.min(cap, w / (x.length * (isEn() ? .69 : .63))).toFixed(1)}vw, ${vh}vh)` }}>${x}</span>`)}<//>`;
@@ -27,7 +27,7 @@ export function Sched() {
 /* גודל האות הוא המקום בטבלה */
 export function Stand({ arg }) {
   const S = useStand(arg);
-  return S.none || html`<div class="po" key=${S.k}>${S.bar}${S.G.map(([t, R, cut]) => html`<section key=${t} class="po-t">${t ? html`<h2>${t}</h2>` : null}${R.map((r, i) => html`<div key=${r.n} class=${cx('r', r.n === ME && 'me')} style=${{ '--f': `min(${Math.max(18, 54 - i * 4.5)}px, ${((i ? 50 : 62) / (name(r.n).length * .62)).toFixed(1)}vw)` }}><b class="p num">${r.i}</b><span class="n">${r.n}</span><span class="v num ltr">${r.w ?? '—'}–${r.l ?? '—'}<i>${r.d == null ? '' : plus(r.d)}</i></span></div>${cut[i + 1] && R.length > i + 1 ? html`<p class="cut" key=${'c' + i}>${cut[i + 1]}</p>` : null}`)}</section>`)}${S.foot}</div>`;
+  return S.none || html`<div class="po" key=${S.k}>${S.bar}<${Full} S=${S}/>${S.foot}</div>`;
 }
 const MEM = { p: 0 };
 export function Squad() {

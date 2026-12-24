@@ -22,10 +22,12 @@ export async function loadEuro() {
   /* הטבלה העדכנית ביותר: גם של המחזור שמתנהל עכשיו */
   const stOf = r => getJSON('https://api-live.euroleague.net/v3/competitions/U/seasons/' + EL_SEASON + '/rounds/' + r + '/basicstandings').catch(() => null);
   const gp = x => ((x && x.teams) || []).reduce((a, t) => a + (t.gamesWon || 0) + (t.gamesLost || 0), 0);
+  /* 5 המשחקים האחרונים, האחרון בסוף. רצף של 5 ומעלה לא ידוע מכאן, ומגיע מ-365scores (loadStreaks) */
+  const form = f => { if (!Array.isArray(f) || !f.length) return 0; const l = f[f.length - 1]; let n = 0; while (n < f.length && f[f.length - 1 - n] === l) n++; return n >= 5 ? 0 : l === 'W' ? n : -n; };
   const [a, b] = await Promise.all([last ? stOf(last) : null, stOf(last + 1)]), st = gp(b) > gp(a) ? b : a;
   if (st) {
     const G = {}; (st.teams || []).forEach(t => { (G[t.groupName] = G[t.groupName] || []).push(t); });
-    const ec = Object.keys(G).sort().map(k => [ECG[k] || ('בית ' + k), G[k].sort((x, y) => x.position - y.position).map(t => [t.club.code === 'JER' ? ME : EURO_TEAMS[t.club.code] || t.club.name, t.gamesWon, t.gamesLost, parseInt(t.pointsDifference, 10) || 0, t.qualified ? 'העפילה לפלייאוף' : ''])]);
+    const ec = Object.keys(G).sort().map(k => [ECG[k] || ('בית ' + k), G[k].sort((x, y) => x.position - y.position).map(t => [t.club.code === 'JER' ? ME : EURO_TEAMS[t.club.code] || t.club.name, t.gamesWon, t.gamesLost, parseInt(t.pointsDifference, 10) || 0, t.qualified ? 'העפילה לפלייאוף' : '', form(t.last5Form)])]);
     if (ec.length) DB.EC = ec;
   }
   return n;

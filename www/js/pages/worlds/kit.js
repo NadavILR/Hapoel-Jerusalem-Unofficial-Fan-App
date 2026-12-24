@@ -1,5 +1,5 @@
 /* "מדים": המשחק הבא הוא גופייה על כל המסך, עם שם היריבה על הגב. לוח המשחקים הוא ארון תלייה, והסגל – גופיות שמסתובבות */
-import { html, cx, useApp, useState, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, name, tap, isPend, useGames, Gate, places, useStar, statLine, news, NewsList, useSched, useStand, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, whenT } from './base.js';
+import { html, cx, useApp, useState, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, name, tap, isPend, useGames, Gate, places, useStar, statLine, news, NewsList, useSched, useStand, Full, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, whenT } from './base.js';
 
 /* גב של גופייה: k – h אדומה (בית), a כהה (חוץ), g אפורה */
 export const Jersey = ({ k = 'h', n, no, sm, children }) => html`<div class=${cx('ki-j', k)}><svg viewBox="0 0 200 240" preserveAspectRatio="none" aria-hidden="true"><path class="b" d="M60 5C72 21 128 21 140 5L167 11C160 52 170 86 195 99V236Q100 245 5 236V99C30 86 40 52 33 11Z"/><path class="t" d="M60 5C72 21 128 21 140 5M167 11C160 52 170 86 195 99M33 11C40 52 30 86 5 99"/><path class="t s" d="M5 226Q100 235 195 226"/></svg>
@@ -24,7 +24,7 @@ export function Sched() {
 /* כל קבוצה היא סרט של שם על גב של גופייה, והמספר הוא המקום */
 export function Stand({ arg }) {
   const S = useStand(arg);
-  return S.none || html`<div class="ki" key=${S.k}>${S.bar}${S.G.map(([t, R, cut]) => html`<section key=${t} class="ki-st">${t ? html`<h2 class="ki-t">${t}</h2>` : null}${R.map((r, i) => html`<div key=${r.n} class=${cx('r', r.n === ME && 'me')}><b class="i num">${r.i}</b><span class="tp"><${Crest} n=${r.n} s=${26}/><b>${r.n}</b></span><span class="v"><b class="num ltr">${r.w ?? '—'}–${r.l ?? '—'}</b><i class="num ltr">${r.d == null ? '' : plus(r.d)}</i></span></div>${cut[i + 1] && R.length > i + 1 ? html`<p class="cut" key=${'c' + i}><span>${cut[i + 1]}</span></p>` : null}`)}</section>`)}${S.foot}</div>`;
+  return S.none || html`<div class="ki" key=${S.k}>${S.bar}<${Full} S=${S}/>${S.foot}</div>`;
 }
 export function Squad() {
   const A = useApp(), s = useSeason(), [on, setOn] = useState({});

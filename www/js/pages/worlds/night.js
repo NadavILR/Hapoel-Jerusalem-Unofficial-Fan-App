@@ -1,5 +1,5 @@
 /* "יום / לילה": האפליקציה היא שמיים. כל משחק הוא ירח שהחלק המואר שלו הוא חלקה של הפועל בנקודות, והתפריט נפתח מכדור אחד */
-import { html, cx, useApp, useState, useEffect, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, tap, isPend, useGames, Gate, places, useStar, statLine, news, NewsList, useSched, useStand, plus, pct, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, played, tt } from './base.js';
+import { html, cx, useApp, useState, useEffect, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, where, split, tap, isPend, useGames, Gate, places, useStar, statLine, news, NewsList, useSched, useStand, Full, plus, pct, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, played, tt } from './base.js';
 
 /* ירח שחלק f ממנו מואר */
 export function Moon({ f = 1, s = 40, cls, children }) { const r = 50, k = Math.abs(1 - 2 * f) * r, d = f >= 1 ? '' : `M50 0A50 50 0 0 1 50 100A${k} 50 0 0 ${f > .5 ? 1 : 0} 50 0Z`;
@@ -31,7 +31,7 @@ export function Sched() {
 /* הגובה בשמיים: הרווח בין הקבוצות הוא הפרש הניצחונות */
 export function Stand({ arg }) {
   const S = useStand(arg);
-  return S.none || html`<div class="ni" key=${S.k}>${S.bar}${S.G.map(([t, R, cut]) => html`<section key=${t} class="ni-t">${t ? html`<h2>${t}</h2>` : null}<div class="hv">${R.map((r, i) => html`<div key=${r.n} class=${cx('r', r.n === ME && 'me', i % 2 && 'o')} style=${{ marginTop: i ? Math.max(0, Math.min(5, R[i - 1].w - r.w)) * 24 + 'px' : 0 }}><span class="s" style=${{ '--s': 30 + pct(r) * 26 + 'px' }}><${Crest} n=${r.n} s=${22 + Math.round(pct(r) * 14)}/></span><span class="n"><b>${r.n}</b><i class="num"><span class="ltr">${r.w ?? '—'}–${r.l ?? '—'}</span>${r.d == null ? '' : html` · <span class="ltr">${plus(r.d)}</span>`}</i></span><b class="i num">${r.i}</b></div>${cut[i + 1] && R.length > i + 1 ? html`<p class="cut" key=${'c' + i}>${cut[i + 1]}</p>` : null}`)}</div></section>`)}${S.foot}</div>`;
+  return S.none || html`<div class="ni" key=${S.k}>${S.bar}<${Full} S=${S}/>${S.foot}</div>`;
 }
 const MEM = { i: 0 };
 export function Squad() {
