@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.135
+
+גרסת בטא (ניסיונית). עיצוב חדש "Neu": כל המסך מחומר אחד ומואר באור אחד. מה שאפשר ללחוץ עליו בולט, ומה שפעיל שקוע, עם האדום של הפועל, ביום ובלילה. בהגדרות, בחלק "עיצוב", יש גם מחוון "כיוון האור" שמזיז את כל הצללים.
+@en: Beta (experimental). New design, Neu: the whole screen is one material lit by one light. What you can press is raised and what is active is sunk, with Hapoel red, by day and by night. In Settings under Design there is also a Light direction slider that moves every shadow.
+
 ## 2.134
 
 גרסת בטא (ניסיונית). העיצוב "לילה" נקרא עכשיו "יום/לילה" ועובד בשני המצבים: ביום אריחים בהירים עם זוהר אדום, ובלילה כהים, לפי הגדרת הטלפון.
