@@ -989,3 +989,12 @@ html.city.dark .tbl tr.me td:not(.mark) { background: rgb(210 25 25 / .3); }
 html.city .pcard { border: 0; border-radius: 22px; box-shadow: var(--shadow); }
 html.city .month { font-size: 22px; color: var(--tx); margin-top: 6px; }
 html.city #hd .ttl { font-size: 22px; }
+/* הבאנר מתכווץ בגלילה. השוליים התחתונים מפצים על הגובה שירד, כדי שגובה העמוד לא ישתנה (בלי קפיצות) */
+html.city #hd.bar { transition: margin-bottom .25s var(--ease); }
+html.city #hd .hd-in { transition: min-height .25s var(--ease); }
+html.city.scrolled #hd.bar { margin-bottom: 56px; }
+html.city.scrolled #hd .hd-in { min-height: 56px; align-items: center; padding-block: 4px; border-radius: 18px; background-image: linear-gradient(rgb(20 10 30 / .4), rgb(20 10 30 / .4)), var(--art); }
+html.city.scrolled #hd .hd-in .sub, html.city.scrolled #hd .hd-in .unofficial { display: none; }
+html.city.scrolled #hd .hd-in .ttl { font-size: 20px; }
+@media (prefers-reduced-motion: reduce) { html.city #hd.bar, html.city #hd .hd-in { transition: none; } }
+html.city #hd.bar { display: flow-root; }
