@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.138
+
+גרסת בטא (ניסיונית). עיצוב חדש "שידור": האפליקציה כשידור טלוויזיה, עם תמונות על כל המסך, ערוצים במקום לשוניות ושלט למטה. ו-12 עיצובים נבנו מחדש, לכל אחד ניווט, מבנה עמודים וסדר נתונים משלו: כרזה, פרקט, עיתון, לוח תוצאות, מדים, יום/לילה, ירושלים, Neu, זכוכית נוזלית, אלבום מדבקות, הקו האדום ותפאורה. בין החידושים: חבילה יומית של שלוש מדבקות באלבום, חמישייה שבוחרים מהספסל בפרקט, כתבה שנכתבת מהנתונים בעיתון, ולוח שנה של משחקים ב-Neu. שמות הקבוצות בטבלאות של העיצובים החדשים נשארים בשורה אחת. בוחרים עיצוב בהגדרות, בחלק "עיצוב".
+@en: Beta (experimental). New design, Broadcast: the app as a TV broadcast, with full-screen photos, channels instead of tabs and a remote at the bottom. And 12 designs were rebuilt, each with its own navigation, page structure and order of information: Poster, Parquet, Newspaper, Scoreboard, Uniform, Day/Night, Jerusalem, Neu, Liquid Glass, Sticker Album, Red Line and Tifo. Among the new things: a daily pack of three stickers in Sticker Album, a starting five you pick from the bench in Parquet, an article written from the data in Newspaper, and a calendar of games in Neu. Team names in the tables of the new designs stay on one line. Choose a design in Settings under Design.
+
 ## 2.137
 
 גרסת בטא (ניסיונית). שלושה עמודים חדשים בכל העיצובים: "סטטיסטיקה" עם העונה במספרים, אחוזי קליעה, דירוג כל השחקנים ושיאי העונה, "תקצירים" עם כל תקצירי העונה במקום אחד, ו"חדשות" עם כל הכתבות מהמועדון. נכנסים אליהם מ"עוד", ממסך הבית ומהתוצאות. שני עיצובים חדשים: "אלבום מדבקות", שבו כל משחק הוא מדבקה, ו"תפאורה", עם פסיפס קלפים כמו ביציע. ועשרה עיצובים נבנו מחדש, לכל אחד סידור משלו לבית, למשחקים, לטבלאות ולסגל: כרזה, פרקט, עיתון, לוח תוצאות, מדים, יום/לילה, ירושלים, Neu, זכוכית נוזלית והקו האדום. בוחרים עיצוב בהגדרות, בחלק "עיצוב".
