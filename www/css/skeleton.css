@@ -1,0 +1,33 @@
+/* שלד הטעינה (js/ui/skeleton.js). --skr עיגול הפס, --ska חוזק, --ski צורת הסמלים */
+html { --skr: 6px; --ska: .22; --ski: 50%; --skc: rgb(var(--tx-rgb) / .15); }
+.sk-src { pointer-events: none; } .sk-src, .sk-src * { -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent; } .sk-hit * { pointer-events: auto !important; }
+.sk-src :is(img, video) { object-position: -9999px 0 !important; background: var(--skc) !important; background: color-mix(in srgb, currentColor var(--skm, 15%), transparent) !important; animation: skp 1.4s ease-in-out infinite alternate; } .sk-src img.crest { border-radius: var(--ski); }
+.sk-src svg { background: currentColor; opacity: .2 !important; border-radius: var(--ski); } .sk-src svg * { visibility: hidden; }
+.sk-bars { position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 8; pointer-events: none; } .sk-bars i { position: absolute; border-radius: var(--skr); overflow: hidden; }
+.sk-bars i::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: var(--ska); } .sk-bars i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, currentColor 50%, transparent 80%); opacity: .3; transform: translateX(100%); animation: skw 1.4s linear infinite; animation-delay: calc(var(--d) * .4); } html.en .sk-bars i::after { animation-direction: reverse; }
+@keyframes skw { to { transform: translateX(-100%); } } @keyframes skp { from { opacity: 1; } to { opacity: .55; } } @keyframes sko { from { opacity: var(--ska); } to { opacity: calc(var(--ska) * .4); } }
+/* לילה: תמונות שחקנים יושבות על לוח לבן, ולכן כאן המילוי אטום וכהה */
+html.dark:is(.night, .liquid, .line, .tifo) .sk-src img:not(.crest) { background: color-mix(in srgb, rgb(var(--tx-rgb)) 20%, #15110F) !important; animation-name: skn; } @keyframes skn { from { filter: brightness(1.15); } to { filter: brightness(.8); } }
+/* לפני שיש נתונים בכלל: מלבנים בפינות של העיצוב */
+html:is(.paper, .air, .tifo) .sk { border-radius: 0; }
+/* עיתון: שורות דפוס, קווים דקים שנכתבים מימין לשמאל */
+html.paper { --skr: 0; --ski: 0; --ska: 1; } html.paper .sk-bars i::before { background: repeating-linear-gradient(0deg, currentColor 0 1px, transparent 1px 4px); opacity: .55; } html.paper .sk-bars i::after { background: var(--bg); opacity: .8; transform: none; transform-origin: left; animation: skt 1.5s steps(9) infinite alternate; animation-delay: calc(var(--d) * -1); } @keyframes skt { from { transform: scaleX(.75); } to { transform: scaleX(0); } } html.en.paper .sk-bars i::after { transform-origin: right; animation-direction: alternate; }
+html.paper .sk-src :is(img, video) { background: repeating-linear-gradient(135deg, rgb(var(--tx-rgb) / .3) 0 1px, transparent 1px 5px) !important; }
+/* יום/לילה: נשימה של אור אדום */
+html.night { --skr: 99px; --ska: .2; } html.night .sk-bars i { overflow: visible; } html.night .sk-bars i::before { border-radius: 99px; animation: sko 1.1s ease-in-out infinite alternate; animation-delay: calc(var(--d) * -1); } html.night .sk-bars i::after { background: none; border-radius: 99px; box-shadow: 0 0 14px 2px #E2231A; opacity: .35; transform: none; animation: skg 1.1s ease-in-out infinite alternate; animation-delay: calc(var(--d) * -1); } @keyframes skg { from { opacity: .4; } to { opacity: 0; } }
+html.night .sk-src .ni-o > svg { background: none; opacity: 1 !important; border-radius: 0; } html.night .sk-src .ni-o > svg * { visibility: visible; }
+/* Neu: שקעים בחומר */
+html.neu { --skr: 99px; --ski: 14px; --skc: rgb(var(--tx-rgb) / .08); --skm: 8%; } html.neu .sk-bars i { box-shadow: inset 2px 2px 4px rgb(0 0 0 / .2), inset -2px -2px 4px rgb(255 255 255 / .35); } html.neu.dark .sk-bars i { box-shadow: inset 2px 2px 4px rgb(0 0 0 / .55), inset -1px -1px 3px rgb(255 255 255 / .09); } html.neu .sk-bars i::before { opacity: .07; } html.neu .sk-bars i::after { opacity: .16; }
+/* זכוכית נוזלית: טיפות עם ברק */
+html.liquid { --skr: 99px; } html.liquid .sk-bars i { box-shadow: inset 0 1px 1px rgb(255 255 255 / .6), inset 0 -1px 1px rgb(255 255 255 / .2); } html.liquid .sk-bars i::after { background: linear-gradient(100deg, transparent 25%, #fff 50%, transparent 75%); opacity: .55; }
+/* אלבום: מקומות ריקים שמחכים למדבקה */
+html.album { --skr: 3px; --ski: 4px; --ska: .14; } html.album .sk-bars i { outline: 1px dashed currentColor; outline-offset: -1px; } html.album .sk-src :is(img, video) { outline: 1.5px dashed color-mix(in srgb, currentColor 50%, transparent); outline-offset: -2px; }
+html.album.dark .sk-src img.crest { background: rgb(128 124 122 / .35) !important; outline-color: rgb(128 124 122 / .8); }
+/* הקו האדום: רכבת אדומה שעוברת בכל שורה */
+html.line { --skr: 99px; --ska: .16; } html.line .sk-bars i::after { background: linear-gradient(90deg, transparent 30%, #D21919 30% 62%, transparent 62%); opacity: .85; animation-duration: 1.7s; }
+/* תפאורה: משבצות של כרטיסים שמתהפכים */
+html.tifo { --skr: 0; --ski: 0; --ska: .3; } html.tifo .sk-bars i::before { background: repeating-linear-gradient(90deg, currentColor 0 7px, transparent 7px 9px); } html.tifo .sk-bars i::after { background: repeating-linear-gradient(90deg, currentColor 0 7px, transparent 7px 18px); opacity: .5; transform: none; animation: skf 1.1s steps(1) infinite; animation-delay: calc(var(--d) * -1); } @keyframes skf { 0% { transform: none; } 50% { transform: translateX(9px); } }
+html.tifo .sk-src canvas { object-position: -9999px 0; background: repeating-linear-gradient(90deg, transparent 0 5px, rgb(0 0 0 / .28) 5px 6px), repeating-linear-gradient(0deg, transparent 0 5px, rgb(0 0 0 / .28) 5px 6px), linear-gradient(90deg, transparent 0 34%, rgb(255 255 255 / .4) 34% 66%, transparent 66%) 0 0 / 200% 100% #C81616; animation: skb 1.6s steps(24) infinite; } @keyframes skb { from { background-position: 0 0, 0 0, 150% 0; } to { background-position: 0 0, 0 0, -50% 0; } }
+/* שידור: לוחיות אלכסוניות ומעבר חד */
+html.air { --skr: 0; --ski: 0; --ska: .2; } html.air .sk-bars i { transform: skewX(-12deg); } html.air .sk-bars i::after { background: linear-gradient(90deg, transparent 40%, currentColor 40% 70%, transparent 70%); opacity: .28; animation-duration: 1.1s; animation-timing-function: cubic-bezier(.6, 0, .3, 1); } html.air .sk-src img.crest { clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%); }
+@media (prefers-reduced-motion: reduce) { .sk-bars i::before, .sk-src :is(img, video) { animation: none !important; } .sk-bars i::after { display: none; } }

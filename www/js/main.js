@@ -1,6 +1,7 @@
 /* מעטפת האפליקציה: כותרת, סרגל ניווט, תפריט "עוד", לייב, התראות, תזכורות, עדכונים וחיבור לחלק הנייטיב */
 import { html, useState, useEffect, useRef, useCallback, useLayoutEffect, Fragment, cx, portal } from './ui/html.js';
 import { Icon } from './ui/icons.js';
+import { Skeletal } from './ui/skeleton.js';
 import { AppCtx, useDB, VIDC, Sheet, Skel, Back } from './ui/kit.js';
 import { storyImage } from './features/story.js';
 import { MiniScore } from './ui/score.js';
@@ -47,7 +48,7 @@ const TK = () => plug('Tickets');
 const SUB = ['mytix', 'tix', 'shop', 'mem', 'stats', 'clips', 'news'], SITES = ['tix', 'shop', 'mem'];
 
 /* משיכה למטה לרענון */
-function PullRefresh({ onRefresh, off }) {
+function PullRefresh({ onRefresh, off, onShow }) {
   const [d, setD] = useState(0), [busy, setBusy] = useState(false), st = useRef(null), offR = useRef(off), fnR = useRef(onRefresh), busyR = useRef(false), dR = useRef(0), topR = useRef(0);
   offR.current = off; fnR.current = onRefresh;
   const set = v => { dR.current = v; setD(v); };
@@ -70,7 +71,7 @@ function PullRefresh({ onRefresh, off }) {
     de.classList.toggle('pulling', !!st.current && d > 0 && !busy);
     de.classList.toggle('pull-on', d > 0 || busy);
     de.classList.toggle('pull-ready', d >= 64 && !busy);
-    de.classList.toggle('refreshing', busy);
+    de.classList.toggle('refreshing', busy); onShow(busy || d >= 32);
   }, [d, busy]);
   useEffect(() => () => { const de = document.documentElement; de.classList.remove('pulling', 'pull-on', 'pull-ready', 'refreshing'); de.style.removeProperty('--pull'); }, []);
   return d || busy ? html`<div class="pull-bar" aria-hidden="true"></div>` : null;
@@ -267,12 +268,12 @@ function App() {
   const title = game ? compLabel(game) : player ? player[1] : TITLES[pg], gsub = game ? (game.h ? ME + ' – ' + game.o : game.o + ' – ' + ME) : '';
   const X = getDesign() === 'air' ? air : WORLDS[getDesign()];
   const page = game ? html`<${Game} g=${game} Hero=${X && X.GameHero}/>` : player ? html`<${Player} p=${player} Hero=${X && X.PlayerHero}/>` : X && pg === 'home' ? html`<${X.Home}/>` : X && pg === 'sched' ? html`<${X.Sched}/>` : X && pg === 'stand' ? html`<${X.Stand} arg=${arg}/>` : X && pg === 'roster' ? html`<${X.Squad}/>` : X && pg === 'more' ? html`<${X.Guide}/>` : pg === 'home' ? html`<${Home}/>` : pg === 'sched' ? html`<${Schedule}/>` : pg === 'stand' ? html`<${Standings} arg=${arg}/>` : pg === 'roster' ? html`<${Roster}/>` : pg === 'more' ? html`<${MorePage} go=${go}/>` : pg === 'stats' ? html`<${StatsPage}/>` : pg === 'clips' ? html`<${ClipsPage}/>` : pg === 'news' ? html`<${NewsPage}/>` : pg === 'mytix' ? html`<${Back} onClick=${() => go('more')}/><${MyTickets}/>` : pg === 'tix' || isOvl(pg) ? html`<div class="t-s mu" style=${{ textAlign: 'center', padding: 40 }}>טוען את האתר…</div>` : html`<${External} k=${pg}/>`;
-  /* בזמן רענון (וגם בפתיחה): שלד במקום הנתונים. העמוד עצמו נשאר מוסתר, כדי שהמסננים בכותרת לא ייעלמו */
-  const skel = status.loading && !game && !player && ['home', 'sched', 'stand', 'roster'].includes(pg);
+  /* בזמן משיכה לרענון (וגם בפתיחה): שלד שנבנה מהעמוד עצמו (ui/skeleton.js). רק כשאין עדיין שום נתונים – מלבנים כלליים */
+  const [pull, setPull] = useState(false), load = status.loading && !game && !player && ['home', 'sched', 'stand', 'roster'].includes(pg), skel = load && !DB.ok, sk = !skel && pg !== 'tix' && (load || pull);
   const skeleton = pg === 'home' ? html`<div class="stack" aria-busy="true" aria-label="טוען"><div class="sk" style=${{ height: 420, borderRadius: 16 }}></div><div class="grid2"><div class="sk" style=${{ height: 92 }}></div><div class="sk" style=${{ height: 92 }}></div></div><div class="sk" style=${{ height: 260 }}></div></div>` : html`<${Skel} n=${8} h=${pg === 'roster' ? 120 : 64}/>`;
 
   return html`<${AppCtx.Provider} value=${A}>
-    <${PullRefresh} onRefresh=${() => { carHome(); return refresh(); }} off=${!!(ext || drawer || settings || menu || upd || pg === 'more')}/>
+    <${PullRefresh} onRefresh=${() => { carHome(); return refresh(); }} off=${!!(ext || drawer || settings || menu || upd || pg === 'more')} onShow=${setPull}/>
     <header id="hd" class="bar" data-pg=${game ? 'game' : player ? 'player' : pg}><div class="wrap">
       <div class="hd-in">${SITES.includes(pg) && !game && !player ? html`<button onClick=${siteBack} class="back glass-2 press" style=${{ position: 'static' }}><${Icon} n="back" s=${18}/><span>חזרה</span></button>` : html`<img src="icons/club-logo.png" alt="הפועל ירושלים" class="logo"/>`}
         <div class="grow">${title ? html`<h1 class="ttl trunc" style=${{ margin: 0 }}>${title}</h1>${game ? html`<div class="sub trunc">${gsub}</div>` : player || pg === 'more' || SUB.includes(pg) ? null : html`<div class="sub">עונת ${SEASON}</div>`}` : html`<h1 class="ttl" style=${{ margin: 0 }}>${ME}</h1><span class="unofficial">אפליקציית אוהדים · לא רשמית</span>`}</div>
@@ -281,7 +282,7 @@ function App() {
       </div>
       ${X && X.Top ? html`<${X.Top} on=${navOn} go=${go}/>` : null}<div id="hd-slot"></div></div></header>
     <div class="toasts" aria-live="polite">${toasts.map(t => html`<div key=${t.id} class=${cx('toast', t.out && 'out')}>${t.t}</div>`)}</div>
-    <main class="wrap"><div key=${game ? 'g' + game.id : player ? 'p' + player[1] : 'p' + pg} class=${ext ? '' : 'pg-in'}>${skel ? skeleton : null}${skel && pg === 'home' ? null : html`<div hidden=${skel}>${page}</div>`}</div>
+    <main class="wrap"><div key=${game ? 'g' + game.id : player ? 'p' + player[1] : 'p' + pg} class=${ext ? '' : 'pg-in'}>${skel ? skeleton : null}${skel && pg === 'home' ? null : html`<div hidden=${skel}><${Skeletal} on=${sk}>${page}<//></div>`}</div>
       ${ext || pg !== 'home' || game || player || X === air ? null : html`<footer class="col" style=${{ alignItems: 'center', gap: 8, marginTop: 28, textAlign: 'center' }}>
         <span onClick=${tapFoot} class="glass-2 r-md t-xs mu" style=${{ padding: '6px 16px', userSelect: 'none', lineHeight: 1.6 }}>${demo ? html`<b class="red">מצב בדיקה · </b>` : null}אפליקציית אוהדים לא רשמית<br/>נדב רובינסון © גרסה ${VERSION_LABEL()}</span>
         <a href=${LINKS.club} target="_blank" rel="noopener noreferrer" class="glass-2 r-full t-xs mu tap row" style=${{ padding: '4px 16px', textDecoration: 'underline' }}>לאתר הרשמי של המועדון</a></footer>`}</main>
