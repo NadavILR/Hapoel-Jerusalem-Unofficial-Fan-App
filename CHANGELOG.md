@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.145
+
+גרסת בטא (ניסיונית). הוסרו חמישה עיצובים: כרזה, פרקט, לוח תוצאות, מדים וירושלים. מי שהשתמש באחד מהם יעבור אוטומטית לעיצוב הקלאסי. בעיצוב "שידור" ירד הכיתוב בתחתית מסך הבית, ומצב הבדיקה של משחק לייב נפתח בשלוש לחיצות מהירות על כפתור הבית בפס הניווט.
+@en: Beta (experimental). Five designs were removed: Poster, Parquet, Scoreboard, Uniform and Jerusalem. Anyone using one of them moves to the Classic design automatically. In the Broadcast design, the text at the bottom of the home screen is gone, and the live game test mode opens with three quick taps on the Home button in the navigation bar.
+
 ## 2.144
 
 גרסת בטא (ניסיונית). בעיצוב "שידור", במסך הבית: התוצאה בלייב מופיעה בסדר הנכון בעברית, ליד סמל היריבה מופיע VS, ותמונות השחקנים לא מתנגשות יותר עם התוצאה והסמל; ובמסכים נמוכים שם היריבה בשורה אחת כדי שפני השחקן לא יוסתרו.
