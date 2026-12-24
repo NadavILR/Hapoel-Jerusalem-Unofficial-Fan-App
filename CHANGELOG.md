@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.136
+
+גרסת בטא (ניסיונית). עיצוב חדש "זכוכית נוזלית": כותרת וסרגל ניווט צפים מזכוכית שמכופפת את מה שעובר מתחתיה, ועדשה שנוסעת בין הלשוניות ועוטפת את הסמל והטקסט, ביום ובלילה. בוחרים אותו בהגדרות, בחלק "עיצוב".
+@en: Beta (experimental). New design, Liquid Glass: a floating header and navigation bar made of glass that bends whatever passes beneath, and a lens that travels between the tabs and wraps the icon and its label, by day and by night. Choose it in Settings under Design.
+
 ## 2.135
 
 גרסת בטא (ניסיונית). עיצוב חדש "Neu": כל המסך מחומר אחד ומואר באור אחד. מה שאפשר ללחוץ עליו בולט, ומה שפעיל שקוע, עם האדום של הפועל, ביום ובלילה. בהגדרות, בחלק "עיצוב", יש גם מחוון "כיוון האור" שמזיז את כל הצללים.
