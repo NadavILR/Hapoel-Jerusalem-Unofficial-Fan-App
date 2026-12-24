@@ -1166,3 +1166,102 @@ html.liquid.en .nav-ind { right: auto; left: 9px; }
 html.liquid #nav .nav-b { padding: 0; gap: 1px; justify-content: center; font-size: 11px; line-height: 16px; }
 html.liquid #nav .nav-b .pill { height: 26px; }
 html.liquid.dark #nav .nav-b.on .pill, html.liquid.dark #nav .nav-b[aria-current="page"] .pill { color: #fff; }
+
+/* ---------- עיצוב "אלבום מדבקות": מדבקה (לבנה, מסגרת עבה) = קרה, משבצת מקווקוות = עוד לא. הפריסות ב-pages/album.js ---------- */
+html.album { --bg: #E6E8EC; --bg-rgb: 230 232 236; --card: #F7F8FA; --glass: #F7F8FA; --glass-2: #F7F8FA; --glass-3: #F7F8FA; --edge: transparent; --edge-out: transparent; --hi: 0 0 0 transparent; --shadow: 0 0 0 transparent; --blur: none;
+  --slot: rgb(40 40 40 / .38); --stk: #fff; --stk-sh: 0 1px 1px rgb(40 40 40 / .16), 0 5px 12px rgb(40 40 40 / .16); --r-lg: 10px; --r-md: 8px; --r-sm: 6px; }
+html.album.dark { --bg: #1C1A1B; --bg-rgb: 28 26 27; --card: #2A2728; --glass: #2A2728; --glass-2: #2A2728; --glass-3: #2A2728; --slot: rgb(255 255 255 / .34); --stk: #F3F2F2; --stk-sh: 0 2px 10px rgb(0 0 0 / .45); }
+html.album body::before, html.album .full-bg { background: var(--bg) none; }
+html.album .glass, html.album .glass-2, html.album .glass-3, html.album .bar { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.album .r-full, html.album .chip, html.album .gc-btn, html.album .btn, html.album .toast, html.album .legend { border-radius: 6px; }
+html.album .sheet, html.album .menu { border-radius: 14px 14px 0 0; }
+html.album .seg { border-radius: 8px; } html.album .seg-ind, html.album .seg > button { border-radius: 5px; }
+html.album .seg-ind, html.album .btn-red { box-shadow: none; }
+html.album .seg > button { padding-inline: 2px; }
+/* הכריכה: כותרת אדומה */
+html.album #hd.bar, html.album .full-hd { --tx: #fff; --tx-rgb: 255 255 255; --mu: rgb(255 255 255 / .9); --red-tx: #fff; --faint: rgb(255 255 255 / .14); --line: transparent; background: #C81616; color: #fff; border: 0; box-shadow: none; }
+html.album #hd .hd-in { min-height: 66px; }
+html.album #hd .ttl { font-size: 25px; letter-spacing: -.01em; }
+html.album #hd .logo { width: 46px; height: 46px; background: #fff; border-radius: 8px; padding: 3px; }
+html.album #hd .unofficial { background: none; padding: 0; margin: 0; font-weight: 500; }
+html.album #hd .icon-btn, html.album .full-hd .back, html.album .full-hd .btn, html.album .full-hd .icon-btn { background: rgb(255 255 255 / .14); color: #fff; border: 0; box-shadow: none; border-radius: 8px; }
+html.album #hd .badge { background: #fff; color: #B31515; box-shadow: none; }
+html.album #hd .chip.on, html.album #hd .seg-ind { background: #fff; color: #B31515; } html.album #hd .seg > button[aria-selected="true"] { color: #B31515; }
+html.album #hd .seg > button { color: #fff; }
+/* ניווט: חוצצים של אלבום, הפעיל בולט מעל הקצה */
+html.album #nav.bar { background: var(--card); border: 0; box-shadow: 0 -1px 0 rgb(var(--tx-rgb) / .12); }
+html.album #nav .nav-b { padding: 7px 0 8px; font-size: 12px; }
+html.album #nav .nav-b.on { color: #fff; } html.album #nav .nav-b.on .pill { transform: translateY(-3px); }
+html.album .nav-ind { top: -9px; bottom: calc(-1 * var(--sab)); height: auto; }
+html.album .nav-ind::before, html.album.dark .nav-ind::before { width: calc(100% - 6px); height: 100%; border-radius: 10px 10px 0 0; background: #C81616; }
+/* מדבקה ומשבצת */
+html.album .al-st, .al-g.st, .al-p, .al-pod > div { --tx: #282828; --tx-rgb: 40 40 40; --mu: rgb(40 40 40 / .74); --red-tx: #B81414; --green: #13804A; color: #282828; background: var(--stk); box-shadow: var(--stk-sh); }
+.al-home > * + * { margin-top: 16px; }
+.al-next { position: relative; overflow: hidden; border-radius: 12px; padding: 14px; color: #fff; }
+html.album .al-next.glass-red { border: 0; box-shadow: none; background: repeating-conic-gradient(from 4deg at 50% 34%, rgb(255 255 255 / .055) 0 7.5deg, transparent 7.5deg 15deg), #C81616; }
+.al-k { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13.5px; } .al-k b { font-size: 17px; white-space: nowrap; }
+.al-duel { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 6px 18px; }
+.al-duel .al-st { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px 8px 12px; border-radius: 8px; text-align: center; transform: rotate(-2.5deg); min-width: 0; }
+.al-duel .al-st:nth-child(2) { transform: rotate(2deg) translateY(5px); }
+.al-duel .al-st b { font-size: 16px; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; text-wrap: balance; }
+.al-vs { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); width: 42px; height: 42px; border-radius: 50%; background: #282828; color: #fff; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+.al-when { text-align: center; line-height: 1.35; margin-bottom: 12px; } .al-when b { display: block; font-size: 18px; text-wrap: balance; } .al-when span { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; }
+.al-started { text-align: center; } .al-started b { display: block; font-size: 20px; }
+html.album .cd > div { border-radius: 6px; } html.album .al-next .cd > div { background: rgb(0 0 0 / .2); border: 0; } html.album .al-next .cd .v { font-size: 28px; font-weight: 800; line-height: 1.2; }
+.al-act { display: flex; gap: 8px; margin-top: 10px; } .al-act .gc-btn { font-size: 15.5px; }
+.al-ic { width: 44px; height: 44px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; background: rgb(var(--tx-rgb) / .09); color: var(--tx); }
+.al-ic.on { background: var(--red); color: #fff; }
+.al-act .al-ic { width: 50px; height: 46px; background: rgb(0 0 0 / .2); color: #fff; } .al-act .al-ic.on { background: #fff; color: #B31515; }
+/* משבצות המשחקים */
+.al-pair, .al-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 12px; }
+.al-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (min-width: 600px) { .al-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.al-col { display: flex; flex-direction: column; min-width: 0; } .al-col .al-g { flex: 1; }
+.al-h { font-size: 16px; font-weight: 800; margin: 0 2px 8px; } .al-h.mo { grid-column: 1 / -1; font-size: 20px; margin: 10px 2px -2px; }
+.al-g { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 10px 10px 12px; border-radius: 8px; text-align: center; cursor: pointer; }
+.al-g.slot { border: 2px dashed var(--slot); padding: 8px 8px 10px; }
+.al-g .crest, .al-g .crest-l { margin: 8px 0 6px; }
+.al-g.slot > .crest { opacity: .9; }
+.al-top { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+.al-hw { font-size: 12px; font-weight: 800; border-radius: 4px; padding: 1px 8px; background: var(--ink); color: #fff; } .al-hw.h { background: #C81616; } html.dark .slot .al-hw.a { background: #fff; color: #282828; }
+.al-n { font-size: 15px; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; text-wrap: balance; }
+.al-s { font-size: 12px; line-height: 1.3; color: var(--mu); text-wrap: balance; }
+.al-sc { display: flex; justify-content: center; gap: 6px; font-size: 27px; line-height: 1.25; font-weight: 500; margin-top: auto; padding-top: 4px; } .al-sc .j { font-weight: 800; } .al-sc i { font-style: normal; opacity: .45; }
+.al-res { font-size: 13px; font-weight: 800; } .al-res.w { color: var(--green); } .al-res.l { color: var(--red-tx); }
+.al-t { font-size: 27px; font-weight: 800; line-height: 1.25; margin-top: auto; padding-top: 4px; } .al-t.sm { font-size: 16px; }
+.al-g > .al-ic { margin-top: 6px; width: 100%; height: 38px; }
+.al-acts { display: flex; gap: 8px; width: 100%; margin-top: 8px; } .al-acts .al-ic { flex: 1; height: 40px; }
+html.album .sch-lg { display: none !important; }
+/* כל העונה בשורה */
+.al-season { display: block; width: 100%; text-align: start; } .al-sh { display: flex; align-items: baseline; gap: 8px; font-size: 14px; } .al-sh b { font-size: 24px; line-height: 1.2; }
+.al-ticks { display: grid; gap: 4px 3px; margin-top: 6px; } .al-ticks i { height: 16px; border-radius: 2px; border: 1.5px solid var(--slot); } .al-ticks .w { background: #C81616; border-color: #C81616; } .al-ticks .l { background: var(--tx); border-color: var(--tx); }
+/* מיקומים, מובילים וחדשות */
+html.album .grid3 .t-xl { font-size: 24px; }
+html.album .pcard { border-radius: 6px; border: 4px solid var(--stk); box-shadow: var(--stk-sh); }
+html.album .grid3 > div:nth-child(odd) > .pcard { transform: rotate(-1.5deg); } html.album .grid3 > div:nth-child(even) > .pcard { transform: rotate(1.5deg); }
+html.album section > .li:first-of-type { flex-direction: column; align-items: stretch; gap: 8px; } html.album section > .li:first-of-type > img { width: 100% !important; height: 180px !important; border-radius: 6px !important; } html.album section > .li:first-of-type .t-s { font-size: 17px; }
+/* פודיום וטבלה */
+.al-pod { display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 10px; align-items: end; }
+.al-pod > div { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px 0; border-radius: 8px 8px 0 0; text-align: center; overflow: hidden; }
+.al-pod b { font-size: 13px; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; text-wrap: balance; }
+.al-pod span { align-self: stretch; margin: 0 -6px; background: #282828; color: #fff; font-size: 26px; font-weight: 800; line-height: 1.5; } .al-pod .p1 span { font-size: 38px; padding: 6px 0; } .al-pod .p2 span { padding: 4px 0; } .al-pod .me span { background: #C81616; }
+html.album .tbl tr.me td:not(.mark) { background: #C81616; color: #fff; } html.album .tbl tr.me .res-w, html.album .tbl tr.me .res-l { color: #fff; }
+html.album .brk .m { border-radius: 8px; } html.album .brk .m.ghost { opacity: .7; background: none; border: 2px dashed var(--slot); }
+/* סגל: שלוש בשורה */
+.al-squad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; } @media (min-width: 600px) { .al-squad { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.al-p { display: flex; flex-direction: column; padding: 5px 5px 8px; border-radius: 6px; text-align: center; min-width: 0; }
+.al-p:nth-child(4n+1) { transform: rotate(-1deg); } .al-p:nth-child(4n+3) { transform: rotate(1deg); }
+.al-p .ph-w { position: relative; aspect-ratio: 4 / 4.7; border-radius: 3px; overflow: hidden; } .al-p .no { position: absolute; bottom: 0; inset-inline-start: 0; min-width: 30px; padding: 0 6px; background: #C81616; color: #fff; font-size: 17px; line-height: 28px; font-weight: 800; border-start-end-radius: 6px; }
+.al-p .nm { margin-top: 6px; line-height: 1.15; } .al-p .nm > * { display: block; font-style: normal; } .al-p .nm i { font-size: 12.5px; } .al-p .nm b { font-size: 14px; font-weight: 800; white-space: nowrap; }
+.al-p .ps { font-size: 11px; line-height: 1.25; color: var(--mu); margin-top: 2px; }
+/* "עוד": ארבע שורות על כל הרוחב */
+html.album .more-grid { grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); gap: 10px; }
+html.album .more-b { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-content: center; justify-items: start; column-gap: 16px; row-gap: 0; padding: 12px 18px; text-align: start; }
+html.album .more-b .ic-circle { grid-row: 1 / 3; align-self: center; border-radius: 8px; background: #C81616; color: #fff; } html.album .more-b .t-l { font-size: 21px; align-self: end; } html.album .more-b .t-s { align-self: start; }
+html.album .glass-red { background: #C81616; border: 0; box-shadow: none; } html.album .back { border-radius: 8px; }
+html.album #hd .ttl:has(+ .sub.trunc) { font-size: 19px; }
+html.album.en #hd .ttl { font-size: 21px; } html.album.en #hd .ttl:has(+ .sub.trunc) { font-size: 17px; }
+html.album.en .grid3 .t-xl { font-size: 19px; white-space: nowrap; } html.album.en .seg > button { font-size: 12.5px; }
+html.album .pcard .cap .trunc { white-space: normal; line-height: 1.15; }
+html.album.en .tbl tr.me td { font-size: 11.5px; }
+html.album.en #hd .ttl:not(:has(+ .sub)) { font-size: 19px; white-space: nowrap; } html.album.en main .seg > button { font-size: 11.5px; padding: 0; }
+html.album .grid3 button.row { align-items: flex-start; padding-top: 7px; } html.album .grid3 button.row .trunc { white-space: normal; text-align: start; line-height: 1.25; }

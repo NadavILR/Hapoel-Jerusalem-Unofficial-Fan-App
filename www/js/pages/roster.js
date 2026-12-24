@@ -4,6 +4,8 @@ import { useApp, Chips, HeaderSlot, Photo, usePhoto, Empty, ExtLink, Seg, Back, 
 import { SplitTable, isDnp } from '../ui/score.js';
 import { ME, COMPS, CN, LINKS } from '../data/constants.js';
 import { DB, gsOf, posGroups } from '../data/store.js';
+import { getDesign } from '../core/design.js';
+import { AlbumSquad } from './album.js';
 import { SEASON, fmt } from '../core/env.js';
 
 function TeamPhoto() {
@@ -20,7 +22,7 @@ export default function Roster() {
     <${HeaderSlot}><div style=${{ paddingBottom: 8 }}><${Seg} items=${[['pl', 'שחקנים'], ['st', 'צוות האימון'], ['of', 'בעלי תפקידים']]} val=${v} set=${setV} label="קבוצה"/></div>
       <div class=${cx('fx-sub', v === 'pl' && 'on')}><div><${Chips} items=${[['all', 'כל העמדות'], ['G', 'גארדים'], ['F', 'פורוורדים'], ['C', 'סנטרים']]} val=${ps} set=${setPs} label="עמדה"/></div></div><//>
     <${TeamPhoto}/>
-    ${v === 'pl' ? html`<div key=${ps} class="roster-grid stg">${DB.PL.filter(p => ps === 'all' || posGroups(p).includes(ps)).map(p => html`<button key=${p[0] + p[1]} onClick=${() => A.openPlayer(p)} class="glass lite r-lg press" style=${{ overflow: 'hidden', padding: 0, textAlign: 'right' }}>
+    ${v === 'pl' && getDesign() === 'album' ? html`<${AlbumSquad} key=${ps} list=${DB.PL.filter(p => ps === 'all' || posGroups(p).includes(ps))}/>` : v === 'pl' ? html`<div key=${ps} class="roster-grid stg">${DB.PL.filter(p => ps === 'all' || posGroups(p).includes(ps)).map(p => html`<button key=${p[0] + p[1]} onClick=${() => A.openPlayer(p)} class="glass lite r-lg press" style=${{ overflow: 'hidden', padding: 0, textAlign: 'right' }}>
         <div class="rel" style=${{ aspectRatio: '4/4.4' }}><${Photo} u=${p[6]} k=${p[9]} fallback=${p[0]} cls="abs-fill"/><span class="pcard-no">${p[0]}</span></div>
         <div style=${{ padding: '9px 12px 11px' }}><div class="b" style=${{ lineHeight: 1.25 }}>${p[1]}</div><div class="t-xs mu">${p[2]} · ${p[3]} מ׳</div></div></button>`)}</div>`
       : list(v === 'st' ? DB.ST : DB.OF)}
