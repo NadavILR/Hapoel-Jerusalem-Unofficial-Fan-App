@@ -30,6 +30,8 @@ const P = {
   live: 'M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5',
   ball: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3.5 9.5c3 1 6 4 6.5 11.3M20.5 9.5c-3 1-6 4-6.5 11.3M12 3v18M3 12h18',
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2v2M18 18h2v2',
+  chart: 'M4 20h16M7 16v-5M12 16V5M17 16V9',
+  news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.5 9h6M7.5 12.500h6M7.5 16h3.500',
   upload: 'M12 16V4M6 10l6-6 6 6M4 20h16',
 };
 export const Icon = ({ n, s = 20, w = 2, cls = '' }) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill=${n === 'play' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth=${w} strokeLinecap="round" strokeLinejoin="round" class=${cls} aria-hidden="true"><path d=${P[n] || ''}/></svg>`;

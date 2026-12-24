@@ -35,3 +35,5 @@ export function Squad({ list }) {
   const A = useApp();
   return html`<div class="nt-sq">${list.map(p => { const [a, b] = split(p[1]); return html`<button key=${p[0] + p[1]} onClick=${() => A.openPlayer(p)} aria-label=${p[1]}><span class="im"><${Photo} u=${p[6]} k=${p[9]} fallback="" cls="abs-fill"/></span><b class="no num">${p[0]}</b><span class="nm">${a}<b>${b}</b></span><small>${p[2]}</small></button>`; })}</div>`;
 }
+/* הפתיח של עמוד הסטטיסטיקה: גובה השמש הוא אחוז ההצלחה */
+export const Stats = ({ s }) => html`<div class="nt-hero nt-st"><${Sky} p=${s.pct / 200}/><div class="nt-cnt"><span><b class="num ltr">${s.pct}%</b></span></div><p class="nt-cap">${s.w} ניצחונות · ${s.l === 1 ? 'הפסד אחד' : s.l + ' הפסדים'}</p></div>`;

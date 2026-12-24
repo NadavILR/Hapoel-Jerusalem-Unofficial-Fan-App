@@ -28,3 +28,6 @@ export function Squad({ list }) {
   const A = useApp();
   return html`<div class="bd-box bd-sq">${list.map(p => { const [a, b] = split(p[1]); return html`<button key=${p[0] + p[1]} onClick=${() => A.openPlayer(p)} aria-label=${p[1]}><span class="im"><${Photo} u=${p[6]} k=${p[9]} fallback="" cls="abs-fill"/></span><${Led} v=${p[0]} pad=${2}/><span class="m"><b>${a} ${b}</b><i>${p[2]} · ${p[3]} מ׳</i></span></button>`; })}</div>`;
 }
+/* הפתיח של עמוד הסטטיסטיקה */
+export const Num = ({ v }) => html`<${Led} v=${v}/>`;
+export const Stats = ({ s }) => html`<div class="bd-box bd-rank bd-st">${[['ניצחונות', s.w], ['הפסדים', s.l], ['אחוז הצלחה', s.pct]].map(([l, v]) => html`<span key=${l}><${Led} v=${v} pad=${3}/><i>${l}</i></span>`)}</div>`;

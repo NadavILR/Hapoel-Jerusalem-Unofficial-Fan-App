@@ -22,6 +22,8 @@ import Roster, { Player } from './pages/roster.js';
 import Game from './pages/game.js';
 import MyTickets from './pages/mytickets.js';
 import External, { FR, EXT } from './pages/external.js';
+import { StatsPage, ClipsPage, NewsPage } from './pages/looks/season.js';
+import { look } from './pages/looks/index.js';
 import Settings from './pages/settings.js';
 import Drawer from './pages/drawer.js';
 import UpdateGate from './pages/updategate.js';
@@ -35,10 +37,12 @@ let sq = 0; addEventListener('scroll', () => { if (sq) return; sq = requestAnima
 
 const NAV = [['home', 'בית', 'home'], ['sched', 'משחקים', 'cal'], ['stand', 'טבלאות', 'table'], ['roster', 'סגל', 'users'], ['more', 'עוד', 'more']];
 const MORE = [['mytix', 'הכרטיסים שלי', 'qr', 'כרטיסים ומנויים ששמרת'], ['tix', 'כרטיסים', 'tix', 'רכישת כרטיסים למשחקים'], ['shop', 'חנות', 'bag', 'החנות הרשמית'], ['mem', 'מנוי', 'card', 'אזור המנויים']];
-const TITLES = { more: 'עוד', sched: 'משחקים ותוצאות', stand: 'טבלאות', roster: 'סגל הקבוצה', mytix: 'הכרטיסים שלי', tix: 'כרטיסים', shop: 'חנות המועדון', mem: 'מנוי ואזור אישי' };
+/* עמודי הנתונים: רק בעיצובים עם פריסה משלהם */
+const DATA = [['stats', 'סטטיסטיקה', 'chart', 'העונה במספרים'], ['clips', 'תקצירים', 'play', 'כל תקצירי העונה'], ['news', 'חדשות', 'news', 'כל הכתבות מהמועדון']];
+const TITLES = { stats: 'סטטיסטיקה', clips: 'תקצירים', news: 'חדשות המועדון', more: 'עוד', sched: 'משחקים ותוצאות', stand: 'טבלאות', roster: 'סגל הקבוצה', mytix: 'הכרטיסים שלי', tix: 'כרטיסים', shop: 'חנות המועדון', mem: 'מנוי ואזור אישי' };
 const TK = () => plug('Tickets');
 /* העמודים שנפתחים מעמוד "עוד" – כפתור החזרה שלהם מחזיר לשם */
-const SUB = ['mytix', 'tix', 'shop', 'mem'], SITES = ['tix', 'shop', 'mem'];
+const SUB = ['mytix', 'tix', 'shop', 'mem', 'stats', 'clips', 'news'], SITES = ['tix', 'shop', 'mem'];
 
 /* משיכה למטה לרענון */
 function PullRefresh({ onRefresh, off }) {
@@ -81,7 +85,7 @@ function App() {
   useLayoutEffect(() => { try { history.scrollRestoration = 'manual'; } catch (e) { } }, []);
   /* כל עמוד נפתח בראש העמוד: גוללים למעלה מיד, ושוב כמה פעמים בשבריר השנייה הראשון (אם התוכן עוד משנה גובה) – אלא אם המשתמש כבר גולל */
   useLayoutEffect(() => {
-    const keep = () => retR.current && pg === 'sched' && !game && !player; if (keep()) return;
+    const keep = () => retR.current && ['sched', 'stats', 'clips', 'news'].includes(pg) && !game && !player; if (keep()) return;
     let user = false; const u = () => { user = true; }, top = () => { if (!user && !keep() && window.scrollY) window.scrollTo(0, 0); };
     window.scrollTo(0, 0); addEventListener('touchstart', u, { passive: true }); addEventListener('wheel', u, { passive: true });
     const r = requestAnimationFrame(top), ts = [80, 200, 450].map(d => setTimeout(top, d));
@@ -198,17 +202,19 @@ function App() {
     /* בדפדפן: אתרי הכרטיסים והחנות אוסרים הצגה בתוך אתר אחר – נפתחים בלשונית חדשה */
     if (p === 'tix' || p === 'shop') { window.open(p === 'tix' ? LINKS.tickets : EXT.shop, '_blank', 'noopener'); return; }
     if (T) T.hide().catch(() => { });
-    FR.n = 0; FR.skip = 0; plFrom.current = null; setPg(p); setArg(a || null); setGame(null); setPlayer(null); window.scrollTo(0, 0);
+    FR.n = 0; FR.skip = 0; plFrom.current = null; if (SUB.includes(p)) subFrom.current = pg === 'home' || pg === 'sched' ? pg : 'more'; setPg(p); setArg(a || null); setGame(null); setPlayer(null); window.scrollTo(0, 0);
   };
   /* "חזרה" בכותרת של אתר: קודם לעמוד הקודם בתוך האתר, ומהעמוד הראשון שלו – לעמוד "עוד" */
   const siteBack = () => { const T = TK(); if (isOvl(pg)) { T.back({ key: pg }).catch(() => go('more')); return; } if (FR.n > 1) { FR.n--; FR.skip++; history.back(); return; } go('more'); };
   /* מרכז ההתראות נפתח מעל האתר: החלון של האתר מוסתר בינתיים */
   useEffect(() => { if (!isOvl(pg)) return; const T = TK(); if (drawer) T.hide().catch(() => { }); else ovlShow(pg, false).catch(() => { }); }, [drawer]);
   const openGame = g => { retR.current = false; const T = TK(); if (isOvl(pg)) T.hide().catch(() => { }); setGame(g); window.scrollTo(0, 0); };
+  /* מאיפה נפתח עמוד משנה: "חזרה" מחזיר לשם */
+  const subFrom = useRef('more');
   const plFrom = useRef(null); // the page the player page was opened from (e.g. home): back returns there
   const openPlayer = p => { retR.current = false; setGame(null); plFrom.current = pg !== 'roster' ? pg : null; if (pg !== 'roster') setPg('roster'); setPlayer(p); window.scrollTo(0, 0); };
   const closePlayer = () => { const f = plFrom.current; plFrom.current = null; setPlayer(null); if (f) setPg(f); };
-  const back = () => { retR.current = true; if (game) setGame(null); else if (player) closePlayer(); };
+  const back = () => { retR.current = true; if (game) setGame(null); else if (player) closePlayer(); else if (SUB.includes(pg)) go(subFrom.current); };
   /* לחיצה על כרטיס הלייב במגש ההתראות: האפליקציה נפתחת בעמוד המשחק */
   const openAt = t => { retR.current = false; const f = DB.F.slice().sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0]; if (!f || Math.abs(f.t - t) > 6 * H) return; const T = TK(); if (T) T.hide().catch(() => { }); setSettings(false); setMenu0(false); setDrawer(false); setPlayer(null); setPg('home'); setGame(f); window.scrollTo(0, 0); };
   const openR = useRef(); openR.current = openAt;
@@ -223,7 +229,7 @@ function App() {
   const backR = useRef(); backR.current = () => {
     if (VIDC.close) { VIDC.close(); return true; } if (menu) { setMenu(false); return true; } if (settings) { setSettings(false); return true; } if (drawer) { setDrawer(false); return true; }
     if (game) { setGame(null); return true; } if (player) { closePlayer(); return true; }
-    if (SUB.includes(pg)) { go('more'); return true; }
+    if (SUB.includes(pg)) { go(subFrom.current); return true; }
     if (pg !== 'home') { go('home'); return true; } return false;
   };
   useEffect(() => { window.hpjBack = () => backR.current(); }, []);
@@ -256,7 +262,7 @@ function App() {
   const A = { returning: () => retR.current, pg, go, openGame, openPlayer, back, toast, rem, togRem, notes, setNotes, pf, setPf, perm, setPerm, notify, live: L, refresh, checkUpdate: checkUpd, openSettings: () => setSettings(true), storyUI };
   /* בעמוד משחק: המפעל והשלב ככותרת, והמשחק (בשמות המלאים) ככותרת משנה */
   const title = game ? compLabel(game) : player ? player[1] : TITLES[pg], gsub = game ? (game.h ? ME + ' – ' + game.o : game.o + ' – ' + ME) : '';
-  const page = game ? html`<${Game} g=${game}/>` : player ? html`<${Player} p=${player}/>` : pg === 'home' ? html`<${Home}/>` : pg === 'sched' ? html`<${Schedule}/>` : pg === 'stand' ? html`<${Standings} arg=${arg}/>` : pg === 'roster' ? html`<${Roster}/>` : pg === 'more' ? html`<${MorePage} go=${go}/>` : pg === 'mytix' ? html`<${Back} onClick=${() => go('more')}/><${MyTickets}/>` : pg === 'tix' || isOvl(pg) ? html`<div class="t-s mu" style=${{ textAlign: 'center', padding: 40 }}>טוען את האתר…</div>` : html`<${External} k=${pg}/>`;
+  const page = game ? html`<${Game} g=${game}/>` : player ? html`<${Player} p=${player}/>` : pg === 'home' ? html`<${Home}/>` : pg === 'sched' ? html`<${Schedule}/>` : pg === 'stand' ? html`<${Standings} arg=${arg}/>` : pg === 'roster' ? html`<${Roster}/>` : pg === 'more' ? html`<${MorePage} go=${go}/>` : pg === 'stats' && look() ? html`<${StatsPage}/>` : pg === 'clips' && look() ? html`<${ClipsPage}/>` : pg === 'news' && look() ? html`<${NewsPage}/>` : pg === 'mytix' ? html`<${Back} onClick=${() => go('more')}/><${MyTickets}/>` : pg === 'tix' || isOvl(pg) ? html`<div class="t-s mu" style=${{ textAlign: 'center', padding: 40 }}>טוען את האתר…</div>` : html`<${External} k=${pg}/>`;
   /* בזמן רענון (וגם בפתיחה): שלד במקום הנתונים. העמוד עצמו נשאר מוסתר, כדי שהמסננים בכותרת לא ייעלמו */
   const skel = status.loading && !game && !player && ['home', 'sched', 'stand', 'roster'].includes(pg);
   const skeleton = pg === 'home' ? html`<div class="stack" aria-busy="true" aria-label="טוען"><div class="sk" style=${{ height: 420, borderRadius: 16 }}></div><div class="grid2"><div class="sk" style=${{ height: 92 }}></div><div class="sk" style=${{ height: 92 }}></div></div><div class="sk" style=${{ height: 260 }}></div></div>` : html`<${Skel} n=${8} h=${pg === 'roster' ? 120 : 64}/>`;
@@ -290,7 +296,7 @@ function App() {
 /* עמוד "עוד": ארבעה כפתורים גדולים, שתי שורות של שניים, שממלאים את המסך */
 function MorePage({ go }) {
   /* מוצג ישירות במסך (לא בתוך העמוד, שיש לו אנימציית כניסה), כדי שהמרווחים יחושבו מהכותרת ומסרגל הניווט */
-  return portal(html`<div class="more-grid fade-in">${MORE.map(([k, l, ic, sub]) => html`<button key=${k} onClick=${() => go(k)} class="more-b glass press">
+  return portal(html`<div class=${cx('more-grid fade-in', look() && 'x7')}>${(look() ? [...DATA, ...MORE] : MORE).map(([k, l, ic, sub]) => html`<button key=${k} onClick=${() => go(k)} class="more-b glass press">
     <span class="ic-circle" style=${{ width: 64, height: 64 }}><${Icon} n=${ic} s=${30}/></span>
     <span class="t-l xb">${l}</span><span class="t-s mu">${sub}</span></button>`)}</div>`);
 }

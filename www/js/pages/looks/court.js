@@ -21,3 +21,5 @@ export function Squad({ list, ps }) {
   const A = useApp(), at = p => { const g = posGroups(p); return ps !== 'all' ? ps : g.includes('C') ? 'C' : g[0] || 'F'; };
   return html`<div class="ct-sq"><${Half}/>${[['C', 'סנטרים'], ['F', 'פורוורדים'], ['G', 'גארדים']].map(([k, l]) => { const a = list.filter(p => at(p) === k); return a.length ? html`<section key=${k}><h2>${l}</h2><div>${a.map(p => { const [x, y] = split(p[1]); return html`<button key=${p[0] + p[1]} onClick=${() => A.openPlayer(p)} aria-label=${p[1]}><span class="im"><${Photo} u=${p[6]} k=${p[9]} fallback="" cls="abs-fill"/></span><b class="no num">${p[0]}</b><span class="nm">${x}<b>${y}</b></span></button>`; })}</div></section>` : null; })}</div>`;
 }
+/* הפתיח של עמוד הסטטיסטיקה: אחוזי הקליעה על המגרש, כל אחד במקום שממנו זורקים */
+export const Stats = ({ s }) => html`<div class="ct-st"><${Half}/>${[['f2', 'מהשדה', s.fg], ['ft', 'עונשין', s.ft], ['p3', 'שלשות', s.p3]].map(([k, l, a]) => a[0] == null ? null : html`<span key=${k} class=${k}><b class="num ltr">${a[0]}%</b>${l}</span>`)}<p><b>${s.w} ניצחונות · ${s.l === 1 ? 'הפסד אחד' : s.l + ' הפסדים'}</b></p></div>`;

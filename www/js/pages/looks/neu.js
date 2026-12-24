@@ -23,3 +23,5 @@ export function Squad({ list }) {
   const A = useApp();
   return html`<div class="nu-sq">${list.map(p => { const [a, b] = split(p[1]); return html`<button key=${p[0] + p[1]} onClick=${() => A.openPlayer(p)} aria-label=${p[1]}><span class="rg"><span class="im"><${Photo} u=${p[6]} k=${p[9]} fallback="" cls="abs-fill"/></span></span><b class="no num">${p[0]}</b><span class="nm">${a}<b>${b}</b></span></button>`; })}</div>`;
 }
+/* הפתיח של עמוד הסטטיסטיקה */
+export const Stats = ({ s }) => html`<div class="nu-dev nu-st"><div class="nu-dial"><${Ticks} p=${s.pct / 100}/><span class="nu-well"><b class="num ltr">${s.pct}%</b><i>אחוז הצלחה</i></span></div><h2>${s.w} ניצחונות · ${s.l === 1 ? 'הפסד אחד' : s.l + ' הפסדים'}</h2></div>`;

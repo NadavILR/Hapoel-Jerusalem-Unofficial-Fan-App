@@ -18,3 +18,5 @@ export function Squad({ list }) {
   const A = useApp();
   return html`<div class="lq-sq">${list.map(p => { const [a, b] = split(p[1]); return html`<button key=${p[0] + p[1]} onClick=${() => A.openPlayer(p)} class="press" aria-label=${p[1]}><${Photo} u=${p[6]} k=${p[9]} fallback="" cls="abs-fill"/><span class="cap"><b class="no num">${p[0]}</b><span>${a}<b>${b}</b><small>${p[2]} · ${p[3]} מ׳</small></span></span></button>`; })}</div>`;
 }
+/* הפתיח של עמוד הסטטיסטיקה */
+export function Stats({ s }) { const [src, err] = usePhoto(DB.TP, 'team'); return html`<div class="lq-hero lq-st"><div class="lq-wall">${src ? html`<img src=${src} alt="" referrerPolicy="no-referrer" onError=${err}/>` : null}</div><div class="lq-time num ltr">${s.pct}%</div><div class="lq-card glass"><b>${s.w} ניצחונות · ${s.l === 1 ? 'הפסד אחד' : s.l + ' הפסדים'}</b></div></div>`; }

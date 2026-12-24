@@ -21,3 +21,5 @@ export function Squad({ list, ps }) {
   const A = useApp();
   return html`<div class="ln-sq">${[['G', 'גארדים'], ['F', 'פורוורדים'], ['C', 'סנטרים']].filter(([k]) => ps === 'all' || k === ps).map(([k, l]) => { const a = list.filter(p => posGroups(p).includes(k)); return a.length ? html`<section key=${k} class=${'l' + k}><h2>${l}<span class="num">${a.length}</span></h2><div class="tr">${a.map(p => { const [x, y] = split(p[1]); return html`<button key=${p[0] + p[1]} onClick=${() => A.openPlayer(p)} aria-label=${p[1]}><span class="im"><${Photo} u=${p[6]} k=${p[9]} fallback="" cls="abs-fill"/></span><b class="no num">${p[0]}</b><span class="nm">${x}<b>${y}</b></span></button>`; })}</div></section>` : null; })}</div>`;
 }
+/* הפתיח של עמוד הסטטיסטיקה */
+export const Stats = ({ s }) => html`<div class="ln-hero"><${Sign} n="הפועל ירושלים" top=${html`<b class="num ltr s">${s.pct}%</b>`} bot=${html`<span>${s.w} ניצחונות<br/>${s.l === 1 ? 'הפסד אחד' : s.l + ' הפסדים'}</span>`}/></div>`;

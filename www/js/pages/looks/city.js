@@ -15,3 +15,5 @@ export function Squad({ list }) {
   const A = useApp();
   return html`<div class="cy-sq">${list.map(p => { const [a, b] = split(p[1]); return html`<button key=${p[0] + p[1]} onClick=${() => A.openPlayer(p)} aria-label=${p[1]}><span class="im"><${Photo} u=${p[6]} k=${p[9]} fallback="" cls="abs-fill"/></span><span class="nm"><b class="no num">${p[0]}</b><span>${a}<b>${b}</b><small>${p[2]} · ${p[3]} מ׳</small></span></span></button>`; })}</div>`;
 }
+/* הפתיח של עמוד הסטטיסטיקה */
+export const Stats = ({ s }) => html`<div class="cy-hero cy-stt"><div class="cy-arch"><div class="cy-view"><span class="k">אחוז הצלחה</span><b class="num ltr s">${s.pct}%</b></div></div><div class="cy-slab"><b>${s.w} ניצחונות · ${s.l === 1 ? 'הפסד אחד' : s.l + ' הפסדים'}</b></div></div>`;
