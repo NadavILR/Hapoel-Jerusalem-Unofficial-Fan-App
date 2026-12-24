@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.148
+
+גרסת בטא (ניסיונית). כשמושכים את העמוד למטה כדי לרענן מופיע שלד טעינה שמתאים לעיצוב, בכל עשרת העיצובים, ביום ובלילה. בעיצוב "הקו האדום" ספטמבר בלוח השנה נכנס במסך בלי גלילה. שיפוצים בעיצוב "שידור": תמונת החדשות, אזור הטבלאות והמשחקים הבאים במסך הבית, המאזן בעמוד "עוד", רשימת המשחקים ועמוד המשחק, ותיקון טקסטים שנחתכו באנגלית.
+@en: Beta (experimental). Pulling down to refresh now shows a loading skeleton that matches the design, in all ten designs, day and night. In the "Red Line" design, September in the calendar fits the screen without scrolling. Touch-ups to the "Broadcast" design: the news photo, standings and upcoming games on the home screen, the record on the More page, the games list and the game page, plus fixes for English text that was cut off.
+
 ## 2.147
 
 גרסת בטא (ניסיונית). לוח השנה בעמוד המשחקים מציג עכשיו בטקסט קטן את החגים, הצומות והימים הלאומיים בישראל, בכל העיצובים. התאריכים מחושבים לפי הלוח העברי, כולל הקדמה או דחייה של ימי זיכרון וצומות, ועובדים גם בלי רשת.
