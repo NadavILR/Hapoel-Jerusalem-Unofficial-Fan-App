@@ -21,8 +21,6 @@ export const name = n => teamName(n);
 export const tt = (he, en) => isEn() ? en : he;
 export const plus = d => (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d);
 /* גודל גופן לשורה אחת ברוחב w פיקסלים. r – רוחב ממוצע של אות ביחס לגודל */
-export const line1 = (s, w, max, r = .56) => Math.floor(Math.min(max, w / (name(s).length * r))) + 'px';
-export const word1 = (s, w, max, r = .56) => Math.floor(Math.min(max, w / (Math.max(...name(s).split(' ').map(x => x.length)) * r))) + 'px';
 export const NAVS = [['home', 'בית', 'home'], ['sched', 'משחקים', 'cal'], ['stand', 'טבלאות', 'table'], ['roster', 'סגל', 'users'], ['more', 'עוד', 'more']];
 export const nextUp = now => DB.F.filter(f => !f.r && !isPend(f, now)).sort((a, b) => a.t - b.t);
 export const news = () => isEn() ? DB.NEWS.filter(n => !hasHeb(n.t)) : DB.NEWS;

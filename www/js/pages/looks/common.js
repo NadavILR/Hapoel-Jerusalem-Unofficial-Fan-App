@@ -49,7 +49,6 @@ export function Acts({ g, L, kind = 'next', finalOf, go = true }) {
     ${vid ? html`<${VideoPop} id=${ytId(g)} title=${'תקציר: ' + (g.h ? ME + ' – ' + g.o : g.o + ' – ' + ME)} onClose=${() => setVid(false)}/>` : null}</div>`;
 }
 export const Quarters = ({ L, g }) => L ? html`<${LiveQ} L=${L} hm=${g.h ? ME : g.o} aw=${g.h ? g.o : ME}/>` : null;
-export const kick = k => k === 'after' ? 'המשחק שאחריו' : k === 'next' ? 'המשחק הבא' : 'המשחק הקודם';
 export const where = g => html`<${Fragment}>${g.h ? 'משחק בית' : 'משחק חוץ'}${g.v ? html` · ${venueName(g.v)}` : null}<//>`;
 /* הכרטיסים שליד המשחק הבא: הקודם והבא אחריו */
 export const pick = cards => ({ nx: (cards.find(c => c[0] === 'next') || [])[1], rest: cards.filter(c => c[0] !== 'next') });

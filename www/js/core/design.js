@@ -1,6 +1,7 @@
 /* עיצוב האפליקציה (הגדרות › עיצוב): קלאסי, ללא רקע מונפש, שידור (pages/air.js, css/air.css),
-   ו-12 עיצובים שלכל אחד מהם עולם משלו (pages/worlds, css/worlds.css). הכיתות על <html> מוחלות כבר ב-index.html */
-const KEY = 'hpj-design', DESIGNS = ['classic', 'flat', 'poster', 'court', 'paper', 'board', 'kit', 'night', 'city', 'neu', 'liquid', 'album', 'line', 'tifo', 'air'];
+   ו-7 עיצובים שלכל אחד מהם עולם משלו (pages/worlds, css/worlds.css). הכיתות על <html> מוחלות כבר ב-index.html.
+   עיצוב שהוסר ונשאר שמור אצל המשתמש: חוזרים לקלאסי */
+const KEY = 'hpj-design', DESIGNS = ['classic', 'flat', 'paper', 'night', 'neu', 'liquid', 'album', 'line', 'tifo', 'air'];
 /* עיצובים שחלקם העליון כהה תמיד: בנייטיב סמלי שורת הסטטוס לבנים */
 const DARK_TOP = ['album', 'tifo'];
 let lq = false;
