@@ -9,6 +9,8 @@ import { plug, ago, dtf } from '../core/env.js';
 import { NT, deviceNotify, askPerm, nbMsg } from '../features/notify.js';
 import { NbPick } from './settings.js';
 
+/* הסמל וההדגשה לפי סוג ההתראה. הנוסחים ב-features/notify.js */
+const kind = t => /ניצחון/.test(t) ? ['check', 'win'] : /הפסד/.test(t) ? ['ball', 'loss'] : /התחיל/.test(t) ? ['play', 'go'] : /רבע|מחצית|הארכה/.test(t) ? ['ball', ''] : /דקות|שעה/.test(t) ? ['cal', ''] : ['bell', ''];
 /* החלקה הצידה מוחקת התראה */
 function NoteRow({ n, i, out, onGone }) {
   const r = useRef(null), st = useRef(null), [gone, setGone] = useState(0);
@@ -16,8 +18,9 @@ function NoteRow({ n, i, out, onGone }) {
   const down = e => { if (out || gone) return; st.current = { x: e.clientX, y: e.clientY, dx: 0, on: false, id: e.pointerId }; };
   const move = e => { const s = st.current; if (!s) return; const dx = e.clientX - s.x, dy = e.clientY - s.y; if (!s.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { st.current = null; return; } if (Math.abs(dx) > 10) { s.on = true; try { r.current.setPointerCapture(s.id); } catch (_) { } } } if (s.on) { s.dx = dx; set(dx, false); } };
   const up = () => { const s = st.current; st.current = null; if (!s || !s.on) return; if (Math.abs(s.dx) > 90) { const w = (r.current ? r.current.offsetWidth : 360) + 40; set(s.dx > 0 ? w : -w, true); setGone(1); setTimeout(onGone, 260); } else set(0, true); };
-  return html`<div ref=${r} onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up} style=${{ touchAction: 'pan-y', animation: out ? `noteOut .26s var(--ease) ${i * 40}ms both` : undefined, opacity: n.r ? .65 : 1 }} class="glass r-md pad-s row t-s" >
-    ${!n.r ? html`<span class="dot" style=${{ alignSelf: 'flex-start', marginTop: 7 }}></span>` : null}<div class="grow"><div>${n.t}</div><div class="t-xs mu">${n.ts ? ago(n.ts) : ''}</div></div></div>`;
+  const [ti, ...rest] = String(n.t).split(' · '), [ic, k] = kind(ti);
+  return html`<div ref=${r} onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up} style=${{ touchAction: 'pan-y', animation: out ? `noteOut .26s var(--ease) ${i * 40}ms both` : undefined, opacity: n.r ? .65 : undefined }} class=${cx('nc-r', k)}>
+    <span class="nc-i"><${Icon} n=${ic} s=${21}/></span><div class="nc-x"><b>${ti}</b>${rest.map((x, j) => html`<p key=${j}>${x}</p>`)}${n.ts ? html`<i>${ago(n.ts)}</i>` : null}</div></div>`;
 }
 function NativeState({ P }) {
   const [x, setX] = useState(null);
@@ -73,14 +76,11 @@ export default function Drawer({ onClose }) {
   const clearAll = () => { if (!A.notes.length || clr) return; setClr('out'); setTimeout(() => { A.setNotes([]); setClr('done'); }, Math.min(list.length, 8) * 40 + 280); };
   useEffect(() => { const k = e => { if (e.key === 'Escape') onClose(); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, []);
   return portal(html`<${Fragment}><div class="scrim" onClick=${onClose}></div>
-    <div role="dialog" aria-modal="true" aria-label="מרכז התראות" class="glass-3" style=${{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 51, maxHeight: '88vh', overflowY: 'auto', borderRadius: '0 0 26px 26px', paddingTop: 'calc(var(--sat) + 10px)', animation: 'dropIn .3s var(--ease) both' }}>
-      <div class="wrap stack-s" style=${{ paddingBottom: 16 }}>
-        <div class="row between"><h2 onClick=${tapTitle} class="t-l" style=${{ margin: 0, userSelect: 'none' }}>מרכז התראות</h2><button onClick=${onClose} aria-label="סגירה" class="icon-btn press"><${Icon} n="x" s=${22}/></button></div>
-        ${A.notes.length && clr !== 'done' ? html`<button onClick=${clearAll} class="btn btn-glass btn-s press" style=${{ width: '100%' }}><${Icon} n="check" s=${16}/>סמן הכל כנקרא</button>` : null}
-        ${list.length && !clr ? html`<div class="t-xs mu">החליקו התראה הצידה כדי למחוק אותה</div>` : null}
-        ${clr === 'done' || (!list.length && !clr) ? html`<div class="row center t-s mu fade-in" style=${{ padding: '20px 0', gap: 8 }}><span class="ic-soft" style=${{ background: 'rgb(19 128 74 / .12)', color: 'var(--green)', borderRadius: 99 }}><${Icon} n="check" s=${18}/></span>${clr === 'done' ? 'כל ההתראות נקראו' : 'אין התראות חדשות'}</div>` : null}
-        ${list.map((n, i) => html`<${NoteRow} key=${n.id} n=${n} i=${i} out=${clr === 'out'} onGone=${() => A.setNotes(x => x.filter(y => y.id !== n.id))}/>`)}
-        <button onClick=${() => { onClose(); A.openSettings(); }} class="btn btn-glass press" style=${{ width: '100%' }}><${Icon} n="cog" s=${16}/>הגדרות התראות</button>
-      </div></div>
+    <div role="dialog" aria-modal="true" aria-label="מרכז התראות" class="nc">
+      <header class="nc-h"><h2 onClick=${tapTitle}>מרכז התראות</h2><button onClick=${onClose} aria-label="סגירה" class="icon-btn press"><${Icon} n="x" s=${22}/></button></header>
+      <div class="nc-l">${list.length && !clr ? html`<p class="nc-n">החליקו התראה הצידה כדי למחוק אותה</p>` : null}
+        ${clr === 'done' || (!list.length && !clr) ? html`<div class="nc-e fade-in"><span class="nc-i"><${Icon} n=${clr === 'done' ? 'check' : 'bell'} s=${26}/></span><b>${clr === 'done' ? 'כל ההתראות נקראו' : 'אין התראות חדשות'}</b></div>` : null}
+        ${list.map((n, i) => html`<${NoteRow} key=${n.id} n=${n} i=${i} out=${clr === 'out'} onGone=${() => A.setNotes(x => x.filter(y => y.id !== n.id))}/>`)}</div>
+      <footer class="nc-f">${A.notes.length && clr !== 'done' ? html`<button onClick=${clearAll} class="go press"><${Icon} n="check" s=${17}/>סמן הכל כנקרא</button>` : null}<button onClick=${() => { onClose(); A.openSettings(); }} class="press"><${Icon} n="cog" s=${17}/>הגדרות התראות</button></footer></div>
     ${test ? html`<${NotifTest} onClose=${() => setTest(false)}/>` : null}<//>`);
 }

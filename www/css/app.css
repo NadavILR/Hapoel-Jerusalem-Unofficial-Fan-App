@@ -545,10 +545,6 @@ html.album .seg-ind, html.album .btn-red { box-shadow: none; }
 html.album .seg > button { padding-inline: 2px; }
 /* הכריכה: כותרת אדומה */
 html.album #hd.bar, html.album .full-hd { --tx: #fff; --tx-rgb: 255 255 255; --mu: rgb(255 255 255 / .9); --red-tx: #fff; --faint: rgb(255 255 255 / .14); --line: transparent; background: #C81616; color: #fff; border: 0; box-shadow: none; }
-html.album #hd .hd-in { min-height: 66px; }
-html.album #hd .ttl { font-size: 25px; letter-spacing: -.01em; }
-html.album #hd .logo { width: 46px; height: 46px; background: #fff; border-radius: 8px; padding: 3px; }
-html.album #hd .unofficial { background: none; padding: 0; margin: 0; font-weight: 500; }
 html.album #hd .icon-btn, html.album .full-hd .back, html.album .full-hd .btn, html.album .full-hd .icon-btn { background: rgb(255 255 255 / .14); color: #fff; border: 0; box-shadow: none; border-radius: 8px; }
 html.album #hd .badge { background: #fff; color: #B31515; box-shadow: none; }
 html.album #hd .chip.on, html.album #hd .seg-ind { background: #fff; color: #B31515; } html.album #hd .seg > button[aria-selected="true"] { color: #B31515; }
@@ -578,56 +574,30 @@ html.album .brk .m { border-radius: 8px; } html.album .brk .m.ghost { opacity: .
 /* "עוד": ארבע שורות על כל הרוחב */
 
 html.album .glass-red { background: #C81616; border: 0; box-shadow: none; } html.album .back { border-radius: 8px; }
-html.album #hd .ttl:has(+ .sub.trunc) { font-size: 19px; }
-html.album.en #hd .ttl { font-size: 21px; } html.album.en #hd .ttl:has(+ .sub.trunc) { font-size: 17px; }
 html.album.en .grid3 .t-xl { font-size: 19px; white-space: nowrap; } html.album.en .seg > button { font-size: 12.5px; }
 html.album .pcard .cap .trunc { white-space: normal; line-height: 1.15; }
 html.album.en .tbl tr.me td { font-size: 11.5px; }
-html.album.en #hd .ttl:not(:has(+ .sub)) { font-size: 19px; white-space: nowrap; } html.album.en main .seg > button { font-size: 11.5px; padding: 0; }
+html.album.en main .seg > button { font-size: 11.5px; padding: 0; }
 html.album .grid3 button.row { align-items: flex-start; padding-top: 7px; } html.album .grid3 button.row .trunc { white-space: normal; text-align: start; line-height: 1.25; }
 
 /* ---------- עיצוב "תפאורה": פסי צבע מקצה לקצה, בלי כרטיסים, פינות או צללים. הפריסות והפסיפס ב-pages/tifo.js ---------- */
-html.tifo { --bg: #FFFFFF; --bg-rgb: 255 255 255; --blk: #1B1919; --blk2: #2B2828; --wht: #ECE9E9; --card: #F3F1F1; --glass: var(--card); --glass-2: var(--card); --glass-3: #fff; --edge: transparent; --edge-out: transparent; --hi: 0 0 0 transparent; --shadow: 0 0 0 transparent; --blur: none; --r-lg: 0px; --r-md: 0px; --r-sm: 0px; }
-html.tifo.dark { --bg: #0D0C0C; --bg-rgb: 13 12 12; --blk: #232020; --blk2: #322E2E; --wht: #3A3535; --card: #1A1818; --glass-3: #1A1818; }
-html.tifo body::before, html.tifo .full-bg { background: var(--bg) none; }
-html.tifo .glass, html.tifo .glass-2, html.tifo .glass-3, html.tifo .bar { -webkit-backdrop-filter: none; backdrop-filter: none; border-color: transparent; }
-html.tifo .r-full, html.tifo .gc-btn, html.tifo .btn, html.tifo .btn-s, html.tifo .toast, html.tifo .back, html.tifo .sheet, html.tifo .menu, html.tifo .live-pill, html.tifo .pcard, html.tifo .on-red, html.tifo .cd-box, html.tifo .gc, html.tifo .ic-circle, html.tifo .ic-soft, html.tifo .live-tag, html.tifo .brk .st-t { border-radius: 0; }
-html.tifo .glass-red { background: #C81616; border: 0; box-shadow: none; } html.tifo .btn-red { box-shadow: none; }
+
 /* כותרת שחורה, השם במרכז */
-html.tifo #hd.bar, html.tifo .full-hd { --tx: #fff; --tx-rgb: 255 255 255; --mu: rgb(255 255 255 / .82); --red-tx: #fff; --faint: rgb(255 255 255 / .1); background: #1B1919; color: #fff; border: 0; box-shadow: none; } html.tifo.dark #hd.bar, html.tifo.dark .full-hd { background: #0D0C0C; }
-html.tifo #hd .hd-in { min-height: 62px; } html.tifo #hd .hd-in > .grow { text-align: center; } html.tifo #hd .ttl { font-size: 23px; font-weight: 800; letter-spacing: -.01em; } html.tifo #hd .unofficial { background: none; padding: 0; font-weight: 500; margin: 0; color: var(--mu); }
-html.tifo #hd .icon-btn { background: none; border: 0; box-shadow: none; } html.tifo #hd .badge { box-shadow: none; }
 
 /* מסננים: קלפים צמודים מקצה לקצה */
-html.tifo #hd-slot .seg { margin-inline: -14px; } html.tifo .seg { padding: 0; border: 0; border-radius: 0; gap: 2px; background: none; } html.tifo .seg-ind { display: none; } html.tifo .seg > button { min-height: 46px; padding: 0 2px; border-radius: 0; font-size: 15px; background: var(--faint); color: var(--tx); } html.tifo .seg > button[aria-selected="true"] { background: #C81616; color: #fff; animation: tfFlip .32s var(--ease) both; }
-html.tifo #hd-slot > div:has(> .seg) { padding-bottom: 2px !important; } html.tifo .chips { gap: 2px; padding-block: 0 2px; padding-inline: 0; -webkit-mask-image: none; mask-image: none; } html.tifo .chip { border-radius: 0; border: 0; height: 42px; font-size: 14px; } html.tifo #hd .chip.on { background: #fff; color: #1B1919; animation: tfFlip .32s var(--ease) both; }
+
 /* ניווט: חמש מילים, הקלף הפעיל מתהפך לאדום */
 
-html.tifo .dock { background: var(--bg); color: var(--tx); }
 /* הפסיפס */
-
- html.tifo .lv-q { border-radius: 0; background: rgb(255 255 255 / .08); }
 
 /* פסי משחקים */
 
- html.tifo .sch-lg { display: none !important; }
 /* בית: מיקומים, מובילים, חדשות */
 
- html.tifo .sec-t { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
-
-html.tifo .pcard .cap { padding: 40px 8px 8px; } html.tifo .pcard .cap .trunc { white-space: normal; line-height: 1.15; }
-
 /* טבלאות */
-html.tifo .stack > section .glass:has(.tbl) { margin-inline: -14px; background: var(--bg); } html.tifo .tbl th { background: var(--blk); color: #fff; padding-block: 9px; } html.tifo .tbl td { padding-block: 10px; } html.tifo .tbl tr.me td:not(.mark) { background: #C81616; color: #fff; padding-block: 16px; } html.tifo .tbl tr.me .res-w, html.tifo .tbl tr.me .res-l { color: #fff; } html.tifo:not(.en) .tbl tr.me .tn { font-size: 14px; }
-html.tifo h2.sec-t.glass-2 { background: none; padding: 8px 0 !important; } html.tifo .brk .m { border-radius: 0; background: var(--card); } html.tifo .brk .st-t { background: var(--blk); color: #fff; }
-/* סגל: לוח דמקה, הדפס אדום ואפור */
 
-html.tifo main .glass:has(> img[fetchpriority]) { margin-inline: -14px; margin-top: -12px; height: 220px !important; }
+/* סגל: לוח דמקה, הדפס אדום ואפור */
 
 /* "עוד": ארבעה משטחים שממלאים את המסך */
 
 /* אנגלית */
-html.tifo.en #hd .ttl { font-size: 20px; } html.tifo #hd .ttl:has(+ .sub.trunc) { font-size: 18px; } html.tifo.en #hd .ttl:has(+ .sub.trunc) { font-size: 16px; } html.tifo.en .seg > button { font-size: 13px; } html.tifo.en .tbl tr.me td { font-size: 11.5px; } html.tifo.en .sec-t { font-size: 22px; }
-html.tifo .full-hd .back { background: rgb(255 255 255 / .14); color: #fff; }
-
-html.tifo:not(.en) #hd .chips { -webkit-mask-image: linear-gradient(to right, transparent, #000 26px); mask-image: linear-gradient(to right, transparent, #000 26px); } html.tifo.en #hd .chips { -webkit-mask-image: linear-gradient(to left, transparent, #000 26px); mask-image: linear-gradient(to left, transparent, #000 26px); }

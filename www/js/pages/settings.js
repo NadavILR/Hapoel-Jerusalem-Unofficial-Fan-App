@@ -7,7 +7,7 @@ import { DB } from '../data/store.js';
 import { NATIVE, plug, VERSION_LABEL, LS } from '../core/env.js';
 import { LN, askPerm, scheduleReminder, nbMode } from '../features/notify.js';
 import { channel, setChannel, channelReady } from '../data/updates.js';
-import { getDesign, setDesign, getLight, setLight } from '../core/design.js';
+import { getDesign, setDesign } from '../core/design.js';
 import { lang, setLang } from '../core/i18n.js';
 
 export const NbPick = ({ pf, setPf }) => html`<${Seg} items=${[['c', 'כרטיס התוצאה'], ['m', 'Now Bar · שורה'], ['t', 'Now Bar · טקסט']]} val=${nbMode(pf)} set=${k => setPf({ ...pf, nb: k })} label="תצוגת הלייב"/>`;
@@ -18,18 +18,12 @@ const DESC = {
   three: 'העמודים והאנימציות של "שידור" בעולם אחר: צבעים מלאים, צורות עגולות ופינות שנלקחו מקשת השלוש, ותמונות גדולות במסגרת.',
   prime: 'העמודים של "שידור" בגרפיקה חדשה: תמונות על כל המסך, ועליהן כתוביות שידור חתוכות בלבן, אדום ושחור.',
   replay: 'העונה כסרטון אחד: ציר זמן שגוררים בין המשחקים, רשימת פרקים עם תמונות מהתקצירים, וסגל שנפתח במעבר אצבע.',
-  tifo: 'היציע מדבר: קיר קלפים שמתחלף בין הספירה, המקום והתוצאה, כרטיס לכל משחק וכרטיס לכל שחקן.',
   album: 'בכל יום נפתחת חבילה עם שלוש מדבקות של שחקנים ויריבות. מה שיצא נשאר באלבום שלכם.',
   air: 'האפליקציה כשידור טלוויזיה: תמונות על כל המסך, חמישה ערוצים בפס אחד למטה. כל המשחקים על ציר אחד, וכל שחקן מקבל מסך משלו.',
-  paper: 'עיתון ספורט על נייר ורוד: כותרת ראשית, כתבה שנכתבת מהנתונים, ותוכן עניינים במקום תפריט.',
-  night: 'שמש ביום וירח בלילה. גודל החלק המואר הוא ההפרש במשחק, והתפריט נפתח כמניפה מכפתור אחד.',
-  neu: 'מכשיר אחד מחומר אחד: צג, מקשים ומחוונים. לוח השנה הוא מקלדת. הזיזו את האור וכל הצללים יזוזו איתו.',
-  liquid: 'מרכז בקרה מזכוכית: מיכלים שמתמלאים לפי אחוז הניצחונות, וארנק של משחקים שנפתחים בלחיצה.',
-  line: 'העונה היא קו רכבת: המשחקים הם תחנות, הקבוצות מתקדמות על מסילות והסגל יושב בקרונות.'
 };
 const Note = ({ children }) => html`<div class="t-xs mu" style=${{ padding: '0 16px 12px', marginTop: -4 }}>${children}</div>`;
 export default function Settings({ onClose }) {
-  const A = useApp(), pf = A.pf, sp = (k, v) => A.setPf({ ...pf, [k]: v }), on = pf.on !== 0 && A.perm === 'granted', [chk, setChk] = useState(''), [ds, setDs] = useState(getDesign), [lt, setLt] = useState(getLight), [ch, setCh] = useState(channel);
+  const A = useApp(), pf = A.pf, sp = (k, v) => A.setPf({ ...pf, [k]: v }), on = pf.on !== 0 && A.perm === 'granted', [chk, setChk] = useState(''), [ds, setDs] = useState(getDesign), [ch, setCh] = useState(channel);
   useEffect(() => { channelReady().then(() => setCh(channel())); }, []);
   /* גרסאות בטא: מופעלות ומבוטלות רק ב-7 לחיצות מהירות על מספר הגרסה (כמו "אפשרויות מפתחים" באנדרואיד) */
   const taps = useRef([]);
@@ -66,9 +60,8 @@ export default function Settings({ onClose }) {
     <section class="glass r-lg pad stack-s"><h2 class="sec-t" style=${{ margin: 0 }}>שפה</h2>
       <${Seg} items=${[['he', 'עברית'], ['en', 'English']]} val=${lang()} set=${k => { if (k !== lang()) setLang(k); }} label="שפה"/></section>
     <section class="glass r-lg pad stack-s"><h2 class="sec-t" style=${{ margin: 0 }}>עיצוב</h2>
-      <div class="row wrapx" style=${{ gap: 8 }} role="group" aria-label="עיצוב האפליקציה">${[['classic', 'קלאסי'], ['flat', 'ללא רקע'], ['paper', 'עיתון'], ['night', 'יום/לילה'], ['neu', 'Neu'], ['liquid', 'זכוכית נוזלית'], ['album', 'אלבום מדבקות'], ['line', 'הקו האדום'], ['tifo', 'תפאורה'], ['air', 'שידור'], ['prime', 'פריים טיים'], ['three', 'שלשה'], ['mono', 'רק אדום'], ['studio', 'סטודיו'], ['replay', 'שידור חוזר']].map(([k, l]) => html`<button key=${k} class=${'chip' + (ds === k ? ' on' : '')} aria-pressed=${ds === k} onClick=${() => { setDs(k); setDesign(k); }}>${l}</button>`)}</div>
-      <div class="t-xs mu">${DESC[ds] || (ds === 'flat' ? 'רקע חלק בלי הפסים המונפשים. הכותרת וסרגל הניווט נשארים מטושטשים.' : 'העיצוב המקורי של האפליקציה: זכוכית מעל הרקע האדום המונפש.')}</div>
-      ${ds === 'neu' ? html`<label class="neu-light"><span class="t-s b">כיוון האור</span><input type="range" dir="ltr" min="225" max="495" step="5" value=${lt} style=${{ '--p': (lt - 225) / 2.7 + '%' }} onInput=${e => { const v = +e.target.value; setLt(v); setLight(v); }}/></label>` : null}</section>
+      <div class="row wrapx" style=${{ gap: 8 }} role="group" aria-label="עיצוב האפליקציה">${[['classic', 'קלאסי'], ['flat', 'ללא רקע'], ['album', 'אלבום מדבקות'], ['air', 'שידור'], ['prime', 'פריים טיים'], ['three', 'שלשה'], ['mono', 'רק אדום'], ['studio', 'סטודיו'], ['replay', 'שידור חוזר']].map(([k, l]) => html`<button key=${k} class=${'chip' + (ds === k ? ' on' : '')} aria-pressed=${ds === k} onClick=${() => { setDs(k); setDesign(k); }}>${l}</button>`)}</div>
+      <div class="t-xs mu">${DESC[ds] || (ds === 'flat' ? 'רקע חלק בלי הפסים המונפשים. הכותרת וסרגל הניווט נשארים מטושטשים.' : 'העיצוב המקורי של האפליקציה: זכוכית מעל הרקע האדום המונפש.')}</div></section>
     <section class="glass r-lg pad stack-s"><div class="row" style=${{ gap: 12 }}><img src="icons/club-logo.png" alt="" style=${{ width: 44, height: 44 }}/><div><h2 class="sec-t" style=${{ margin: 0 }}>על האפליקציה</h2><span class="unofficial">לא רשמית</span></div></div>
       <p class="t-s mu" style=${{ margin: 0 }}>אפליקציית אוהדים לא רשמית של הפועל ירושלים בכדורסל: לוח המשחקים והתוצאות, משחקים בלייב עם סטטיסטיקה ומהלך המשחק, הטבלאות והבראקטים, הסגל, החדשות והתקצירים, התראות על המשחקים, וגישה לכרטיסים, לחנות ולמנוי – הכל במקום אחד. האפליקציה לא שייכת למועדון ולא פועלת מטעמו.</p><p class="t-s mu" style=${{ margin: 0 }}><span>נדב רובינסון</span> ©</p></section>
     <section class="glass r-lg pad stack-s"><div><h2 class="sec-t" style=${{ margin: 0 }}>עדכוני אפליקציה</h2><button onClick=${tapVersion} class="t-s mu" style=${{ display: 'block', textAlign: 'right', userSelect: 'none', WebkitUserSelect: 'none', padding: '2px 0' }}>גרסה מותקנת: <span class="num">${VERSION_LABEL()}</span></button></div>

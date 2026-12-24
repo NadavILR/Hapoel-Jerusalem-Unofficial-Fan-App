@@ -60,7 +60,7 @@ export default function Game({ g: g0, Hero }) {
     <${Back} onClick=${A.back}/>
     <div class="stack">
       <div ref=${cardR} class=${Hero ? 'hero-x' : 'glass-red r-lg pad'}>${Hero ? html`<${Hero} g=${g} L=${live}/>` : html`
-        <div class="t-xs" style=${{ marginBottom: 12 }}>${compLabel(g)} · ${fdLong(g)}</div>
+        <div class="t-xs" style=${{ marginBottom: 12 }}>${fdLong(g)}</div>
         ${live ? html`<${LiveScore} L=${live} g=${g} big=${1}/>` : html`<div class="row" style=${{ justifyContent: 'space-around', textAlign: 'center' }}>
           <div class="col" style=${{ alignItems: 'center', gap: 6, width: 110 }}><${Crest} n=${hm} s=${68}/><div class=${cx('t-s', wn === 0 ? 'xb' : 'md')}>${hm}</div></div>
           ${sc ? html`<div class="row num" style=${{ gap: 8, fontSize: 42 }}><span class=${wn === 0 ? 'xb' : 'lt'}>${sc[0]}</span><span style=${{ opacity: .55 }}>–</span><span class=${wn === 1 ? 'xb' : 'lt'}>${sc[1]}</span></div>` : html`<div class="t-l xb" style=${{ }}>VS</div>`}

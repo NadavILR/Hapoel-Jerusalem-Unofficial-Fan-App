@@ -215,13 +215,13 @@ function GameCard({ g, L }) {
     <div class="in"><p class="k"><b>${L ? html`<span class="live-pill">לייב</span> ${liveCap(L)}` : g.r ? won(g) ? 'ניצחון' : 'הפסד' : wait ? 'ממתין לתוצאה' : c.l}</b><span>${fdLong(g)}</span></p>
       ${!s && !wait ? html`<div class="gc">${c.v}</div>` : null}
       <div class="ts">${[hm, aw].map((n, i) => html`<div key=${i} class=${cx('tm', n === ME && 'me', s && s[i] < s[1 - i] && 'lo')}><${Crest} n=${n} s=${38}/><b style=${{ fontSize: Math.min(isEn() ? 29 : 36, (innerWidth - (s ? 190 : 100)) / (len(n) * (isEn() ? .33 : .36))) + 'px' }}>${n}</b>${s ? html`<strong class="num">${s[i]}</strong>` : null}</div>`)}</div>
-      <p class="wh">${where(g)} · ${compLabel(g)}</p><${Quarters} L=${L} g=${g}/><${Acts} g=${g} L=${L} kind=${g.r ? 'prev' : 'next'} finalOf=${finalOf} go=${false}/></div>${v ? html`<${VideoPop} id=${id} title=${hm + ' – ' + aw} onClose=${() => setV(false)}/>` : null}</section>`;
+      <p class="wh">${where(g)}</p><${Quarters} L=${L} g=${g}/><${Acts} g=${g} L=${L} kind=${g.r ? 'prev' : 'next'} finalOf=${finalOf} go=${false}/></div>${v ? html`<${VideoPop} id=${id} title=${hm + ' – ' + aw} onClose=${() => setV(false)}/>` : null}</section>`;
 }
 export const GameHero = q => ['three', 'mono', 'studio'].some(has) ? html`<${GameDuel} ...${q}/>` : html`<${GameCard} ...${q}/>`;
 function GameDuel({ g, L }) {
   const now = useNow(15000), hm = g.h ? ME : g.o, aw = g.h ? g.o : ME, s = L ? [L.hs, L.as] : g.r ? (g.h ? g.r : [g.r[1], g.r[0]]) : null, c = count(g.t, now);
   return html`<section class="air-gh">${[hm, aw].map((n, i) => html`<div key=${i} class=${cx('tm', n === ME && 'me', s && s[i] < s[1 - i] && 'lo')}><${Crest} n=${n} s=${58}/><b style=${{ fontSize: fitK(n, s ? 160 : 230, 54) }}>${n}</b>${s ? html`<strong class="num">${s[i]}</strong>` : null}</div>`)}
-    <div class="in">${L ? html`<p><span class="live-pill">לייב</span> ${liveCap(L)}</p>` : !g.r && !isPend(g, now) ? html`<div class="gc"><i>${c.l}</i>${c.v}</div>` : null}<p><b>${fdLong(g)}</b></p><p>${where(g)} · ${compLabel(g)}</p><${Quarters} L=${L} g=${g}/><${Acts} g=${g} L=${L} kind=${g.r ? 'prev' : 'next'} finalOf=${finalOf} go=${false}/></div></section>`;
+    <div class="in">${L ? html`<p><span class="live-pill">לייב</span> ${liveCap(L)}</p>` : !g.r && !isPend(g, now) ? html`<div class="gc"><i>${c.l}</i>${c.v}</div>` : null}<p><b>${fdLong(g)}</b></p><p>${where(g)}</p><${Quarters} L=${L} g=${g}/><${Acts} g=${g} L=${L} kind=${g.r ? 'prev' : 'next'} finalOf=${finalOf} go=${false}/></div></section>`;
 }
 export const AirStats = ({ s }) => html`<section class="air-ss"><b class="num ltr">${isEn() ? s.w : s.l}<i>–</i>${isEn() ? s.l : s.w}</b><p>ניצחונות והפסדים · <span class="ltr num">${s.pct}%</span></p></section>`;
 
