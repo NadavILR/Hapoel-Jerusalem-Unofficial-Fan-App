@@ -614,3 +614,75 @@ html.poster .pcard-no { border-radius: 2px; background: #D21919; }
 html.poster .sheet { border-radius: 6px 6px 0 0; }
 html.poster .menu { border-radius: 4px; }
 html.poster .full-hd .back, html.poster .full-hd .btn, html.poster .full-hd .icon-btn, html.poster .full-hd .glass, html.poster .full-hd .glass-2 { background: transparent; color: #fff; border: 2px solid rgb(255 255 255 / .65); box-shadow: none; }
+
+/* ==========================================================================
+   עיצוב "פרקט": המגרש עצמו. רצפת לוחות עץ וקווי מגרש ברקע, משטחים אטומים ועגולים,
+   הכרטיס האדום הוא ה"רחבה" (צבע, קשת עונשין), וסרגל הניווט צף מעל הרצפה.
+   ========================================================================== */
+html.court { --bg: #E7C794; --bg-rgb: 231 199 148; --card: #FFFDF9; --card-rgb: 255 253 249; --plank: rgb(120 70 20 / .13); --seam: rgb(120 70 20 / .22); --court-line: rgb(255 255 255 / .75);
+  --glass: #FFFDF9; --glass-2: #FFFDF9; --glass-3: #FFFDF9; --edge: transparent; --line: rgb(40 40 40 / .1); --faint: rgb(120 70 20 / .09);
+  --hi: 0 0 0 transparent; --shadow: 0 6px 16px rgb(90 50 10 / .18); --shadow-lg: 0 14px 34px rgb(90 50 10 / .28); --r-lg: 26px; --r-md: 20px; --r-sm: 14px; }
+html.court.dark { --bg: #2A1B10; --bg-rgb: 42 27 16; --card: #1C1A19; --card-rgb: 28 26 25; --plank: rgb(0 0 0 / .28); --seam: rgb(0 0 0 / .45); --court-line: rgb(255 255 255 / .22);
+  --glass: #1C1A19; --glass-2: #1C1A19; --glass-3: #1C1A19; --faint: rgb(255 255 255 / .07); --shadow: 0 6px 16px rgb(0 0 0 / .45); }
+/* לוחות הפרקט: תפרים לאורך, מפגשי לוחות מדורגים וגוון שונה לכל לוח */
+html.court body::before, html.court .full-bg { background-color: var(--bg); background-image:
+  repeating-linear-gradient(90deg, var(--seam) 0 1px, transparent 1px 44px),
+  repeating-linear-gradient(180deg, var(--seam) 0 1px, transparent 1px 230px),
+  repeating-linear-gradient(90deg, transparent 0 44px, var(--plank) 44px 88px, transparent 88px 176px, var(--plank) 176px 220px); background-size: auto; }
+/* קו אמצע ועיגול אמצע */
+html.court body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; left: 0; right: 0; top: 50%; height: 300px; margin-top: -150px;
+  background: radial-gradient(circle closest-side, transparent calc(100% - 5px), var(--court-line) calc(100% - 4px) calc(100% - 1px), transparent) center / 300px 300px no-repeat,
+    linear-gradient(var(--court-line), var(--court-line)) center / 100% 4px no-repeat; }
+html.court .home-bg { display: none; }
+html.court .glass, html.court .glass-2, html.court .glass-3, html.court .btn-glass, html.court .glass.lite {
+  -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); border: 1px solid transparent; box-shadow: var(--shadow); }
+/* הרחבה: קשת עונשין ומלבן הצבע בקווים לבנים */
+html.court .glass-red { -webkit-backdrop-filter: none; backdrop-filter: none; border: 4px solid #fff; box-shadow: var(--shadow-lg);
+  background: radial-gradient(circle at 50% 100%, transparent 118px, rgb(255 255 255 / .22) 119px 122px, transparent 123px),
+    linear-gradient(90deg, transparent calc(50% - 82px), rgb(255 255 255 / .2) calc(50% - 82px) calc(50% - 79px), rgb(0 0 0 / .08) calc(50% - 79px) calc(50% + 79px), rgb(255 255 255 / .2) calc(50% + 79px) calc(50% + 82px), transparent calc(50% + 82px)), var(--red); }
+html.court.dark .glass-red { border-color: rgb(255 255 255 / .7); }
+html.court .gc { border-radius: 26px; }
+html.court .on-red { background: rgb(0 0 0 / .24); border-color: transparent; box-shadow: none; }
+html.court .car .gc, html.court .car .gc.glass-red { box-shadow: var(--shadow); }
+html.court .btn, html.court .gc-btn, html.court .back, html.court .btn-s { border-radius: 999px; }
+
+/* כותרת: "שולחן המזכירות", לבנה עם פינות תחתונות עגולות */
+html.court #hd.bar, html.court .full-hd { background: var(--card); border: 0; border-radius: 0 0 28px 28px; box-shadow: var(--shadow); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.court #hd .ttl { font-size: 21px; }
+html.court .pull-bar { left: 28px; right: 28px; border-radius: 9px; }
+
+/* ניווט צף */
+html.court #nav.bar { left: 10px; right: 10px; bottom: calc(var(--sab) + 10px); padding-bottom: 0; max-width: 700px; margin-inline: auto; border: 0; border-radius: 30px; overflow: hidden; background: var(--card); box-shadow: var(--shadow-lg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.court .nav-ind::before, html.court.dark .nav-ind::before { background: var(--red); }
+html.court #nav .nav-b[aria-current="page"] .pill, html.court #nav .nav-b.on .pill { color: #fff; }
+html.court main.wrap { padding-bottom: calc(var(--navh, 72px) + var(--sab) + 40px); }
+html.court .more-grid { bottom: calc(var(--navh, 72px) + var(--sab) + 22px); }
+html.court .toasts { bottom: calc(var(--navh, 72px) + var(--sab) + 22px); }
+
+/* בקרות */
+html.court .chip { background: var(--card); box-shadow: 0 3px 8px rgb(90 50 10 / .16); }
+html.court .chip.on { background: var(--red); color: #fff; }
+html.court #hd .chip { background: var(--faint); box-shadow: none; }
+html.court #hd .chip.on { background: var(--red); }
+html.court .seg { border-radius: 999px; background: var(--card); border: 0; box-shadow: var(--shadow); }
+html.court #hd .seg { background: var(--faint); box-shadow: none; }
+html.court .seg-ind, html.court .seg > button { border-radius: 999px; }
+html.court .on-red-seg.seg { background: rgb(0 0 0 / .24); box-shadow: none; }
+
+/* תאריך כמו מספר על חולצה: עיגול */
+html.court .dt { width: 62px; height: 62px; padding: 5px 0 0; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 3px 8px rgb(0 0 0 / .2); line-height: 1; }
+html.court .dt .w { font-size: 9px; } html.court .dt .d { font-size: 18px; } html.court .dt .h { font-size: 9.5px; margin: 1px 12px 0; padding-top: 1px; }
+html.court .cd > div, html.court .cd .cd-box { border-radius: 999px; }
+html.court .cd .v { font-size: 26px; font-weight: 800; }
+
+/* כותרות שיושבות על הרצפה מקבלות תווית */
+html.court .month { display: inline-block; background: var(--card); color: var(--tx); border-radius: 999px; padding: 4px 14px; box-shadow: var(--shadow); margin-top: 6px; }
+html.court h2.sec-t::after, html.court div.sec-t::after { content: ""; display: block; width: 36px; height: 4px; border-radius: 4px; background: var(--red); margin-top: 3px; }
+
+/* טבלאות: שורות מרווחות, והשורה של הפועל עם רקע אדום עדין */
+html.court .tbl td { padding-top: 9px; padding-bottom: 9px; }
+html.court .tbl th { background: var(--faint); padding-top: 9px; padding-bottom: 9px; }
+html.court .brk .m { border-radius: 18px; }
+html.court .pcard { border-radius: 26px; border: 4px solid #fff; box-shadow: var(--shadow); }
+html.court .menu { border-radius: 28px; }
+html.court h2.sec-t.r-full::after { display: none; }
