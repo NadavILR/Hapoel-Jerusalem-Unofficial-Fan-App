@@ -1127,17 +1127,17 @@ html.liquid #hd .wrap { padding-inline: 20px; }
 html.liquid #hd .chips { margin-inline: -12px; padding-inline: 14px; }
 html.liquid .full-hd { background: var(--glass-3); }
 /* קפסולת הניווט */
-html.liquid #nav.bar { left: 14px; right: 14px; bottom: calc(var(--sab) + 12px); padding-bottom: 0; max-width: 560px; margin-inline: auto; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-html.liquid #nav .nav-in { max-width: none; }
-html.liquid #nav .nav-in::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 34px; background: var(--cap-nav); box-shadow: var(--rim), var(--shadow-lg); -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: var(--lq-nav, blur(10px) saturate(1.4)); }
+html.liquid #nav.bar { left: 10px; right: 10px; bottom: calc(var(--sab) + 12px); padding-bottom: 0; max-width: 560px; margin-inline: auto; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.liquid #nav .nav-in { max-width: none; height: 74px; padding: 5px 9px; }
+html.liquid #nav .nav-in::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 30px; background: var(--cap-nav); box-shadow: var(--rim), var(--shadow-lg); -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: var(--lq-nav, blur(10px) saturate(1.4)); }
 html.liquid #nav .nav-b { color: var(--tx); padding: 9px 0 8px; }
 html.liquid #nav .nav-b[aria-current="page"], html.liquid #nav .nav-b.on { color: var(--red-tx); }
 /* העדשה: מעל הסמלים, מגדילה ומכופפת אותם; מתנפחת בזמן התנועה */
-html.liquid .nav-ind { z-index: 2; top: 4px; height: 38px; transition: transform .5s cubic-bezier(.3, 1.35, .5, 1); }
-html.liquid .nav-ind::before, html.liquid.dark .nav-ind::before { width: 68px; height: 38px; flex-shrink: 0; border-radius: 19px; transform-origin: 50% 100%; background: rgb(var(--red-rgb) / .09); box-shadow: var(--rim), 0 5px 14px rgb(60 10 12 / .2); backdrop-filter: var(--lq-lens, none); transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+html.liquid .nav-ind { z-index: 2; top: 5px; right: 9px; width: calc((100% - 18px) / 5); height: 64px; transition: transform .5s cubic-bezier(.3, 1.35, .5, 1); }
+html.liquid .nav-ind::before, html.liquid.dark .nav-ind::before { width: calc(100% + 8px); height: 100%; flex-shrink: 0; border-radius: 25px; background: rgb(var(--red-rgb) / .09); box-shadow: var(--rim), 0 5px 14px rgb(60 10 12 / .2); backdrop-filter: var(--lq-lens, none); transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
 html.liquid.dark .nav-ind::before { background: rgb(var(--red-rgb) / .2); }
-html.liquid .nav-ind.mv::before { transform: scale(1.18, 1.1); }
-html.liquid #nav .nav-in:active .nav-ind::before { transform: scale(1.1); }
+html.liquid .nav-ind.mv::before { transform: scale(1.08); }
+html.liquid #nav .nav-in:active .nav-ind::before { transform: scale(1.05); }
 html.liquid main.wrap { padding-bottom: calc(var(--navh, 72px) + var(--sab) + 44px); }
 html.liquid .more-grid { bottom: calc(var(--navh, 72px) + var(--sab) + 26px); }
 html.liquid .toasts { bottom: calc(var(--navh, 72px) + var(--sab) + 24px); }
@@ -1161,5 +1161,8 @@ html.liquid .pcard { border-radius: 26px; }
 @media (prefers-reduced-transparency: reduce) { html.liquid { --cap: rgb(255 255 255 / .94); } html.liquid.dark { --cap: rgb(34 32 33 / .95); } }
 html.liquid #hd .sub, html.liquid #hd .seg > button:not([aria-selected="true"]) { color: rgb(var(--tx-rgb) / .86); }
 html.liquid .seg > button { padding-inline: 2px; }
-html.liquid #nav .nav-b { padding: 7px 0 9px; gap: 3px; }
+html.liquid.en .nav-ind { right: auto; left: 9px; }
+/* הסמל והתווית במרכז העדשה, רחוק מהשוליים ששוברים את האור */
+html.liquid #nav .nav-b { padding: 0; gap: 1px; justify-content: center; font-size: 11px; line-height: 16px; }
+html.liquid #nav .nav-b .pill { height: 26px; }
 html.liquid.dark #nav .nav-b.on .pill, html.liquid.dark #nav .nav-b[aria-current="page"] .pill { color: #fff; }

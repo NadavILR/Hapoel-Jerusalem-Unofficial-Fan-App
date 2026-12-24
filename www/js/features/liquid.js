@@ -4,8 +4,8 @@
 const NS = 'http://www.w3.org/2000/svg';
 const SURF = [
   /* סלקטור, משתנה CSS, רדיוס, רוחב השוליים, עוצמת השבירה (px), הגדלה במרכז, טשטוש, פיזור צבע */
-  { sel: '#nav .nav-in', id: 'nav', r: 34, b: 22, f: 26, m: 0, blur: 4, disp: .1 },
-  { sel: '#nav .nav-in', id: 'lens', r: 19, b: 8, f: 5, m: 1.5, blur: 0, disp: .16, size: [68, 38] },
+  { sel: '#nav .nav-in', id: 'nav', r: 30, b: 22, f: 26, m: 0, blur: 4, disp: .1 },
+  { sel: '#nav .nav-ind', id: 'lens', r: 25, b: 6, f: 4, m: 1, blur: 0, disp: .16, box: true },
   { sel: '#hd', id: 'hd', r: 28, b: 20, f: 24, m: 0, blur: 3, disp: 0, cap: true }
 ];
 let svg = null, ro = null, tries = 0;
@@ -26,7 +26,7 @@ function map(w, h, r, b, f, m) {
 
 function build(s) {
   const host = document.querySelector(s.sel); if (!host || !svg) return;
-  let w, h; if (s.size) [w, h] = s.size; else { const q = host.getBoundingClientRect(), st = parseFloat(getComputedStyle(host).paddingTop) || 0; w = Math.round(s.cap ? Math.min(q.width, 720) - 16 : q.width); h = Math.round(s.cap ? q.height - st - 8 : q.height); }
+  let w, h; if (s.box) { w = host.offsetWidth + 8; h = host.offsetHeight; } else { const q = host.getBoundingClientRect(), st = parseFloat(getComputedStyle(host).paddingTop) || 0; w = Math.round(s.cap ? Math.min(q.width, 720) - 16 : q.width); h = Math.round(s.cap ? q.height - st - 8 : q.height); }
   if (w < 20 || h < 20 || s.k === w + 'x' + h) return; s.k = w + 'x' + h;
   const old = svg.querySelector('#lq-' + s.id); if (old) old.remove();
   const F = el('filter', { id: 'lq-' + s.id, filterUnits: 'userSpaceOnUse', x: 0, y: 0, width: w, height: h, 'color-interpolation-filters': 'sRGB' }, svg);
