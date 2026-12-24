@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.142
+
+גרסת בטא (ניסיונית). בכל העיצובים אפשר לעבור בעמוד המשחקים בין רשימה ללוח שנה, עם התוצאות והשעות בכל יום משחק; ובעיצוב "שידור" עמודי הסגל ו"עוד" מתאימים בדיוק לגובה המסך, בלי גלילה מיותרת.
+@en: Beta (experimental). In every design the games page can switch between a list and a calendar, with the score or tip-off time on each game day; and in the "Broadcast" design the squad and "More" pages fit the screen exactly, with no needless scrolling.
+
 ## 2.141
 
 גרסת בטא (ניסיונית). בעיצוב "שידור": במסך הבית כל החלקה, גם הקטנה ביותר, מעבירה בדיוק חלק אחד ולא נעצרת באמצע; ובעמוד הסגל נוספו מעל שורת המספרים כפתורים של "שחקנים" ו"צוות".
