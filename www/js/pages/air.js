@@ -77,12 +77,46 @@ function Ticks({ n }) {
   useEffect(() => { const f = () => { const h = document.querySelector('.air-s'); if (h) setI(Math.min(n - 1, Math.round(scrollY / h.offsetHeight))); }; f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, [n]);
   return html`<div class="air-tk" aria-hidden="true">${Array.from({ length: n }, (_, k) => html`<i key=${k} class=${k === i ? 'on' : ''}></i>`)}</div>`;
 }
+/* הגלילה בבית: כל החלקה, גם הקטנה ביותר, מעבירה בדיוק חלק אחד. העמוד הולך עם האצבע, ובשחרור ממשיך עד הסוף; אף פעם לא נעצרים באמצע.
+   חלק שגבוה מהמסך (טלפון נמוך מאוד) מקבל שתי עצירות: ראשו וסופו. העצירה האחרונה היא תחתית העמוד */
+function usePager(ref, ready) {
+  useEffect(() => {
+    const el = ref.current, main = el && el.closest('main'); if (!main) return;
+    const max = () => document.documentElement.scrollHeight - innerHeight, set = y => window.scrollTo({ top: y, behavior: 'instant' });
+    const stops = () => { const m = max(), nav = document.getElementById('nav'), view = innerHeight - (nav ? nav.offsetHeight : 0), o = []; [...el.querySelectorAll(':scope > .air-s')].forEach(x => { const t = x.getBoundingClientRect().top + scrollY; o.push(t); if (x.offsetHeight > view + 8) o.push(t + x.offsetHeight - view); }); o.push(m); return o.map(y => Math.max(0, Math.min(m, Math.round(y)))).sort((a, b) => a - b).filter((y, i, a) => !i || y - a[i - 1] > 8); };
+    const near = S => S.reduce((b, y, i) => Math.abs(y - scrollY) < Math.abs(S[b] - scrollY) ? i : b, 0);
+    let S = stops(), at = near(S), raf = 0, st = null, moved = false, lastW = 0;
+    const go = i => {
+      cancelAnimationFrame(raf); at = Math.max(0, Math.min(S.length - 1, i)); const a = scrollY, b = S[at]; if (Math.abs(b - a) < 1 || still()) { raf = 0; set(b); return; }
+      const t0 = performance.now(), T = 220 + 160 * Math.min(1, Math.abs(b - a) / innerHeight), f = t => { const p = Math.min(1, Math.max(0, (t - t0) / T)); set(a + (b - a) * (1 - Math.pow(1 - p, 3))); raf = p < 1 ? requestAnimationFrame(f) : 0; }; raf = requestAnimationFrame(f);
+    };
+    const sync = () => { const run = !!raf, n = S.length; S = stops(); if (!run && !(st && st.on) || n !== S.length) at = n === S.length ? at : near(S); at = Math.min(at, S.length - 1); };
+    const start = e => { moved = false; if (e.touches.length !== 1) { if (st) { st = null; go(at); } return; } sync(); if (!raf) at = near(S); cancelAnimationFrame(raf); const t = e.touches[0]; st = { x: t.clientX, y: t.clientY, y0: scrollY, run: !!raf, on: false, h: [[e.timeStamp, t.clientY]] }; raf = 0; };
+    const move = e => {
+      if (!st) return; const t = e.touches[0], dy = t.clientY - st.y, dx = t.clientX - st.x;
+      if (!st.on) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { const r = st.run; st = null; if (r) go(at); return; } if (Math.abs(dy) < 6) return; if (dy > 0 && scrollY <= 0) { st = null; return; } /* משיכה לרענון */ st.on = moved = true; }
+      if (e.cancelable) e.preventDefault(); st.h.push([e.timeStamp, t.clientY]); while (st.h.length > 2 && e.timeStamp - st.h[0][0] > 100) st.h.shift();
+      set(Math.max(S[Math.max(0, at - 1)], Math.min(S[Math.min(S.length - 1, at + 1)], st.y0 - dy)));
+    };
+    /* הכיוון קובע, לא המרחק. רק מי שהחזיר את האצבע לכיוון ההפוך נשאר במקום */
+    const end = () => { const s = st; st = null; if (!s) return; if (!s.on) { if (s.run) go(at); return; } const a = s.h[0], b = s.h[s.h.length - 1], d = s.y - b[1], v = (a[1] - b[1]) / Math.max(1, b[0] - a[0]); go(Math.abs(d) < 6 || v * d < 0 && Math.abs(v) > .15 ? at : at + Math.sign(d)); };
+    const click = e => { if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); } };
+    const wheel = e => { if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); const gap = e.timeStamp - lastW; lastW = e.timeStamp; if (raf || gap < 90) return; sync(); go(near(S) + Math.sign(e.deltaY)); };
+    const key = e => { const d = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (!d || e.target !== document.body) return; e.preventDefault(); if (raf) return; sync(); go(near(S) + d); };
+    /* המסך או תוכן העמוד שינו גובה: נשארים על אותו חלק */
+    const fit = () => { if (st && st.on || raf) return; const k = S.length, i = at; S = stops(); at = S.length === k ? i : near(S); if (Math.abs(S[at] - scrollY) > 1) set(S[at]); };
+    main.addEventListener('touchstart', start, { passive: true }); main.addEventListener('touchmove', move, { passive: false }); main.addEventListener('touchend', end); main.addEventListener('touchcancel', end); main.addEventListener('click', click, true); main.addEventListener('wheel', wheel, { passive: false }); addEventListener('keydown', key);
+    let ro = null; try { ro = new ResizeObserver(fit); ro.observe(el); } catch (e) { } addEventListener('resize', fit);
+    return () => { cancelAnimationFrame(raf); ro && ro.disconnect(); removeEventListener('resize', fit); removeEventListener('keydown', key); main.removeEventListener('touchstart', start); main.removeEventListener('touchmove', move); main.removeEventListener('touchend', end); main.removeEventListener('touchcancel', end); main.removeEventListener('click', click, true); main.removeEventListener('wheel', wheel); };
+  }, [ready]);
+}
 export function Home() {
   const A = useApp(), now = useNow(15000), [vid, setVid] = useState(null), up = nextOf(now), nx = up[0], ls = DB.F.filter(f => f.r).sort((a, b) => b.t - a.t)[0], pd = DB.F.filter(f => isPend(f, now)).sort((a, b) => b.t - a.t)[0];
   const L = A.live && nx && A.live.app === nx.id && (A.live.status !== 'pre' || now >= nx.t) && A.live.status !== 'end' ? A.live : null, star = useStar(ls);
   const top = useMemo(() => season('all').pl.sort((a, b) => b.avg.pts - a.avg.pts).slice(0, 5), [ls && ls.id, DB.PL.length]), face = top.length ? top[Math.floor(now / D) % top.length].p : DB.PL[0];
   const li = DB.LG.findIndex(r => r.n === ME), lg = DB.LG[li], eg = DB.EC.find(([, t]) => t.some(r => r[0] === ME)), ei = eg ? eg[1].findIndex(r => r[0] === ME) : -1, ec = ei >= 0 ? eg[1][ei] : null;
   const last = played().slice(0, 10).reverse(), mx = Math.max(1, ...last.map(f => Math.abs(f.r[0] - f.r[1]))), NW = isEn() ? DB.NEWS.filter(n => !hasHeb(n.t)) : DB.NEWS;
+  const box = useRef(null); usePager(box, !!(nx || ls));
   if (!nx && !ls) return html`<${Empty} title=${'עונת ' + SEASON} sub="משחקי העונה עוד לא נטענו לאפליקציה."/>`;
   const c = nx && count(nx.t, now), rank = (i, l, w, ls2, x) => html`<button class="rk" onClick=${() => A.go('stand', x)}><b class="num">${i + 1}</b><span><em>${`מקום ${i + 1}`}</em>${l}<i class="num">${w} נצ׳ · ${ls2} הפ׳</i></span></button>`;
   const S = [
@@ -101,14 +135,14 @@ export function Home() {
     NW.length > 0 && html`<section key="nw" class="air-s nw"><${Img} u=${NW[0].i}/><div class="pn"><p class="k">חדשות המועדון</p><a href=${NW[0].u} target="_blank" rel="noopener noreferrer"><h2>${NW[0].t}</h2></a>
       <ul>${NW.slice(1, 4).map(n => html`<li key=${n.u || n.t}><a href=${n.u} target="_blank" rel="noopener noreferrer">${n.t}</a></li>`)}</ul><button class="mr" onClick=${() => A.go('news')}>לכל החדשות</button></div></section>`,
     up.length > 1 && html`<section key="up" class="air-s up"><h2>בהמשך</h2><div>${up.slice(1, 6).map(f => html`<${Row} key=${f.id} f=${f} now=${now} open=${() => A.openGame(f)}/>`)}</div><button class="mr" onClick=${() => A.go('sched')}>לכל המשחקים</button></section>`].filter(Boolean);
-  return html`<div class="air-home">${S}<${Ticks} n=${S.length}/>${vid ? html`<${VideoPop} id=${ytId(vid)} title=${vid.h ? ME + ' – ' + vid.o : vid.o + ' – ' + ME} onClose=${() => setVid(null)}/>` : null}</div>`;
+  return html`<div class="air-home" ref=${box}>${S}<${Ticks} n=${S.length}/>${vid ? html`<${VideoPop} id=${ytId(vid)} title=${vid.h ? ME + ' – ' + vid.o : vid.o + ' – ' + ME} onClose=${() => setVid(null)}/>` : null}</div>`;
 }
 const Name = ({ p, h = 'h2' }) => { const [a, b] = split(p[1]); return html`<${h} class="nm"><small>${a}</small><span style=${{ fontSize: vh(fitK(b || a, 322, 112), 13.5) }}>${b || a}</span><//>`; };
 const Nums = ({ a }) => html`<div class="air-nm">${a.map(([l, v]) => html`<div key=${l}><b class="num ltr">${v}</b><i>${l}</i></div>`)}</div>`;
 
 /* ---------- משחקים: כל העונה על ציר אחד, נפתח על "עכשיו" ---------- */
 const Row = ({ f, open, now, lv, big }) => html`<div class=${cx('air-g', f.h ? 'h' : 'a', big && 'big', f.r && 'done')} ...${tap(open)}><span class="d"><b class="num">${fmt.day(f.t)}</b><i>${fmt.wd(f.t)}</i></span><${Crest} n=${f.o} s=${big ? 56 : 34}/><span class="m"><b style=${{ fontSize: fitK(f.o, big ? 120 : 140, big ? 46 : 31) }}>${f.o}</b><i>${f.h ? 'בית' : 'חוץ'} · ${compLabel(f)}</i></span><${End} g=${f} lv=${lv} now=${now}/></div>`;
-const MEM = { fl: 'all', y: 0, k: 'league', p: 0 };
+const MEM = { fl: 'all', y: 0, k: 'league', p: 0, sf: false };
 export function Sched() {
   const A = useApp(), now = useNow(30000), [fl, setFl0] = useState(MEM.fl), nr = useRef(null), setFl = k => { MEM.fl = k; setFl0(k); }, done = useRef(false);
   const LV = A.live && A.live.status === 'live' && A.live.r ? A.live : null, ls = DB.F.filter(f => fl === 'all' || f.c === fl).sort((a, b) => a.t - b.t), nx = ls.find(f => !f.r && !isPend(f, now)), monthOf = t => fmt.month(t) + ' ' + fmt.dmy(t).slice(-4);
@@ -130,15 +164,16 @@ export function Stand({ arg }) {
 /* ---------- סגל: הצגת שחקנים, אחד בכל מסך ---------- */
 const Slide = ({ p, s, h }) => { const x = s.pl.find(y => y.p === p), ag = ageOf(p[5]); return html`<${Pl} p=${p}/><div class="pn"><p class="k">${[p[2], p[3] && p[3] + ' מ׳', p[4], ag ? 'גיל ' + ag : ''].filter(Boolean).join(' · ')}</p><${Name} p=${p} h=${h}/>${x ? html`<${Nums} a=${[['נקודות', f1(x.avg.pts)], ['ריבאונדים', f1(x.avg.reb)], ['אסיסטים', f1(x.avg.ast)], ['דקות', f1(x.avg.min)]]}/>` : null}</div>`; };
 export function Squad() {
-  const A = useApp(), sc = useRef(null), rl = useRef(null), [i, setI] = useState(MEM.p), s = useMemo(() => season('all'), [DB.PL.length, DB.F.filter(f => f.r).length]), n = DB.PL.length;
+  const A = useApp(), sc = useRef(null), rl = useRef(null), [i, setI] = useState(MEM.p), s = useMemo(() => season('all'), [DB.PL.length, DB.F.filter(f => f.r).length]), n = DB.PL.length, [sf, setSf0] = useState(MEM.sf), setSf = v => { MEM.sf = v; setSf0(v); };
   const to = (k, smooth) => { const e = sc.current && sc.current.children[k]; if (e) sc.current.scrollTo({ left: e.offsetLeft - sc.current.children[0].offsetLeft, behavior: smooth ? 'smooth' : 'instant' }); };
-  useEffect(() => { if (MEM.p) to(MEM.p); }, [n > 0]);
-  useEffect(() => { MEM.p = i; const e = rl.current && rl.current.children[i]; if (e) rl.current.scrollTo({ left: e.offsetLeft - rl.current.clientWidth / 2 + e.offsetWidth / 2, behavior: 'smooth' }); }, [i]);
+  useEffect(() => { if (MEM.p) to(MEM.p); }, [n > 0, sf]);
+  useEffect(() => { MEM.p = i; const e = rl.current && rl.current.children[i]; if (e) rl.current.scrollTo({ left: e.offsetLeft - rl.current.clientWidth / 2 + e.offsetWidth / 2, behavior: 'smooth' }); }, [i, sf]);
   if (!n && DB.ok) return html`<${Empty} title=${'עונת ' + SEASON} sub="הסגל עוד לא נטען לאפליקציה."><${ExtLink} href=${LINKS.club + '/team'}>הסגל באתר הרשמי<//><//>`;
-  return html`<div class="air-sq"><div class="rl" ref=${rl}>${DB.PL.map((p, j) => html`<button key=${p[0] + p[1]} class=${cx('num', j === i && 'on')} onClick=${() => to(j, 1)} aria-label=${p[1]}>${p[0]}</button>`)}<button class=${cx('tx', i === n && 'on')} onClick=${() => to(n, 1)}>הצוות</button></div>
-    <div class="sl" ref=${sc} onScroll=${e => { const w = e.currentTarget.clientWidth; if (w) setI(Math.min(n, Math.round(Math.abs(e.currentTarget.scrollLeft) / w))); }}>
-      ${DB.PL.map(p => html`<section key=${p[0] + p[1]} class="air-s pr" aria-label=${p[1]} ...${tap(() => A.openPlayer(p))}><${Slide} p=${p} s=${s}/></section>`)}
-      <section class="air-s sf"><div><h2>צוות האימון</h2>${DB.ST.map((x, j) => html`<p key=${j}><b>${x[1]}</b><i>${x[0]}</i></p>`)}${DB.OF.length ? html`<h2>בעלי תפקידים</h2>${DB.OF.map((x, j) => html`<p key=${j}><b>${x[1]}</b><i>${x[0]}</i></p>`)}` : null}</div></section></div></div>`;
+  const tabs = html`<div class="tb" role="tablist" aria-label="סגל">${[[false, 'שחקנים'], [true, 'צוות']].map(([v, l]) => html`<button key=${l} role="tab" aria-selected=${String(sf === v)} class=${sf === v ? 'on' : ''} onClick=${() => setSf(v)}>${l}</button>`)}</div>`;
+  if (sf) return html`<div class="air-sq">${tabs}<section class="air-s sf"><div><h2>צוות האימון</h2>${DB.ST.map((x, j) => html`<p key=${j}><b>${x[1]}</b><i>${x[0]}</i></p>`)}${DB.OF.length ? html`<h2>בעלי תפקידים</h2>${DB.OF.map((x, j) => html`<p key=${j}><b>${x[1]}</b><i>${x[0]}</i></p>`)}` : null}</div></section></div>`;
+  return html`<div class="air-sq">${tabs}<div class="rl" ref=${rl}>${DB.PL.map((p, j) => html`<button key=${p[0] + p[1]} class=${cx('num', j === i && 'on')} onClick=${() => to(j, 1)} aria-label=${p[1]}>${p[0]}</button>`)}</div>
+    <div class="sl" ref=${sc} onScroll=${e => { const w = e.currentTarget.clientWidth; if (w) setI(Math.min(n - 1, Math.round(Math.abs(e.currentTarget.scrollLeft) / w))); }}>
+      ${DB.PL.map(p => html`<section key=${p[0] + p[1]} class="air-s pr" aria-label=${p[1]} ...${tap(() => A.openPlayer(p))}><${Slide} p=${p} s=${s}/></section>`)}</div></div>`;
 }
 export const PlayerHero = ({ p }) => { const s = useMemo(() => season('all'), [p[7]]); return html`<section class="air-s pr one"><${Slide} p=${p} s=${s} h="h1"/></section>`; };
 
