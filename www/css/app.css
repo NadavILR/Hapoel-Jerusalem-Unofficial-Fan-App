@@ -529,3 +529,88 @@ html.flat .bar { background: rgb(var(--card-rgb) / .72); border-color: transpare
   .en .tbl .tn { font-size: 10.5px; }
   .tbl td:not(.mark), .tbl th:not(.mark), .en .tbl td:not(.mark), .en .tbl th:not(.mark) { padding-left: 1px; padding-right: 1px; }
 }
+
+/* ==========================================================================
+   עיצוב "כרזה": כרזת משחק מודפסת. שלושה צבעי המועדון בלבד, בלי זכוכית ובלי רקע:
+   כותרת אדומה מלאה, משטחים אטומים במסגרת דיו עם צל קשיח, פינות חדות, סרגל ניווט דיו.
+   ========================================================================== */
+html.poster { --bg: #FFFFFF; --bg-rgb: 255 255 255; --card: #FFFFFF; --frame: #282828; --drop: #282828;
+  --glass: #FFFFFF; --glass-2: #FFFFFF; --glass-3: #FFFFFF; --edge: #282828; --line: rgb(40 40 40 / .16); --faint: rgb(40 40 40 / .07);
+  --hi: 0 0 0 transparent; --shadow: 4px 4px 0 var(--drop); --shadow-lg: 6px 6px 0 var(--drop); --r-lg: 4px; --r-md: 4px; --r-sm: 2px; }
+html.poster.dark { --bg: #141414; --bg-rgb: 20 20 20; --card: #222222; --frame: rgb(255 255 255 / .55); --drop: #D21919;
+  --glass: #222222; --glass-2: #222222; --glass-3: #222222; --edge: rgb(255 255 255 / .55); --line: rgb(255 255 255 / .14); --faint: rgb(255 255 255 / .08); }
+html.poster body::before, html.poster .full-bg { background: var(--bg) none; }
+html.poster .home-bg { display: none; }
+html.poster .glass, html.poster .glass-2, html.poster .glass-3, html.poster .btn-glass, html.poster .glass.lite {
+  -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); border: 2px solid var(--frame); box-shadow: var(--shadow); }
+html.poster .btn-glass { box-shadow: 3px 3px 0 var(--drop); }
+html.poster .glass-red { -webkit-backdrop-filter: none; backdrop-filter: none; border: 2px solid var(--frame); box-shadow: var(--shadow-lg);
+  background: repeating-linear-gradient(-55deg, transparent 0 26px, rgb(0 0 0 / .08) 26px 52px), var(--red); }
+html.poster .on-red { background: #282828; border: 0; box-shadow: none; }
+html.poster .r-full, html.poster .btn, html.poster .btn-s, html.poster .gc, html.poster .gc-btn, html.poster .icon-btn, html.poster .dt,
+html.poster .ic-soft, html.poster .back, html.poster .live-pill, html.poster .live-tag, html.poster .legend, html.poster .unofficial, html.poster .toast { border-radius: 3px; }
+/* הכרטיסים נמוכים מהצל: מקום לצל הקשיח בקרוסלה */
+html.poster .car { padding-bottom: 20px; margin-bottom: -20px; }
+html.poster .car .gc, html.poster .car .gc.glass-red { box-shadow: 4px 4px 0 var(--drop); }
+
+/* כותרת אדומה; פס הסטטוס נשאר בצבע הרקע כדי שהסמלים שלו ייקראו */
+html.poster #hd, html.poster .full-hd { --tx: #fff; --tx-rgb: 255 255 255; --mu: rgb(255 255 255 / .85); --red-tx: #fff; --faint: rgb(255 255 255 / .16); --line: rgb(255 255 255 / .35);
+  color: #fff; border: 0; border-bottom: 4px solid var(--frame); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: linear-gradient(var(--bg) var(--sat), var(--red) var(--sat)); }
+html.poster #hd .ttl { font-size: 24px; }
+html.poster #hd .logo { background: #fff; border-radius: 50%; padding: 2px; }
+html.poster #hd .unofficial { background: #fff; color: #D21919; }
+html.poster #hd .icon-btn { background: transparent; border: 2px solid rgb(255 255 255 / .6); box-shadow: none; }
+html.poster #hd .badge { background: #fff; color: #D21919; box-shadow: 0 0 0 2px #D21919; }
+html.poster #hd .chip { background: transparent; border-color: rgb(255 255 255 / .65); color: #fff; }
+html.poster #hd .chip.on { background: #fff; border-color: #fff; color: #B31515; }
+html.poster #hd .seg { background: transparent; border: 2px solid rgb(255 255 255 / .65); }
+html.poster #hd .seg-ind { background: #fff; box-shadow: none; }
+html.poster #hd .seg > button { color: #fff; }
+html.poster #hd .seg > button[aria-selected="true"] { color: #B31515; }
+html.poster #hd :focus-visible { outline-color: #fff; box-shadow: none; }
+html.poster .pull-bar { background: #282828; }
+
+/* סרגל ניווט דיו, הלשונית הפעילה – בלוק אדום */
+html.poster #nav.bar { --tx: #fff; --tx-rgb: 255 255 255; --mu: rgb(255 255 255 / .72); --line: rgb(255 255 255 / .18);
+  color: #fff; background: #282828; border: 0; border-top: 4px solid #D21919; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.poster #nav .nav-b[aria-current="page"], html.poster #nav .nav-b.on { color: #fff; }
+html.poster .nav-ind::before, html.poster.dark .nav-ind::before { background: #D21919; border-radius: 3px; }
+
+/* בקרות */
+html.poster .chip { border-radius: 3px; background: var(--card); border: 2px solid var(--frame); }
+html.poster .chip.on { background: var(--red); color: #fff; }
+html.poster .seg { border-radius: 4px; background: var(--card); border: 2px solid var(--frame); }
+html.poster .seg-ind, html.poster .seg > button { border-radius: 2px; }
+html.poster .seg-ind, html.poster .btn-red { box-shadow: none; }
+html.poster .btn-red { border: 2px solid var(--frame); }
+html.poster .on-red-seg.seg { background: #282828; border-color: #282828; }
+html.poster .tg, html.poster .tg::after { border-radius: 3px; }
+
+/* טיפוגרפיה וכותרות מקטעים */
+html.poster .sec-t { font-size: 19px; }
+html.poster h2.sec-t::before, html.poster div.sec-t::before { content: ""; display: inline-block; width: 8px; height: .95em; margin-inline-end: 8px; vertical-align: -.1em; background: var(--red); }
+html.poster .month { font-size: 20px; color: var(--tx); border-bottom: 3px solid var(--frame); padding-bottom: 2px; }
+html.poster .gc-name { font-size: 26px; font-weight: 800; }
+html.poster .grid3 .t-xl { font-size: 26px; }
+html.poster .cd > div, html.poster .cd .cd-box { border-radius: 2px; background: #282828; border: 0; color: #fff; }
+html.poster .cd .v { font-size: 30px; font-weight: 800; }
+html.poster .dt-a { background: #282828; color: #fff; }
+html.poster.dark .dt-a { background: #fff; color: #282828; }
+
+/* טבלאות: שורת כותרת דיו, פסים, והשורה של הפועל אדומה מלאה */
+html.poster .tbl th { background: #282828; color: #fff; padding-top: 8px; padding-bottom: 8px; }
+html.poster .tbl tbody tr:nth-child(even) td:not(.mark) { background: var(--faint); }
+html.poster .tbl tr.me td:not(.mark) { background: #D21919; color: #fff; }
+html.poster .tbl tr.me td:not(.mark) * { color: #fff; }
+html.poster .tbl tr.me td.mark { box-shadow: inset -1px 0 0 #fff; }
+
+/* בראקטים ושחקנים */
+html.poster .brk .st-t { border-radius: 2px; background: #282828; color: #fff; }
+html.poster .brk .m, html.poster .pcard { border-radius: 3px; }
+html.poster .pcard { border: 2px solid var(--frame); box-shadow: 4px 4px 0 var(--drop); }
+html.poster .pcard .cap { background: #282828; padding-top: 8px; border-top: 4px solid #D21919; }
+html.poster .pcard-no { border-radius: 2px; background: #D21919; }
+html.poster .sheet { border-radius: 6px 6px 0 0; }
+html.poster .menu { border-radius: 4px; }
+html.poster .full-hd .back, html.poster .full-hd .btn, html.poster .full-hd .icon-btn, html.poster .full-hd .glass, html.poster .full-hd .glass-2 { background: transparent; color: #fff; border: 2px solid rgb(255 255 255 / .65); box-shadow: none; }
