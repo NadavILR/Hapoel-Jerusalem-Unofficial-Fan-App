@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.144
+
+גרסת בטא (ניסיונית). בעיצוב "שידור", במסך הבית: התוצאה בלייב מופיעה בסדר הנכון בעברית, ליד סמל היריבה מופיע VS, ותמונות השחקנים לא מתנגשות יותר עם התוצאה והסמל; ובמסכים נמוכים שם היריבה בשורה אחת כדי שפני השחקן לא יוסתרו.
+@en: Beta (experimental). On the "Broadcast" home screen: the live score is in the right order in Hebrew, a VS appears beside the opponent's crest, and player photos no longer collide with the score and crest; on shorter screens the opponent's name fits on one line so the player's face isn't covered.
+
 ## 2.143
 
 גרסת בטא (ניסיונית). בכל העיצובים כל עמוד נמתח משורת המצב ועד פס הניווט, ונגלל רק כשיש בו יותר תוכן; בלוח השנה נוסף כפתור "המשחק הקרוב" שמחזיר למשחק הבא אחרי שמדפדפים לחודש אחר; והכיתוב "אפליקציית אוהדים לא רשמית" מופיע רק במסך הבית ובהגדרות.
