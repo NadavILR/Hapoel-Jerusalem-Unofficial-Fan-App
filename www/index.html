@@ -24,8 +24,9 @@
 <link rel="stylesheet" href="css/replay.css">
 <link rel="stylesheet" href="css/prime.css">
 <link rel="stylesheet" href="css/three.css">
+<link rel="stylesheet" href="css/mono.css">
 <link rel="modulepreload" href="js/main.js">
-<script>/* מצב כהה לפני הציור הראשון, בלי הבהוב */if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');try{var d=localStorage.getItem('hpj-design');if(d==='flat'||d==='paper'||d==='night'||d==='neu'||d==='liquid'||d==='album'||d==='line'||d==='tifo'||d==='air'||d==='replay'||d==='prime'||d==='three'){document.documentElement.classList.add(d);if(d==='prime'||d==='three')document.documentElement.classList.add('air');else if(d!=='flat'&&d!=='air')document.documentElement.classList.add('wd')}}catch(e){}</script>
+<script>/* מצב כהה לפני הציור הראשון, בלי הבהוב */if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');try{var d=localStorage.getItem('hpj-design');if(d==='flat'||d==='paper'||d==='night'||d==='neu'||d==='liquid'||d==='album'||d==='line'||d==='tifo'||d==='air'||d==='replay'||d==='prime'||d==='three'||d==='mono'){document.documentElement.classList.add(d);if(d==='prime'||d==='three'||d==='mono')document.documentElement.classList.add('air');else if(d!=='flat'&&d!=='air')document.documentElement.classList.add('wd')}}catch(e){}</script>
 <script src="vendor/react.production.min.js"></script>
 <script src="vendor/react-dom.production.min.js"></script>
 <script src="vendor/htm.umd.js"></script>
@@ -33,6 +34,8 @@
 <script src="version.js"></script>
 </head>
 <body>
+<!-- "רק אדום" (css/mono.css): התמונה בשחור-לבן, ומעליה רק הפיקסלים שהאדום בהם שולט -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="only-red" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  5 -2.5 -2.5 0 -1.35" result="r"/><feColorMatrix in="SourceGraphic" type="saturate" values="0" result="g"/><feComposite in="r" in2="SourceGraphic" operator="in" result="m"/><feMerge><feMergeNode in="g"/><feMergeNode in="m"/></feMerge></filter></svg>
 <div id="root"></div>
 <noscript><p style="padding:24px;text-align:center">כדי להשתמש באפליקציה צריך להפעיל JavaScript.</p></noscript>
 <script type="module" src="js/main.js"></script>
