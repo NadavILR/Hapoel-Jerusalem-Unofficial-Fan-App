@@ -192,7 +192,7 @@ export const AirStats = ({ s }) => html`<section class="air-ss"><b class="num lt
 export function Guide() {
   const A = useApp(), s = season('all'), nc = played().filter(ytId).length, NW = isEn() ? DB.NEWS.filter(n => !hasHeb(n.t)) : DB.NEWS, un = A.notes.filter(n => !n.r).length;
   /* רק מה שאין בפס הניווט */
-  const lv = played().find(ytId), sub = { stats: 'המאזן, הממוצעים והמובילים', clips: nc + ' סרטונים', news: NW[0] ? NW[0].t : '' }, art = { stats: html`<strong class="num ltr">${s.w}–${s.l}</strong>`, clips: lv && html`<${Still} g=${lv}/>`, news: DB.NEWS.length > 0 && html`<${Img} u=${(NW[0] || DB.NEWS[0]).i}/>` };
+  const lv = played().find(ytId), sub = { stats: 'המאזן, הממוצעים והמובילים', clips: nc + ' סרטונים', news: NW[0] ? NW[0].t : '' }, art = { stats: html`<strong class="num ltr">${isEn() ? s.w + '–' + s.l : s.l + '–' + s.w}</strong>`, clips: lv && html`<${Still} g=${lv}/>`, news: DB.NEWS.length > 0 && html`<${Img} u=${(NW[0] || DB.NEWS[0]).i}/>` };
   return html`<div class="air-gd"><div class="ch">${CH.map(([k, l]) => html`<button key=${k} class=${k} onClick=${() => A.go(k)}><span class="im">${art[k]}</span><b>${l}</b><i>${sub[k]}</i></button>`)}</div>
     <div class="ot">${[['הכרטיסים שלי', 'qr', () => A.go('mytix')], ['כרטיסים', 'tix', () => A.go('tix')], ['חנות', 'bag', () => A.go('shop')], ['מנוי', 'card', () => A.go('mem')], ['התראות', 'bell', A.openDrawer, un], ['הגדרות', 'cog', A.openSettings]].map(([l, ic, fn, n]) => html`<button key=${l} onClick=${fn}><${Icon} n=${ic} s=${22}/>${l}${n ? html`<em class="num">${n}</em>` : null}</button>`)}</div></div>`;
 }

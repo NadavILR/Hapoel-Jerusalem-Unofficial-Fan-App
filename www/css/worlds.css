@@ -289,3 +289,13 @@ html.air #hd[data-pg="game"] ~ main .stack > .t-xs:last-child { padding-bottom: 
 #hd:not([data-pg="home"]) ~ main .ne:has(> .ne-cal) { display: flex; flex-direction: column; } .ne:has(> .ne-cal) > .ne-d { min-height: 0; padding: 12px 18px; } .ne:has(> .ne-cal) .m:has(.lk-cd) { margin: 6px 0; } .ne:has(> .ne-cal) > .ne-mo { margin: 12px 0 8px; }
 .ne-cal { flex: 1 0 auto; gap: 6px 9px; grid-template-rows: 20px; grid-auto-rows: minmax(38px, 1fr); } .ne-cal > span, .ne-cal button { height: auto; } .ne:has(> .ne-cal) > .ne-lg { min-height: 32px; margin: 4px 0 0; }
 @media (max-height: 870px) { .ne:has(> .ne-cal) > .ne-d { padding-block: 8px; } .ne:has(> .ne-cal) .m:has(.lk-cd) { margin: 3px 0; } .ne:has(> .ne-cal) > .ne-mo { margin: 6px 0 2px; } .ne:has(> .ne-cal) > .ne-mo button { width: 42px; height: 42px; } .ne-cal { row-gap: 3px; } }
+/* מסגרת לכל יום בלוח השנה, עם או בלי משחק, בצורת המשבצת של כל עיצוב. --fr צבע המסגרת; בעיתון הקווים של הטבלה הם המסגרת */
+:is(.mc, .ne-cal) { --fr: rgb(var(--tx-rgb) / .24); } html.dark :is(.mc, .ne-cal) { --fr: rgb(var(--tx-rgb) / .3); }
+html:not(.paper) :is(.mc-d, .mc-m), .ne-cal > span.num, .ne-cal button { box-sizing: border-box; border: 1px solid var(--fr); } .ne-cal > span.num { border-radius: 14px; }
+html:not(.paper) .mc-m.on { border-color: transparent; } html:not(.wd, .air) .mc-m:not(.on) { box-shadow: none; }
+html.paper .mc { --line: rgb(var(--tx-rgb) / .45); }
+html.night .mc { --rr: 16px; } html.night .mc-m.on { border-color: var(--tx); }
+html.album .mc-m.u { outline: 0; border-style: dashed; border-color: var(--slot, var(--mu)); }
+html.line .mc { --cg: 3px; --rr: 8px; } html.line :is(.mc-d, .mc-m)::before { inset-inline: -4px; } html.line .mc-m.on { border: 2px solid var(--tx); } html.line .mc-p { border-radius: 0; }
+html:is(.tifo, .air) .mc { --cg: 3px; } html.air .mc :is(.mc-g, .mc-w) { padding-inline: 4px; }
+html.en:not(.air) .mc-m.u em { letter-spacing: -.045em; }
