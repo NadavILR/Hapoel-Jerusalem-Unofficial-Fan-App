@@ -8,6 +8,7 @@ import { DB, compLabel, won } from '../data/store.js';
 import { getDesign } from '../core/design.js';
 import { AlbumGrid } from './album.js';
 import { LineMap } from './line.js';
+import { TifoList } from './tifo.js';
 import { H, fmt, SEASON } from '../core/env.js';
 
 const MEM = { tab: 'up', fl: 'all', y: 0 };
@@ -28,7 +29,7 @@ export default function Schedule() {
       <${Chips} items=${[['all', 'הכל'], ...comps.map(k => [k, CN[k] || COMPS[k]])]} val=${fl} set=${setFl} label="מפעל"/><//>
     ${!DB.F.length ? html`<${Empty} title=${'עונת ' + SEASON} sub="לוח המשחקים עוד לא נטען לאפליקציה."><${ExtLink} href=${LINKS.club + '/games.asp'}>לוח המשחקים באתר הרשמי<//><//>` : html`
     <div class="legend sch-lg glass-2 r-full" style=${{ display: 'inline-flex', padding: '4px 12px', marginBottom: 4 }}><span><i class="dt-h"></i>משחק בית</span><span><i class="dt-a"></i>משחק חוץ</span></div>
-    <div key=${tab + fl} class="stack-s stg">${ls.length && getDesign() === 'line' ? html`<${LineMap} ls=${ls} open=${open} monthOf=${monthOf} LV=${LV} past=${tab === 'past'}/>` : ls.length && getDesign() === 'album' ? html`<${AlbumGrid} ls=${ls} open=${open} monthOf=${monthOf} LV=${LV}/>` : ls.length ? ls.map((f, i) => {
+    <div key=${tab + fl} class="stack-s stg">${ls.length && getDesign() === 'tifo' ? html`<${TifoList} ls=${ls} open=${open} monthOf=${monthOf} LV=${LV}/>` : ls.length && getDesign() === 'line' ? html`<${LineMap} ls=${ls} open=${open} monthOf=${monthOf} LV=${LV} past=${tab === 'past'}/>` : ls.length && getDesign() === 'album' ? html`<${AlbumGrid} ls=${ls} open=${open} monthOf=${monthOf} LV=${LV}/>` : ls.length ? ls.map((f, i) => {
       const mo = monthOf(f.t), newMo = !i || monthOf(ls[i - 1].t) !== mo, w = won(f), pend = isPend(f, now);
       return html`<${Fragment} key=${f.id}>${newMo ? html`<div class="month">${mo}</div>` : null}
         <div role="button" tabindex="0" onClick=${() => open(f)} onKeyDown=${e => e.key === 'Enter' && open(f)} class="glass lite r-md pad-s row press cv" style=${{ gap: 12, cursor: 'pointer' }}>

@@ -13,6 +13,7 @@ import { shareStory } from '../features/story.js';
 import { getDesign } from '../core/design.js';
 import { AlbumGames } from './album.js';
 import { LineGames } from './line.js';
+import { TifoGames } from './tifo.js';
 import { pastLs, pastEl, gsLs } from '../data/live.js';
 
 /* כמה זמן עבר מהעדכון האחרון של הלייב */
@@ -133,10 +134,10 @@ export default function Home() {
   const cards = [pv, nx && ['next', nx], up[1] && ['after', up[1]]].filter(Boolean);
   /* הכרטיס הראשי: המשחק הבא / בלייב. "חזרה" מעמוד משחק – לכרטיס שהיה מוצג; תחילת רענון – חזרה לכרטיס הראשי */
   const kinds = cards.map(c => c[0]), main = Math.max(0, kinds.indexOf('next')), back = A.returning() && CAR.k ? kinds.indexOf(CAR.k) : -1;
-  const album = getDesign() === 'album', line = getDesign() === 'line';
+  const album = getDesign() === 'album', line = getDesign() === 'line', tifo = getDesign() === 'tifo';
   const live = (album || line) && L ? html`<${HomeLive} L=${L} g=${nx} now=${now} open=${() => A.openGame(nx)} share=${() => shareStory(A.storyUI, nx, L, 'המשחק הבא')}/>` : null;
-  return html`<div class=${cx('stack stg', line && 'ln-home')}>
-    ${line ? html`<${LineGames} cards=${cards} now=${now} L=${L} live=${live} finalOf=${finalOf}/>` : album ? html`<${AlbumGames} cards=${cards} now=${now} L=${L} finalOf=${finalOf} count=${nx ? html`<${Countdown} t=${nx.t} now=${now} red=${true}/>` : null}
+  return html`<div class=${cx('stack stg', line && 'ln-home', tifo && 'tf-home')}>
+    ${tifo ? html`<${TifoGames} cards=${cards} now=${now} L=${L} finalOf=${finalOf}/>` : line ? html`<${LineGames} cards=${cards} now=${now} L=${L} live=${live} finalOf=${finalOf}/>` : album ? html`<${AlbumGames} cards=${cards} now=${now} L=${L} finalOf=${finalOf} count=${nx ? html`<${Countdown} t=${nx.t} now=${now} red=${true}/>` : null}
       live=${live}/>` : html`<${Carousel} key=${nx ? nx.id : 'x'} start=${back >= 0 ? back : main} home=${main} kinds=${kinds} reset=${CAR.n} items=${cards.map(([k, g]) => html`<${GameCard} key=${k} kind=${k} g=${g} now=${now} L=${k === 'next' ? L : null}/>`)}/>`}
     ${me || em ? html`<div class=${me && em ? 'grid3' : ''}>
       ${me ? html`<button onClick=${() => A.go('stand', 'league')} class="glass r-lg pad-s press" style=${{ textAlign: 'center' }}><div class="t-xs mu">ליגת ווינר סל</div><div class="t-xs mu num">${me.w} נצ׳ · ${me.l} הפ׳ · ${me.p} נק׳</div><div class="t-xl num" style=${{ marginTop: 2 }}>${`מקום ${rk + 1}`}</div></button>` : null}
