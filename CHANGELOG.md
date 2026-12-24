@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.149
+
+גרסת בטא (ניסיונית). שני עיצובים חדשים בהגדרות. "פריים טיים": העמודים של "שידור" בגרפיקה חדשה, עם תמונות על כל המסך, כתוביות שידור חתוכות בלבן, אדום ושחור וספירה לאחור לרוחב המסך, ביום ובלילה. "שידור חוזר": עיצוב נוסף שנבנה מחדש לגמרי בהשראת "שידור". בנוסף תוקנו השוליים המיותרים שהופיעו בצדי העמודים בשבעה עיצובים מאז גרסה 2.148.
+@en: Beta (experimental). Two new designs in Settings. "Prime Time": the Broadcast pages with new graphics, with full-screen photos, angled on-air captions in white, red and black and a full-width countdown, day and night. "Replay": another design, rebuilt from scratch and inspired by Broadcast. Also fixed the extra side margins that appeared in seven designs since version 2.148.
+
 ## 2.148
 
 גרסת בטא (ניסיונית). כשמושכים את העמוד למטה כדי לרענן מופיע שלד טעינה שמתאים לעיצוב, בכל עשרת העיצובים, ביום ובלילה. בעיצוב "הקו האדום" ספטמבר בלוח השנה נכנס במסך בלי גלילה. שיפוצים בעיצוב "שידור": תמונת החדשות, אזור הטבלאות והמשחקים הבאים במסך הבית, המאזן בעמוד "עוד", רשימת המשחקים ועמוד המשחק, ותיקון טקסטים שנחתכו באנגלית.
