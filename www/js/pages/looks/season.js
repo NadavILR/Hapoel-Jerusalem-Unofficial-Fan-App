@@ -8,7 +8,7 @@ import { ME, COMPS, CN, CLUB_NEWS } from '../../data/constants.js';
 import { ytId } from '../../data/media.js';
 import { season, played, f1, CATS } from '../../data/season.js';
 import { SEASON } from '../../core/env.js';
-import { getDesign } from '../../core/design.js';
+import { getDesign, isAir } from '../../core/design.js';
 import { AirStats } from '../air.js';
 import { WORLDS } from '../worlds/index.js';
 
@@ -32,7 +32,7 @@ function RingStats({ s }) {
 
 /* ---------- סטטיסטיקה ---------- */
 export function StatsPage() {
-  const A = useApp(), d = getDesign(), N = Plain, Hero = d === 'air' ? AirStats : (WORLDS[d] || {}).Stats || RingStats, [c, setC0] = useState(MEM.c), [k, setK0] = useState(MEM.k), keep = useSpot('stats');
+  const A = useApp(), d = getDesign(), N = Plain, Hero = isAir() ? AirStats : (WORLDS[d] || {}).Stats || RingStats, [c, setC0] = useState(MEM.c), [k, setK0] = useState(MEM.k), keep = useSpot('stats');
   const setC = v => { MEM.c = v; setC0(v); }, setK = v => { MEM.k = v; setK0(v); };
   const all = played(), s = season(c), rank = s.pl.slice().sort((a, b) => b.avg[k] - a.avg[k]).filter(x => x.avg[k] > 0), mx = rank.length ? rank[0].avg[k] : 1;
   if (!all.length) return html`<div><${Back} onClick=${A.back}/><${Empty} title="אין עדיין נתונים" sub=${'עונת ' + SEASON}/></div>`;

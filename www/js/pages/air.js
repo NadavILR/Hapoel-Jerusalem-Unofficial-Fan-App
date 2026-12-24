@@ -18,8 +18,10 @@ import { Bracket, hasBracket } from './standings.js';
 const CH = [['stats', 'סטטיסטיקה'], ['clips', 'תקצירים'], ['news', 'חדשות']];
 /* קרנטינה צרה: fitK – המילה הארוכה נכנסת לרוחב w והשם כולו בשתי שורות לכל היותר; fit1 – שורה אחת */
 /* לפי השם שמוצג בפועל */
-const len = n => teamName(n).length, fitK = (n, w, max) => Math.floor(Math.min(max, w / (Math.max(...teamName(n).split(' ').map(x => x.length)) * .43), 1.3 * w / (len(n) * .3))) + 'px';
-const fit1 = (n, w, max) => Math.floor(Math.min(max, w / (len(n) * .3))) + 'px', vh = (s, v) => `min(${s}, ${v}vh)`;
+/* במראה "פריים טיים" האות רחבה יותר */
+const prime = () => document.documentElement.classList.contains('prime'), wd = () => prime() ? 1.1 : 1;
+const len = n => teamName(n).length, fitK = (n, w, max) => Math.floor(Math.min(max, w / (Math.max(...teamName(n).split(' ').map(x => x.length)) * .43 * wd()), 1.3 * w / (len(n) * .3 * wd()))) + 'px';
+const fit1 = (n, w, max) => Math.floor(Math.min(max, w / (len(n) * .3 * wd()))) + 'px', vh = (s, v) => `min(${s}, ${v}vh)`;
 const ageOf = b => { const m = /^(\d+)\/(\d+)\/(\d{4})$/.exec(b || ''); return m ? Math.floor((Date.now() - Date.UTC(+m[3], m[2] - 1, +m[1])) / (365.25 * D)) : 0; };
 const nextOf = now => DB.F.filter(f => !f.r && !isPend(f, now)).sort((a, b) => a.t - b.t);
 const liveScore = L => html`<${Score} r=${[L.jh ? L.hs : L.as, L.jh ? L.as : L.hs]} h=${L.jh}/>`;

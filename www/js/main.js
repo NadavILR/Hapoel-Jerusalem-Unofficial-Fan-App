@@ -25,7 +25,7 @@ import MyTickets from './pages/mytickets.js';
 import External, { FR, EXT } from './pages/external.js';
 import * as air from './pages/air.js';
 import { WORLDS } from './pages/worlds/index.js';
-import { getDesign } from './core/design.js';
+import { getDesign, isAir } from './core/design.js';
 import { StatsPage, ClipsPage, NewsPage } from './pages/looks/season.js';
 import Settings from './pages/settings.js';
 import Drawer from './pages/drawer.js';
@@ -88,7 +88,7 @@ function App() {
   useLayoutEffect(() => { try { history.scrollRestoration = 'manual'; } catch (e) { } }, []);
   /* כל עמוד נפתח בראש העמוד: גוללים למעלה מיד, ושוב כמה פעמים בשבריר השנייה הראשון (אם התוכן עוד משנה גובה) – אלא אם המשתמש כבר גולל */
   useLayoutEffect(() => {
-    const keep = () => (getDesign() === 'air' || WORLDS[getDesign()]) && pg === 'sched' && !game && !player || retR.current && ['sched', 'stats', 'clips', 'news'].includes(pg) && !game && !player; if (keep()) return;
+    const keep = () => (isAir() || WORLDS[getDesign()]) && pg === 'sched' && !game && !player || retR.current && ['sched', 'stats', 'clips', 'news'].includes(pg) && !game && !player; if (keep()) return;
     let user = false; const u = () => { user = true; }, top = () => { if (!user && !keep() && window.scrollY) window.scrollTo(0, 0); };
     window.scrollTo(0, 0); addEventListener('touchstart', u, { passive: true }); addEventListener('wheel', u, { passive: true });
     const r = requestAnimationFrame(top), ts = [80, 200, 450].map(d => setTimeout(top, d));
@@ -206,7 +206,7 @@ function App() {
     if (p === 'tix' || p === 'shop') { window.open(p === 'tix' ? LINKS.tickets : EXT.shop, '_blank', 'noopener'); return; }
     if (T) T.hide().catch(() => { });
     FR.n = 0; FR.skip = 0; plFrom.current = null; const set = () => { if (SUB.includes(p)) subFrom.current = pg === 'home' || pg === 'sched' ? pg : 'more'; setPg(p); setArg(a || null); setGame(null); setPlayer(null); window.scrollTo(0, 0); };
-    if (getDesign() === 'air' && (p !== pg || game || player)) air.wipe(set, p, pg); else set();
+    if (isAir() && (p !== pg || game || player)) air.wipe(set, p, pg); else set();
   };
   /* "חזרה" בכותרת של אתר: קודם לעמוד הקודם בתוך האתר, ומהעמוד הראשון שלו – לעמוד "עוד" */
   const siteBack = () => { const T = TK(); if (isOvl(pg)) { T.back({ key: pg }).catch(() => go('more')); return; } if (FR.n > 1) { FR.n--; FR.skip++; history.back(); return; } go('more'); };
@@ -266,7 +266,7 @@ function App() {
   const A = { returning: () => retR.current, pg, go, openGame, openPlayer, back, toast, rem, togRem, notes, setNotes, pf, setPf, perm, setPerm, notify, live: L, refresh, checkUpdate: checkUpd, openSettings: () => setSettings(true), tapDemo: tapFoot, openDrawer: () => setDrawer(true), storyUI };
   /* בעמוד משחק: המפעל והשלב ככותרת, והמשחק (בשמות המלאים) ככותרת משנה */
   const title = game ? compLabel(game) : player ? player[1] : TITLES[pg], gsub = game ? (game.h ? ME + ' – ' + game.o : game.o + ' – ' + ME) : '';
-  const X = getDesign() === 'air' ? air : WORLDS[getDesign()];
+  const X = isAir() ? air : WORLDS[getDesign()];
   const page = game ? html`<${Game} g=${game} Hero=${X && X.GameHero}/>` : player ? html`<${Player} p=${player} Hero=${X && X.PlayerHero}/>` : X && pg === 'home' ? html`<${X.Home}/>` : X && pg === 'sched' ? html`<${X.Sched}/>` : X && pg === 'stand' ? html`<${X.Stand} arg=${arg}/>` : X && pg === 'roster' ? html`<${X.Squad}/>` : X && pg === 'more' ? html`<${X.Guide}/>` : pg === 'home' ? html`<${Home}/>` : pg === 'sched' ? html`<${Schedule}/>` : pg === 'stand' ? html`<${Standings} arg=${arg}/>` : pg === 'roster' ? html`<${Roster}/>` : pg === 'more' ? html`<${MorePage} go=${go}/>` : pg === 'stats' ? html`<${StatsPage}/>` : pg === 'clips' ? html`<${ClipsPage}/>` : pg === 'news' ? html`<${NewsPage}/>` : pg === 'mytix' ? html`<${Back} onClick=${() => go('more')}/><${MyTickets}/>` : pg === 'tix' || isOvl(pg) ? html`<div class="t-s mu" style=${{ textAlign: 'center', padding: 40 }}>טוען את האתר…</div>` : html`<${External} k=${pg}/>`;
   /* בזמן משיכה לרענון (וגם בפתיחה): שלד שנבנה מהעמוד עצמו (ui/skeleton.js). רק כשאין עדיין שום נתונים – מלבנים כלליים */
   const [pull, setPull] = useState(false), load = status.loading && !game && !player && ['home', 'sched', 'stand', 'roster'].includes(pg), skel = load && !DB.ok, sk = !skel && pg !== 'tix' && (load || pull);
