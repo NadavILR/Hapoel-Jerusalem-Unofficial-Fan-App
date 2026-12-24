@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.134
+
+גרסת בטא (ניסיונית). העיצוב "לילה" נקרא עכשיו "יום/לילה" ועובד בשני המצבים: ביום אריחים בהירים עם זוהר אדום, ובלילה כהים, לפי הגדרת הטלפון.
+@en: Beta (experimental). The Night design is now called Day/Night and works in both modes: light tiles with a red glow by day and dark ones at night, following the phone setting.
+
 ## 2.133
 
 גרסת בטא (ניסיונית). בעיצוב "ירושלים" הבאנר המאויר מתכווץ כשגוללים למטה, כך שרואים יותר תוכן, וחוזר לגודלו בראש העמוד.
