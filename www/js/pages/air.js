@@ -117,13 +117,15 @@ export function Home() {
   const top = useMemo(() => season('all').pl.sort((a, b) => b.avg.pts - a.avg.pts).slice(0, 5), [ls && ls.id, DB.PL.length]), face = top.length ? top[Math.floor(now / D) % top.length].p : DB.PL[0];
   const li = DB.LG.findIndex(r => r.n === ME), lg = DB.LG[li], eg = DB.EC.find(([, t]) => t.some(r => r[0] === ME)), ei = eg ? eg[1].findIndex(r => r[0] === ME) : -1, ec = ei >= 0 ? eg[1][ei] : null;
   const last = played().slice(0, 10).reverse(), mx = Math.max(1, ...last.map(f => Math.abs(f.r[0] - f.r[1]))), NW = isEn() ? DB.NEWS.filter(n => !hasHeb(n.t)) : DB.NEWS;
+  /* במסך נמוך שם היריבה בשורה אחת, בגודל הכי גדול שנכנס, כדי שהפאנל לא יכסה את פני השחקן */
+  const oneR = useRef(null); useLayoutEffect(() => { const e = oneR.current; if (!e) return; const f = () => { e.style.setProperty('--h1', ''); if (innerHeight > 880) return; e.style.setProperty('--h1', '50px'); const r = document.createRange(); r.selectNodeContents(e); const w = r.getBoundingClientRect().width; e.style.setProperty('--h1', Math.floor(Math.min(innerHeight > 760 ? 60 : 44, 50 * e.clientWidth / Math.max(1, w))) + 'px'); }; f(); addEventListener('resize', f); try { document.fonts.ready.then(f); } catch (x) { } const mo = new MutationObserver(f); mo.observe(e, { childList: true, characterData: true, subtree: true }); return () => { mo.disconnect(); removeEventListener('resize', f); }; }, [nx && nx.o, isEn()]);
   const box = useRef(null); usePager(box, !!(nx || ls));
   if (!nx && !ls) return html`<${Empty} title=${'עונת ' + SEASON} sub="משחקי העונה עוד לא נטענו לאפליקציה."/>`;
   const c = nx && count(nx.t, now), rank = (i, l, w, ls2, x) => html`<button class="rk" onClick=${() => A.go('stand', x)}><b class="num">${i + 1}</b><span><em>${`מקום ${i + 1}`}</em>${l}<i class="num">${w} נצ׳ · ${ls2} הפ׳</i></span></button>`;
   const S = [
     nx && html`<section key="nx" class="air-s nx">${face ? html`<${Pl} p=${face} no=${false}/>` : null}
       <div class="cn"><b class=${cx('num', L ? 's' : 'ltr')}>${L ? liveScore(L) : c.v}</b><i>${L ? liveCap(L) : c.l}</i></div><span class="cr"><b>VS</b><${Crest} n=${nx.o} s=${76}/></span>
-      <div class="pn"><p class="k">${L ? html`<span class="live-pill">לייב</span>` : nx.h ? 'הפועל מארחת את' : 'הפועל מתארחת אצל'}</p><h2 style=${{ fontSize: vh(fitK(nx.o, 322, 104), 12) }}>${nx.o}</h2>
+      <div class="pn"><p class="k">${L ? html`<span class="live-pill">לייב</span>` : nx.h ? 'הפועל מארחת את' : 'הפועל מתארחת אצל'}</p><h2 ref=${oneR} style=${{ fontSize: vh(fitK(nx.o, 322, 104), 12) }}>${nx.o}</h2>
         <div class="sp r">${fdLong(nx)}</div><div class="sp">${where(nx)} · ${compLabel(nx)}</div><${Quarters} L=${L} g=${nx}/><${Acts} g=${nx} L=${L} finalOf=${finalOf}/></div></section>`,
     ls && html`<section key="ls" class="air-s ls"><${Still} g=${ls}/>${ytId(ls) ? html`<button class="play" onClick=${() => setVid(ls)} aria-label="לתקציר המשחק"><${Icon} n="play" s=${34}/></button>` : null}
       <div class="pn"><p class="k">${won(ls) ? 'ניצחון' : 'הפסד'} · ${fmt.wd(ls.t)} ${fmt.dm(ls.t)}</p><div class="big num"><${Score} r=${ls.r} h=${ls.h}/></div><h2 style=${{ fontSize: fitK(ls.o, 330, 60) }}>${ls.h ? 'מול' : 'אצל'} ${ls.o}</h2>

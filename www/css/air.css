@@ -100,3 +100,8 @@ html.air .ft-s { padding-top: 0; } html.air .ft-s > h2 { font-size: 42px; line-h
 /* מסך נמוך בלייב: בלי לוח הרבעים (הוא בעמוד המשחק), כדי שהתוצאה לא תוסתר */
 @media (max-height: 700px) { .air-s.nx:has(.cn .lk-sc) .pn > .on-red { display: none; } }
 .air-s .cn b.s:has(.lk-sc) { font-size: 52px; } .air-s .cn:has(.lk-sc) > i { width: fit-content; white-space: nowrap; }
+/* מסך הבית: השחקן מתחיל מתחת לשורת הסמל, ה-VS והתוצאה, כדי ששום תמונה לא תתנגש בהם. הרקע נמוג בצדדים והראש נשאר מלא */
+.air-s.nx .air-pl .ph { --mk: linear-gradient(transparent, #000 26%), radial-gradient(34% 24% at 50% 22%, #000 82%, transparent); top: calc(var(--sat) + 58px); -webkit-mask-image: var(--mk); mask-image: var(--mk); }
+@media (max-height: 760px) { .air-s.nx .air-pl .ph { --mk: radial-gradient(50% 62% at 50% 46%, #000 72%, transparent); top: calc(var(--sat) + 8px); width: 84%; } .air-s .cn b.s:has(.lk-sc) { font-size: 38px; } .air-s .cn:has(.lk-sc) > i { font-size: 13px; padding: 2px 6px; } .air-s.nx .cr > b { font-size: 26px; } }
+@media (max-height: 880px) { .air-s.nx .pn h2 { font-size: var(--h1, 40px) !important; white-space: nowrap; } }
+.air-s.pr .air-pl .ph { --mk: linear-gradient(transparent, #000 26%), radial-gradient(34% 24% at 50% 22%, #000 82%, transparent); -webkit-mask-image: var(--mk); mask-image: var(--mk); } @media (max-height: 700px) { .air-s.pr .air-pl .ph { --mk: radial-gradient(50% 62% at 50% 46%, #000 72%, transparent); } }
