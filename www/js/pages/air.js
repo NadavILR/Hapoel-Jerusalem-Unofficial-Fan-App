@@ -1,4 +1,4 @@
-/* עיצוב "שידור": האפליקציה כשידור טלוויזיה. אין כותרת, אין לשוניות ואין כרטיסים: "ערוצים" שעוברים ביניהם בשלט שלמטה,
+/* עיצוב "שידור": האפליקציה כשידור טלוויזיה. אין כותרת, אין לשוניות ואין כרטיסים: "ערוצים" שעוברים ביניהם בפס שלמטה,
    מסך הבית הוא רצף שוטים על כל המסך, כל המשחקים על ציר אחד, והסגל הוא הצגת שחקנים. העיצוב עצמו ב-css/air.css */
 import { useEffect, useRef, useMemo } from '../ui/html.js';
 import { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, liveCap, Score, Bell, End, Acts, Quarters, where, months, split, name, tap, stop, isEn, venueName } from './looks/common.js';
@@ -21,15 +21,15 @@ const ageOf = b => { const m = /^(\d+)\/(\d+)\/(\d{4})$/.exec(b || ''); return m
 const nextOf = now => DB.F.filter(f => !f.r && !isPend(f, now)).sort((a, b) => a.t - b.t);
 const liveScore = L => html`<${Score} r=${[L.jh ? L.hs : L.as, L.jh ? L.as : L.hs]} h=${L.jh}/>`;
 
-/* ---------- השלט: מדריך, המשחק הבא (או התוצאה בלייב), ומעבר ערוצים ---------- */
+/* ---------- פס הערוצים: חמישה ערוצים גלויים ולוחית אדומה שמחליקה לערוץ הפתוח. בלייב נוספת מעליו שורת תוצאה ---------- */
+const TABS = [['home', 'בית', 'home'], ['sched', 'משחקים', 'cal'], ['stand', 'טבלאות', 'table'], ['roster', 'סגל', 'users'], ['more', 'עוד', 'more']];
 export function Remote({ pg, sub, L }) {
-  const A = useApp(), now = useNow(15000), i = sub === 'g' ? 1 : sub === 'p' ? 3 : CH.findIndex(c => c[0] === pg), g = L ? DB.F.find(f => f.id === L.app) : nextOf(now)[0], c = g && count(g.t, now);
-  const step = d => A.go(CH[((i < 0 ? 0 : i) + d + CH.length) % CH.length][0]), was = useRef(pg), first = was.current === pg; useEffect(() => { was.current = pg; }, [pg]);
+  const A = useApp(), on = sub === 'g' ? 'sched' : sub === 'p' ? 'roster' : TABS.some(t => t[0] === pg) ? pg : 'more', i = TABS.findIndex(t => t[0] === on), g = L && DB.F.find(f => f.id === L.app), un = A.notes.filter(n => !n.r).length;
+  const was = useRef(pg), first = was.current === pg; useEffect(() => { was.current = pg; }, [pg]);
   const [w, setW] = useState(null); useEffect(() => { if (first) return; setW(pg); const t = setTimeout(() => setW(null), 620); return () => clearTimeout(t); }, [pg]);
   const wi = CH.findIndex(x => x[0] === w);
-  return html`<div class="air-rm"><button class=${cx('gd', pg === 'more' && 'on')} onClick=${() => A.go(pg === 'more' ? 'home' : 'more')} aria-label="מדריך הערוצים"><i></i><i></i><i></i></button>
-    ${g ? html`<button class="bug" onClick=${() => A.openGame(g)}><${Crest} n=${g.o} s=${34}/><span><i>${L ? html`<span class="live-pill">לייב</span>` : 'המשחק הבא'}</i><b style=${{ fontSize: L ? 18 : len(g.o) > 16 ? 19 : 24 }}>${g.o}</b></span><em class=${cx('num', (L || c.hm) && 'ltr')}>${L ? liveScore(L) : html`${c.v}${c.hm || c.v === '0' ? null : html`<small>${c.v === '1' ? 'יום' : 'ימים'}</small>`}`}</em></button>` : html`<span class="bug"><b>${ME}</b></span>`}
-    <button onClick=${() => step(-1)} aria-label="הערוץ הקודם" class="st"><${Icon} n="back" s=${22}/></button><button onClick=${() => step(1)} aria-label="הערוץ הבא" class="st nx"><${Icon} n="back" s=${22}/></button></div>
+  return html`${g && sub !== 'g' && pg !== 'home' ? html`<button class="air-lv" onClick=${() => A.openGame(g)}><span class="live-pill">לייב</span><${Crest} n=${g.o} s=${26}/><b>${g.o}</b><i>${liveCap(L)}</i><em class="num">${liveScore(L)}</em></button>` : null}
+    <div class="air-tb"><span class="pl" style=${{ transform: `translateX(${i * (isEn() ? 100 : -100)}%)` }} aria-hidden="true"></span>${TABS.map(([k, l, ic]) => html`<button key=${k} class=${on === k ? 'on' : ''} aria-current=${on === k ? 'page' : undefined} onClick=${() => A.go(k)}><${Icon} n=${ic} s=${21}/><span>${l}</span>${k === 'more' && un ? html`<em class="num">${un}</em>` : null}</button>`)}</div>
     ${w && wi >= 0 ? html`<div class="air-wipe" key=${w} aria-hidden="true"><span><b class="num">${wi + 1}</b>${CH[wi][1]}</span></div>` : null}`;
 }
 
