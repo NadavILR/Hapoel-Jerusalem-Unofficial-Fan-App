@@ -25,7 +25,7 @@ html.air #hd .ttl { font-family: var(--kf); font-size: 44px; line-height: .9; fo
 html.air .sx > .back-row { display: none; } html.air .back { background: var(--red); color: #fff; clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%); padding-inline-end: 22px; } html.air.en .back { clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
 html.air .chips { gap: 20px; padding-block: 0; } html.air .chip { height: 48px; padding: 0; border: 0; background: none; font-family: var(--kf); font-size: 27px; font-weight: 400; color: var(--mu); box-shadow: none; } html.air .chip.on { background: none; color: var(--red-tx); font-weight: 700; box-shadow: inset 0 -5px 0 var(--red); }
 html.air main.wrap { padding-top: 0; } html.air .pg-in { animation: none; }
-html.air:has(.air-sq, .air-gd) main > footer { display: none; } html.air:has(.air-home) main { touch-action: pan-x; } html.air:has(.air-home) #nav { touch-action: none; }
+html.air:has(.air-home) main { touch-action: pan-x; } html.air:has(.air-home) #nav { touch-action: none; }
 /* השלט */
 html.air #nav.bar { background: var(--ink); } html.air.dark #nav.bar { background: #232529; }
 .air-tb { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); height: 62px; max-width: 720px; margin: 0 auto; color: #fff; } .air-tb .pl { position: absolute; inset-block: 0; inset-inline-start: 0; width: 20%; transition: transform .34s cubic-bezier(.2, .9, .25, 1); } .air-tb .pl::before { content: ""; position: absolute; inset: 0 5px; background: var(--red); transform: skewX(-9deg); }
@@ -105,3 +105,5 @@ html.air .ft-s { padding-top: 0; } html.air .ft-s > h2 { font-size: 42px; line-h
 @media (max-height: 760px) { .air-s.nx .air-pl .ph { --mk: radial-gradient(50% 62% at 50% 46%, #000 72%, transparent); top: calc(var(--sat) + 8px); width: 84%; } .air-s .cn b.s:has(.lk-sc) { font-size: 38px; } .air-s .cn:has(.lk-sc) > i { font-size: 13px; padding: 2px 6px; } .air-s.nx .cr > b { font-size: 26px; } }
 @media (max-height: 880px) { .air-s.nx .pn h2 { font-size: var(--h1, 40px) !important; white-space: nowrap; } }
 .air-s.pr .air-pl .ph { --mk: linear-gradient(transparent, #000 26%), radial-gradient(34% 24% at 50% 22%, #000 82%, transparent); -webkit-mask-image: var(--mk); mask-image: var(--mk); } @media (max-height: 700px) { .air-s.pr .air-pl .ph { --mk: radial-gradient(50% 62% at 50% 46%, #000 72%, transparent); } }
+/* מסך הבית נגמר בחלק האחרון, בלי שורה מתחתיו */
+html.air:has(.air-home) main.wrap { padding-bottom: var(--navh, 60px); }

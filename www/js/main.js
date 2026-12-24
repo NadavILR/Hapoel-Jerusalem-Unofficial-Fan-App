@@ -242,10 +242,10 @@ function App() {
   /* גלילה נעולה מאחורי מסכים מלאים */
   useEffect(() => { const lock = settings || !!upd; document.documentElement.style.overflow = lock ? 'hidden' : ''; }, [settings, upd]);
 
-  /* ---------- מצב בדיקה: 3 לחיצות על השורה שבתחתית מסך הבית ---------- */
+  /* ---------- מצב בדיקה: 3 לחיצות על השורה שבתחתית מסך הבית; ב"שידור" אין שורה כזו, ולכן 3 לחיצות על כפתור הבית בפס הניווט ---------- */
   const nx = DB.F.filter(f => !f.r && f.t > Date.now() - 4 * H).sort((a, b) => a.t - b.t)[0]; // כמו המשחק הבא במסך הבית
   const tapFoot = () => {
-    if (pg !== 'home' || game) return; const t = Date.now(); taps.current = taps.current.filter(x => t - x < 700).concat(t); if (taps.current.length < 3) return; taps.current = [];
+    const t = Date.now(); taps.current = taps.current.filter(x => t - x < 700).concat(t); if (taps.current.length < 3) return; taps.current = [];
     if (demo) { setDemo(null); toast('מצב בדיקה כובה'); }
     else if (nx) { const n = nx; setDemo(mkDemo(n, gsOf)); toast('מצב בדיקה: המשחק הבא מוצג כמשחק בלייב'); squadOf(n).then(s => setDemo(d => d && d.app === n.id ? demoNames(d, s) : d)).catch(() => { }); }
   };
@@ -262,7 +262,7 @@ function App() {
   useLayoutEffect(() => { document.documentElement.classList.toggle('ld-on', !!(dockL && dockG)); }, [!!(dockL && dockG)]);
   useEffect(() => { if (isOvl(pg) && !menu) { const x = ovlShow(pg, false); if (x && x.catch) x.catch(() => { }); } }, [!!(dockL && dockG)]);
   const navOn = pg === 'more' || SUB.includes(pg) ? 'more' : pg, navI = NAV.findIndex(x => x[0] === navOn), unread = notes.filter(n => !n.r).length, ext = ['shop', 'mem'].includes(pg);
-  const A = { returning: () => retR.current, pg, go, openGame, openPlayer, back, toast, rem, togRem, notes, setNotes, pf, setPf, perm, setPerm, notify, live: L, refresh, checkUpdate: checkUpd, openSettings: () => setSettings(true), openDrawer: () => setDrawer(true), storyUI };
+  const A = { returning: () => retR.current, pg, go, openGame, openPlayer, back, toast, rem, togRem, notes, setNotes, pf, setPf, perm, setPerm, notify, live: L, refresh, checkUpdate: checkUpd, openSettings: () => setSettings(true), tapDemo: tapFoot, openDrawer: () => setDrawer(true), storyUI };
   /* בעמוד משחק: המפעל והשלב ככותרת, והמשחק (בשמות המלאים) ככותרת משנה */
   const title = game ? compLabel(game) : player ? player[1] : TITLES[pg], gsub = game ? (game.h ? ME + ' – ' + game.o : game.o + ' – ' + ME) : '';
   const X = getDesign() === 'air' ? air : WORLDS[getDesign()];
@@ -282,7 +282,7 @@ function App() {
       ${X && X.Top ? html`<${X.Top} on=${navOn} go=${go}/>` : null}<div id="hd-slot"></div></div></header>
     <div class="toasts" aria-live="polite">${toasts.map(t => html`<div key=${t.id} class=${cx('toast', t.out && 'out')}>${t.t}</div>`)}</div>
     <main class="wrap"><div key=${game ? 'g' + game.id : player ? 'p' + player[1] : 'p' + pg} class=${ext ? '' : 'pg-in'}>${skel ? skeleton : null}${skel && pg === 'home' ? null : html`<div hidden=${skel}>${page}</div>`}</div>
-      ${ext || pg !== 'home' || game || player ? null : html`<footer class="col" style=${{ alignItems: 'center', gap: 8, marginTop: 28, textAlign: 'center' }}>
+      ${ext || pg !== 'home' || game || player || X === air ? null : html`<footer class="col" style=${{ alignItems: 'center', gap: 8, marginTop: 28, textAlign: 'center' }}>
         <span onClick=${tapFoot} class="glass-2 r-md t-xs mu" style=${{ padding: '6px 16px', userSelect: 'none', lineHeight: 1.6 }}>${demo ? html`<b class="red">מצב בדיקה · </b>` : null}אפליקציית אוהדים לא רשמית<br/>נדב רובינסון © גרסה ${VERSION_LABEL()}</span>
         <a href=${LINKS.club} target="_blank" rel="noopener noreferrer" class="glass-2 r-full t-xs mu tap row" style=${{ padding: '4px 16px', textDecoration: 'underline' }}>לאתר הרשמי של המועדון</a></footer>`}</main>
     <nav id="nav" class="bar" aria-label="ניווט ראשי" ref=${el => { if (el) document.documentElement.style.setProperty('--navh', el.offsetHeight + 'px'); }}>

@@ -50,7 +50,7 @@ export function Remote({ pg, sub, L }) {
   useEffect(() => { if (tg == null) return; const t = setTimeout(() => setTg(null), 700); return () => clearTimeout(t); }, [tg]);
   useLayoutEffect(() => { if (was.current === at0) return; was.current = at0; setTg(null); const d = !!sub, back = dp.current && !d; dp.current = d; const e = document.querySelector('main .pg-in'); if (WP || still() || !e || !e.animate) return; e.animate([{ opacity: 0, transform: `translateX(${(back ? 32 : -32) * (isEn() ? -1 : 1)}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' }); }, [at0]);
   return html`${g && sub !== 'g' && pg !== 'home' ? html`<button class="air-lv" onClick=${() => A.openGame(g)}><span class="live-pill">לייב</span><${Crest} n=${g.o} s=${26}/><b>${g.o}</b><i>${liveCap(L)}</i><em class="num">${liveScore(L)}</em></button>` : null}
-    <div class="air-tb"><span class="pl" style=${{ transform: `translateX(${at * (isEn() ? 100 : -100)}%)` }} aria-hidden="true"></span>${TABS.map(([k, l, ic], j) => html`<button key=${k} class=${at === j ? 'on' : ''} aria-current=${on === k ? 'page' : undefined} onClick=${() => { setTg(j); A.go(k); }}><${Icon} n=${ic} s=${21}/><span>${l}</span>${k === 'more' && un ? html`<em class="num">${un}</em>` : null}</button>`)}</div>`;
+    <div class="air-tb"><span class="pl" style=${{ transform: `translateX(${at * (isEn() ? 100 : -100)}%)` }} aria-hidden="true"></span>${TABS.map(([k, l, ic], j) => html`<button key=${k} class=${at === j ? 'on' : ''} aria-current=${on === k ? 'page' : undefined} onClick=${() => { setTg(j); A.go(k); if (k === 'home') A.tapDemo(); }}><${Icon} n=${ic} s=${21}/><span>${l}</span>${k === 'more' && un ? html`<em class="num">${un}</em>` : null}</button>`)}</div>`;
 }
 
 /* ---------- תמונות ---------- */
@@ -79,7 +79,7 @@ function Ticks({ n }) {
   return html`<div class="air-tk" aria-hidden="true">${Array.from({ length: n }, (_, k) => html`<i key=${k} class=${k === i ? 'on' : ''}></i>`)}</div>`;
 }
 /* הגלילה בבית: כל החלקה, גם הקטנה ביותר, מעבירה בדיוק חלק אחד. העמוד הולך עם האצבע, ובשחרור ממשיך עד הסוף; אף פעם לא נעצרים באמצע.
-   חלק שגבוה מהמסך (טלפון נמוך מאוד) מקבל שתי עצירות: ראשו וסופו. העצירה האחרונה היא תחתית העמוד */
+   חלק שגבוה מהמסך (טלפון נמוך מאוד) מקבל שתי עצירות: ראשו וסופו. */
 function usePager(ref, ready) {
   useEffect(() => {
     const el = ref.current, main = el && el.closest('main'); if (!main) return;
