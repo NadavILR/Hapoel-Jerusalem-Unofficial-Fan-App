@@ -686,3 +686,70 @@ html.court .brk .m { border-radius: 18px; }
 html.court .pcard { border-radius: 26px; border: 4px solid #fff; box-shadow: var(--shadow); }
 html.court .menu { border-radius: 28px; }
 html.court h2.sec-t.r-full::after { display: none; }
+
+/* ==========================================================================
+   עיצוב "עיתון": עמוד ספורט. נייר ודיו, בלי כרטיסים ובלי צללים; קווים עבים פותחים מדורים,
+   קווים דקים מפרידים, כותרות בסריף, ואדום כצבע ההדפסה היחיד.
+   ========================================================================== */
+html.paper { --bg: #F7F7F5; --bg-rgb: 247 247 245; --card: #F7F7F5; --rule: #1D1D1D; --serif: "Noto Serif Hebrew", "Frank Ruhl Libre", "David", Georgia, "Times New Roman", serif;
+  --tx: #1D1D1D; --tx-rgb: 29 29 29; --mu: rgb(29 29 29 / .7); --line: rgb(29 29 29 / .22); --faint: rgb(29 29 29 / .06);
+  --glass: transparent; --glass-2: transparent; --glass-3: #F7F7F5; --edge: transparent; --hi: 0 0 0 transparent; --shadow: 0 0 0 transparent; --shadow-lg: 0 0 0 transparent; --r-lg: 0px; --r-md: 0px; --r-sm: 0px; }
+html.paper.dark { --bg: #151515; --bg-rgb: 21 21 21; --card: #151515; --rule: #EDEDEA; --tx: #EDEDEA; --tx-rgb: 237 237 234; --mu: rgb(237 237 234 / .68); --line: rgb(237 237 234 / .22); --faint: rgb(237 237 234 / .08); --glass-3: #1F1F1F; }
+html.paper body::before, html.paper .full-bg { background: var(--bg) none; }
+html.paper .home-bg { display: none; }
+html.paper .glass, html.paper .glass-2, html.paper .glass.lite, html.paper .btn-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: transparent; box-shadow: none; border: 0; }
+/* מדור: קו עבה למעלה, קו דק למטה, והתוכן על הנייר עצמו */
+html.paper main .glass, html.paper .full .wrap .glass { border-top: 3px solid var(--rule); border-bottom: 1px solid var(--line); }
+html.paper main .glass .glass, html.paper main .glass.pad-s { border-top-width: 1px; }
+html.paper .glass.pad, html.paper .glass.pad-s { padding-left: 0; padding-right: 0; }
+html.paper .glass-3 { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--glass-3); border: 2px solid var(--rule); box-shadow: none; }
+html.paper .btn-glass, html.paper .back { border: 1px solid var(--rule); background: var(--bg); }
+/* הידיעה הראשית: בלוק אדום ישר */
+html.paper .glass-red { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--red); border: 0; box-shadow: none; outline: 1px solid var(--rule); outline-offset: 3px; }
+html.paper .car .gc, html.paper .car .gc.glass-red { box-shadow: none; border-radius: 0; }
+html.paper .on-red { background: transparent; border: 0; border-top: 1px solid rgb(255 255 255 / .5); border-bottom: 1px solid rgb(255 255 255 / .5); box-shadow: none; }
+html.paper button, html.paper .btn, html.paper .gc-btn, html.paper .chip, html.paper .r-full, html.paper .live-pill, html.paper .live-tag, html.paper .legend, html.paper .unofficial, html.paper .toast,
+html.paper .dt, html.paper .ic-soft, html.paper .ic-circle, html.paper .menu, html.paper .sheet, html.paper .tg, html.paper .tg::after, html.paper .seg-ind, html.paper .sk { border-radius: 0; }
+html.paper .dots button::before { border-radius: 0; }
+
+/* כותרת כמו שם העיתון: קו כפול */
+html.paper #hd.bar, html.paper .full-hd { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border: 0; border-bottom: 5px double var(--rule); }
+html.paper #hd .ttl, html.paper .sec-t, html.paper .gc-name, html.paper .month, html.paper .t-xl, html.paper .t-l, html.paper .li-t, html.paper .sc-big { font-family: var(--serif); }
+html.paper #hd .ttl { font-size: 26px; letter-spacing: -.01em; }
+html.paper #hd .unofficial { background: transparent; padding: 0; }
+html.paper #nav.bar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border: 0; border-top: 5px double var(--rule); }
+html.paper .nav-ind { top: 0; height: 4px; }
+html.paper .nav-ind::before, html.paper.dark .nav-ind::before { background: var(--red); height: 4px; border-radius: 0; }
+
+/* בקרות: מילים עם קו תחתון במקום גלולות */
+html.paper .chip { background: transparent; border: 0; border-bottom: 3px solid transparent; padding: 0 6px; }
+html.paper .chip.on { background: transparent; color: var(--red-tx); border-bottom-color: var(--red); }
+html.paper .seg { background: transparent; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: 0; }
+html.paper .seg-ind { top: auto; bottom: -1px; height: 4px; box-shadow: none; }
+html.paper .seg > button[aria-selected="true"] { color: var(--red-tx); }
+html.paper .on-red-seg.seg { border-bottom-color: rgb(255 255 255 / .5); }
+html.paper .on-red-seg .seg-ind { background: #fff; }
+html.paper .on-red-seg > button[aria-selected="true"] { color: #fff; }
+html.paper .btn-red { box-shadow: none; }
+
+/* טיפוגרפיה */
+html.paper .sec-t { font-size: 22px; line-height: 1.2; }
+html.paper .gc-name { font-size: 30px; }
+html.paper .month { font-size: 24px; color: var(--tx); border-bottom: 3px solid var(--rule); }
+html.paper .cd > div, html.paper .cd .cd-box { border-radius: 0; background: transparent; border: 0; border-inline-start: 1px solid rgb(255 255 255 / .4); }
+html.paper .cd .v { font-family: var(--serif); font-size: 34px; font-weight: 700; }
+html.paper .grid3 > * { border-top: 3px solid var(--rule); }
+html.paper .grid3 .t-xl { font-size: 24px; }
+/* תאריך מודפס, בלי ריבוע */
+html.paper .dt, html.paper.dark .dt-a { background: transparent; color: var(--tx); border-inline-end: 3px solid var(--rule); }
+html.paper .dt-h, html.paper.dark .dt-h { border-inline-end-color: var(--red); color: var(--red-tx); }
+html.paper .dt .d { font-family: var(--serif); font-size: 28px; }
+html.paper .dt .h, html.paper.dark .dt-a .h { border-top-color: var(--line); }
+/* טבלאות כמו בעמוד התוצאות */
+html.paper .tbl th { border-bottom: 2px solid var(--rule); color: var(--tx); }
+html.paper .tbl tr.me td:not(.mark) { background: var(--faint); }
+html.paper .brk .st-t { background: transparent; border-radius: 0; border-bottom: 3px solid var(--rule); color: var(--tx); }
+html.paper .brk .m { border: 1px solid var(--rule); }
+html.paper .pcard { border-radius: 0; }
+html.paper .pcard-no { border-radius: 0; background: var(--red); }
+html.paper .more-b { border: 1px solid var(--rule); border-top-width: 4px; }
