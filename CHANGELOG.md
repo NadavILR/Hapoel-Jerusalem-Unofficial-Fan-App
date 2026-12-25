@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.166
+
+גרסת בטא (ניסיונית). בעמוד "הכרטיסים שלי", העריכה והמחיקה הן עכשיו עיפרון ופח בתחתית הכרטיס או המנוי, והכיתוב של מתי הכרטיס יימחק נמצא מתחת למספר של הברקוד. כשיש יותר מכרטיס או מנוי אחד, מופיע פס לכל אחד מעל כפתור ההוספה, ואפשר להקיש עליו כדי לעבור אליו. נוסף גם מרווח קל בין הכותרת לכרטיס, ושאלת האישור לפני מחיקה מתורגמת לאנגלית.
+@en: Beta (experimental). On My tickets, edit and delete are now a pencil and a trash can at the bottom of the ticket or season ticket, and the note about when the ticket is deleted is below the barcode number. With more than one ticket or season ticket, there is a line for each one above the add button, and tapping a line moves to it. There is also a little space between the header and the ticket, and the question before deleting is translated into English.
+
 ## 2.165
 
 גרסת בטא (ניסיונית). בכרטיס למשחק, השדה "יציע" נקרא עכשיו "אזור". הנתון עצמו לא השתנה.
