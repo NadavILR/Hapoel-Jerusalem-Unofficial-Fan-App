@@ -7,16 +7,28 @@ html.studio .mo-pts { border-radius: 2px; font-family: var(--kf); font-size: 19p
 .vid .fr { background: #000; }
 main.mo-out { transition: none; display: flex; flex-direction: column; } .mo-out .back-row { position: static; } .mo-cal { background: var(--card); }
 
-/* לחיצה: קלאסי נמעך, ללא רקע מתעמעם, מדבקה נלחצת אל הדף, סטודיו זז בחדות */
-.lk-acts button, .sx-a, .sx-p, .sx-r, .li.press, .air-g, .al-g, .al-k, .al-pl, .mc-g button, .mc-p, .air-gd button, .al-gd > button, .air-s .rk, .fr, .more-b, .nc-f button, .icon-btn, .back, .btn, .chip { transition: scale .32s cubic-bezier(.3, 1.7, .5, 1), opacity .2s, translate .2s, filter .2s, background-color .2s, color .2s; }
-:is(.lk-acts button, .sx-a, .sx-p, .sx-r, .air-g, .al-g, .al-k, .al-pl, .mc-g button, .mc-p, .air-gd button, .al-gd > button, .air-s .rk, .more-b, .nc-f button):active:not(:has(button:active)) { scale: .96; transition-duration: .06s; }
-html.flat .press:active:not(:has(.press:active)), html.flat .chip:active { transform: none; opacity: .55; } html.flat :is(.lk-acts button, .sx-a, .sx-p, .sx-r, .mc-g button, .mc-p, .more-b, .nc-f button):active:not(:has(button:active)) { scale: 1; opacity: .55; }
-html.album :is(.al-g, .al-k, .al-pl, .al-gd > button, .lk-acts button, .mc-g button):active:not(:has(button:active)) { scale: .97; filter: brightness(.93); }
-html.studio :is(.air-g, .air-gd button, .air-s .rk, .lk-acts button, .mc-g button, .mc-p, .sx-a, .sx-p, .sx-r):active:not(:has(button:active)) { scale: 1; translate: -5px 0; filter: brightness(.94); } html.studio.en :is(.air-g, .air-gd button, .air-s .rk, .lk-acts button, .mc-p, .sx-a, .sx-p, .sx-r):active:not(:has(button:active)) { translate: 5px 0; }
+/* לחיצה: כלל אחד לכל מה שלוחצים עליו, בכל העיצובים. מגיב רק מה שנלחץ: כפתור שבתוך כרטיס לא מזיז את הכרטיס.
+   --ps גודל, --pt הזזה, --pf גוון. קלאסי נמעך, ללא רקע מתעמעם, מדבקה נלחצת אל הדף, בסטודיו כפתור נמעך בחדות ושורה זזה הצידה */
+html :is(button, a[href], [role=button]) { --ps: .94; --pt: 0 0; --pf: none; transition: scale .32s cubic-bezier(.3, 1.7, .5, 1), translate .2s cubic-bezier(.16, 1, .3, 1), filter .2s, background-color .2s, color .2s, height .25s var(--ease), font-size .25s var(--ease); }
+html :is(button, a[href], [role=button]):active:not(:has(:is(button, a[href], [role=button]):active)) { scale: var(--ps); translate: var(--pt); filter: var(--pf); transition-duration: .07s; }
+/* כרטיס גדול נמעך פחות מכפתור קטן */
+html :is(.air-g, .al-g, .al-k, .al-pl, .sx-a, .sx-p, .mc-p, .cv, .more-b, .pack, .air-gd button, .al-gd > button, .air-s .rk, .btn) { --ps: .97; }
+/* קישור בתוך טקסט מתעמעם. שורה בתוך כרטיס נצבעת במקום, כדי שלא תתנתק מהשוליים שלו */
+html :is(.link, .mr, .t-xs, .t-s.mu, .w-news a, .air-s ul a) { --ps: 1; --pf: opacity(.5); } html .air-s .pn > a { --ps: .98; }
+html :is(.li, .sx-r, .sx-v .t, .air-s li, .pr) { --ps: 1; } html :is(.li, .sx-r, .sx-v .t, .air-s li):is(button, a, [role=button]):not([role=switch]):active:not(:has(:is(button, a[href], [role=button]):active)) { background-color: rgb(var(--tx-rgb) / .08); }
+html.album :is(button, [role=button]) { --pf: brightness(.93); } html.album :is(.link, .mr, .t-s.mu, .w-news a) { --pf: opacity(.5); } html.album :is(.li, .sx-r, .sx-v .t) { --pf: none; }
+html.studio :is(button, a[href], [role=button]) { transition-timing-function: cubic-bezier(.2, 0, .1, 1); }
+html.studio :is(.air-g, .air-gd button, .air-s .rk, .mc-p, .sx-a, .sx-p, .sx-r, .li, .air-s li, .sx-v .t) { --ps: 1; --pt: -5px 0; --pf: brightness(.94); } html.studio.en :is(.air-g, .air-gd button, .air-s .rk, .mc-p, .sx-a, .sx-p, .sx-r, .li, .air-s li, .sx-v .t) { --pt: 5px 0; }
+html.flat :is(button, a[href], [role=button]) { --ps: 1; --pf: opacity(.5); }
+/* פס הניווט ונקודות הדפדוף: זז רק הסימן, לא כל המשבצת */
+html :is(#nav button, .dots button) { --ps: 1; --pf: none; } #nav button :is(.pill, svg), .dots button::before { transition: scale .3s cubic-bezier(.3, 1.7, .5, 1), filter .2s, width .3s var(--ease), background-color .3s; } #nav button:active :is(.pill, :not(.pill) > svg), #nav button:active > svg { scale: .84; transition-duration: .07s; } .dots button:active::before { scale: 1.45; } html.flat #nav button:active :is(.pill, .pill svg) { scale: 1; filter: opacity(.5); } html.flat #nav button:active .pill svg { filter: none; }
+/* שחקן על כל המסך (סטודיו): רק הלוח עם השם מגיב */
+.air-s.pr .pn { transition: translate .2s cubic-bezier(.16, 1, .3, 1); } html .air-s.pr { --ps: 1; --pf: none; } .air-s.pr[role=button]:active:not(:has(:is(button, a[href], [role=button]):active)) .pn { translate: -5px 0; transition-duration: .07s; } html.en .air-s.pr[role=button]:active:not(:has(:is(button, a[href], [role=button]):active)) .pn { translate: 5px 0; }
 
-/* מתג: העיגול נמתח לכיוון שאליו הוא הולך */
-.tg::after { transition: transform .34s cubic-bezier(.3, 1.5, .5, 1), width .18s; } .li:active > .tg::after { width: 29px; } .li:active > .tg[aria-checked="true"]::after { transform: translateX(-15px); } html.en .li:active > .tg[aria-checked="true"]::after { transform: translateX(20px); }
-html.flat .tg::after { transition: transform .18s cubic-bezier(.2, 0, 0, 1); } html.flat .li:active > .tg::after { width: 24px; } html.studio .tg::after { transition: transform .16s steps(4, end); }
+/* מתג: רק המתג מגיב, לא השורה. העיגול נמתח לכיוון שאליו הוא הולך */
+html .li[role=switch], html[class] .li[role=switch] { --ps: 1; --pt: 0 0; --pf: none; }
+.tg::after { transition: transform .34s cubic-bezier(.3, 1.5, .5, 1), width .18s; } .li:active > .tg::after { width: 29px; } .li:active > .tg[aria-checked="true"]::after { transform: translateX(-15px); } html.en .li:active > .tg[aria-checked="true"]::after { transform: translateX(15px); }
+html.flat .tg::after { transition: transform .18s cubic-bezier(.2, 0, 0, 1), width .12s; } html.studio .tg::after { transition: transform .16s cubic-bezier(.7, 0, .15, 1), width .12s; }
 
 /* הסימון שזז בין לשוניות */
 .seg-ind { transition: transform .42s cubic-bezier(.3, 1.25, .4, 1); } .nav-ind { transition: transform .46s cubic-bezier(.3, 1.25, .4, 1); }

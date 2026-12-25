@@ -221,11 +221,12 @@ addEventListener('click', e => {
   if (still()) return; feel(); const b = e.target.closest && e.target.closest('button, a, [role=button]'); if (!b) return;
   const im = e.target.closest('img') || b.querySelector('.air-pl img, img.crest:not([src*="club-logo"]), img.ph'); TAP = { at: performance.now(), r: box(b), im: im && im.src ? { src: im.src, r: box(im) } : null, tix: b.closest('.tix') && box(b.closest('.tix')) };
   /* אחרי שהמצב התחלף: פעמון שהודלק מצלצל, פעמון שכבה רק נרגע */
-  requestAnimationFrame(() => { const v = b.querySelector('svg[data-ic]'); if (!v || !v.isConnected) return; if (/^bell/.test(v.dataset.ic) && b.getAttribute('aria-pressed') === 'false') an(v, [{ opacity: .3, scale: '.85' }, { opacity: 1, scale: '1' }], 260, 0, OUT); else icon(v); });
+  /* רק האייקון של הכפתור עצמו. בכרטיס לחיץ האייקונים הם מידע (מיקום) או כפתור אחר (פעמון), והם לא זזים */
+  if (!b.matches('[role=button], .cv')) requestAnimationFrame(() => { const v = b.querySelector('svg[data-ic]'); if (!v || !v.isConnected) return; if (/^bell/.test(v.dataset.ic) && b.getAttribute('aria-pressed') === 'false') an(v, [{ opacity: .3, scale: '.85' }, { opacity: 1, scale: '1' }], 260, 0, OUT); else icon(v); });
   const T = b.closest('.chips, .seg, .tb, .sv-b, .mc-h, .rl'), k = T && [...T.querySelectorAll('button')]; if (!T || T.matches('.rl')) return;
   const was = k.findIndex(x => x.matches('.on, [aria-selected=true]')), at = k.indexOf(b), dir = T.matches('.mc-h') ? (at ? 1 : -1) : at === was ? 0 : at > was ? 1 : -1; if (!dir) return;
   if (b.matches('.chip')) an(b, D === 'studio' ? [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }] : D === 'flat' ? [{ opacity: .5 }, { opacity: 1 }] : D === 'album' ? [{ scale: '1.16', rotate: '-4deg' }, { scale: '1', rotate: '0deg' }] : [{ scale: '.9' }, { scale: '1' }], 300);
-  const t = TAB = { dir: dir * fw(), done: false, at: performance.now() }, host = T.closest('main') ? T.closest('.glass, section') : document.querySelector('#root main > div');
+  const t = TAB = { dir: dir * fw(), done: false, at: performance.now() }, host = T.closest('main') ? T.closest('.glass, section') : T.closest('#hd') ? document.querySelector('#root main > div') : null;
   /* תוכן שהוחלף באלמנטים חדשים כבר זז (ראו watchDom). אם רק התעדכן במקום – מזיזים את השורות שלו */
   if (!T.matches('.mc-h')) requestAnimationFrame(() => { if (t.done || !host || !host.isConnected) return; t.done = true; scene(host, t.dir); });
 }, true);
