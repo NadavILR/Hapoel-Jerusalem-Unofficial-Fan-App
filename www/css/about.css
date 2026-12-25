@@ -28,3 +28,4 @@ html.studio .air-gd .ot .abt { grid-column: 1 / -1; min-height: 58px; flex-direc
 html.album .ab-t { margin-top: 12px; } html.album .al-gd button { min-height: 0; padding-block: 4px; gap: 12px; } html.album .al-gd .c { width: 42px; height: 46px; }
 /* הסמלים לאורך השנים, על הקו */
 .ab-tl .cr { box-sizing: border-box; display: block; flex-shrink: 0; width: 56px; max-width: none; height: 56px; margin-inline: -6px; object-fit: contain; } .ab-tl .cy { margin-top: 5px; font-size: 13.5px; font-weight: 700; color: var(--mu); }
+.ab-tl p + p:not(.cy) { margin-top: 8px; }

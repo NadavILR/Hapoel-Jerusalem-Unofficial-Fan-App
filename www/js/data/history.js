@@ -19,7 +19,7 @@ const ORDER = ['super', 'winner', 'state', 'uleb', 'league'];
 export const titlesIn = y => typeof y === 'string' ? ORDER.filter(k => TITLES.find(t => t[0] === k)[3].includes(parseInt(y, 10) + 1)) : [];
 /* תוצאה, המנצחת קודם לפי כיוון הקריאה של השפה */
 const h = (a, b) => `${a}\u200f:\u200f${b}`;
-/* [עונה או שנה, [כותרת, טקסט] בעברית, [כותרת, טקסט] באנגלית] */
+/* [עונה או שנה, [כותרת, טקסט] בעברית, [כותרת, טקסט] באנגלית]. \n בטקסט = פסקה חדשה */
 export const STORY = [
   [1943, ['כאן זה מתחיל', 'קבוצת הכדורסל של הפועל ירושלים נוסדת ומשחקת באולם קטן ברחוב ההסתדרות, בטורנירים ובמשחקי ידידות.'],
     ['Where it begins', 'The Hapoel Jerusalem basketball team is founded and plays in a small hall on Histadrut Street, in tournaments and friendlies.']],
@@ -77,8 +77,8 @@ export const STORY = [
     ['The Matan Adelson era', 'In June Matan Adelson buys 90% of the club. The other 10% stays with the fans\' association.']],
   ['2023/24', ['שוב שני גביעים', `גביע ווינר בפתיחת העונה, ואחריו גביע מדינה שמיני, השני ברציפות: ${h(85, 72)} על מכבי תל אביב בגמר, עם המאמן יונתן אלון.`],
     ['Two cups again', 'The Winner Cup to open the season, and then an eighth State Cup, the second in a row: 85\u2060–\u206072 over Maccabi Tel Aviv in the final, with coach Yonatan Alon.']],
-  ['2024/25', ['גמר בלי אלופה', `הפועל מדיחה את הפועל תל אביב בחצי הגמר, ובגמר מנצחת את מכבי תל אביב ${h(77, 74)} בהארכה ומשווה את הסדרה ל-${h(1, 1)}. המשחק השלישי והמכריע לא שוחק בגלל המלחמה עם איראן, הסדרה בוטלה ולא הוכרזה אלופה. באותה עונה הפועל מגיעה גם לגמר גביע המדינה.`],
-    ['A final with no champion', 'Hapoel knocks out Hapoel Tel Aviv in the semi-finals, then beats Maccabi Tel Aviv 77\u2060–\u206074 in overtime to level the final series at 1\u2060–\u20601. The deciding third game was never played because of the war with Iran: the series was cancelled and no champion was named. That season Hapoel also reaches the State Cup final.']],
+  ['2024/25', ['השלשה של הארפר, וגמר בלי אלופה', `חצי הגמר מול הפועל תל אביב, מחזיקת היורוקאפ, מגיע למשחק שלישי ומכריע ביד אליהו. הפועל ירושלים נכנסת לרבע האחרון בפיגור 14, וחוזרת עם רועי הובר, יובל זוסמן וג'ארד הארפר. זוסמן משווה ל-${h(81, 81)} כדקה לסיום, ובשוויון ${h(83, 83)}, שנייה לסיום, הארפר קולע שלשת ניצחון: ${h(86, 83)}. ירושלים בגמר מול מכבי תל אביב, לראשונה מאז 2007.\nבגמר היא מנצחת את מכבי ${h(77, 74)} בהארכה ומשווה את הסדרה ל-${h(1, 1)}. המשחק השלישי והמכריע לא שוחק בגלל המלחמה עם איראן, הסדרה בוטלה ולא הוכרזה אלופה. באותה עונה הפועל מגיעה גם לגמר גביע המדינה.`],
+    ['Harper\'s three, and a final with no champion', 'The semi-final against Hapoel Tel Aviv, the EuroCup holders, goes to a deciding third game at Yad Eliyahu. Hapoel Jerusalem enters the fourth quarter 14 points down and comes back with Roi Huber, Yovel Zoosman and Jared Harper. Zoosman ties it at 81\u2060–\u206081 with about a minute left, and at 83\u2060–\u206083, with one second to go, Harper hits the winning three: 86\u2060–\u206083. Jerusalem is in the final against Maccabi Tel Aviv for the first time since 2007.\nIn the final it beats Maccabi 77\u2060–\u206074 in overtime to level the series at 1\u2060–\u20601. The deciding third game was never played because of the war with Iran: the series was cancelled and no champion was named. That season Hapoel also reaches the State Cup final.']],
   ['2025/26', ['סופרקאפ וגביע ווינר', `שני תארים בפתיחת העונה: הסופרקאפ הראשון בישראל אחרי ${h(84, 79)} על מכבי תל אביב, וגביע ווינר שביעי אחרי ${h(89, 84)} על הפועל תל אביב.`],
     ['Super Cup and Winner Cup', 'Two titles to open the season: the first Israeli Super Cup after an 84\u2060–\u206079 win over Maccabi Tel Aviv, and a seventh Winner Cup after an 89\u2060–\u206084 win over Hapoel Tel Aviv.']],
   [2026, ['סמל חדש', 'המועדון מחליף את הסמל, סשה אובראדוביץ\' מתמנה למאמן, ובארנה נחנך יציע לזכר 46 אוהדי הקבוצה שנפלו במלחמות ובפעולות טרור.'],
