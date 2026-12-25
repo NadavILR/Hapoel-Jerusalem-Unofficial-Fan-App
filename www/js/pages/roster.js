@@ -1,6 +1,6 @@
 /* סגל: שחקנים (עם סינון לפי עמדה), צוות האימון, בעלי תפקידים; עמוד שחקן */
 import { html, useState, cx } from '../ui/html.js';
-import { useApp, Chips, HeaderSlot, Photo, usePhoto, Empty, ExtLink, Seg, Back, Src } from '../ui/kit.js';
+import { useApp, Chips, HeaderSlot, Photo, usePhoto, Empty, ExtLink, Seg, Src } from '../ui/kit.js';
 import { SplitTable, isDnp } from '../ui/score.js';
 import { ME, COMPS, CN, LINKS } from '../data/constants.js';
 import { DB, gsOf, posGroups } from '../data/store.js';
@@ -54,7 +54,7 @@ export function Player({ p, Hero }) {
   const played = log.filter(([, w]) => !isDnp(w)), line = w => w[4] + ' נק׳ · ' + w[5] + ' ריב׳' + (w[6] ? ' · ' + w[6] + ' אס׳' : ''), gl = f => f.o + ' ' + f.r[0] + ':' + f.r[1] + (f.h ? '' : ' (חוץ)');
   const last = played[0], best = played.reduce((m, x) => !m || x[1][4] > m[1][4] ? x : m, null);
   const facts = [...(last ? [['המשחק האחרון · ' + gl(last[0]), line(last[1])]] : []), ...(best && best !== last && played.length > 2 ? [['המשחק הכי חזק · ' + gl(best[0]), line(best[1])]] : [])];
-  return html`<div><${Back} onClick=${A.back}/>
+  return html`<div>
     <div class="stack stg">
       ${Hero ? html`<${Hero} p=${p}/>` : html`<div class="glass-red r-lg row pl-hd">
         <div class="rel shrink0 im"><${Photo} u=${p[6]} k=${p[9]} fallback=${p[0]} cls="abs-fill"/></div>

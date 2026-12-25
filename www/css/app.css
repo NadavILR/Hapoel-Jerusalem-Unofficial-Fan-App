@@ -189,9 +189,8 @@ html.dark .glass-red { background: linear-gradient(150deg, rgb(var(--red-rgb) / 
 .fx-sub.on { grid-template-rows: 1fr; opacity: 1; }
 
 /* כפתור חזרה: נעול מתחת לכותרת */
-.back { position: sticky; top: calc(var(--hdh, 64px) + 8px); z-index: 20; display: inline-flex; width: max-content; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 12px; border-radius: 999px; font-weight: 700; font-size: 14px; }
-.back-row { position: sticky; top: calc(var(--hdh, 64px) + 8px); z-index: 20; height: 48px; pointer-events: none; }
-.back-row > * { pointer-events: auto; }
+/* חזרה: חץ בכותרת במקום סמל הקבוצה, בכל העמודים הפנימיים ובמסכים המלאים (הגדרות, התראות). בסטודיו ובאלבום המראה ב-css/head.css */
+.hd-bk { width: 40px; height: 40px; flex: none; background: var(--red); color: #fff; border: 0; box-shadow: none; } html.en .hd-bk svg { transform: scaleX(-1); }
 
 /* ---------- סרגל ניווט תחתון ---------- */
 #nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; padding-bottom: var(--sab); border-top: 1px solid var(--edge-out); }
@@ -420,6 +419,10 @@ html.studio .tk-add { border: 0; background: var(--pn); } html.studio .tk-add > 
 .tk-r { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .tk-n { font-size: 12.5px; letter-spacing: .04em; word-break: break-all; text-align: center; }
 .tk-code { display: block; background: #fff; } .tk-code.w { width: 100%; height: 86px; object-fit: fill; image-rendering: pixelated; } .tk-code.p { height: 104px; } .tk-pg { display: block; width: 100%; border-radius: 6px; background: #fff; } .tk .tk-c .tk-pg { max-height: 300px; object-fit: contain; }
+/* הכרטיס נמתח מהכותרת עד כפתור ההוספה: הגובה הפנוי מתחלק בין החלק העליון לברקוד, והברקוד גדל איתו */
+.tk-page { display: flex; flex-direction: column; } .tk-rw { flex: 1 0 auto; display: flex; flex-direction: column; } .tk-row { flex: 1 0 auto; align-items: stretch; } .tk { display: flex; flex-direction: column; } .tk .tk-b { flex: 1 0 auto; display: flex; flex-direction: column; } .tk-t { flex: 1 0 auto; justify-content: space-between; } .tk .tk-c { flex: 1 0 auto; }
+.tk-q { position: relative; width: 100%; flex: 1 0 132px; display: flex; align-items: center; justify-content: center; } .tk-q > * { position: absolute; inset: 0; margin: auto; } .tk-q > svg, .tk-q > .tk-code:not(.w) { width: 100% !important; height: 100% !important; max-width: 290px; max-height: 290px; object-fit: contain; } .tk .tk-q > .tk-code.w { height: 100%; max-height: 150px; } .tk .tk-q > .tk-pg { height: 100%; max-height: none; object-fit: contain; } .tk-q > span { height: 20px; text-align: center; }
+@media (max-height: 900px) { .tk-t { padding: 12px 16px 14px; gap: 9px; } .tk .tk-c { padding: 14px 16px 10px; gap: 6px; } .tk-q { flex-basis: 116px; } .tk-m .crest { width: 54px !important; height: 54px !important; } .tk-m > div { gap: 5px; } .tk-d > div, .tk-s > div { padding-block: 5px 6px; } .tk-f { padding-top: 8px; } .tk-rw .dots { margin-top: 4px; } html.album .tk .tk-h { margin: -12px -16px 0; padding-block: 7px; } html.album .tk-l { margin-block: -3px; } html.studio .tk-t { padding: 0 14px 13px; } }
 /* מנוי: אותו כרטיס עם ספח, ובמקום המשחק – "מנוי" והעונה, מעל סמל הפועל גדול ושקוף */
 .mb .tk-t { overflow: hidden; } .mb .tk-t > :not(.tk-wm) { position: relative; } .tk-wm { position: absolute; width: 270px; height: 270px; object-fit: contain; opacity: .14; inset-inline-end: -44px; top: 34px; pointer-events: none; }
 .tk-mi { padding-block: 10px; } .tk-mi strong { display: block; font-family: var(--kft); font-size: 64px; font-weight: var(--nw); line-height: 1; } .tk-mi span { font-size: 18px; } html.en .tk-mi strong { font-size: min(42px, 10.6vw); }
@@ -529,7 +532,6 @@ html.flat .bar { background: rgb(var(--card-rgb) / .72); border-color: transpare
 @keyframes ltShineL { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
 .en .live-tag.on .lt-clip::after { transform: translateX(-110%); animation-name: ltShineL; }
 .en .gate svg[data-n="fwd"], .en .gate .row > svg:nth-child(2) { transform: scaleX(-1); }
-.en .back svg { transform: scaleX(-1); }
 .en .tbl td.mark, .en .tbl th.mark { padding: 0; width: 4px; }
 .en .tbl td.mark, .en .tbl th.mark { min-width: 4px; max-width: 4px; width: 4px; padding: 0; }
 .en .tbl { font-size: 12.5px; } .en .tbl th { font-size: 10.5px; }
@@ -571,7 +573,7 @@ html.album .seg-ind, html.album .btn-red { box-shadow: none; }
 html.album .seg > button { padding-inline: 2px; }
 /* הכריכה: כותרת אדומה */
 html.album #hd.bar, html.album .full-hd { --tx: #fff; --tx-rgb: 255 255 255; --mu: rgb(255 255 255 / .9); --red-tx: #fff; --faint: rgb(255 255 255 / .14); --line: transparent; background: #C81616; color: #fff; border: 0; box-shadow: none; }
-html.album #hd .icon-btn, html.album .full-hd .back, html.album .full-hd .btn, html.album .full-hd .icon-btn { background: rgb(255 255 255 / .14); color: #fff; border: 0; box-shadow: none; border-radius: 8px; }
+html.album #hd .icon-btn, html.album .full-hd .btn, html.album .full-hd .icon-btn { background: rgb(255 255 255 / .14); color: #fff; border: 0; box-shadow: none; border-radius: 8px; }
 html.album #hd .badge { background: #fff; color: #B31515; box-shadow: none; }
 html.album #hd .chip.on, html.album #hd .seg-ind { background: #fff; color: #B31515; } html.album #hd .seg > button[aria-selected="true"] { color: #B31515; }
 html.album #hd .seg > button { color: #fff; }
@@ -598,7 +600,7 @@ html.album .tbl tr.me td:not(.mark) { background: #C81616; color: #fff; } html.a
 
 /* "עוד": ארבע שורות על כל הרוחב */
 
-html.album .glass-red { background: #C81616; border: 0; box-shadow: none; } html.album .back { border-radius: 8px; }
+html.album .glass-red { background: #C81616; border: 0; box-shadow: none; }
 html.album.en .grid3 .t-xl { font-size: 19px; white-space: nowrap; } html.album.en .seg > button { font-size: 12.5px; }
 html.album .pcard .cap .trunc { white-space: normal; line-height: 1.15; }
 html.album.en .tbl tr.me td { font-size: 11.5px; }

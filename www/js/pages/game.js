@@ -2,7 +2,7 @@
 import { venueName } from '../core/i18n.js';
 import { html, useState, useEffect, useRef, cx, portal } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
-import { useApp, useNow, Crest, Seg, Back, Src } from '../ui/kit.js';
+import { useApp, useNow, Crest, Seg, Src } from '../ui/kit.js';
 import { LiveScore, MiniScore, Quarters, TeamStats, BoxScore, PlayByPlay, srcName } from '../ui/score.js';
 import { ME, LINKS } from '../data/constants.js';
 import { DB, compLabel, gsOfG, egCode } from '../data/store.js';
@@ -57,7 +57,6 @@ export default function Game({ g: g0, Hero }) {
   const tab = tabs.some(t => t[0] === tab0) ? tab0 : tabs[0][0];
   return html`<div>
     ${live || sc ? html`<${Dock} cardR=${cardR} g=${g} L=${live} sc=${sc}/>` : null}
-    <${Back} onClick=${A.back}/>
     <div class="stack">
       <div ref=${cardR} class=${Hero ? 'hero-x' : 'glass-red r-lg pad'}>${Hero ? html`<${Hero} g=${g} L=${live}/>` : html`
         <div class="t-xs" style=${{ marginBottom: 12 }}>${fdLong(g)}</div>

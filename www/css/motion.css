@@ -5,7 +5,7 @@
 html.studio .mo-pts { border-radius: 2px; font-family: var(--kf); font-size: 19px; line-height: 1.25; } html.album .mo-pts { border-radius: 4px; }
 .mo-leaf { background: var(--bg); } html.album .mo-out.mo-leaf { box-shadow: 0 0 30px rgb(0 0 0 / .35); }
 .vid .fr { background: #000; }
-main.mo-out { transition: none; display: flex; flex-direction: column; } .mo-out .back-row { position: static; } .mo-cal { background: var(--card); }
+main.mo-out { transition: none; display: flex; flex-direction: column; } .mo-cal { background: var(--card); }
 
 /* לחיצה: כלל אחד לכל מה שלוחצים עליו, בכל העיצובים. מגיב רק מה שנלחץ: כפתור שבתוך כרטיס לא מזיז את הכרטיס.
    --ps גודל, --pt הזזה, --pf גוון. קלאסי נמעך, ללא רקע מתעמעם, מדבקה נלחצת אל הדף, בסטודיו כפתור נמעך בחדות ושורה זזה הצידה */

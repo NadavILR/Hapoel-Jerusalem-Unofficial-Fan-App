@@ -1,7 +1,7 @@
 /* חנות ומנוי בתוך האפליקציה (מסגרת), וכשאי אפשר – מסך עם כפתור לאתר. אתר הכרטיסים: באנדרואיד – חלון נייטיב מעל האפליקציה */
 import { html, useState, useEffect, useLayoutEffect } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
-import { useApp, Crest, Back } from '../ui/kit.js';
+import { useApp, Crest } from '../ui/kit.js';
 import { ME, LINKS } from '../data/constants.js';
 import { DB, compLabel } from '../data/store.js';
 import { fdShort } from '../core/env.js';

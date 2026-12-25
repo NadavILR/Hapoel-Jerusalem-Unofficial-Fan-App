@@ -10,10 +10,9 @@ html.air { --bg: #E7E9EC; --bg-rgb: 231 233 236; --pn: #FFFFFF; --card: #fff; --
 html.air.dark { --bg: #111214; --bg-rgb: 17 18 20; --pn: #1A1C1F; --card: #1A1C1F; --glass: #1A1C1F; --glass-2: #1A1C1F; --glass-3: #232529; --tx: #F4F5F6; --tx-rgb: 244 245 246; --mu: #B4B8BE; --ink: #2A2D31; --fld: radial-gradient(ellipse 74% 58% at 50% 44%, #CBCFD5, #A4A9B1 48%, #5C6169); --nof: rgb(170 16 16 / .26); --sel: #F4F5F6; --selt: #17181A; --soft: #2A2D31; --tile: #2A2D31; --onp: #fff; --red-tx: #F4504C; }
 html.air body::before, html.air .full-bg { background: var(--bg); }
 html.air :is(.glass, .glass-2, .glass-3, .bar, .glass-red, .btn-glass, .btn-red) { -webkit-backdrop-filter: none; backdrop-filter: none; border-color: transparent; box-shadow: none; } html.air .glass-red { background: var(--red); }
-html.air :is(.r-full, .btn, .toast, .sheet, .menu, .back, .chip, .seg, .seg-ind, .seg > button, .icon-btn, .live-pill, .legend) { border-radius: 0; }
+html.air :is(.r-full, .btn, .toast, .sheet, .menu, .chip, .seg, .seg-ind, .seg > button, .icon-btn, .live-pill, .legend) { border-radius: 0; }
 html.air .sec-t { font-family: var(--kf); font-size: 32px; line-height: 1; font-weight: 700; }
 html.air #hd.bar { background: none; border: 0; }
-html.air .sx > .back-row { display: none; } html.air .back { background: var(--ink); color: #fff; clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%); padding-inline-end: 22px; } html.air.en .back { clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
 html.air .chips { gap: 20px; padding-block: 0; } html.air .chip { height: 48px; padding: 0; border: 0; background: none; font-family: var(--kf); font-size: 27px; font-weight: 400; color: var(--mu); box-shadow: none; } html.air .chip.on { background: none; color: var(--red-tx); font-weight: 700; box-shadow: inset 0 -5px 0 var(--red); }
 html.air main.wrap { padding-top: 0; } html.air .pg-in { animation: none; }
 html.air:has(.air-home) main { touch-action: pan-x; } html.air:has(.air-home) #nav { touch-action: none; }

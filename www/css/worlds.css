@@ -98,7 +98,7 @@ html #hd:not([data-pg="home"]) ~ main.wrap { padding-bottom: calc(var(--navh, 72
 #hd:not([data-pg="home"]) ~ main div:has(> :is(.al-gd)) { display: flex; flex-direction: column; } #hd:not([data-pg="home"]) ~ main :is(.al-gd) { flex: 1 0 auto; min-height: 0; margin-bottom: 0; }
 #hd:not([data-pg="home"]) ~ main :is(.al-gd) { display: flex; flex-direction: column; } #hd:not([data-pg="home"]) ~ main :is(.al-gd) > button { flex: 1 0 auto; align-content: center; }
 /* עמוד משחק, הכרטיסים שלי ובראקט: החלק הראשי גדל וממלא */
-#hd:not([data-pg="home"]) ~ main div:has(> .back-row + .stack) { display: flex; flex-direction: column; } #hd:not([data-pg="home"]) ~ main .back-row + .stack, #hd:not([data-pg="home"]) ~ main div:has(> .back-row + .stack) > .stack, #hd:not([data-pg="home"]) ~ main .stack:has(> section > .brk) { flex: 1 0 auto; display: flex; flex-direction: column; }
+#hd:not([data-pg="home"]) ~ main .stack:has(> section > .brk) { flex: 1 0 auto; display: flex; flex-direction: column; }
 #hd:not([data-pg="home"]) ~ main .stack > .hero-x, #hd:not([data-pg="home"]) ~ main .stack > .hero-x > *, #hd:not([data-pg="home"]) ~ main .stack > section:has(> .brk), #hd:not([data-pg="home"]) ~ main section > .brk { flex: 1 0 auto; } #hd:not([data-pg="home"]) ~ main .stack > .hero-x, #hd:not([data-pg="home"]) ~ main .stack > section:has(> .brk) { display: flex; flex-direction: column; }
 .tix-e { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center; font-size: 15px; line-height: 1.5; } .tix-e svg { color: var(--red-tx); }
 /* בלי שוליים כפולים אחרי החלק האחרון */

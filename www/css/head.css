@@ -3,12 +3,10 @@
 html:is(.air, .wd) #hd .hd-in { position: relative; min-height: 60px; padding: 0; gap: 10px; color: var(--tx); } html:is(.air, .wd) #hd .hd-in > .grow { min-width: 0; } html:is(.air, .wd) #hd .logo { box-sizing: border-box; width: 40px; height: 40px; }
 html:is(.air, .wd) #hd .ttl { font-family: var(--kf); font-size: var(--hf); line-height: 1; font-weight: var(--hw, 700); letter-spacing: 0; white-space: nowrap; }
 html:is(.air, .wd) #hd :is(.sub, .unofficial) { display: block; margin: 0; padding: 0; background: none; border-radius: 0; font-size: 12.5px; font-weight: 600; line-height: 1.25; color: var(--mu); white-space: nowrap; } html:is(.air, .wd) #hd .unofficial { color: var(--red-tx); }
-html:is(.air, .wd) #hd .icon-btn { flex: none; width: 42px; height: 42px; border: 0; box-shadow: none; background: none; color: inherit; } html:is(.air, .wd) #hd .hd-bk { color: #fff; } html.en #hd .hd-bk svg { transform: scaleX(-1); }
-html:is(.air, .wd) #hd .badge { top: 2px; inset-inline-end: 1px; } html:is(.air, .wd) main .back-row { display: none; }
+html:is(.air, .wd) #hd .icon-btn { flex: none; width: 42px; height: 42px; border: 0; box-shadow: none; background: none; color: inherit; } html:is(.air, .wd) #hd .hd-bk { color: #fff; }
+html:is(.air, .wd) #hd .badge { top: 2px; inset-inline-end: 1px; }
 
 html.air { --hf: 34px; --hcs: polygon(0 0, 100% 0, 100% 100%, 16px 100%); --hct: polygon(0 0, 100% 0, 100% 100%, 7px 100%); } html.air.en { --hcs: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); --hct: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
-
-html.air #hd .back { background: var(--red); color: #fff; height: 40px; margin-inline-start: 14px; }
 
 /* סטודיו: כל דבר על לוח משלו, תלויים על הקיר */
 html.studio { --hf: 27px; --hw: 900; --hwl: #EDEFF2; } html.studio.dark { --hwl: #33373E; } html.studio #hd.bar { background: var(--hwl); } html.studio #hd .hd-in { min-height: 66px; margin-inline: -8px; gap: var(--g); } html.studio #hd .hd-in > * { box-sizing: border-box; height: 54px; background: var(--pn); border-radius: var(--rr); clip-path: none; }
@@ -23,5 +21,6 @@ html.album #hd .ttl { width: fit-content; max-width: 100%; box-sizing: border-bo
 html.air #hd .ttl:has(+ .sub.trunc) { font-size: calc(var(--hf) * .88); } html.wd #hd .ttl:has(+ .sub.trunc) { font-size: calc(var(--hf) * .87); } html.air.en { --hf: 27px; } html:is(.studio).en { --hf: 23px; } html.album.en { --hf: 18px; }
 @media (max-width: 380px) { html.air:not(.en) #hd .ttl { font-size: calc(var(--hf) * .92); } html.air:not(.en) #hd .ttl:has(+ .sub.trunc) { font-size: calc(var(--hf) * .8); } html:is(.air, .wd).en #hd .ttl { font-size: calc(var(--hf) * .9); } html:is(.air, .wd).en #hd .ttl:has(+ .sub.trunc) { font-size: calc(var(--hf) * .76); } html:is(.air, .wd) #hd :is(.sub, .unofficial) { font-size: 12px; } }
 
-/* כפתור "חזרה" עם טקסט באתרים החיצוניים (כרטיסים, חנות, מנוי) */
-html.studio #hd .back { background: #D21919; color: #fff; margin: 0; } html.album #hd .back { background: #fff; color: #B31515; border-radius: 5px; box-shadow: 0 2px 5px rgb(0 0 0 / .28); }
+/* אותו חץ במסכים המלאים (הגדרות, התראות) */
+html.studio .full-hd .hd-bk { width: 48px; height: 48px; border-radius: var(--rr); background: #D21919; } html.album .full-hd .hd-bk { width: 44px; height: 48px; background: #fff; color: #B31515; border-radius: 5px; box-shadow: 0 2px 5px rgb(0 0 0 / .28); rotate: 3deg; }
+html .full .seg > button { white-space: normal; font-size: 12.5px; line-height: 1.15; padding-block: 4px; }

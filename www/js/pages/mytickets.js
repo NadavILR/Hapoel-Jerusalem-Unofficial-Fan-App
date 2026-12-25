@@ -69,13 +69,13 @@ function TixCard({ it, games, onOpen, onDel, onChange }) {
     <div class="tk-b" role="button" tabindex="0" aria-label="הצגת הקוד במסך מלא" onClick=${onOpen} onKeyDown=${e => { if (e.key === 'Enter') onOpen(); }}>
       ${season ? html`<div class="tk-t"><img class="tk-wm" src="icons/club-logo.png" alt=""/><div class="tk-h"><img src="icons/club-logo.png" alt=""/><b>${ME}</b></div>
           <div class="tk-mi"><strong>מנוי</strong><span>${'עונת ' + SEASON}</span></div><${Seats} it=${it}/>${wait}</div>
-        <div class="tk-c">${code}${num}</div>`
+        <div class="tk-c"><div class="tk-q">${code}</div>${num}</div>`
       : html`<div class="tk-t"><div class="tk-h"><img src="icons/club-logo.png" alt=""/><b>כרטיס כניסה</b><span>${g ? compLabel(g) : ''}</span></div>
           ${g ? html`<div class="tk-m">${[g.h ? ME : g.o, g.h ? g.o : ME].map((n, i) => html`<div key=${i}><${Crest} n=${n} s=${68}/><b>${n}</b></div>`)}</div>
           <div class="tk-d"><div><small>${day}</small><b class="num">${date}</b></div><div><small>שעת המשחק</small><b class="num">${g.tbd ? 'לא סופי' : time}</b></div></div>
           ${g.v ? html`<p class="tk-l"><${Icon} n="pin" s=${15}/>${venueName(g.v)}</p>` : null}` : html`<div class="tk-x">${ME}</div>`}
           <${Seats} it=${it}/>${wait}</div>
-        <div class="tk-c">${code}${num}</div>`}
+        <div class="tk-c"><div class="tk-q">${code}</div>${num}</div>`}
     </div>
     ${it.qr === '' ? html`<p class="tk-no">לא נמצא ברקוד בקובץ – מוצג הקובץ המלא</p>` : null}
     ${ed ? html`<${Edit} it=${it} games=${games} onClose=${() => setEd(false)} onSave=${v => patch(it.id, () => v).then(n => { setEd(false); if (n) onChange(n); })}/>` : null}
@@ -120,7 +120,7 @@ export default function MyTickets() {
   /* ההוספה מוצמדת לפס הניווט ונשארת במקום בגלילה. המשחק מזוהה מהכרטיס, ומה שלא זוהה נבחר בעריכה */
   const add = portal(html`<div class="tk-add bar"><div><input ref=${fr} type="file" accept="image/*,application/pdf" hidden onChange=${pick}/>
       <button disabled=${!!busy} onClick=${() => fr.current && fr.current.click()} class="btn btn-red press"><${Icon} n=${busy ? 'sync' : 'upload'} s=${18} cls=${busy ? 'spin' : ''}/>${busy || (kind === 'season' ? 'הוספת מנוי (תמונה או PDF)' : 'הוספת כרטיס (תמונה או PDF)')}</button></div></div>`);
-  return html`<div class="stack">${bar}
+  return html`<div class="stack tk-page">${bar}
     ${mine === null ? html`<${Skel} n=${2} h=${200}/>` : mine.length ? html`<${Row} key=${kind} ids=${mine.map(x => x.id)}>${mine.map(it => html`<${TixCard} key=${it.id} it=${it} games=${up} onChange=${change} onOpen=${() => setView(it)} onDel=${() => del(it)}/>`)}<//>` : null}
     ${mine && !mine.length ? html`<div class="glass r-lg tix-e"><${Icon} n=${kind === 'season' ? 'card' : 'tix'} s=${44}/><span>${kind === 'season' ? 'עוד לא שמרת מנוי. מעלים צילום מסך או PDF, והוא יופיע כאן ככרטיס מנוי עם הברקוד. הקובץ נשמר ונקרא רק בטלפון שלך.' : 'עוד לא שמרת כרטיסים. מעלים צילום מסך או PDF, והוא יופיע כאן ככרטיס כניסה עם הברקוד. הקובץ נשמר ונקרא רק בטלפון שלך.'}</span></div>` : null}
     ${add}
