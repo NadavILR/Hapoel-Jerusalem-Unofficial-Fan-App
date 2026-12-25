@@ -32,7 +32,7 @@ function Pages({ it, one }) {
 }
 const gameFor = it => it.gid ? DB.F.find(f => String(f.id) === String(it.gid)) : null;
 /* המקום באולם, בשמות ובסדר שעל הכרטיס עצמו: כרטיס למשחק, ומנוי */
-const SEATS = { game: [['stand', 'יציע'], ['gate', 'שער'], ['block', 'אולם/יציע'], ['row', 'שורה'], ['seat', 'מושב']], season: [['block', 'אזור'], ['row', 'שורה'], ['seat', 'כיסא']] }, seatsOf = it => SEATS[it.kind] || SEATS.game;
+const SEATS = { game: [['stand', 'אזור'], ['gate', 'שער'], ['block', 'אולם/יציע'], ['row', 'שורה'], ['seat', 'מושב']], season: [['block', 'אזור'], ['row', 'שורה'], ['seat', 'כיסא']] }, seatsOf = it => SEATS[it.kind] || SEATS.game;
 const Seats = ({ it }) => { const I = seatView(it.info, it.kind, isEn()), a = seatsOf(it).filter(([k]) => k !== 'stand' || I.stand || !I.block); return a.some(([k]) => I[k]) ? html`<div class=${cx('tk-s', a.length > 4 && 'five')}>${a.map(([k, l]) => { const v = I[k] || '—', w = v.length > 4; return html`<div key=${k} class=${cx(w && 'w')}><small>${l}</small><b class="num">${v}</b></div>`; })}</div>` : null; };
 function Viewer({ it, onClose }) {
   const [orig, setOrig] = useState(!it.qr), g = gameFor(it), sz = Math.min(window.innerWidth - 88, 400);
