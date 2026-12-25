@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.164
+
+גרסת בטא (ניסיונית). כשהאפליקציה באנגלית, אולם ויציע בכרטיסים ובמנוי מוצגים תמיד כ-Hall ו-Stand, ולא כשם של קבוצה. ערך שנשמר בעריכה באנגלית מוצג בעברית אחרי מעבר לעברית.
+@en: Beta (experimental). In English, the hall and stand on tickets and season tickets are always shown as Hall and Stand, never as a team name. A value saved with Edit in English is shown in Hebrew after switching to Hebrew.
+
 ## 2.163
 
 גרסת בטא (ניסיונית). בכרטיס למשחק, במקום "גוש" כתוב עכשיו "אולם/יציע", ומתחתיו רק המספר. כשהשער כתוב בכרטיס גם בעברית וגם באנגלית, מוצג רק החלק בשפה של האפליקציה.
