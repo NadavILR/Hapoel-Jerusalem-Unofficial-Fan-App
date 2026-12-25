@@ -69,7 +69,7 @@ export const STORY = [
   [2021, ['השלשה של אדם אריאל', `סל ניצחון על הבאזר, ${h(83, 82)} על מכבי תל אביב.`],
     ['Adam Ariel\'s three', 'A buzzer-beater to beat Maccabi Tel Aviv 83\u2060–\u206082.']],
   [2023, ['עונה לדורות', `גביע המדינה, גמר ליגת האלופות ושיא קהל בארנה: 11,600 צופים ב-${h(91, 51)} על אא"ק אתונה. ביוני מתן אדלסון רוכש את המועדון.`],
-    ['A season for the ages', 'The State Cup, a Champions League final and an arena record crowd: 11,600 at the 91\u2060–\u206051 win over AEK Athens. In \u2060–\u2060une Matan Adelson buys the club.']],
+    ['A season for the ages', 'The State Cup, a Champions League final and an arena record crowd: 11,600 at the 91\u2060–\u206051 win over AEK Athens. In June Matan Adelson buys the club.']],
   [2024, ['שוב שני גביעים', `גביע ווינר בפתיחת העונה, ואחריו גביע מדינה שמיני, השני ברציפות: ${h(85, 72)} על מכבי תל אביב בגמר, עם המאמן יונתן אלון.`],
     ['Two cups again', 'The Winner Cup to open the season, and then an eighth State Cup, the second in a row: 85\u2060–\u206072 over Maccabi Tel Aviv in the final, with coach Yonatan Alon.']],
   [2025, ['הסופרקאפ הראשון', `הפועל זוכה בסופרקאפ הראשון בישראל אחרי ${h(84, 79)} על מכבי תל אביב.`],
