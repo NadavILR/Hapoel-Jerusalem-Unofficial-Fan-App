@@ -34,7 +34,8 @@ export function Sched() {
 }
 export function Stand({ arg }) {
   const S = useStand(arg);
-  return html`<div class="al" key=${S.k}>${S.bar}${(R => R.length > 4 ? html`<div class="al-pg al-t"><div class="pod">${[1, 0, 2].map(i => R[i]).map(r => html`<div key=${r.n} class=${cx('al-k', 'p' + r.i, r.n === ME && 'me')}><span class="im"><${Crest} n=${r.n} s=${r.i === 1 ? 70 : 50}/></span><b>${r.n}</b><i class="num">${r.i}</i></div>`)}</div></div>` : null)(S.G[0] ? S.G[0][1] : [])}<${Full} S=${S}/>${S.foot}</div>`;
+  /* הכפתורים מחוץ לתוכן שמתחלף: רק הטבלאות נכנסות מחדש, והכותרת נשארת במקום */
+  return html`<${React.Fragment}>${S.bar}<div class="al" key=${S.k}>${(R => R.length > 4 ? html`<div class="al-pg al-t"><div class="pod">${[1, 0, 2].map(i => R[i]).map(r => html`<div key=${r.n} class=${cx('al-k', 'p' + r.i, r.n === ME && 'me')}><span class="im"><${Crest} n=${r.n} s=${r.i === 1 ? 70 : 50}/></span><b>${r.n}</b><i class="num">${r.i}</i></div>`)}</div></div>` : null)(S.G[0] ? S.G[0][1] : [])}<${Full} S=${S}/>${S.foot}</div><//>`;
 }
 /* הסגל: שחקנים (עם סינון לפי עמדה) וצוות. המדבקות בעמוד משלהן */
 const SQ = { v: 'pl', ps: 'all' };

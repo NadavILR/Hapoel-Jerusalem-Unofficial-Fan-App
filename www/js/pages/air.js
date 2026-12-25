@@ -184,7 +184,8 @@ export function Sched() {
 /* ---------- טבלאות: הרקע של כל שורה הוא פס באורך אחוז הניצחונות ---------- */
 export function Stand({ arg }) {
   const S = useStand(arg);
-  return html`<div class="air-st" key=${S.k}>${S.bar}<${Full} S=${S}/>${S.foot}</div>`;
+  /* הכפתורים מחוץ לתוכן שמתחלף: רק הטבלאות נכנסות מחדש, והכותרת נשארת במקום */
+  return html`<${React.Fragment}>${S.bar}<div class="air-st" key=${S.k}><${Full} S=${S}/>${S.foot}</div><//>`;
 }
 
 /* ---------- סגל: הצגת שחקנים, אחד בכל מסך ---------- */
