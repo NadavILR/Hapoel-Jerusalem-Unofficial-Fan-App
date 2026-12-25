@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.170
+
+גרסת בטא (ניסיונית). שתי תחנות חדשות בציר הזמן של "אודות המועדון": עונת 2024/25, עם המהפך על הפועל תל אביב בחצי הגמר, השלשה של ג'ארד הארפר והגמר שנגמר בלי אלופה, ורכישת המועדון בידי מתן אדלסון ב-2023.
+@en: Beta (experimental). Two new stops on the About the club timeline: the 2024/25 season, with the semi-final comeback against Hapoel Tel Aviv, Jared Harper's winning three and the final that ended with no champion, and Matan Adelson's purchase of the club in 2023.
+
 ## 2.169
 
 גרסת בטא (ניסיונית). בעמוד "אודות המועדון", התארים בציר הזמן מופיעים עכשיו לפי עונות, למשל סופרקאפ וגביע ווינר ב-2025/26, וכל שאר האירועים לפי שנים. גביעי ווינר עברו לעונה שאליה הם שייכים.
