@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The clock widget: five columns × two rows by default, and it can be narrowed down to three columns (no less) or widened; the
-     design scales to whatever size it is given (ClockWidget.fit) -->
+     design scales to whatever size it is given (WidgetArt.fit) -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp"
     android:minHeight="110dp"
@@ -10,7 +10,7 @@
     android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
-    android:initialLayout="@layout/widget_clock"
-    android:previewLayout="@layout/widget_clock"
+    android:initialLayout="@layout/w_classic_clock"
+    android:previewLayout="@layout/w_classic_clock"
     android:description="@string/clock_widget_desc"
     android:widgetCategory="home_screen" />

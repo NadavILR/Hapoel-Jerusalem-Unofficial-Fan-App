@@ -42,6 +42,8 @@ public class LiveActivityPlugin extends Plugin {
     public void statusBar(PluginCall call) {
         boolean dark = call.getBoolean("dark", false);
         getContext().getSharedPreferences("hpj-ui", Context.MODE_PRIVATE).edit().putBoolean("darkBars", dark).apply();
+        // the home-screen widgets take the design that is on in the app
+        if (WidgetArt.setDesign(getContext(), call.getString("design"))) NextGameWidget.refresh(getContext());
         if (getActivity() instanceof MainActivity) getActivity().runOnUiThread(() -> ((MainActivity) getActivity()).applyStatusBarIcons());
         call.resolve();
     }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The next game / live game widget: one row, five columns by default; it can be resized, and the design fits itself to
-     the real size (NextGameWidget.fitRow) -->
+     the real size (WidgetArt.fit) -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="320dp"
     android:minHeight="40dp"
@@ -10,7 +10,7 @@
     android:minResizeHeight="40dp"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
-    android:initialLayout="@layout/widget_row"
-    android:previewLayout="@layout/widget_row"
+    android:initialLayout="@layout/w_classic_row"
+    android:previewLayout="@layout/w_classic_row"
     android:description="@string/widget_desc"
     android:widgetCategory="home_screen" />

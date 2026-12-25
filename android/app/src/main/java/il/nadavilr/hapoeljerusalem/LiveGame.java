@@ -126,7 +126,7 @@ final class LiveGame {
             c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) HapoelJerusalemFanApp");
             try (InputStream in = c.getInputStream()) {
                 Bitmap raw = BitmapFactory.decodeStream(in);
-                if (raw != null) b = square(raw, 120);
+                if (raw != null) b = square(raw, 192);
             } finally {
                 c.disconnect();
             }
@@ -145,7 +145,7 @@ final class LiveGame {
         synchronized (CRESTS) {
             if (appCrest == null) {
                 Bitmap raw = BitmapFactory.decodeResource(c.getResources(), R.drawable.hpj_crest);
-                if (raw != null) appCrest = square(raw, 120);
+                if (raw != null) appCrest = square(raw, 192);
             }
             return appCrest;
         }

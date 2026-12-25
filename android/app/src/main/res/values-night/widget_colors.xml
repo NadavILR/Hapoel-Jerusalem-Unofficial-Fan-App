@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- written by scripts/gen-widgets.py: the widgets' colours; the phone's dark mode takes values-night -->
+<resources>
+    <color name="wc_tx">#FFFFFF</color>
+    <color name="wc_mu">#D9FFFFFF</color>
+    <color name="wc_rtx">#FFFFFF</color>
+    <color name="wc_gold">#FFE08A</color>
+    <color name="wc_gl">#24FFFFFF</color>
+    <color name="wc_ge">#38FFFFFF</color>
+    <color name="wc_ln">#59FFFFFF</color>
+    <color name="wf_bgc">#010101</color>
+    <color name="wf_cd">#1B1B1E</color>
+    <color name="wf_tx">#FFFFFF</color>
+    <color name="wf_mu">#C7FFFFFF</color>
+    <color name="wf_rtx">#FF6B63</color>
+    <color name="wa_bgc">#1C1A1B</color>
+    <color name="wa_tx">#FFFFFF</color>
+    <color name="wa_mu">#C7FFFFFF</color>
+    <color name="wa_rtx">#FF7A72</color>
+    <color name="wa_fd">#59000000</color>
+    <color name="wa_ln">#59FFFFFF</color>
+    <color name="ws_a">#33373E</color>
+    <color name="ws_b">#17191D</color>
+    <color name="ws_pnc">#3A3F47</color>
+    <color name="ws_tx">#F5F6F7</color>
+    <color name="ws_mu">#C9CDD3</color>
+    <color name="ws_rtx">#FF6B63</color>
+    <color name="ws_inkc">#0B0C0E</color>
+    <color name="ws_slc">#25282E</color>
+    <color name="ws_ln">#66FFFFFF</color>
+</resources>
