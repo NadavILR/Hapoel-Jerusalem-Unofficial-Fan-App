@@ -6,9 +6,9 @@ import { useApp, Seg, Skel, HeaderSlot, Crest } from '../ui/kit.js';
 import { ME } from '../data/constants.js';
 import { DB, compLabel } from '../data/store.js';
 import { D, H, SEASON, fdLong, fdShort } from '../core/env.js';
-import { venueName } from '../core/i18n.js';
+import { venueName, isEn } from '../core/i18n.js';
 import { getDesign } from '../core/design.js';
-import { TIX, TIX_TTL, keepTo, purge, pdfPages, findCode, codeSvg, qrPath, readText, gameOf } from '../data/tickets.js';
+import { TIX, TIX_TTL, keepTo, purge, pdfPages, findCode, codeSvg, qrPath, readText, gameOf, seatView } from '../data/tickets.js';
 
 function QR({ text, size = 200 }) {
   const [d, setD] = useState(null);
@@ -32,8 +32,8 @@ function Pages({ it, one }) {
 }
 const gameFor = it => it.gid ? DB.F.find(f => String(f.id) === String(it.gid)) : null;
 /* המקום באולם, בשמות ובסדר שעל הכרטיס עצמו: כרטיס למשחק, ומנוי */
-const SEATS = { game: [['stand', 'יציע'], ['gate', 'שער'], ['block', 'גוש'], ['row', 'שורה'], ['seat', 'מושב']], season: [['block', 'אזור'], ['row', 'שורה'], ['seat', 'כיסא']] }, seatsOf = it => SEATS[it.kind] || SEATS.game;
-const Seats = ({ it }) => { const I = it.info || {}, a = seatsOf(it).filter(([k]) => k !== 'stand' || I.stand || !I.block); return a.some(([k]) => I[k]) ? html`<div class=${cx('tk-s', a.length > 4 && 'five')}>${a.map(([k, l]) => { const v = I[k] || '—', w = v.length > 4; return html`<div key=${k} class=${cx(w && 'w')}><small>${l}</small><b class="num">${v}</b></div>`; })}</div>` : null; };
+const SEATS = { game: [['stand', 'יציע'], ['gate', 'שער'], ['block', 'אולם/יציע'], ['row', 'שורה'], ['seat', 'מושב']], season: [['block', 'אזור'], ['row', 'שורה'], ['seat', 'כיסא']] }, seatsOf = it => SEATS[it.kind] || SEATS.game;
+const Seats = ({ it }) => { const I = seatView(it.info, it.kind, isEn()), a = seatsOf(it).filter(([k]) => k !== 'stand' || I.stand || !I.block); return a.some(([k]) => I[k]) ? html`<div class=${cx('tk-s', a.length > 4 && 'five')}>${a.map(([k, l]) => { const v = I[k] || '—', w = v.length > 4; return html`<div key=${k} class=${cx(w && 'w')}><small>${l}</small><b class="num">${v}</b></div>`; })}</div>` : null; };
 function Viewer({ it, onClose }) {
   const [orig, setOrig] = useState(!it.qr), g = gameFor(it), sz = Math.min(window.innerWidth - 88, 400);
   return portal(html`<div role="dialog" aria-modal="true" aria-label="הכרטיס במסך מלא" class="full white tk-v" style=${{ background: '#1c1c1c', paddingTop: 'calc(var(--sat) + 12px)', paddingBottom: 'calc(24px + var(--sab))' }}>
@@ -44,7 +44,7 @@ function Viewer({ it, onClose }) {
 }
 /* שדות לתיקון ידני: מה שלא נקרא, או נקרא לא נכון */
 function Edit({ it, games, onSave, onClose }) {
-  const [f, setF] = useState({ ...(it.info || {}) }), [gid, setGid] = useState(it.gid ? String(it.gid) : ''), old = gid && !games.some(x => String(x.id) === gid) ? gameFor(it) : null;
+  const [f, setF] = useState({ ...(it.info || {}), ...(it.kind === 'season' ? {} : (({ stand, block }) => ({ stand, block }))(seatView(it.info, it.kind, isEn()))) }), [gid, setGid] = useState(it.gid ? String(it.gid) : ''), old = gid && !games.some(x => String(x.id) === gid) ? gameFor(it) : null;
   return html`<form class="tk-e" onSubmit=${e => { e.preventDefault(); onSave({ info: Object.fromEntries(Object.entries(f).map(([k, v]) => [k, String(v).trim()]).filter(x => x[1])), gid: gid || null, ed: true }); }}>
     ${it.kind === 'game' ? html`<label><span>משחק</span><select value=${gid} onChange=${e => setGid(e.target.value)}><option value="">משחק אחר / לא מהרשימה</option>${(old ? [old, ...games] : games).map(x => html`<option key=${x.id} value=${String(x.id)}>${x.o + ' · ' + fdShort(x)}</option>`)}</select></label>` : null}
     <div class="tk-ei">${seatsOf(it).map(([k, l]) => html`<label key=${k}><span>${l}</span><input value=${f[k] || ''} maxLength="16" onInput=${e => setF({ ...f, [k]: e.target.value })}/></label>`)}</div>

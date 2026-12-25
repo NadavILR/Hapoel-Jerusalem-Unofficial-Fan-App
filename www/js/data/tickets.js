@@ -74,6 +74,20 @@ const boxLines = L => { const o = {}, H = L.map(t => ({ t, k: Object.keys(LAB).f
 /* מילים שמופיעות כאזור או ככניסה. מילה שנקראה כמעט נכון מתוקנת אליהן */
 const AREAS = ['אולם', 'יציע', 'טריבונה', 'פרקט', 'מערב', 'מזרח', 'צפון', 'דרום', 'תחתון', 'עליון', 'מרכזי', 'כללי', 'עמידה'];
 const off1 = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, e = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; } else { if (++e > 1) return false; if (a.length >= b.length) i++; if (b.length >= a.length) j++; } } return e + (a.length - i) + (b.length - j) < 2; };
+/* ערך שכתוב גם בעברית וגם באנגלית ("שער 6 Gate 6", "F מערב / F West"): נשאר רק החלק בשפת האפליקציה. אות או מספר שייכים לשתי השפות */
+const HEW = /[א-ת]{2,}/, ENW = /^(?!VIP$)[A-Za-z]{2,}$/;
+export const langPart = (v, en) => {
+  const T = String(v || '').split(/[\s/|\\:,()]+|\s[-–]\s/).filter(w => w && !/^[-–]$/.test(w)); if (!T.some(w => HEW.test(w)) || !T.some(w => ENW.test(w))) return String(v || '');
+  const o = T.filter(w => !(en ? HEW : ENW).test(w)), key = w => w.toLowerCase(); return o.filter((w, i) => o.findIndex(q => key(q) === key(w)) === i).join(' '); };
+/* מה שמוצג בכרטיס למשחק: מהגוש רק המספר (המילה אולם או יציע עוברת לשדה היציע אם הוא ריק), ומהשער רק הערך עצמו */
+export const seatView = (info, kind, en) => {
+  const o = { ...(info || {}) }; for (const k of ['stand', 'gate', 'block']) if (o[k]) o[k] = langPart(o[k], en); if (kind === 'season') return o;
+  const drop = (v, re) => { const w = v.split(/\s+/), r = w.filter(x => !re.test(x)); return r.length && r.length < w.length ? [r.join(' '), w.find(x => re.test(x))] : null; };
+  const g = o.gate && drop(o.gate, /^(שער|כניסה|gate|entrance)$/i), b = o.block && drop(o.block, /^(אולם|יציע|hall|stand)$/i);
+  if (g) o.gate = g[0]; if (b) { o.block = b[0]; if (!o.stand) o.stand = b[1]; }
+  /* "אולם" לבדה היא גם שם של קבוצה (Ulm), ולכן התרגום כאן */
+  if (en && o.stand) o.stand = o.stand.replace('אולם', 'Hall').replace('יציע', 'Stand');
+  return o; };
 const areaWord = (t, conf) => { const s = t.replace(/[^א-ת]/g, ''); return s.length < 3 ? '' : AREAS.includes(s) ? s : AREAS.find(a => off1(a, s)) || (conf > 80 ? s : ''); };
 /* הטקסט שעל הכרטיס (Tesseract, עברית ומספרים) */
 let chain = Promise.resolve();

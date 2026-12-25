@@ -70,7 +70,7 @@ P.push(...[
   ['עוד לא שמרת מנוי. מעלים צילום מסך או PDF, והוא יופיע כאן ככרטיס מנוי עם הברקוד. הקובץ נשמר ונקרא רק בטלפון שלך.', 'No season ticket saved yet. Upload a screenshot or PDF and it appears here as a season ticket with its barcode. The file is stored and read only on your phone.'],
   ['עוד לא שמרת כרטיסים. מעלים צילום מסך או PDF, והוא יופיע כאן ככרטיס כניסה עם הברקוד. הקובץ נשמר ונקרא רק בטלפון שלך.', 'No tickets saved yet. Upload a screenshot or PDF and it appears here as a game ticket with its barcode. The file is stored and read only on your phone.'],
   ['שער', 'Entrance'],
-  ['גוש', 'Area'], ['אזור', 'Area'], ['כיסא', 'Seat'], ['אולם', 'Hall'], ['יציע', 'Stand'], ['טריבונה', 'Tribune'], ['מערב', 'West'], ['מזרח', 'East'], ['צפון', 'North'], ['דרום', 'South'], ['תחתון', 'Lower'], ['עליון', 'Upper'], ['מרכזי', 'Center'],
+  ['גוש', 'Area'], ['אולם/יציע', 'Hall/Stand'], ['אזור', 'Area'], ['כיסא', 'Seat'], ['אולם', 'Hall'], ['יציע', 'Stand'], ['טריבונה', 'Tribune'], ['מערב', 'West'], ['מזרח', 'East'], ['צפון', 'North'], ['דרום', 'South'], ['תחתון', 'Lower'], ['עליון', 'Upper'], ['מרכזי', 'Center'],
   ['שורה', 'Row'],
   ['מושב', 'Seat'],
 ]);
