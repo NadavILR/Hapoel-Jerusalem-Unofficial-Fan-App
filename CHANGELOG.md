@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.157
+
+גרסת בטא (ניסיונית). הורדת העדכונים מתוך האפליקציה נבנתה מחדש: הורדה שנקטעת ממשיכה מאותה נקודה, קובץ שכבר ירד לא יורד שוב, מסך ההתקנה נפתח גם אם יצאתם מהאפליקציה בזמן ההורדה, ואם ההתקנה נכשלת מוצגת הסיבה. "הורדה דרך הדפדפן" נפתחת בדפדפן של המכשיר. בסטודיו, חזרה למסך הבית מחזירה בדיוק לחלק שממנו יצאתם. באלבום מדבקות, המדבקות עברו לעמוד משלהן בתוך "עוד", ועמוד הסגל מציג שחקנים וצוות עם סינון לפי עמדה. בכל העיצובים, בעמוד הטבלאות הבית של הפועל מופיע ראשון, כל המפעלים והבראקטים מוצגים גם לפני שנקבעו הצמדים, והבראקטים עוצבו מחדש בהתאם לכל עיצוב. מספר הגרסה והקישור לאתר המועדון מופיעים רק בהגדרות.
+@en: Beta (experimental). Downloading updates inside the app was rebuilt: an interrupted download continues from where it stopped, a file that was already downloaded is not downloaded again, the install screen opens even if you left the app during the download, and if the installation fails the reason is shown. "Download via browser" opens in your device's browser. In Studio, going back to the home page returns you to the exact section you left. In Sticker Album, the stickers have their own page under "More", and the squad page shows players and staff with a position filter. In every design, the standings page shows Hapoel's group first, all competitions and brackets appear even before the pairs are set, and the brackets were redesigned to match each design. The version number and the club website link now appear only in Settings.
+
 ## 2.156
 
 גרסת בטא (ניסיונית). כל האנימציות חודשו בכל העיצובים, וכל אלמנט זז לפי מה שהוא עושה: סמל היריבה עף מהרשימה אל עמוד המשחק, שורות הטבלה נכנסות לפי הסדר, המספרים סופרים עד הערך והפסים מתמלאים, בספירה לאחור זזה רק הספרה שהשתנתה, ובמשחק לייב התוצאה מגיבה לכל סל. לכל עיצוב אופי משלו: קלאסי קפיצי כמו כדור, ללא רקע שקט וקצר, באלבום מדבקות הדפים מתהפכים, ובסטודיו הלוח נפתח מתוך הכפתור שנלחץ. להגדרות, למרכז ההתראות ולסרטונים נוספה גם אנימציית סגירה. מי שהפעיל "הפחתת תנועה" במכשיר לא יראה את האנימציות.

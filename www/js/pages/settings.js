@@ -1,8 +1,8 @@
 /* הגדרות: התראות (תזכורות, רבעים, כרטיס לייב, Now Bar, רקע, מבצעים, לפי מפעל), על האפליקציה, ערוץ עדכונים */
 import { html, useState, useRef, useEffect, Fragment } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
-import { useApp, Seg, Toggle, FullPage } from '../ui/kit.js';
-import { COMPS } from '../data/constants.js';
+import { useApp, Seg, Toggle, FullPage, ExtLink } from '../ui/kit.js';
+import { COMPS, LINKS } from '../data/constants.js';
 import { DB } from '../data/store.js';
 import { NATIVE, plug, VERSION_LABEL, LS } from '../core/env.js';
 import { LN, askPerm, scheduleReminder, nbMode } from '../features/notify.js';
@@ -58,7 +58,7 @@ export default function Settings({ onClose }) {
       <div class="row wrapx" style=${{ gap: 8 }} role="group" aria-label="עיצוב האפליקציה">${[['classic', 'קלאסי'], ['flat', 'ללא רקע'], ['album', 'אלבום מדבקות'], ['studio', 'סטודיו']].map(([k, l]) => html`<button key=${k} class=${'chip' + (ds === k ? ' on' : '')} aria-pressed=${ds === k} onClick=${() => { setDs(k); setDesign(k); }}>${l}</button>`)}</div>
       <div class="t-xs mu">${DESC[ds] || (ds === 'flat' ? 'רקע חלק בלי הפסים המונפשים. הכותרת וסרגל הניווט נשארים מטושטשים.' : 'העיצוב המקורי של האפליקציה: זכוכית מעל הרקע האדום המונפש.')}</div></section>
     <section class="glass r-lg pad stack-s"><div class="row" style=${{ gap: 12 }}><img src="icons/club-logo.png" alt="" style=${{ width: 44, height: 44 }}/><div><h2 class="sec-t" style=${{ margin: 0 }}>על האפליקציה</h2><span class="unofficial">לא רשמית</span></div></div>
-      <p class="t-s mu" style=${{ margin: 0 }}>אפליקציית אוהדים לא רשמית של הפועל ירושלים בכדורסל: לוח המשחקים והתוצאות, משחקים בלייב עם סטטיסטיקה ומהלך המשחק, הטבלאות והבראקטים, הסגל, החדשות והתקצירים, התראות על המשחקים, וגישה לכרטיסים, לחנות ולמנוי – הכל במקום אחד. האפליקציה לא שייכת למועדון ולא פועלת מטעמו.</p><p class="t-s mu" style=${{ margin: 0 }}><span>נדב רובינסון</span> ©</p></section>
+      <p class="t-s mu" style=${{ margin: 0 }}>אפליקציית אוהדים לא רשמית של הפועל ירושלים בכדורסל: לוח המשחקים והתוצאות, משחקים בלייב עם סטטיסטיקה ומהלך המשחק, הטבלאות והבראקטים, הסגל, החדשות והתקצירים, התראות על המשחקים, וגישה לכרטיסים, לחנות ולמנוי – הכל במקום אחד. האפליקציה לא שייכת למועדון ולא פועלת מטעמו.</p><p class="t-s mu" style=${{ margin: 0 }}><span>נדב רובינסון</span> ©</p><${ExtLink} href=${LINKS.club}>לאתר הרשמי של המועדון<//></section>
     <section class="glass r-lg pad stack-s"><div><h2 class="sec-t" style=${{ margin: 0 }}>עדכוני אפליקציה</h2><button onClick=${tapVersion} class="t-s mu" style=${{ display: 'block', textAlign: 'right', userSelect: 'none', WebkitUserSelect: 'none', padding: '2px 0' }}>גרסה מותקנת: <span class="num">${VERSION_LABEL()}</span></button></div>
       ${NATIVE ? html`<${Fragment}>
         <button onClick=${check} class="btn btn-red press" style=${{ width: '100%' }}><${Icon} n="sync" s=${17}/>חיפוש עדכונים</button>${chk ? html`<div class="t-xs mu">${chk}</div>` : null}

@@ -1,5 +1,6 @@
-/* "אלבום מדבקות": חבילה חדשה בכל יום. המדבקות שנפתחות נשמרות במכשיר ומודבקות בעמודי הסגל והיריבות */
-import { html, cx, useApp, useState, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, Bell, where, split, tap, isPend, useGames, Gate, places, news, NewsList, useSched, useStand, Full, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, store, whenT, f1 } from './base.js';
+/* "אלבום מדבקות": חבילה חדשה בכל יום. המדבקות שנפתחות נשמרות במכשיר ומודבקות בעמוד המדבקות (Stickers), שנפתח מ"עוד" */
+import { html, cx, useApp, useState, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, Bell, where, split, tap, isPend, useGames, Gate, places, news, NewsList, useSched, useStand, Full, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, store, whenT, f1, useEffect, HeaderSlot, Chips, posGroups, isEn } from './base.js';
+import { Seg } from '../../ui/kit.js';
 
 const KEY = 'hpj-stickers', day = () => fmt.dmy(Date.now());
 /* כל המדבקות באלבום: השחקנים, ואחריהם היריבות של העונה */
@@ -16,7 +17,7 @@ function Pack() {
   if (!K.S.length) return null;
   return html`<section class="al-pk"><h2>${T ? 'המדבקות של היום' : 'חבילה חדשה מחכה לך'}</h2>${T ? html`<div class="g3">${T.map(s => html`<${Stk} key=${s.id} s=${s} no=${K.S.findIndex(x => x.id === s.id) + 1} dup=${K.dup.includes(s.id)} cls="pop" onClick=${() => s.p ? A.openPlayer(s.p) : A.go('stand')}/>`)}</div>`
     : html`<button class=${cx('pack', tear && 'tear')} onClick=${() => { if (tear) return; setTear(true); setTimeout(K.open, 620); }}><span class="tp"></span><span class="bd"><img src="icons/club-logo.png" alt=""/><b>שלוש מדבקות</b><i>לחיצה פותחת</i></span></button>`}
-    <button class="pr" onClick=${() => A.go('roster')}><span><u style=${{ width: K.n / K.S.length * 100 + '%' }}></u></span><b><span class="num">${K.n}</span> מתוך <span class="num">${K.S.length}</span> באלבום</b></button></section>`;
+    <button class="pr" onClick=${() => A.go('stick')}><span><u style=${{ width: K.n / K.S.length * 100 + '%' }}></u></span><b><span class="num">${K.n}</span> מתוך <span class="num">${K.S.length}</span> באלבום</b></button></section>`;
 }
 const Duel = ({ g, L, v, l, small, one }) => html`<section class="al-du">${L || !one ? html`<p class="k">${L ? html`<span class="live-pill">לייב</span> ` : null}${one ? null : compLabel(g)}</p>` : null}<div class="tw">${[g.h ? ME : g.o, g.h ? g.o : ME].map(n => html`<div key=${n} class="al-k big"><span class="im"><${Crest} n=${n} s=${84}/></span><b>${n}</b></div>`)}<span class=${cx('mm', small && 's')}><b class="num ltr">${v}</b><i>${l}</i></span></div><p class="i"><b>${fdLong(g)}</b><br/>${where(g)}</p><${Quarters} L=${L} g=${g}/><${Acts} g=${g} L=${L} kind=${g.r ? 'prev' : 'next'} finalOf=${finalOf} go=${!one}/></section>`;
 export function Home() {
@@ -33,15 +34,31 @@ export function Sched() {
 }
 export function Stand({ arg }) {
   const S = useStand(arg);
-  return S.none || html`<div class="al" key=${S.k}>${S.bar}${(R => R.length > 4 ? html`<div class="al-pg al-t"><div class="pod">${[1, 0, 2].map(i => R[i]).map(r => html`<div key=${r.n} class=${cx('al-k', 'p' + r.i, r.n === ME && 'me')}><span class="im"><${Crest} n=${r.n} s=${r.i === 1 ? 70 : 50}/></span><b>${r.n}</b><i class="num">${r.i}</i></div>`)}</div></div>` : null)(S.G[0] ? S.G[0][1] : [])}<${Full} S=${S}/>${S.foot}</div>`;
+  return html`<div class="al" key=${S.k}>${S.bar}${(R => R.length > 4 ? html`<div class="al-pg al-t"><div class="pod">${[1, 0, 2].map(i => R[i]).map(r => html`<div key=${r.n} class=${cx('al-k', 'p' + r.i, r.n === ME && 'me')}><span class="im"><${Crest} n=${r.n} s=${r.i === 1 ? 70 : 50}/></span><b>${r.n}</b><i class="num">${r.i}</i></div>`)}</div></div>` : null)(S.G[0] ? S.G[0][1] : [])}<${Full} S=${S}/>${S.foot}</div>`;
 }
+/* הסגל: שחקנים (עם סינון לפי עמדה) וצוות. המדבקות בעמוד משלהן */
+const SQ = { v: 'pl', ps: 'all' };
 export function Squad() {
-  const A = useApp(), K = useStickers(), pl = K.S.filter(x => x.p), tm = K.S.filter(x => !x.p);
+  const A = useApp(), [v, setV0] = useState(SQ.v), [ps, setPs0] = useState(SQ.ps), setV = k => { SQ.v = k; setV0(k); }, setPs = k => { SQ.ps = k; setPs0(k); };
   if (!DB.PL.length) return html`<${NoSquad}/>`;
-  return html`<div class="al"><section class="al-pg"><p class="nt"><b class="num ltr">${pl.filter(x => K.has(x.id)).length}/${pl.length}</b> מדבקה שעוד לא יצאה מחבילה מופיעה בשחור-לבן. לחיצה פותחת את עמוד השחקן.</p><div class="g3">${pl.map((s, i) => html`<${Stk} key=${s.id} s=${s} no=${s.p[0]} off=${!K.has(s.id)} cls=${'r' + i % 4} onClick=${() => A.openPlayer(s.p)}/>`)}</div></section>
-    <section class="al-pg"><h2>היריבות<i class="num">${tm.filter(x => K.has(x.id)).length}/${tm.length}</i></h2><div class="g3 g4">${tm.map((s, i) => html`<${Stk} key=${s.id} s=${s} no=${pl.length + i + 1} off=${!K.has(s.id)} cls=${'r' + i % 4} onClick=${() => A.go('stand')}/>`)}</div></section><${Staff} cls="al-pg"/></div>`;
+  return html`<div class="al al-sq"><${HeaderSlot}><div style=${{ paddingBottom: 8 }}><${Seg} items=${[['pl', 'שחקנים'], ['st', 'צוות']]} val=${v} set=${setV} label="קבוצה"/></div>
+      <div class=${cx('fx-sub', v === 'pl' && 'on')}><div><${Chips} items=${[['all', 'כל העמדות'], ['G', 'גארדים'], ['F', 'פורוורדים'], ['C', 'סנטרים']]} val=${ps} set=${setPs} label="עמדה"/></div></div><//>
+    ${v === 'pl' ? html`<div key=${ps} class="roster-grid">${DB.PL.filter(p => ps === 'all' || posGroups(p).includes(ps)).map(p => html`<button key=${p[0] + p[1]} class="al-pl" onClick=${() => A.openPlayer(p)}><span class="im"><${Photo} u=${p[6]} k=${p[9]} fallback=${p[0]} cls="abs-fill"/><i class="num">${p[0]}</i></span><b>${p[1]}</b><small><span>${p[2]}</span>${p[3] ? html`<span class="num">${p[3]} ${isEn() ? 'm' : 'מ׳'}</span>` : null}</small></button>`)}</div>` : html`<${Staff} key="st" cls="al-pg"/>`}</div>`;
 }
-export const Guide = () => html`<div class="al"><section class="al-pg al-gd">${useLinks().map(([l, ic, fn, sub, n], i) => html`<button key=${l} onClick=${fn}><span class="c"><${Icon} n=${ic} s=${26}/></span><span><b>${l}</b>${sub ? html`<i>${sub}</i>` : null}</span>${n ? html`<em class="w-dot num">${n}</em>` : null}</button>`)}</section></div>`;
+/* אלבום המדבקות (מעמוד "עוד"): כל המדבקות, מה שכבר יצא מחבילה ומה שעוד חסר */
+const SPOT = { y: 0 };
+export function Stickers() {
+  const A = useApp(), K = useStickers(), pl = K.S.filter(x => x.p), tm = K.S.filter(x => !x.p), n = a => a.filter(x => K.has(x.id)).length;
+  useEffect(() => { if (SPOT.y && A.returning()) window.scrollTo(0, SPOT.y); SPOT.y = 0; }, []);
+  if (!K.S.length) return html`<${NoSquad}/>`;
+  const out = fn => () => { SPOT.y = scrollY; fn(); };
+  return html`<div class="al"><section class="al-pg al-sum"><strong><span class="num">${K.n}</span> מתוך <span class="num">${K.S.length}</span></strong><span class="br"><u style=${{ width: K.n / K.S.length * 100 + '%' }}></u></span>
+      <p class="nt">מדבקה שעוד לא יצאה מחבילה מופיעה בשחור-לבן. לחיצה פותחת את עמוד השחקן.</p>${K.today ? null : html`<button class="mr" onClick=${() => A.go('home')}>חבילה חדשה מחכה לך</button>`}</section>
+    ${pl.length ? html`<section class="al-pg"><h2>שחקנים<i class="num ltr">${n(pl)}/${pl.length}</i></h2><div class="g3">${pl.map((s, i) => html`<${Stk} key=${s.id} s=${s} no=${s.p[0]} off=${!K.has(s.id)} cls=${'r' + i % 4} onClick=${out(() => A.openPlayer(s.p))}/>`)}</div></section>` : null}
+    ${tm.length ? html`<section class="al-pg"><h2>היריבות<i class="num ltr">${n(tm)}/${tm.length}</i></h2><div class="g3 g4">${tm.map((s, i) => html`<${Stk} key=${s.id} s=${s} no=${pl.length + i + 1} off=${!K.has(s.id)} cls=${'r' + i % 4} onClick=${() => A.go('stand')}/>`)}</div></section>` : null}</div>`;
+}
+function withStickers(L) { const A = useApp(), K = useStickers(); return K.S.length ? [...L.slice(0, 3), ['אלבום המדבקות', 'stick', () => A.go('stick'), K.n + ' מתוך ' + K.S.length], ...L.slice(3)] : L; }
+export const Guide = () => html`<div class="al"><section class="al-pg al-gd">${withStickers(useLinks()).map(([l, ic, fn, sub, n], i) => html`<button key=${l} onClick=${fn}><span class="c"><${Icon} n=${ic} s=${26}/></span><span><b>${l}</b>${sub ? html`<i>${sub}</i>` : null}</span>${n ? html`<em class="w-dot num">${n}</em>` : null}</button>`)}</section></div>`;
 export function GameHero({ g, L }) { const now = Date.now(), c = count(g.t, now), p = isPend(g, now); return html`<div class="al"><${Duel} g=${g} L=${L} one=${1} small=${!!(L || g.r)} v=${L ? html`<${LiveSc} L=${L}/>` : g.r ? html`<${Score} r=${g.r} h=${g.h}/>` : p ? '?' : c.v} l=${L ? liveCap(L) : g.r ? (won(g) ? 'ניצחון' : 'הפסד') : p ? 'ממתין לתוצאה' : c.l}/></div>`; }
 export const PlayerHero = ({ p }) => { const s = useSeason(), x = avgOf(s, p); return html`<div class="al al-ph"><div class="al-k huge"><span class="im"><${Photo} u=${p[6]} k=${p[9]} fallback=${p[0]} cls="abs-fill"/></span><b>${p[2] || p[1]}</b><i class="num">${p[0]}</i></div><div class="bk"><p>${bio([0, 0, '', ...p.slice(3)])}</p>${x ? html`<dl>${[['משחקים', x.n], ['נקודות', f1(x.avg.pts)], ['ריבאונדים', f1(x.avg.reb)], ['אסיסטים', f1(x.avg.ast)], ['דקות', f1(x.avg.min)]].map(([l, v]) => html`<div key=${l}><dt>${l}</dt><dd class="num">${v}</dd></div>`)}</dl>` : null}</div></div>`; };
 export const Stats = ({ s }) => html`<section class="al-s0"><div class="al-k rk"><i>ניצחונות</i><strong class="num">${s.w}</strong><b class="num ltr">${s.pct}%</b></div><div class="al-k rk"><i>הפסדים</i><strong class="num">${s.l}</strong><b class="num ltr">${100 - s.pct}%</b></div></section>`;

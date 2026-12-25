@@ -45,22 +45,22 @@ function Match({ m, bo, ghost }) {
   m = m || {};
   const need = Math.ceil(bo / 2), pl = m.as != null && m.bs != null, dn = pl && m.as !== m.bs && Math.max(m.as, m.bs) >= need, aw = dn && m.as > m.bs, bw = dn && m.bs > m.as;
   const x = [m.t ? fdShort(m) : null, m.v].filter(Boolean).join(' · ');
-  const row = (n, sc, win) => html`<div class=${cx('tm', win && 'win', n === ME && 'red')} style=${{ opacity: dn && !win ? .6 : 1 }}>${n ? html`<${Crest} n=${n} s=${18}/>` : html`<span style=${{ width: 18, height: 18, borderRadius: 9, border: '1px dashed var(--mu)', flexShrink: 0 }}></span>`}<span class=${cx('grow trunc', !n && 'mu')}>${n || (ghost ? '' : 'טרם נקבע')}</span><span class="num ltr">${sc ?? ''}</span></div>`;
-  return html`<div class=${cx('m glass lite', ghost && 'ghost')}>${row(m.a, m.as, aw)}${row(m.b, m.bs, bw)}${x ? html`<div class="t-xxs mu" style=${{ paddingTop: 3 }}>${x}</div>` : null}</div>`;
+  const row = (n, sc, win) => html`<div class=${cx('tm', win && 'win', dn && !win && 'out', n === ME && 'me')}>${n ? html`<${Crest} n=${n} s=${22}/>` : html`<span class="em"></span>`}<span class=${cx('grow trunc', !n && 'mu')}>${n || (ghost ? '' : 'טרם נקבע')}</span><span class="num ltr">${sc ?? ''}</span></div>`;
+  return html`<div class=${cx('m', ghost && 'ghost')}>${row(m.a, m.as, aw)}${row(m.b, m.bs, bw)}${x ? html`<div class="wh">${x}</div>` : null}</div>`;
 }
-/* יש במפעל לפחות צמד אחד שנקבע */
-export const hasBracket = k => (brData(k) || []).some(r => Array.isArray(r) && r.some(m => m && (m.a || m.b)));
 export function Bracket({ k }) {
   const T = BRT[k], src = brData(k), raw = T.r.map((_, i) => Array.isArray(src[i]) ? src[i] : []);
   const has = raw.some(r => r.some(Boolean)), ghost = !raw.some(r => r.some(m => m && (m.a || m.b)));
-  return html`<section class="stack-s">
-    <div class="glass-2 r-md" style=${{ padding: '8px 14px' }}><h2 class="sec-t" style=${{ margin: 0 }}>${T.t}</h2><div class="t-xs mu">${T.f}</div></div>
+  return html`<section class="stack-s brs">
+    <div class="glass-2 r-md br-h" style=${{ padding: '8px 14px' }}><h2 class="sec-t" style=${{ margin: 0 }}>${T.t}</h2><div class="t-xs mu">${T.f}</div></div>
     ${!has ? html`<${Note}>הבראקט של עונת ${SEASON} עוד לא פורסם. הצמדים יופיעו כאן כשייקבעו.<//>` : ghost ? html`<${Note}>הזוגות עוד לא נקבעו – הם יופיעו כאן כשייקבעו<//>` : null}
-    <div class="brk">${T.r.map(([n, bo, c], i) => html`<div key=${n} class="stage"><div class="st-t">${n}${bo > 1 ? ' · הטוב מ-' + bo : ''}</div>
+    <div class="brk">${T.r.map(([n, bo, c], i) => html`<div key=${n} class="stage"><div class="st-t"><b>${n}</b>${bo > 1 ? html`<i>${'הטוב מ-' + bo}</i>` : null}</div>
       <div class="slots">${Array.from({ length: Math.max(c, raw[i].length) }, (_, j) => html`<div key=${j} class="slot"><${Match} m=${raw[i][j]} bo=${bo} ghost=${ghost}/></div>`)}</div></div>`)}</div>
   </section>`;
 }
 
+/* הבית של הפועל ראשון */
+export const mine = G => G.slice().sort((a, b) => b[1].some(r => r[0] === ME) - a[1].some(r => r[0] === ME));
 const MEM = { k: 'league' };
 export default function Standings({ arg }) {
   const [k, setK0] = useState(arg || MEM.k), setK = v => { MEM.k = v; setK0(v); window.scrollTo(0, 0); };
@@ -72,8 +72,8 @@ export default function Standings({ arg }) {
     <div key=${k} class="stack stg">
       ${none ? html`<${Empty} title="אין עדיין נתונים" sub=${'הטבלאות של עונת ' + SEASON + ' במפעל הזה עוד לא פורסמו.'}/>`
       : k === 'league' ? html`<${Table} heads=${['מש׳', 'נצ׳', 'הפ׳', PM, 'רצף', 'נק׳']} rows=${DB.LG.map(r => ({ n: r.n, x: run(r.s), cells: [r.g ?? (r.w + r.l), r.w, r.l, sgn(r.d), streakTx(r.s), r.p] }))} mark=${i => i < 6 ? 'g' : i < 10 ? 'p' : 'r'} legend=${[['g'], ['p'], ['r']]}/><${Note}>2 נק׳ לניצחון, נקודה להפסד · מקום 1–6 לפלייאוף, 7–10 לפליי-אין<//>`
-      : k === 'euro' ? html`${DB.EC.map(([n, t]) => html`<${Table} key=${n} title=${n} heads=${['מש׳', 'נצ׳', 'הפ׳', PM, 'רצף', '% נצ׳']} rows=${groupRows(t)} mark=${i => i < 4 ? 'g' : ''}/>`)}<div class="legend glass-2 r-full" style=${{ display: 'inline-flex', padding: '4px 12px' }}><span><i class="mk-g"></i>עולות לשלב הבא</span></div>`
-      : k === 'wcup' ? html`${DB.WC.G.map(([n, t]) => html`<${Table} key=${n} title=${n} heads=${['מש׳', 'נצ׳', 'הפ׳', PM, 'רצף', '% נצ׳']} rows=${groupRows(t)} mark=${(i, r) => /רבע/.test(r.tag) ? 'g' : /פליי/.test(r.tag) ? 'p' : ''}/>`)}<div class="legend glass-2 r-full" style=${{ display: 'inline-flex', padding: '4px 12px' }}><span><i class="mk-g"></i>רבע גמר</span><span><i class="mk-p"></i>פליי-אין</span></div>`
+      : k === 'euro' ? html`${mine(DB.EC).map(([n, t]) => html`<${Table} key=${n} title=${n} heads=${['מש׳', 'נצ׳', 'הפ׳', PM, 'רצף', '% נצ׳']} rows=${groupRows(t)} mark=${i => i < 4 ? 'g' : ''}/>`)}<div class="legend glass-2 r-full" style=${{ display: 'inline-flex', padding: '4px 12px' }}><span><i class="mk-g"></i>עולות לשלב הבא</span></div>`
+      : k === 'wcup' ? html`${mine(DB.WC.G).map(([n, t]) => html`<${Table} key=${n} title=${n} heads=${['מש׳', 'נצ׳', 'הפ׳', PM, 'רצף', '% נצ׳']} rows=${groupRows(t)} mark=${(i, r) => /רבע/.test(r.tag) ? 'g' : /פליי/.test(r.tag) ? 'p' : ''}/>`)}<div class="legend glass-2 r-full" style=${{ display: 'inline-flex', padding: '4px 12px' }}><span><i class="mk-g"></i>רבע גמר</span><span><i class="mk-p"></i>פליי-אין</span></div>`
       : null}
       <${Bracket} k=${k}/>
       <${Src}>${src}<//>

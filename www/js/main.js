@@ -7,7 +7,7 @@ import { storyImage } from './features/story.js';
 import { MiniScore } from './ui/score.js';
 import { isEn, teamNameHe } from './core/i18n.js';
 import './core/design.js';
-import { NATIVE, LS, H, MIN, plug, SEASON, VERSION, VERSION_LABEL, every, visible } from './core/env.js';
+import { NATIVE, LS, H, MIN, plug, SEASON, VERSION, every, visible } from './core/env.js';
 import { ME, LINKS, COMPS, PF0 } from './data/constants.js';
 import { DB, markResult, liveGsCache, egCode, compLabel, crestSrcs, jerseyMap, changed, gsOf } from './data/store.js';
 import { refresh, loadOnce, status } from './data/refresh.js';
@@ -42,10 +42,10 @@ const NAV = [['home', 'בית', 'home'], ['sched', 'משחקים', 'cal'], ['sta
 const MORE = [['mytix', 'הכרטיסים שלי', 'qr', 'כרטיסים ומנויים ששמרת'], ['tix', 'כרטיסים', 'tix', 'רכישת כרטיסים למשחקים'], ['shop', 'חנות', 'bag', 'החנות הרשמית'], ['mem', 'מנוי', 'card', 'אזור המנויים']];
 /* עמודי הנתונים (pages/looks/season.js) */
 const DATA = [['stats', 'סטטיסטיקה', 'chart', 'העונה במספרים'], ['clips', 'תקצירים', 'play', 'כל תקצירי העונה'], ['news', 'חדשות', 'news', 'כל הכתבות מהמועדון']];
-const TITLES = { stats: 'סטטיסטיקה', clips: 'תקצירים', news: 'חדשות המועדון', more: 'עוד', sched: 'משחקים ותוצאות', stand: 'טבלאות', roster: 'סגל הקבוצה', mytix: 'הכרטיסים שלי', tix: 'כרטיסים', shop: 'חנות המועדון', mem: 'מנוי ואזור אישי' };
+const TITLES = { stats: 'סטטיסטיקה', clips: 'תקצירים', news: 'חדשות המועדון', stick: 'אלבום המדבקות', more: 'עוד', sched: 'משחקים ותוצאות', stand: 'טבלאות', roster: 'סגל הקבוצה', mytix: 'הכרטיסים שלי', tix: 'כרטיסים', shop: 'חנות המועדון', mem: 'מנוי ואזור אישי' };
 const TK = () => plug('Tickets');
 /* העמודים שנפתחים מעמוד "עוד" – כפתור החזרה שלהם מחזיר לשם */
-const SUB = ['mytix', 'tix', 'shop', 'mem', 'stats', 'clips', 'news'], SITES = ['tix', 'shop', 'mem'];
+const SUB = ['mytix', 'tix', 'shop', 'mem', 'stats', 'clips', 'news', 'stick'], SITES = ['tix', 'shop', 'mem'];
 
 /* משיכה למטה לרענון */
 function PullRefresh({ onRefresh, off, onShow }) {
@@ -88,7 +88,7 @@ function App() {
   useLayoutEffect(() => { try { history.scrollRestoration = 'manual'; } catch (e) { } }, []);
   /* כל עמוד נפתח בראש העמוד: גוללים למעלה מיד, ושוב כמה פעמים בשבריר השנייה הראשון (אם התוכן עוד משנה גובה) – אלא אם המשתמש כבר גולל */
   useLayoutEffect(() => {
-    const keep = () => (isAir() || WORLDS[getDesign()]) && pg === 'sched' && !game && !player || retR.current && ['sched', 'stats', 'clips', 'news'].includes(pg) && !game && !player; if (keep()) return;
+    const keep = () => isAir() && retR.current && pg === 'home' && !game && !player || (isAir() || WORLDS[getDesign()]) && pg === 'sched' && !game && !player || retR.current && ['sched', 'stats', 'clips', 'news', 'stick'].includes(pg) && !game && !player; if (keep()) return;
     let user = false; const u = () => { user = true; }, top = () => { if (!user && !keep() && window.scrollY) window.scrollTo(0, 0); };
     window.scrollTo(0, 0); addEventListener('touchstart', u, { passive: true }); addEventListener('wheel', u, { passive: true });
     const r = requestAnimationFrame(top), ts = [80, 200, 450].map(d => setTimeout(top, d));
@@ -199,8 +199,9 @@ function App() {
   const ovlShow = (k, home) => { const T = TK(); if (T) return T.show({ key: k, url: OVL[k], bottom: botPx(), top: topPx(), home }); };
   useEffect(() => { const T = TK(); if (!T) return; T.preload({ url: LINKS.tickets }).catch(() => { }); let h; try { h = T.addListener('closed', e => { const k = (e && e.key) || 'tix'; setPg(x => x === k ? 'more' : x); }); } catch (e) { } return () => { try { h && h.then ? h.then(r => r.remove()) : h && h.remove && h.remove(); } catch (e) { } }; }, []);
   const setMenu = v => { const T = TK(); if (v && isOvl(pg)) T.hide().catch(() => { }); if (!v && menu && isOvl(pg)) ovlShow(pg, false).catch(() => { }); setMenu0(v); };
-  const go = (p, a) => {
-    retR.current = false; setMenu0(false); const T = TK();
+  /* ret: חזרה (לא מעבר) – העמוד שנפתח משחזר את המקום שבו היו */
+  const go = (p, a, ret) => {
+    retR.current = ret === true; setMenu0(false); const T = TK();
     if (isOvl(p)) { ovlShow(p, pg === p).catch(() => location.assign(OVL[p])); setPg(p); setGame(null); setPlayer(null); return; }
     /* בדפדפן: אתרי הכרטיסים והחנות אוסרים הצגה בתוך אתר אחר – נפתחים בלשונית חדשה */
     if (p === 'tix' || p === 'shop') { window.open(p === 'tix' ? LINKS.tickets : EXT.shop, '_blank', 'noopener'); return; }
@@ -218,7 +219,7 @@ function App() {
   const plFrom = useRef(null); // the page the player page was opened from (e.g. home): back returns there
   const openPlayer = p => { retR.current = false; setGame(null); plFrom.current = pg !== 'roster' ? pg : null; if (pg !== 'roster') setPg('roster'); setPlayer(p); window.scrollTo(0, 0); };
   const closePlayer = () => { const f = plFrom.current; plFrom.current = null; setPlayer(null); if (f) setPg(f); };
-  const back = () => { retR.current = true; if (game) setGame(null); else if (player) closePlayer(); else if (SUB.includes(pg)) go(subFrom.current); };
+  const back = () => { retR.current = true; if (game) setGame(null); else if (player) closePlayer(); else if (SUB.includes(pg)) go(subFrom.current, null, subFrom.current === 'home'); };
   /* לחיצה על כרטיס הלייב במגש ההתראות: האפליקציה נפתחת בעמוד המשחק */
   const openAt = t => { retR.current = false; const f = DB.F.slice().sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0]; if (!f || Math.abs(f.t - t) > 6 * H) return; const T = TK(); if (T) T.hide().catch(() => { }); setSettings(false); setMenu0(false); setDrawer(false); setPlayer(null); setPg('home'); setGame(f); window.scrollTo(0, 0); };
   const openR = useRef(); openR.current = openAt;
@@ -232,9 +233,8 @@ function App() {
   /* ---------- כפתור "חזור" ---------- */
   const backR = useRef(); backR.current = () => {
     if (VIDC.close) { VIDC.close(); return true; } if (menu) { setMenu(false); return true; } if (settings) { setSettings(false); return true; } if (drawer) { setDrawer(false); return true; }
-    if (game) { setGame(null); return true; } if (player) { closePlayer(); return true; }
-    if (SUB.includes(pg)) { go(subFrom.current); return true; }
-    if (pg !== 'home') { go('home'); return true; } return false;
+    if (game || player || SUB.includes(pg)) { back(); return true; }
+    if (pg !== 'home') { go('home', null, true); return true; } return false;
   };
   useEffect(() => { window.hpjBack = () => backR.current(); }, []);
   const atRoot = !settings && !drawer && !game && !player && !menu && pg === 'home', skipPop = useRef(false);
@@ -243,9 +243,9 @@ function App() {
   /* גלילה נעולה מאחורי מסכים מלאים */
   useEffect(() => { const lock = settings || !!upd; document.documentElement.style.overflow = lock ? 'hidden' : ''; }, [settings, upd]);
 
-  /* ---------- מצב בדיקה: 3 לחיצות על השורה שבתחתית מסך הבית; ב"שידור" אין שורה כזו, ולכן 3 לחיצות על כפתור הבית בפס הניווט ---------- */
+  /* ---------- מצב בדיקה של משחק לייב: 3 לחיצות על כפתור הבית בפס הניווט, בכל העיצובים ---------- */
   const nx = DB.F.filter(f => !f.r && f.t > Date.now() - 4 * H).sort((a, b) => a.t - b.t)[0]; // כמו המשחק הבא במסך הבית
-  const tapFoot = () => {
+  const tapHome = () => {
     const t = Date.now(); taps.current = taps.current.filter(x => t - x < 700).concat(t); if (taps.current.length < 3) return; taps.current = [];
     if (demo) { setDemo(null); toast('מצב בדיקה כובה'); }
     else if (nx) { const n = nx; setDemo(mkDemo(n, gsOf)); toast('מצב בדיקה: המשחק הבא מוצג כמשחק בלייב'); squadOf(n).then(s => setDemo(d => d && d.app === n.id ? demoNames(d, s) : d)).catch(() => { }); }
@@ -263,13 +263,16 @@ function App() {
   useLayoutEffect(() => { document.documentElement.classList.toggle('ld-on', !!(dockL && dockG)); }, [!!(dockL && dockG)]);
   useEffect(() => { if (isOvl(pg) && !menu) { const x = ovlShow(pg, false); if (x && x.catch) x.catch(() => { }); } }, [!!(dockL && dockG)]);
   const navOn = pg === 'more' || SUB.includes(pg) ? 'more' : pg, navI = NAV.findIndex(x => x[0] === navOn), unread = notes.filter(n => !n.r).length, ext = ['shop', 'mem'].includes(pg);
-  const A = { returning: () => retR.current, pg, go, openGame, openPlayer, back, toast, rem, togRem, notes, setNotes, pf, setPf, perm, setPerm, notify, live: L, refresh, checkUpdate: checkUpd, openSettings: () => setSettings(true), tapDemo: tapFoot, openDrawer: () => setDrawer(true), storyUI };
+  const navGo = k => { go(k); if (k === 'home') tapHome(); };
+  const A = { returning: () => retR.current, pg, go, navGo, openGame, openPlayer, back, toast, rem, togRem, notes, setNotes, pf, setPf, perm, setPerm, notify, live: L, refresh, checkUpdate: checkUpd, openSettings: () => setSettings(true), openDrawer: () => setDrawer(true), storyUI };
   /* בעמוד משחק: המפעל והשלב ככותרת, והמשחק (בשמות המלאים) ככותרת משנה */
   const title = game ? compLabel(game) : player ? player[1] : TITLES[pg], gsub = game ? (game.h ? ME + ' – ' + game.o : game.o + ' – ' + ME) : '';
   const X = isAir() ? air : WORLDS[getDesign()];
+  /* העיצוב הוחלף בהגדרות בזמן שעמוד המדבקות פתוח: רק באלבום יש עמוד כזה */
+  useEffect(() => { if (pg === 'stick' && !(X && X.Stickers)) setPg('more'); });
   /* בעיצובים שיש להם עמודים משלהם "חזרה" הוא חץ בכותרת, רק בעמודים הפנימיים. בעמודים הראשיים (אלה שבפס הניווט) מופיע הסמל, כמו ב"ללא רקע" */
   const inner = !!(game || player || SUB.includes(pg));
-  const page = game ? html`<${Game} g=${game} Hero=${X && X.GameHero}/>` : player ? html`<${Player} p=${player} Hero=${X && X.PlayerHero}/>` : X && pg === 'home' ? html`<${X.Home}/>` : X && pg === 'sched' ? html`<${X.Sched}/>` : X && pg === 'stand' ? html`<${X.Stand} arg=${arg}/>` : X && pg === 'roster' ? html`<${X.Squad}/>` : X && pg === 'more' ? html`<${X.Guide}/>` : pg === 'home' ? html`<${Home}/>` : pg === 'sched' ? html`<${Schedule}/>` : pg === 'stand' ? html`<${Standings} arg=${arg}/>` : pg === 'roster' ? html`<${Roster}/>` : pg === 'more' ? html`<${MorePage} go=${go}/>` : pg === 'stats' ? html`<${StatsPage}/>` : pg === 'clips' ? html`<${ClipsPage}/>` : pg === 'news' ? html`<${NewsPage}/>` : pg === 'mytix' ? html`<${Back} onClick=${() => go('more')}/><${MyTickets}/>` : pg === 'tix' || isOvl(pg) ? html`<div class="t-s mu" style=${{ textAlign: 'center', padding: 40 }}>טוען את האתר…</div>` : html`<${External} k=${pg}/>`;
+  const page = game ? html`<${Game} g=${game} Hero=${X && X.GameHero}/>` : player ? html`<${Player} p=${player} Hero=${X && X.PlayerHero}/>` : X && pg === 'home' ? html`<${X.Home}/>` : X && pg === 'sched' ? html`<${X.Sched}/>` : X && pg === 'stand' ? html`<${X.Stand} arg=${arg}/>` : X && pg === 'roster' ? html`<${X.Squad}/>` : X && pg === 'more' ? html`<${X.Guide}/>` : pg === 'stick' ? (X && X.Stickers ? html`<${X.Stickers}/>` : null) : pg === 'home' ? html`<${Home}/>` : pg === 'sched' ? html`<${Schedule}/>` : pg === 'stand' ? html`<${Standings} arg=${arg}/>` : pg === 'roster' ? html`<${Roster}/>` : pg === 'more' ? html`<${MorePage} go=${go}/>` : pg === 'stats' ? html`<${StatsPage}/>` : pg === 'clips' ? html`<${ClipsPage}/>` : pg === 'news' ? html`<${NewsPage}/>` : pg === 'mytix' ? html`<${Back} onClick=${() => go('more')}/><${MyTickets}/>` : pg === 'tix' || isOvl(pg) ? html`<div class="t-s mu" style=${{ textAlign: 'center', padding: 40 }}>טוען את האתר…</div>` : html`<${External} k=${pg}/>`;
   /* בזמן משיכה לרענון (וגם בפתיחה): שלד שנבנה מהעמוד עצמו (ui/skeleton.js). רק כשאין עדיין שום נתונים – מלבנים כלליים */
   const [pull, setPull] = useState(false), load = status.loading && !game && !player && ['home', 'sched', 'stand', 'roster'].includes(pg), skel = load && !DB.ok, sk = !skel && pg !== 'tix' && (load || pull);
   const skeleton = pg === 'home' ? html`<div class="stack" aria-busy="true" aria-label="טוען"><div class="sk" style=${{ height: 420, borderRadius: 16 }}></div><div class="grid2"><div class="sk" style=${{ height: 92 }}></div><div class="sk" style=${{ height: 92 }}></div></div><div class="sk" style=${{ height: 260 }}></div></div>` : html`<${Skel} n=${8} h=${pg === 'roster' ? 120 : 64}/>`;
@@ -284,14 +287,11 @@ function App() {
       </div>
       ${X && X.Top ? html`<${X.Top} on=${navOn} go=${go}/>` : null}<div id="hd-slot"></div></div></header>
     <div class="toasts" aria-live="polite">${toasts.map(t => html`<div key=${t.id} class=${cx('toast', t.out && 'out')}>${t.t}</div>`)}</div>
-    <main class="wrap"><div key=${game ? 'g' + game.id : player ? 'p' + player[1] : 'p' + pg} data-k=${game ? 'g:' + game.id : player ? 'p:' + player[1] : pg} class=${ext ? '' : 'pg-in'}>${skel ? skeleton : null}${skel && pg === 'home' ? null : html`<${Skeletal} on=${sk} hidden=${skel}>${page}<//>`}</div>
-      ${ext || pg !== 'home' || game || player || X === air || X && X.noFoot ? null : html`<footer class="col" style=${{ alignItems: 'center', gap: 8, marginTop: 28, textAlign: 'center' }}>
-        <span onClick=${tapFoot} class="glass-2 r-md t-xs mu" style=${{ padding: '6px 16px', userSelect: 'none', lineHeight: 1.6 }}>${demo ? html`<b class="red">מצב בדיקה · </b>` : null}אפליקציית אוהדים לא רשמית<br/>נדב רובינסון © גרסה ${VERSION_LABEL()}</span>
-        <a href=${LINKS.club} target="_blank" rel="noopener noreferrer" class="glass-2 r-full t-xs mu tap row" style=${{ padding: '4px 16px', textDecoration: 'underline' }}>לאתר הרשמי של המועדון</a></footer>`}</main>
+    <main class="wrap"><div key=${game ? 'g' + game.id : player ? 'p' + player[1] : 'p' + pg} data-k=${game ? 'g:' + game.id : player ? 'p:' + player[1] : pg} class=${ext ? '' : 'pg-in'}>${skel ? skeleton : null}${skel && pg === 'home' ? null : html`<${Skeletal} on=${sk} hidden=${skel}>${page}<//>`}</div></main>
     <nav id="nav" class="bar" aria-label="ניווט ראשי" ref=${el => { if (el) document.documentElement.style.setProperty('--navh', el.offsetHeight + 'px'); }}>
       ${dockL && dockG ? html`<button class="dock press" onClick=${() => openAt(dockG.t)} aria-label=${'משחק בלייב: ' + ME + ' ' + dockL.r[0] + ' – ' + dockL.r[1] + ' ' + dockG.o + '. לעמוד המשחק'}><${MiniScore} g=${dockG} L=${dockL}/></button>` : null}
-      ${X && X.Remote ? html`<${X.Remote} pg=${pg} sub=${game ? 'g' : player ? 'p' : ''}/>` : html`${X ? X.Nav ? html`<${X.Nav} on=${navOn} go=${go}/>` : null : html`<div class="nav-in"><span class="nav-ind" style=${{ transform: `translateX(${(isEn() ? 1 : -1) * navI * 100}%)`, opacity: navI < 0 ? 0 : 1 }}></span>
-        ${NAV.map(([k, l, ic]) => { const on = k === navOn; return html`<button key=${k} class=${cx('nav-b', on && 'on')} aria-current=${on && k !== 'more' ? 'page' : undefined} onClick=${() => go(k)}><span class="pill"><${Icon} n=${ic} s=${22} w=${on ? 2.3 : 2}/></span>${l}</button>`; })}</div>`}`}</nav>
+      ${X && X.Remote ? html`<${X.Remote} pg=${pg} sub=${game ? 'g' : player ? 'p' : ''}/>` : html`${X ? X.Nav ? html`<${X.Nav} on=${navOn} go=${navGo}/>` : null : html`<div class="nav-in"><span class="nav-ind" style=${{ transform: `translateX(${(isEn() ? 1 : -1) * navI * 100}%)`, opacity: navI < 0 ? 0 : 1 }}></span>
+        ${NAV.map(([k, l, ic]) => { const on = k === navOn; return html`<button key=${k} class=${cx('nav-b', on && 'on')} aria-current=${on && k !== 'more' ? 'page' : undefined} onClick=${() => navGo(k)}><span class="pill"><${Icon} n=${ic} s=${22} w=${on ? 2.3 : 2}/></span>${l}</button>`; })}</div>`}`}</nav>
     ${drawer ? html`<${Drawer} onClose=${() => setDrawer(false)}/>` : null}
     ${settings ? html`<${Settings} onClose=${() => setSettings(false)}/>` : null}
     ${pick ? html`<${StoryPick} g=${pick.g} kicker=${pick.kicker} done=${v => { pick.done(v); setPick(null); }}/>` : null}

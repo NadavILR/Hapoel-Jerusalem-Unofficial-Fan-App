@@ -74,6 +74,7 @@ public class MainActivity extends BridgeActivity {
             @Override public void onPageFinished(WebView v, String url) { super.onPageFinished(v, url); passStatusBar(v); }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
                 Uri u = req.getUrl();
+                if (UpdaterPlugin.isRelease(u.toString())) { UpdaterPlugin.browser(MainActivity.this, u); return true; }
                 if (isWebPage(u) && req.isForMainFrame()) { openExternal(u.toString()); return true; }
                 return super.shouldOverrideUrlLoading(v, req);
             }
@@ -242,6 +243,7 @@ public class MainActivity extends BridgeActivity {
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+        web.setDownloadListener((link, agent, disposition, type, size) -> { if (isWebPage(Uri.parse(link))) UpdaterPlugin.browser(this, Uri.parse(link)); });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onReceivedTitle(WebView v, String t) { if (t != null && !t.isEmpty() && !t.startsWith("http")) title.setText(t); }
         });

@@ -52,7 +52,7 @@ export function Remote({ pg, sub }) {
   /* הלוחית זזה מיד בלחיצה; המעבר אל משחק או שחקן: ui/motion.js */
   useEffect(() => { if (tg == null) return; const t = setTimeout(() => setTg(null), 700); return () => clearTimeout(t); }, [tg]);
   useLayoutEffect(() => { if (was.current === at0) return; was.current = at0; setTg(null); }, [at0]);
-  return html`<div class="air-tb"><span class="pl" style=${{ transform: `translateX(${at * (isEn() ? 100 : -100)}%)` }} aria-hidden="true"></span>${TABS.map(([k, l, ic], j) => html`<button key=${k} class=${at === j ? 'on' : ''} aria-current=${on === k ? 'page' : undefined} onClick=${() => { setTg(j); A.go(k); if (k === 'home') A.tapDemo(); }}><${Icon} n=${ic} s=${21}/><span>${l}</span>${k === 'more' && un ? html`<em class="num">${un}</em>` : null}</button>`)}</div>`;
+  return html`<div class="air-tb"><span class="pl" style=${{ transform: `translateX(${at * (isEn() ? 100 : -100)}%)` }} aria-hidden="true"></span>${TABS.map(([k, l, ic], j) => html`<button key=${k} class=${at === j ? 'on' : ''} aria-current=${on === k ? 'page' : undefined} onClick=${() => { setTg(j); A.navGo(k); }}><${Icon} n=${ic} s=${21}/><span>${l}</span>${k === 'more' && un ? html`<em class="num">${un}</em>` : null}</button>`)}</div>`;
 }
 
 /* ---------- שם או מספר שממלא בדיוק את רוחב הלוח ----------
@@ -101,19 +101,25 @@ function Ticks({ n }) {
 }
 /* הגלילה בבית: כל החלקה, גם הקטנה ביותר, מעבירה בדיוק חלק אחד. העמוד הולך עם האצבע, ובשחרור ממשיך עד הסוף; אף פעם לא נעצרים באמצע.
    חלק שגבוה מהמסך (טלפון נמוך מאוד) מקבל שתי עצירות: ראשו וסופו. */
-function usePager(ref, ready) {
-  useEffect(() => {
+/* החלק שממנו יצאו לעמוד אחר: "חזרה" מחזירה בדיוק אליו */
+const LEFT = { c: '', end: false };
+function usePager(ref, ready, back) {
+  const want = useRef(back && LEFT.c ? { ...LEFT, till: performance.now() + 2500 } : null);
+  useLayoutEffect(() => {
     const el = ref.current, main = el && el.closest('main'); if (!main) return;
     const max = () => document.documentElement.scrollHeight - innerHeight, set = y => window.scrollTo({ top: y, behavior: 'instant' });
     const stops = () => { const m = max(), nav = document.getElementById('nav'), hd = document.getElementById('hd'), hh = hd ? hd.offsetHeight : 0, view = innerHeight - (nav ? nav.offsetHeight : 0) - hh, o = []; [...el.querySelectorAll(':scope > .air-s')].forEach(x => { const t = x.getBoundingClientRect().top + scrollY - hh; o.push(t); if (x.offsetHeight > view + 8) o.push(t + x.offsetHeight - view); }); o.push(m); return o.map(y => Math.max(0, Math.min(m, Math.round(y)))).sort((a, b) => a - b).filter((y, i, a) => !i || y - a[i - 1] > 8); };
     const near = S => S.reduce((b, y, i) => Math.abs(y - scrollY) < Math.abs(S[b] - scrollY) ? i : b, 0);
-    let S = stops(), at = near(S), raf = 0, st = null, moved = false, lastW = 0;
+    const top = x => x.getBoundingClientRect().top + scrollY - (document.getElementById('hd') || { offsetHeight: 0 }).offsetHeight;
+    /* עד שהתוכן והכותרת מתייצבים (או עד הנגיעה הראשונה) נשארים צמודים לחלק הזה */
+    const goal = () => { const w = want.current, x = w && el.querySelector(':scope > .' + w.c); if (!x || performance.now() > w.till) { want.current = null; return -1; } const y = top(x), i = S.reduce((b, v, k) => Math.abs(v - y) < Math.abs(S[b] - y) ? k : b, 0); return w.end && S[i + 1] < y + x.offsetHeight ? i + 1 : i; };
+    let S = stops(), at = near(S), raf = 0, st = null, moved = false, lastW = 0; { const g = goal(); if (g >= 0) { at = g; set(S[at]); } }
     const go = i => {
       cancelAnimationFrame(raf); at = Math.max(0, Math.min(S.length - 1, i)); const a = scrollY, b = S[at]; if (Math.abs(b - a) < 1 || still()) { raf = 0; set(b); return; }
       const t0 = performance.now(), T = 220 + 160 * Math.min(1, Math.abs(b - a) / innerHeight), f = t => { const p = Math.min(1, Math.max(0, (t - t0) / T)); set(a + (b - a) * (1 - Math.pow(1 - p, 3))); raf = p < 1 ? requestAnimationFrame(f) : 0; }; raf = requestAnimationFrame(f);
     };
     const sync = () => { const run = !!raf, n = S.length; S = stops(); if (!run && !(st && st.on) || n !== S.length) at = n === S.length ? at : near(S); at = Math.min(at, S.length - 1); };
-    const start = e => { moved = false; if (e.touches.length !== 1) { if (st) { st = null; go(at); } return; } sync(); if (!raf) at = near(S); cancelAnimationFrame(raf); const t = e.touches[0]; st = { x: t.clientX, y: t.clientY, y0: scrollY, run: !!raf, on: false, h: [[e.timeStamp, t.clientY]] }; raf = 0; };
+    const start = e => { moved = false; want.current = null; if (e.touches.length !== 1) { if (st) { st = null; go(at); } return; } sync(); if (!raf) at = near(S); cancelAnimationFrame(raf); const t = e.touches[0]; st = { x: t.clientX, y: t.clientY, y0: scrollY, run: !!raf, on: false, h: [[e.timeStamp, t.clientY]] }; raf = 0; };
     const move = e => {
       if (!st) return; const t = e.touches[0], dy = t.clientY - st.y, dx = t.clientX - st.x;
       if (!st.on) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { const r = st.run; st = null; if (r) go(at); return; } if (Math.abs(dy) < 6) return; if (dy > 0 && scrollY <= 0) { st = null; return; } /* משיכה לרענון */ st.on = moved = true; }
@@ -122,11 +128,11 @@ function usePager(ref, ready) {
     };
     /* הכיוון קובע, לא המרחק. רק מי שהחזיר את האצבע לכיוון ההפוך נשאר במקום */
     const end = () => { const s = st; st = null; if (!s) return; if (!s.on) { if (s.run) go(at); return; } const a = s.h[0], b = s.h[s.h.length - 1], d = s.y - b[1], v = (a[1] - b[1]) / Math.max(1, b[0] - a[0]); go(Math.abs(d) < 6 || v * d < 0 && Math.abs(v) > .15 ? at : at + Math.sign(d)); };
-    const click = e => { if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); } };
-    const wheel = e => { if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); const gap = e.timeStamp - lastW; lastW = e.timeStamp; if (raf || gap < 90) return; sync(); go(near(S) + Math.sign(e.deltaY)); };
-    const key = e => { const d = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (!d || e.target !== document.body) return; e.preventDefault(); if (raf) return; sync(); go(near(S) + d); };
+    const click = e => { if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); return; } const x = e.target.closest('.air-s'); if (x) { LEFT.c = x.classList[1]; LEFT.end = scrollY > top(x) + 8; } };
+    const wheel = e => { if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); want.current = null; const gap = e.timeStamp - lastW; lastW = e.timeStamp; if (raf || gap < 90) return; sync(); go(near(S) + Math.sign(e.deltaY)); };
+    const key = e => { const d = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (!d || e.target !== document.body) return; e.preventDefault(); want.current = null; if (raf) return; sync(); go(near(S) + d); };
     /* המסך או תוכן העמוד שינו גובה: נשארים על אותו חלק */
-    const fit = () => { if (st && st.on || raf) return; const k = S.length, i = at; S = stops(); at = S.length === k ? i : near(S); if (Math.abs(S[at] - scrollY) > 1) set(S[at]); };
+    const fit = () => { if (st && st.on || raf) return; const k = S.length, i = at; S = stops(); const g = goal(); at = g >= 0 ? g : S.length === k ? i : near(S); if (Math.abs(S[at] - scrollY) > 1) set(S[at]); };
     main.addEventListener('touchstart', start, { passive: true }); main.addEventListener('touchmove', move, { passive: false }); main.addEventListener('touchend', end); main.addEventListener('touchcancel', end); main.addEventListener('click', click, true); main.addEventListener('wheel', wheel, { passive: false }); addEventListener('keydown', key);
     let ro = null; try { ro = new ResizeObserver(fit); ro.observe(el); } catch (e) { } addEventListener('resize', fit);
     return () => { cancelAnimationFrame(raf); ro && ro.disconnect(); removeEventListener('resize', fit); removeEventListener('keydown', key); main.removeEventListener('touchstart', start); main.removeEventListener('touchmove', move); main.removeEventListener('touchend', end); main.removeEventListener('touchcancel', end); main.removeEventListener('click', click, true); main.removeEventListener('wheel', wheel); };
@@ -138,7 +144,7 @@ export function Home() {
   const top = useMemo(() => season('all').pl.sort((a, b) => b.avg.pts - a.avg.pts).slice(0, 5), [ls && ls.id, DB.PL.length]), face = top.length ? top[Math.floor(now / D) % top.length].p : DB.PL[0];
   const li = DB.LG.findIndex(r => r.n === ME), lg = DB.LG[li], eg = DB.EC.find(([, t]) => t.some(r => r[0] === ME)), ei = eg ? eg[1].findIndex(r => r[0] === ME) : -1, ec = ei >= 0 ? eg[1][ei] : null;
   const last = played().slice(0, 10).reverse(), mx = Math.max(1, ...last.map(f => Math.abs(f.r[0] - f.r[1]))), NW = isEn() ? DB.NEWS.filter(n => !hasHeb(n.t)) : DB.NEWS;
-  const box = useRef(null); usePager(box, !!(nx || ls));
+  const box = useRef(null); usePager(box, !!(nx || ls), A.returning());
   if (!nx && !ls) return html`<${Empty} title=${'עונת ' + SEASON} sub="משחקי העונה עוד לא נטענו לאפליקציה."/>`;
   const c = nx && count(nx.t, now), rank = (i, l, w, ls2, x) => html`<button class="rk" onClick=${() => A.go('stand', x)}><b class="num">${i + 1}</b><span><${Wide} cls="in" tag="em" two=${false} max=${5} s=${t(l)}/><i class="num">${w} נצ׳ · ${ls2} הפ׳</i></span></button>`;
   const S = [
@@ -181,7 +187,7 @@ export function Sched() {
 /* ---------- טבלאות: הרקע של כל שורה הוא פס באורך אחוז הניצחונות ---------- */
 export function Stand({ arg }) {
   const S = useStand(arg);
-  return S.none || html`<div class="air-st" key=${S.k}>${S.bar}<${Full} S=${S}/>${S.foot}</div>`;
+  return html`<div class="air-st" key=${S.k}>${S.bar}<${Full} S=${S}/>${S.foot}</div>`;
 }
 
 /* ---------- סגל: הצגת שחקנים, אחד בכל מסך ---------- */

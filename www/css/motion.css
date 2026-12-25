@@ -8,10 +8,10 @@ html.studio .mo-pts { border-radius: 2px; font-family: var(--kf); font-size: 19p
 main.mo-out { transition: none; display: flex; flex-direction: column; } .mo-out .back-row { position: static; } .mo-cal { background: var(--card); }
 
 /* לחיצה: קלאסי נמעך, ללא רקע מתעמעם, מדבקה נלחצת אל הדף, סטודיו זז בחדות */
-.lk-acts button, .sx-a, .sx-p, .sx-r, .li.press, .air-g, .al-g, .al-k, .mc-g button, .mc-p, .air-gd button, .al-gd > button, .air-s .rk, .fr, .more-b, .nc-f button, .icon-btn, .back, .btn, .chip { transition: scale .32s cubic-bezier(.3, 1.7, .5, 1), opacity .2s, translate .2s, filter .2s, background-color .2s, color .2s; }
-:is(.lk-acts button, .sx-a, .sx-p, .sx-r, .air-g, .al-g, .al-k, .mc-g button, .mc-p, .air-gd button, .al-gd > button, .air-s .rk, .more-b, .nc-f button):active:not(:has(button:active)) { scale: .96; transition-duration: .06s; }
+.lk-acts button, .sx-a, .sx-p, .sx-r, .li.press, .air-g, .al-g, .al-k, .al-pl, .mc-g button, .mc-p, .air-gd button, .al-gd > button, .air-s .rk, .fr, .more-b, .nc-f button, .icon-btn, .back, .btn, .chip { transition: scale .32s cubic-bezier(.3, 1.7, .5, 1), opacity .2s, translate .2s, filter .2s, background-color .2s, color .2s; }
+:is(.lk-acts button, .sx-a, .sx-p, .sx-r, .air-g, .al-g, .al-k, .al-pl, .mc-g button, .mc-p, .air-gd button, .al-gd > button, .air-s .rk, .more-b, .nc-f button):active:not(:has(button:active)) { scale: .96; transition-duration: .06s; }
 html.flat .press:active:not(:has(.press:active)), html.flat .chip:active { transform: none; opacity: .55; } html.flat :is(.lk-acts button, .sx-a, .sx-p, .sx-r, .mc-g button, .mc-p, .more-b, .nc-f button):active:not(:has(button:active)) { scale: 1; opacity: .55; }
-html.album :is(.al-g, .al-k, .al-gd > button, .lk-acts button, .mc-g button):active:not(:has(button:active)) { scale: .97; filter: brightness(.93); }
+html.album :is(.al-g, .al-k, .al-pl, .al-gd > button, .lk-acts button, .mc-g button):active:not(:has(button:active)) { scale: .97; filter: brightness(.93); }
 html.studio :is(.air-g, .air-gd button, .air-s .rk, .lk-acts button, .mc-g button, .mc-p, .sx-a, .sx-p, .sx-r):active:not(:has(button:active)) { scale: 1; translate: -5px 0; filter: brightness(.94); } html.studio.en :is(.air-g, .air-gd button, .air-s .rk, .lk-acts button, .mc-p, .sx-a, .sx-p, .sx-r):active:not(:has(button:active)) { translate: 5px 0; }
 
 /* מתג: העיגול נמתח לכיוון שאליו הוא הולך */

@@ -370,12 +370,6 @@ html.dark .dt-a { background: #fff; color: var(--ink); }
 /* כל שלב באותו גובה, וכל צמד באמצע המשבצת שלו: צמד של השלב הבא יוצא בדיוק באמצע בין שני הצמדים שלפניו */
 .brk .slots { flex: 1; display: flex; flex-direction: column; }
 .brk .slot { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 4px 0; }
-.brk .st-t { font-size: 12px; font-weight: 800; text-align: center; color: var(--red-tx); background: rgb(var(--red-rgb) / .1); border-radius: 999px; padding: 3px 8px; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.brk .m { border-radius: 14px; padding: 6px 10px; font-size: 13px; }
-.brk .m .tm { display: flex; align-items: center; gap: 6px; height: 26px; }
-.brk .m .tm.win { font-weight: 800; }
-.brk .m .tm + .tm { border-top: 1px solid var(--line); }
-.brk .ghost { opacity: .45; }
 
 /* כרטיס שחקן בסגל */
 .pcard { position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 4 / 5; display: block; text-align: right; }
@@ -568,7 +562,6 @@ html.album section > .li:first-of-type:has(> img) { flex-direction: column; alig
 /* פודיום וטבלה */
 
 html.album .tbl tr.me td:not(.mark) { background: #C81616; color: #fff; } html.album .tbl tr.me .res-w, html.album .tbl tr.me .res-l { color: #fff; }
-html.album .brk .m { border-radius: 8px; } html.album .brk .m.ghost { opacity: .7; background: none; border: 2px dashed var(--slot); }
 /* סגל: שלוש בשורה */
 
 /* "עוד": ארבע שורות על כל הרוחב */
