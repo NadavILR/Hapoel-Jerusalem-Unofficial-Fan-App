@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
 /**
- * Renders both home-screen widgets in each of the app's designs, by day and by night, in every state (countdown, started, no game, live with a clock, at a break, in
+ * Renders the two home-screen widgets that take the app's design, in each of the designs, by day and by night, in every state (countdown, started, no game, live with a clock, at a break, in
  * overtime, three-digit scores), with short and long names, at every size the launcher can give them – and fails if
  * any text is cut: ellipsized, wider or taller than its view, or outside the widget. The renders are written to
  * build/widget-renders for a look.
@@ -86,8 +86,8 @@ public abstract class WidgetRenderTest {
 
     private void both(String name, NextGameWidget.Model d, boolean save) throws Exception {
         Bitmap[] cr = d == null ? new Bitmap[2] : NextGameWidget.crests(c, d);
-        for (int[] s : CLOCK) render(name + "-clock-" + s[0] + "x" + s[1], ClockWidget.clock(c, System.currentTimeMillis(), d, cr, new float[] {s[0], s[1]}), s[0], s[1], save);
-        for (int[] s : ROW) render(name + "-row-" + s[0] + "x" + s[1], NextGameWidget.row(c, d, cr, new float[] {s[0], s[1]}), s[0], s[1], save);
+        for (int[] s : CLOCK) render(name + "-clock-" + s[0] + "x" + s[1], DesignClockWidget.clock(c, System.currentTimeMillis(), d, cr, new float[] {s[0], s[1]}), s[0], s[1], save);
+        for (int[] s : ROW) render(name + "-row-" + s[0] + "x" + s[1], DesignGameWidget.row(c, d, cr, new float[] {s[0], s[1]}), s[0], s[1], save);
     }
 
     private static NextGameWidget.Model model(String[] team, boolean home, boolean started, String[] live) {
@@ -132,14 +132,14 @@ public abstract class WidgetRenderTest {
     }
 
     /** A TextClock shows the time only once it is in a window: a time with wide digits, to check its room. */
-    private static void clocks(View v) {
-        if (v instanceof android.widget.TextClock) ((TextView) v).setText(v.getId() == R.id.c_sec ? "48" : "20:48");
+    static void clocks(View v) {
+        if (v instanceof android.widget.TextClock) ((TextView) v).setText(v.getId() == R.id.c_sec || v.getId() == R.id.k_sec ? "48" : "20:48");
         if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) clocks(((ViewGroup) v).getChildAt(i));
     }
 
     /** What happens on the screen before a frame is drawn: a single line aligned to its end scrolls into view. */
-    private static void predraw(View v) {
-        if (v instanceof Chronometer) ((TextView) v).onPreDraw();
+    static void predraw(View v) {
+        if (v instanceof TextView) ((TextView) v).onPreDraw();
         if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) predraw(((ViewGroup) v).getChildAt(i));
     }
 

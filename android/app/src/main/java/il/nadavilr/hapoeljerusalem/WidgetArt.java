@@ -19,7 +19,7 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 /**
- * The look of both home-screen widgets: every design of the app (classic, flat, sticker album, studio) has its own
+ * The look of the two home-screen widgets that take the app's design (DesignGameWidget, DesignClockWidget): every design of the app (classic, flat, sticker album, studio) has its own
  * layouts, and the widgets take the design that is chosen in the app. The layouts are written by scripts/gen-widgets.py
  * for one base size; here they are filled with the game, scaled to the widget's real size, and any text that would not
  * fit (a long team name) is made smaller – nothing is ever cut. Day and night colours follow the phone (values-night).
@@ -97,6 +97,7 @@ final class WidgetArt {
         v.setOnClickPendingIntent(R.id.n_root, LiveGame.open(c, d == null ? 0 : d.t));
         if (d == null) return;
         String[] cs = compStage(d.comp);
+        if (cs[0].isEmpty()) for (int i = 0; i < ClockWidget.COMP.length; i += 2) if (ClockWidget.COMP[i].equals(d.code)) cs[0] = ClockWidget.COMP[i + 1];
         String comp = cs[1].isEmpty() ? cs[0] : cs[0] + " · " + cs[1];
         if (live) {
             crest(v, R.id.n_lhc, cr[0], d.home);

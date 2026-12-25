@@ -6,4 +6,6 @@
     <string name="custom_url_scheme">il.nadavilr.hapoeljerusalem</string>
     <string name="clock_widget_desc">שעון גדול עם סמל הקבוצה והתארים, היום, התאריך והתאריך העברי, וספירה לאחור למשחק הבא</string>
     <string name="widget_desc">המשחק הבא של הפועל ירושלים עם ספירה לאחור, והתוצאה בלייב בזמן משחק</string>
+    <string name="design_clock_widget_desc">שעון גדול עם התארים, התאריך והמשחק הבא, שמתחלף לפי העיצוב שנבחר באפליקציה</string>
+    <string name="design_widget_desc">המשחק הבא עם ספירה לאחור ותוצאה בלייב, שמתחלף לפי העיצוב שנבחר באפליקציה</string>
 </resources>
