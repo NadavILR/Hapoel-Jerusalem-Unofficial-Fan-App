@@ -1,6 +1,6 @@
 /* היסטוריית המועדון: התארים וציר הזמן של עמוד "אודות המועדון" (pages/about.js).
    המקורות: עמוד ההיסטוריה באתר הרשמי (hapoel.co.il/data.asp?id=1126) וויקיפדיה (עברית ואנגלית). כשהמקורות חולקים על תאריך – הוא לא מופיע.
-   בציר הזמן תארים מופיעים לפי עונה ('2025/26'), וכל שאר האירועים לפי שנה (2026).
+   בציר הזמן תארים מופיעים לפי עונה ('2025/26'), וכל שאר האירועים לפי שנה (2026). גם 2024/25 מופיעה כעונה, אף שנגמרה בלי תואר.
    ב-TITLES כל תואר נרשם לפי השנה שבה העונה מסתיימת: סופרקאפ וגביע ווינר של סתיו 2025 = עונת 2025/26 = 2026.
    תואר חדש: מוסיפים את השנה ל-TITLES ופריט ל-STORY. המספרים בעמוד נספרים מכאן */
 export const TITLES = [
@@ -71,10 +71,14 @@ export const STORY = [
     ['A season of two cups', 'The Winner Cup to open the season, and then the State Cup, the sixth in all and the second in a row, after a win over Ironi Nahariya in the final.']],
   [2021, ['השלשה של אדם אריאל', `סל ניצחון על הבאזר, ${h(83, 82)} על מכבי תל אביב.`],
     ['Adam Ariel\'s three', 'A buzzer-beater to beat Maccabi Tel Aviv 83\u2060–\u206082.']],
-  ['2022/23', ['עונה לדורות', `גביע המדינה, גמר ליגת האלופות ושיא קהל בארנה: 11,600 צופים ב-${h(91, 51)} על אא"ק אתונה. ביוני מתן אדלסון רוכש את המועדון.`],
-    ['A season for the ages', 'The State Cup, a Champions League final and an arena record crowd: 11,600 at the 91\u2060–\u206051 win over AEK Athens. In June Matan Adelson buys the club.']],
+  ['2022/23', ['עונה לדורות', `גביע המדינה, גמר ליגת האלופות ושיא קהל בארנה: 11,600 צופים ב-${h(91, 51)} על אא"ק אתונה.`],
+    ['A season for the ages', 'The State Cup, a Champions League final and an arena record crowd: 11,600 at the 91\u2060–\u206051 win over AEK Athens.']],
+  [2023, ['עידן מתן אדלסון', 'ביוני מתן אדלסון רוכש 90% מהמועדון. 10% נשארים בידי עמותת האוהדים.'],
+    ['The Matan Adelson era', 'In June Matan Adelson buys 90% of the club. The other 10% stays with the fans\' association.']],
   ['2023/24', ['שוב שני גביעים', `גביע ווינר בפתיחת העונה, ואחריו גביע מדינה שמיני, השני ברציפות: ${h(85, 72)} על מכבי תל אביב בגמר, עם המאמן יונתן אלון.`],
     ['Two cups again', 'The Winner Cup to open the season, and then an eighth State Cup, the second in a row: 85\u2060–\u206072 over Maccabi Tel Aviv in the final, with coach Yonatan Alon.']],
+  ['2024/25', ['גמר בלי אלופה', `הפועל מדיחה את הפועל תל אביב בחצי הגמר, ובגמר מנצחת את מכבי תל אביב ${h(77, 74)} בהארכה ומשווה את הסדרה ל-${h(1, 1)}. המשחק השלישי והמכריע לא שוחק בגלל המלחמה עם איראן, הסדרה בוטלה ולא הוכרזה אלופה. באותה עונה הפועל מגיעה גם לגמר גביע המדינה.`],
+    ['A final with no champion', 'Hapoel knocks out Hapoel Tel Aviv in the semi-finals, then beats Maccabi Tel Aviv 77\u2060–\u206074 in overtime to level the final series at 1\u2060–\u20601. The deciding third game was never played because of the war with Iran: the series was cancelled and no champion was named. That season Hapoel also reaches the State Cup final.']],
   ['2025/26', ['סופרקאפ וגביע ווינר', `שני תארים בפתיחת העונה: הסופרקאפ הראשון בישראל אחרי ${h(84, 79)} על מכבי תל אביב, וגביע ווינר שביעי אחרי ${h(89, 84)} על הפועל תל אביב.`],
     ['Super Cup and Winner Cup', 'Two titles to open the season: the first Israeli Super Cup after an 84\u2060–\u206079 win over Maccabi Tel Aviv, and a seventh Winner Cup after an 89\u2060–\u206084 win over Hapoel Tel Aviv.']],
   [2026, ['סמל חדש', 'המועדון מחליף את הסמל, סשה אובראדוביץ\' מתמנה למאמן, ובארנה נחנך יציע לזכר 46 אוהדי הקבוצה שנפלו במלחמות ובפעולות טרור.'],
