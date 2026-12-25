@@ -31,8 +31,9 @@ function Pages({ it, one }) {
   return urls.map((u, i) => html`<img key=${i} src=${u} class="tk-pg" alt=${'עמוד ' + (i + 1) + ' של הכרטיס'}/>`);
 }
 const gameFor = it => it.gid ? DB.F.find(f => String(f.id) === String(it.gid)) : null;
-const SEATS = [['gate', 'שער'], ['block', 'גוש'], ['row', 'שורה'], ['seat', 'מושב']];
-const Seats = ({ it }) => { const a = SEATS.filter(([k]) => it.info && it.info[k]); return a.length ? html`<div class="tk-s">${a.map(([k, l]) => html`<div key=${k}><small>${l}</small><b class="num">${it.info[k]}</b></div>`)}</div>` : null; };
+/* המקום באולם, בשמות ובסדר שעל הכרטיס עצמו: כרטיס למשחק, ומנוי */
+const SEATS = { game: [['stand', 'יציע'], ['gate', 'שער'], ['block', 'גוש'], ['row', 'שורה'], ['seat', 'מושב']], season: [['block', 'אזור'], ['row', 'שורה'], ['seat', 'כיסא']] }, seatsOf = it => SEATS[it.kind] || SEATS.game;
+const Seats = ({ it }) => { const I = it.info || {}, a = seatsOf(it).filter(([k]) => k !== 'stand' || I.stand || !I.block); return a.some(([k]) => I[k]) ? html`<div class=${cx('tk-s', a.length > 4 && 'five')}>${a.map(([k, l]) => { const v = I[k] || '—', w = v.length > 4; return html`<div key=${k} class=${cx(w && 'w')}><small>${l}</small><b class="num">${v}</b></div>`; })}</div>` : null; };
 function Viewer({ it, onClose }) {
   const [orig, setOrig] = useState(!it.qr), g = gameFor(it), sz = Math.min(window.innerWidth - 88, 400);
   return portal(html`<div role="dialog" aria-modal="true" aria-label="הכרטיס במסך מלא" class="full white tk-v" style=${{ background: '#1c1c1c', paddingTop: 'calc(var(--sat) + 12px)', paddingBottom: 'calc(24px + var(--sab))' }}>
@@ -46,7 +47,7 @@ function Edit({ it, games, onSave, onClose }) {
   const [f, setF] = useState({ ...(it.info || {}) }), [gid, setGid] = useState(it.gid ? String(it.gid) : ''), old = gid && !games.some(x => String(x.id) === gid) ? gameFor(it) : null;
   return html`<form class="tk-e" onSubmit=${e => { e.preventDefault(); onSave({ info: Object.fromEntries(Object.entries(f).map(([k, v]) => [k, String(v).trim()]).filter(x => x[1])), gid: gid || null, ed: true }); }}>
     ${it.kind === 'game' ? html`<label><span>משחק</span><select value=${gid} onChange=${e => setGid(e.target.value)}><option value="">משחק אחר / לא מהרשימה</option>${(old ? [old, ...games] : games).map(x => html`<option key=${x.id} value=${String(x.id)}>${x.o + ' · ' + fdShort(x)}</option>`)}</select></label>` : null}
-    <div class="tk-ei">${SEATS.map(([k, l]) => html`<label key=${k}><span>${l}</span><input value=${f[k] || ''} maxLength="6" onInput=${e => setF({ ...f, [k]: e.target.value })}/></label>`)}</div>
+    <div class="tk-ei">${seatsOf(it).map(([k, l]) => html`<label key=${k}><span>${l}</span><input value=${f[k] || ''} maxLength="16" onInput=${e => setF({ ...f, [k]: e.target.value })}/></label>`)}</div>
     <div class="row" style=${{ gap: 8 }}><button type="submit" class="btn btn-red btn-s press grow">שמירה</button><button type="button" onClick=${onClose} class="btn btn-s press tk-g">ביטול</button></div></form>`;
 }
 /* קריאת הפרטים ברקע, פעם אחת לכל כרטיס (גם לכרטיסים שנשמרו לפני שהקריאה הייתה קיימת). מה שתוקן ביד לא נדרס */
@@ -54,12 +55,12 @@ const busyIds = new Map();
 const patch = (id, f) => TIX.all().then(a => { const x = (a || []).find(y => y.id === id); if (!x) return null; const n = { ...x, ...f(x) }, g = gameFor(n); n.gt = g ? g.t : n.gid ? n.gt : 0; return TIX.put(n).then(() => n); });
 const scan = it => { if (busyIds.has(it.id)) return busyIds.get(it.id); const run = async () => {
   if (it.qr === undefined || (!it.qr && !it.fmt)) { const c = await findCode(it.pages).catch(() => ({ qr: '', fmt: '' })); await patch(it.id, () => ({ qr: c.qr, fmt: c.fmt || 'none' })); }
-  const r = await readText(it.pages[0]).catch(e => { console.warn('ocr', e); return { text: '', info: {} }; });
-  return patch(it.id, x => x.ed ? {} : { info: r.info, gid: x.kind === 'game' ? x.gid || gameOf(r.text) || null : null });
+  const r = await readText(it.pages[0], it.lines).catch(e => { console.warn('ocr', e); return { text: '', info: {} }; });
+  return patch(it.id, x => x.ed ? { rv: 2 } : { rv: 2, info: Object.keys(r.info).length ? r.info : x.info || {}, gid: x.kind === 'game' ? x.gid || gameOf(r.text) || null : null });
 }; const p = run().finally(() => busyIds.delete(it.id)); busyIds.set(it.id, p); return p; };
 
 function TixCard({ it, games, onOpen, onDel, onChange }) {
-  const g = gameFor(it), season = it.kind === 'season', [ed, setEd] = useState(false), reading = it.info === undefined;
+  const g = gameFor(it), season = it.kind === 'season', [ed, setEd] = useState(false), reading = it.info === undefined || (!it.ed && it.rv !== 2);
   useEffect(() => { if (!reading) return; let on = true; scan(it).then(n => { if (!on || !n) return; onChange(n); if (!n.ed && (!Object.keys(n.info || {}).length || (!season && !n.gid))) setEd(true); }).catch(() => { }); return () => { on = false; }; }, [it.id]);
   const left = season ? 0 : Math.max(0, Math.ceil((keepTo(it) - Date.now()) / D)), [day, date, time] = g ? fdLong(g).split(' · ') : [];
   const code = it.qr ? html`<${Code} it=${it} size=${168}/>` : it.qr === '' ? html`<${Pages} it=${it} one/>` : html`<span class="t-s">מחפש את הברקוד…</span>`;
@@ -107,7 +108,7 @@ export default function MyTickets() {
     try {
       const pages = isPdf ? await pdfPages(file) : [file], now = Date.now(); if (!pages.length) throw new Error('empty');
       setBusy('מחפש את הברקוד…'); const c = await findCode(pages).catch(() => ({ qr: '', fmt: '' }));
-      await TIX.put({ id: 't' + now, kind, gid: null, name: file.name || 'כרטיס', at: now, exp: kind === 'season' ? 0 : now + TIX_TTL, pages, qr: c.qr, fmt: c.fmt || 'none' });
+      await TIX.put({ id: 't' + now, kind, gid: null, name: file.name || 'כרטיס', at: now, exp: kind === 'season' ? 0 : now + TIX_TTL, pages: [...pages], lines: pages.lines || [], qr: c.qr, fmt: c.fmt || 'none' });
       A.toast(kind === 'season' ? 'המנוי נשמר באפליקציה' : 'הכרטיס נשמר – יימחק אוטומטית יום אחרי המשחק'); await load();
     } catch (err) { A.toast(isPdf ? 'לא הצלחנו לקרוא את ה-PDF. נסו צילום מסך של הכרטיס' : 'לא הצלחנו לשמור את הקובץ'); } finally { setBusy(''); }
   };
