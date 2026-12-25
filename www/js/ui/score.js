@@ -120,7 +120,7 @@ export function PlayByPlay({ pbp, g }) {
       <div class="chips" style=${{ paddingBottom: 2 }}>${[[0, 'כל המשחק'], ...qs.map(q => [q, PBQ(q)])].map(([k, l]) => html`<button key=${k} onClick=${() => setQf(k)} class=${cx('chip small', qf === k && 'on')}>${l}</button>`)}</div>
     </div>
     <div ref=${box} class="pbp-win">
-      ${list.map((x, i) => { const head = !qf && (i === 0 || list[i - 1].q !== x.q); return html`<${Fragment} key=${i}>${head ? html`<div class="pbp-q">${PBQ(x.q)}</div>` : null}
+      ${list.map((x, i) => { const head = !qf && (i === 0 || list[i - 1].q !== x.q); return html`<${Fragment} key=${list.length - i}>${head ? html`<div class="pbp-q">${PBQ(x.q)}</div>` : null}
         <div class=${cx('pbp-row', x.big && 'big', x.side)}><span class="clk">${x.clock}</span>
           <span class="shrink0" style=${{ width: 18 }}>${x.side ? html`<${Crest} n=${x.side === 'j' ? ME : g.o} s=${18}/>` : null}</span>
           <span class=${cx('grow who', !x.side && 'mu')}>${x.text}</span>

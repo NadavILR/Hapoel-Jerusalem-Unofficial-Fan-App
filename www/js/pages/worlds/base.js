@@ -51,7 +51,7 @@ export function useSched({ def = 'list', at = .3 } = {}) {
   const [vw, setVw] = useView(def), jump = vw === 'list';
   const A = useApp(), now = useNow(30000), [fl, setFl0] = useState(MEM.fl), ref = useRef(null), done = useRef(false), was = useRef(fl);
   const LV = A.live && A.live.status === 'live' && A.live.r ? A.live : null, ls = DB.F.filter(f => fl === 'all' || f.c === fl).sort((a, b) => a.t - b.t), nx = ls.find(f => !f.r && !isPend(f, now)), monthOf = t => fmt.month(t) + ' ' + fmt.dmy(t).slice(-4);
-  const go = () => { const e = ref.current; if (jump && e && e.offsetHeight) { window.scrollTo(0, e.getBoundingClientRect().top + scrollY - innerHeight * at); return true; } window.scrollTo(0, 0); return !jump; };
+  const go = () => { const e = ref.current; if (jump && e && e.offsetHeight) { /* offsetTop ולא getBoundingClientRect: האלמנט עוד בתנועת הכניסה שלו */ let y = 0; for (let x = e; x; x = x.offsetParent) y += x.offsetTop; window.scrollTo(0, y - innerHeight * at); return true; } window.scrollTo(0, 0); return !jump; };
   useEffect(() => { const y = A.returning() && MEM.y; MEM.y = 0; let n = 0; const f = () => { if (done.current) return true; if (y && document.body.scrollHeight > y) { window.scrollTo(0, y); return done.current = true; } return done.current = go(); }; if (f()) return; const t = setInterval(() => { if (f() || ++n > 20) clearInterval(t); }, 150); return () => clearInterval(t); }, []);
   useEffect(() => { if (was.current !== fl) { was.current = fl; go(); } }, [fl]);
   const wv = useRef(vw); useEffect(() => { if (wv.current !== vw) { wv.current = vw; done.current = true; go(); } }, [vw]);

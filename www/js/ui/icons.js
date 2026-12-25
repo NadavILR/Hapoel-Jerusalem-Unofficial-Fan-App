@@ -35,4 +35,4 @@ const P = {
   news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.5 9h6M7.5 12.500h6M7.5 16h3.500',
   upload: 'M12 16V4M6 10l6-6 6 6M4 20h16',
 };
-export const Icon = ({ n, s = 20, w = 2, cls = '' }) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill=${n === 'play' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth=${w} strokeLinecap="round" strokeLinejoin="round" class=${cls} aria-hidden="true"><path d=${P[n] || ''}/></svg>`;
+export const Icon = ({ n, s = 20, w = 2, cls = '' }) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill=${n === 'play' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth=${w} strokeLinecap="round" strokeLinejoin="round" class=${cls} data-ic=${n} aria-hidden="true"><path d=${P[n] || ''}/></svg>`;

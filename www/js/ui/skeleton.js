@@ -1,5 +1,6 @@
 /* שלד טעינה שנבנה מהעמוד עצמו: הטקסט מוסתר ובמקום כל שורה מופיע פס באותו מקום, רוחב וצבע; תמונות וסמלים הופכים לצורות (ב-CSS).
    המשטחים, הצבעים והפריסה נשארים של העיצוב הפעיל. צורת הפסים והתנועה של כל עיצוב: css/skeleton.css */
+import { scene } from './motion.js';
 import { html, useRef, useLayoutEffect } from './html.js';
 
 function bars(src, box) {
@@ -27,7 +28,7 @@ export function Skeletal({ on, hidden, children }) {
   const src = useRef(null), box = useRef(null), was = useRef(false);
   useLayoutEffect(() => {
     const e = src.current, b = box.current; if (!e || !b) return;
-    if (!on) { if (was.current && e.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) e.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); was.current = false; b.textContent = ''; return; }
+    if (!on) { if (was.current) scene(e); was.current = false; b.textContent = ''; return; }
     was.current = true; let raf = 0; const run = () => { raf = 0; bars(e, b); }, q = () => { if (!raf) raf = requestAnimationFrame(run); }; run();
     const mo = new MutationObserver(q); mo.observe(e, { childList: true, characterData: true, subtree: true }); addEventListener('scroll', q, { passive: true }); addEventListener('resize', q);
     return () => { cancelAnimationFrame(raf); mo.disconnect(); removeEventListener('scroll', q); removeEventListener('resize', q); };

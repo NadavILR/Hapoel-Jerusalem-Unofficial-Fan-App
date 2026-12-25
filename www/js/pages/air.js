@@ -1,5 +1,6 @@
 /* עיצוב "סטודיו": בלי כרטיסים. מסך הבית הוא רצף שוטים על כל המסך, כל המשחקים על ציר אחד, והסגל הוא הצגת שחקנים.
    הבסיס ב-css/air.css והמראה ב-css/studio.css */
+import { cover } from '../ui/motion.js';
 import { useEffect, useLayoutEffect, useRef, useMemo } from '../ui/html.js';
 import { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, liveCap, Score, End, Acts, Quarters, where, months, split, name, tap, isEn } from './looks/common.js';
 import { useNow, HeaderSlot, Empty, ExtLink, VideoPop } from '../ui/kit.js';
@@ -35,20 +36,22 @@ export function wipe(fn, to, from) {
   if (WP) { WP.el.remove(); WP = null; }
   const el = document.createElement('div'), [a, b, tx] = ['i', 'i', 'span'].map(t => el.appendChild(document.createElement(t))), dir = (ORD.indexOf(to) >= ORD.indexOf(from) ? -1 : 1) * (isEn() ? -1 : 1);
   el.className = 'air-wipe'; el.setAttribute('aria-hidden', 'true'); tx.textContent = nm; document.body.appendChild(el);
-  const x = p => `translateX(${p}%)`, o = (duration, delay, easing) => ({ duration, delay, easing, fill: 'both' }), IN = 'cubic-bezier(.3, 0, .15, 1)', OUT = 'cubic-bezier(.6, 0, .4, 1)', W = WP = { el, tx, fn };
-  a.animate([{ transform: x(dir * 105) }, { transform: x(0) }], o(230, 0, IN)); b.animate([{ transform: x(dir * 105) }, { transform: x(0) }], o(230, 50, IN));
-  tx.animate([{ opacity: 0, transform: `translateX(${dir * 60}px)` }, { opacity: 1, transform: 'none' }], o(200, 110, IN));
+  /* הלוח נפתח מתוך הכפתור שלחצו עליו, מכסה את המסך, העמוד מתחלף מתחתיו, והוא ממשיך הלאה בכיוון של פס הניווט */
+  const j = TABS.findIndex(t => t[0] === to), B = document.querySelectorAll('.air-tb button')[j < 0 ? 4 : j], r = B ? B.getBoundingClientRect() : { left: innerWidth / 2, right: innerWidth / 2, top: innerHeight, bottom: innerHeight };
+  const o = (duration, delay, easing) => ({ duration, delay, easing, fill: 'both' }), IN = 'cubic-bezier(.6, 0, .1, 1)', OUT = 'cubic-bezier(.7, 0, .2, 1)', W = WP = { el, tx, fn }, Z = { clipPath: 'inset(0px 0px 0px 0px)' }, from0 = { clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${Math.max(0, innerHeight - r.bottom)}px ${r.left}px)` }, gone = { clipPath: dir > 0 ? 'inset(0px 0px 0px 100%)' : 'inset(0px 100% 0px 0px)' };
+  cover.on = true; a.animate([from0, Z], o(250, 0, IN)); b.animate([from0, Z], o(250, 40, IN));
+  tx.animate([{ clipPath: 'inset(0 0 100% 0)', translate: '0 50px' }, { clipPath: 'inset(0 0 0 0)', translate: '0 0' }], o(210, 120, 'cubic-bezier(.16, 1, .3, 1)'));
   setTimeout(() => { W.open = 1; W.fn(); setTimeout(() => requestAnimationFrame(() => {
-    b.animate([{ transform: x(0) }, { transform: x(-dir * 105) }], o(270, 0, OUT)); a.animate([{ transform: x(0) }, { transform: x(-dir * 105) }], o(270, 50, OUT));
-    tx.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dir * 90}px)` }], o(170, 0, OUT));
-    setTimeout(() => { el.remove(); if (WP === W) WP = null; }, 340); }), 90); }, 290);
+    cover.on = false; b.animate([Z, gone], o(300, 0, OUT)); a.animate([Z, gone], o(300, 55, OUT));
+    tx.animate([{ clipPath: 'inset(0 0 0 0)', translate: '0 0' }, { clipPath: 'inset(100% 0 0 0)', translate: '0 -50px' }], o(180, 0, OUT));
+    setTimeout(() => { el.remove(); if (WP === W) WP = null; }, 370); }), 50); }, 290);
 }
 export function Remote({ pg, sub }) {
   const A = useApp(), on = sub === 'g' ? 'sched' : sub === 'p' ? 'roster' : TABS.some(t => t[0] === pg) ? pg : 'more', i = TABS.findIndex(t => t[0] === on), un = A.notes.filter(n => !n.r).length;
-  const [tg, setTg] = useState(null), at = tg == null ? i : tg, at0 = pg + sub, was = useRef(at0), dp = useRef(!!sub);
-  /* הלוחית זזה מיד בלחיצה; פתיחה של משחק או שחקן וחזרה ממנו: הזזה קצרה לכיוון הנכון */
+  const [tg, setTg] = useState(null), at = tg == null ? i : tg, at0 = pg + sub, was = useRef(at0);
+  /* הלוחית זזה מיד בלחיצה; המעבר אל משחק או שחקן: ui/motion.js */
   useEffect(() => { if (tg == null) return; const t = setTimeout(() => setTg(null), 700); return () => clearTimeout(t); }, [tg]);
-  useLayoutEffect(() => { if (was.current === at0) return; was.current = at0; setTg(null); const d = !!sub, back = dp.current && !d; dp.current = d; const e = document.querySelector('main .pg-in'); if (WP || still() || !e || !e.animate) return; e.animate([{ opacity: 0, transform: `translateX(${(back ? 32 : -32) * (isEn() ? -1 : 1)}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' }); }, [at0]);
+  useLayoutEffect(() => { if (was.current === at0) return; was.current = at0; setTg(null); }, [at0]);
   return html`<div class="air-tb"><span class="pl" style=${{ transform: `translateX(${at * (isEn() ? 100 : -100)}%)` }} aria-hidden="true"></span>${TABS.map(([k, l, ic], j) => html`<button key=${k} class=${at === j ? 'on' : ''} aria-current=${on === k ? 'page' : undefined} onClick=${() => { setTg(j); A.go(k); if (k === 'home') A.tapDemo(); }}><${Icon} n=${ic} s=${21}/><span>${l}</span>${k === 'more' && un ? html`<em class="num">${un}</em>` : null}</button>`)}</div>`;
 }
 
