@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.156
+
+גרסת בטא (ניסיונית). כל האנימציות חודשו בכל העיצובים, וכל אלמנט זז לפי מה שהוא עושה: סמל היריבה עף מהרשימה אל עמוד המשחק, שורות הטבלה נכנסות לפי הסדר, המספרים סופרים עד הערך והפסים מתמלאים, בספירה לאחור זזה רק הספרה שהשתנתה, ובמשחק לייב התוצאה מגיבה לכל סל. לכל עיצוב אופי משלו: קלאסי קפיצי כמו כדור, ללא רקע שקט וקצר, באלבום מדבקות הדפים מתהפכים, ובסטודיו הלוח נפתח מתוך הכפתור שנלחץ. להגדרות, למרכז ההתראות ולסרטונים נוספה גם אנימציית סגירה. מי שהפעיל "הפחתת תנועה" במכשיר לא יראה את האנימציות.
+@en: Beta (experimental). All animations are new in every design, and each element moves according to what it does: the opponent's crest flies from the list to the game page, table rows enter in order, numbers count up and bars fill, only the digit that changed moves in the countdown, and the live score reacts to every basket. Each design has its own character: Classic is springy like a ball, No background is quiet and short, pages turn in Sticker Album, and in Studio the panel opens from the button you tapped. Settings, the notification centre and videos now also animate when they close. If reduced motion is on in your device, the animations are not shown.
+
 ## 2.155
 
 גרסת בטא (ניסיונית). בסטודיו, שם השחקן בעמוד הסגל ובשחקן המצטיין במסך הבית מופיע בשורה אחת, ברוחב שורת הסטטיסטיקה שמתחתיו. באלבום מדבקות רק הסמל מסתובב כשמושכים לרענון, והמדבקה נשארת במקום. השוליים והמרווחים הודקו בכל העיצובים, והסמלים, התמונות והכותרות גדלו במקומם. תוקן מאזן וטבלאות שחזרו לנתונים ישנים כשאחד ממקורות הנתונים לא ענה: האפליקציה שומרת את הנתונים החדשים ביותר שכבר נקלטו.
