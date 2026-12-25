@@ -205,7 +205,7 @@ public abstract class OriginalWidgetRenderTest {
         float px = c.getResources().getDisplayMetrics().density;
         int w = Math.round(wDp * px), h = Math.round(hDp * px);
         FrameLayout host = new FrameLayout(c);
-        View v = rv.apply(c, host);
+        View v = rv.apply(WidgetRenderTest.homeScreen(c), host);
         WidgetRenderTest.clocks(v);
         host.addView(v, new FrameLayout.LayoutParams(w, h));
         host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));

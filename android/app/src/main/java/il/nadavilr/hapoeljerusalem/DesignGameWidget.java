@@ -68,10 +68,10 @@ public class DesignGameWidget extends AppWidgetProvider {
 
     /** The widget at one size (dp), in the design that is on in the app. */
     static RemoteViews row(Context c, NextGameWidget.Model d, Bitmap[] cr, float[] size) {
-        RemoteViews v = WidgetArt.create(c, WidgetArt.design(c), WidgetArt.ROW);
-        WidgetArt.game(c, v, d, cr);
-        WidgetArt.fit(c, v, WidgetArt.ROW, size[0], size[1]);
-        return v;
+        WidgetArt a = new WidgetArt(c, WidgetArt.ROW);
+        a.game(d, cr);
+        a.fit(size[0], size[1]);
+        return a.v;
     }
 
     // ---------- the next refresh: the day changes in the countdown, tip-off, and every 30 minutes ----------

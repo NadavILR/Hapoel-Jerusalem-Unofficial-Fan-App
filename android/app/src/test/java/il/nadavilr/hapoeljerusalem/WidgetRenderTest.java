@@ -111,7 +111,7 @@ public abstract class WidgetRenderTest {
         float px = c.getResources().getDisplayMetrics().density;
         int w = Math.round(wDp * px), h = Math.round(hDp * px);
         FrameLayout host = new FrameLayout(c);
-        View v = rv.apply(c, host);
+        View v = rv.apply(homeScreen(c), host);
         clocks(v);
         host.addView(v, new FrameLayout.LayoutParams(w, h));
         host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
@@ -129,6 +129,13 @@ public abstract class WidgetRenderTest {
         }
         straight(v);
         check(name, v, v, px);
+    }
+
+    /** As a home screen inflates a widget: in a restricted context, which never loads the app's fonts. */
+    static Context homeScreen(Context c) {
+        return new android.content.ContextWrapper(c) {
+            @Override public boolean isRestricted() { return true; }
+        };
     }
 
     /** A TextClock shows the time only once it is in a window: a time with wide digits, to check its room. */
@@ -155,6 +162,29 @@ public abstract class WidgetRenderTest {
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) check(name, root, g.getChildAt(i), px);
+        }
+        if (v instanceof TextView && "digits".equals(v.getTag())) {
+            // live digits: their font's empty room is trimmed, so what matters is that no parent cuts the digits themselves
+            TextView t = (TextView) v;
+            Rect ink = new Rect(), seen = new Rect();
+            t.getPaint().getTextBounds("0", 0, 1, ink);
+            Rect at = new Rect();
+            ((ViewGroup) v.getRootView()).offsetDescendantRectToMyCoords(v, at);
+            int top = at.top + t.getBaseline() + ink.top, bottom = at.top + t.getBaseline() + ink.bottom;
+            if (!v.getGlobalVisibleRect(seen) || seen.top > top || seen.bottom < bottom)
+                problems.add(name + " " + c.getResources().getResourceEntryName(v.getId()) + ": digits " + top + "-" + bottom + ", seen " + seen.top + "-" + seen.bottom);
+        }
+        if (v instanceof android.widget.ImageView && v.getTag() instanceof String) {
+            // a text drawn as an image: all of it in its view, and its view inside every parent
+            android.graphics.drawable.Drawable d = ((android.widget.ImageView) v).getDrawable();
+            String what = name + " " + c.getResources().getResourceEntryName(v.getId()) + " \"" + v.getContentDescription() + "\"";
+            if (d == null) { problems.add(what + ": not drawn"); return; }
+            int w = v.getWidth() - v.getPaddingLeft() - v.getPaddingRight(), h = v.getHeight() - v.getPaddingTop() - v.getPaddingBottom();
+            if (d.getIntrinsicWidth() > w + 1 || d.getIntrinsicHeight() > h + 1) problems.add(what + ": " + d.getIntrinsicWidth() + "x" + d.getIntrinsicHeight() + " px in " + w + "x" + h);
+            Rect r = new Rect();
+            if (!v.getGlobalVisibleRect(r)) problems.add(what + ": not visible");
+            else if (r.width() < v.getWidth() - 2 || r.height() < v.getHeight() * 0.8f) problems.add(what + ": cut, " + r.width() + "x" + r.height() + " of " + v.getWidth() + "x" + v.getHeight() + " px");
+            return;
         }
         if (!(v instanceof TextView)) return;
         TextView t = (TextView) v;

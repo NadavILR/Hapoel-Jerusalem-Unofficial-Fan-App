@@ -8,7 +8,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
-import android.view.View;
 import android.widget.RemoteViews;
 import java.util.Calendar;
 import java.util.Locale;
@@ -68,24 +67,22 @@ public class DesignClockWidget extends AppWidgetProvider {
 
     /** The widget at one size (dp), in the design that is on in the app. */
     static RemoteViews clock(Context c, long now, NextGameWidget.Model d, Bitmap[] cr, float[] size) {
-        int kind = WidgetArt.clockKind(size[0], size[1]);
-        RemoteViews v = WidgetArt.create(c, WidgetArt.design(c), kind);
+        WidgetArt a = new WidgetArt(c, WidgetArt.clockKind(size[0], size[1]));
         if (ClockWidget.EUROCUP_WINS > 0) {
-            v.setImageViewResource(R.id.k_i4, R.drawable.cw_t_eurocup);
-            v.setTextViewText(R.id.k_l4, "יורוקאפ");
-            v.setTextViewText(R.id.k_n4, String.valueOf(1 + ClockWidget.EUROCUP_WINS));
+            a.v.setImageViewResource(R.id.k_i4, R.drawable.cw_t_eurocup);
+            a.text(R.id.k_l4, "יורוקאפ");
+            a.num(R.id.k_n4, String.valueOf(1 + ClockWidget.EUROCUP_WINS));
         }
         Calendar cal = Calendar.getInstance(IL);
         cal.setTimeInMillis(now);
-        v.setTextViewText(R.id.c_day, "\u200Fיום " + ClockWidget.DAYS[cal.get(Calendar.DAY_OF_WEEK) - 1]);
-        v.setTextViewText(R.id.c_greg, String.format(Locale.ROOT, "%d.%d.%d", cal.get(Calendar.DAY_OF_MONTH), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.YEAR)));
+        a.text(R.id.c_day, "יום " + ClockWidget.DAYS[cal.get(Calendar.DAY_OF_WEEK) - 1]);
+        a.num(R.id.c_greg, String.format(Locale.ROOT, "%d.%d.%d", cal.get(Calendar.DAY_OF_MONTH), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.YEAR)));
         String heb = ClockWidget.hebrewDate(now >= ClockWidget.sunset(now) ? now + DAY : now); // the Hebrew day begins at sunset
-        v.setTextViewText(R.id.c_heb, "\u200F" + heb);
-        v.setViewVisibility(R.id.c_heb, heb.isEmpty() ? View.GONE : View.VISIBLE);
-        v.setViewVisibility(R.id.c_l2, heb.isEmpty() ? View.GONE : View.VISIBLE);
-        WidgetArt.game(c, v, d, cr);
-        WidgetArt.fit(c, v, kind, size[0], size[1]);
-        return v;
+        a.text(R.id.c_heb, heb);
+        a.show(R.id.c_l2, !heb.isEmpty());
+        a.game(d, cr);
+        a.fit(size[0], size[1]);
+        return a.v;
     }
 
     // ---------- the next refresh: midnight (dates), the end of a day of the countdown, tip-off ----------

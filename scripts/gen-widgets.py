@@ -6,14 +6,17 @@
 Do not edit res/layout/w_*.xml by hand: change this file and run it again. Every size here is for the base size
 (ROW, WIDE, SMALL below, in dp); WidgetArt.java scales the whole layout to the widget's real size, so every view gets
 an id. A RemoteViews layout may hold only the framework's simple views (FrameLayout, LinearLayout, TextView, ImageView,
-TextClock, Chronometer). Paddings are symmetrical (left = right) and margins use start / end.
+TextClock, Chronometer). A home screen never loads an app's fonts (it inflates these layouts in a restricted context), so
+every fixed text is an ImageView whose tag says how to draw it (font, size, lines, alignment, text): WidgetArt draws it in
+the app, in the design's font, and the tint gives its colour by day and by night. Only what ticks by itself (the clock and
+the countdown) is live text, in a font every phone has. Paddings are symmetrical (left = right) and margins use start / end.
 """
 import os, re
 RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../android/app/src/main/res/')
 ROW, WIDE, SMALL = (362, 88), (362, 195), (230, 195)
 NS = 'xmlns:android="http://schemas.android.com/apk/res/android"'
 KEYS = dict(id='id', bg='background', g='gravity', lg='layout_gravity', o='orientation', wt='layout_weight', rot='rotation',
-            vis='visibility', fg='foreground', src='src', tint='tint', dir='layoutDirection', ls='letterSpacing')
+            vis='visibility', fg='foreground', src='src', tint='tint', dir='layoutDirection', ls='letterSpacing', how='tag')
 n = 0
 
 def dim(v): return {'m': 'match_parent', 'w': 'wrap_content'}.get(v, f'{v:g}dp' if not isinstance(v, str) else v)
@@ -42,37 +45,48 @@ def row(*k, **a): return E('LinearLayout', *k, **{'o': 'horizontal', 'g': 'cente
 def col(*k, **a): return E('LinearLayout', *k, **{'o': 'vertical', **a})
 def box(*k, **a): return E('FrameLayout', *k, **a)
 def img(src=None, **a): return E('ImageView', src=src, scaleType=a.pop('scaleType', 'fitCenter'), importantForAccessibility='no', **a)
-def txt(size, color, text=None, font='noto_sans_hebrew', bold=False, lines=1, tag='TextView', **a):
-    if lines > 1: a.update(lineSpacingMultiplier='0.86', breakStrategy='balanced')
-    return E(tag, text=text and text.replace('"', '&quot;'), fontFamily='@font/' + font, textSize=f'{size:g}dp', textColor=res(color, 'color'),
-             textStyle='bold' if bold else None, maxLines=lines, includeFontPadding='false', textLocale='en', **a)
+def txt(size, color, text='', font='noto_sans_hebrew', bold=False, lines=1, g=None, wt=None, **a):
+    """a fixed text, drawn by WidgetArt; one that fills a row (wt) sits at the start of its place"""
+    if bold and font == 'noto_sans_hebrew': font = 'noto_sans_hebrew_bold'
+    elif font == 'noto_sans_hebrew': font = 'noto_sans_hebrew_regular'
+    tag = '|'.join(('text', font, f'{size:g}', str(lines), 'c' if g and 'center' in g else 's', (text or '').replace('"', '&quot;')))
+    im = lambda **x: E('ImageView', how=tag, scaleType='centerInside', tint=color, **x)
+    if not wt: return im(**a)
+    m = {k: a.pop(k) for k in ('ms', 'me') if k in a}
+    return box(im(lg='start|center_vertical', **a), wt=wt, w=0, **m)
+def tick(size, color, tag, font, sx=None, **a):
+    """live digits: the phone's own font, bold; tag "digits": WidgetArt trims the font's empty room above and below them"""
+    return E(tag, fontFamily=font, textStyle='bold', textScaleX=sx, textSize=f'{size:g}dp', textColor=res(color, 'color'), maxLines=1, includeFontPadding='false',
+             textLocale='en', how=None if a.get('g') == 'center' else 'digits', **a)
 
 class D:
     """A design: its fonts and colours."""
-    def __init__(s, key, num, big, body, bigbold): s.key, s.num, s.big, s.body, s.bb = key, 'hpj_num_' + num, big, body, bigbold
+    def __init__(s, key, num, big, body, bigbold): s.key, s.num, s.big, s.body, s.bb = key, 'hpj_num_' + num, big, body, bigbold; s.live = dict(font='sans-serif-condensed', sx=0.86) if key == 'studio' else dict(font='sans-serif')
     def title(s, size, color, text=None, **a): return txt(size, color, text, font=s.big, bold=s.bb, **a)
     def t(s, size, color, text=None, bold=False, **a):
         f = s.body
         if f == 'hpj_studio' and bold: f, bold = 'hpj_studio_bold', False
         return txt(size, color, text, font=f, bold=bold, **a)
     def d(s, size, color, text=None, **a): return txt(size, color, text, font=s.num, **a)
-    def time(s, size, color, **a): return s.d(size, color, tag='TextClock', id='c_time', format24Hour='HH:mm', format12Hour='HH:mm', **a)
-    def sec(s, size, color, side, **a): return s.d(size, color, tag='TextClock', id='c_sec', format24Hour='ss', format12Hour='ss', g='center', w=side, h=side, **a)
+    def k(s, size, color, tag='TextView', **a): return tick(size, color, tag, **s.live, **a)
+    # in a box of its own: a row that centres its views moves one whose top and bottom margins differ (the trimmed digits)
+    def time(s, size, color, **a): return box(s.k(size, color, tag='TextClock', id='c_time', format24Hour='HH:mm', format12Hour='HH:mm', **a))
+    def sec(s, size, color, side, **a): return s.k(size, color, tag='TextClock', id='c_sec', format24Hour='ss', format12Hour='ss', g='center', w=side, h=side, **a)
 
     def count(s, digit, label, dc, lc, cell=None, last=None, w=34, gap=4, pad=(0, 5, 4), sep=None, lgap=3, ldc=None, llc=None, stretch=False, **a):
         """days : hours : minutes : seconds, left to right; minutes and seconds are one ticking MM:SS, each cropped to two digits"""
         out = []
         for i, lab in enumerate(('ימים', 'שעות', 'דקות', 'שניות')):
             c, l = (ldc or dc, llc or lc) if i == 3 else (dc, lc)
-            if i < 2: num = s.d(digit, c, '00', id=('n_dd', 'n_hh')[i])
+            if i < 2: num = s.k(digit, c, text='00', id=('n_dd', 'n_hh')[i])
             else:
                 e = ('start', 'end')[i - 2]
-                num = box(s.d(digit, c, tag='Chronometer', id=('n_mm', 'n_ss')[i - 2], w=190, lg=e, g=e, textAlignment='viewStart' if i == 2 else 'viewEnd',
+                num = box(s.k(digit, c, tag='Chronometer', id=('n_mm', 'n_ss')[i - 2], w=190, lg=e, g=e, textAlignment='viewStart' if i == 2 else 'viewEnd',
                               dir='ltr', textDirection='ltr', singleLine='true'), id=('n_mmc', 'n_ssc')[i - 2], w=round(digit * 1.1), dir='ltr')
             kids = (num, s.t(label, l, lab, mt=lgap, bold=s.key != 'studio'))
             size = dict(wt=1) if stretch else dict(w=w)
             out.append(col(*kids, g='center', bg=(last or cell) if i == 3 else cell, p=pad, ms=gap if i and not sep else 0, **size))
-            if sep and i < 3: out.append(col(s.d(digit, sep, ':'), s.t(label, lc, '\u00a0', mt=lgap, bold=s.key != 'studio'), g='center', p=pad, w=gap))
+            if sep and i < 3: out.append(col(s.k(digit, sep, text=':'), s.t(label, lc, 'ימים', vis='invisible', w=1, mt=lgap, bold=s.key != 'studio'), g='center', p=pad, w=gap))
         a['ms'], a['me'] = a.get('me', 0), a.get('ms', 0)  # a view's margins follow its own direction (left to right here)
         return row(*out, id='n_count', dir='ltr', g='center', **({'w': 'm'} if stretch else {}), **a)
 
@@ -86,6 +100,7 @@ def layout(name, s):
     global n
     s = re.sub(r'^<(\w+)', r'<\1 ' + NS, s, count=1)
     write(f'layout/{name}.xml', '<!-- written by scripts/gen-widgets.py -->\n' + s); n = 0
+    assert '@font' not in s
 
 def root(d, *kids, bg, **a): return box(*kids, id='n_root', w='m', h='m', bg=bg, clipToOutline='true', dir='rtl', **a)
 def inn(*k): return box(*k, id='n_in', w='m', h='m')
@@ -166,7 +181,7 @@ def f_card(h, small):
     else: body = row(pair(), text(), F.count(19, 8.5, '#FFFFFF', '#EBFFFFFF', cell='wf_box', w=33, gap=4, pad=(0, 9, 6), lgap=4, ms=6), msg(F, 11, '#FFFFFF', ms=6), id='n_next', w='m', h='m', p=(10, 0))
     return box(body, live(F, 30 if small else 46, 24 if small else 31, 9 if small else 10, '#FFFFFF', '#EBFFFFFF', 'w_tag_white', tagc='#C01414', w=46 if small else 82, q=9, clock=15 if small else 14, h='m', p=(8, 0)),
                none(F, 14, '#FFFFFF'), w='m', h=h, bg='wf_red')
-def f_clock(t, s): return row(F.time(t, 'wf_tx', ls='-0.03'), F.d(s, 'wf_rtx', tag='TextClock', id='c_sec', format24Hour='ss', format12Hour='ss', ms=6), g='bottom', dir='ltr')
+def f_clock(t, s): return row(F.time(t, 'wf_tx', ls='-0.03'), F.k(s, 'wf_rtx', tag='TextClock', id='c_sec', format24Hour='ss', format12Hour='ss', ms=6), g='bottom', dir='ltr')
 layout('w_flat_clock', root(F, col(
     row(img('hpj_crest', w=50, h=50), col(F.title(15, 'wf_tx', 'יום רביעי', id='c_day'), F.t(11, 'wf_mu', '18.11.2026', id='c_greg'), F.t(11, 'wf_mu', 'ח\' בכסלו ה\'תשפ"ז', id='c_heb'), wt=1, ms=8), f_clock(60, 24), w='m', wt=1, h=0),
     strip(F, 16, 15, 'wf_rtx', 'wf_tx', label=8.5, sub='wf_mu', cell='wf_card', gap=5, h=42), box(f_card(68, False), w='m', mt=6), w='m', h='m', p=(11, 6, 11)), bg='wf_root'))
@@ -201,7 +216,7 @@ def a_game(cw, ch, small):
                a_live(28 if small else 26, 33, 24 if small else 22, 8.5, 44 if small else 40, 9, 14, 0, h='m', g='center'), none(A, 16, 'wa_tx'), w='m', h='m')
 def a_time(t, s, h): return row(A.time(t, '#FFFFFF'), A.sec(s * .56, '#B31515', s, bg='wa_sec', ms=8, rot=4), g='center', dir='ltr', w='m', h=h, bg='wa_red')
 layout('w_album_clock', root(A, row(a_titles(38, 57, 6), box(w=16, h='m', bg='wa_fold'),
-    col(a_time(50, 25, 54), dates(A, 10, 'wa_tx', 'wa_tx', 'wa_line', gap=5, mt=6, w='m'), box(a_game(33, 38, False), w='m', wt=1, p=(10, 0, 5)), wt=1, w=0, h='m'), w='m', h='m'), bg='wa_root'))
+    col(a_time(50, 25, 54), dates(A, 9.5, 'wa_tx', 'wa_tx', 'wa_line', gap=4, mt=6, w='m'), box(a_game(33, 38, False), w='m', wt=1, p=(10, 0, 5)), wt=1, w=0, h='m'), w='m', h='m'), bg='wa_root'))
 layout('w_album_clock_s', root(A, col(row(box(stk('z_cr', 34, 39, 4, 'hpj_crest', pad=1), h='m', bg='wa_red', p=(9, 5, 0)), box(a_time(43, 21, 'm'), wt=1, h='m'), w='m', h=50, g='top'),
     dates(A, 9.5, 'wa_tx', 'wa_tx', 'wa_line', gap=4, mt=5, w='m'),
     strip(A, 14, 13, 'wa_rtx', 'wa_tx', gap=0, h=18, mt=5, p=(8, 0)), box(a_game(33, 38, True), w='m', wt=1, p=(9, 0, 4)), w='m', h='m'), bg='wa_root'))
@@ -223,8 +238,8 @@ def s_game(h, small):
     cnt = lambda **a: S.count(28 if not small else 24, 11.5, '#FFFFFF', '#FFFFFF', cell='ws_slab', last='ws_red', gap=3, lgap=4, **a)
     if small: body = col(row(*head(), w='m'), cnt(stretch=True, mt=4, pad=(0, 4, 2)), msg(S, 16, '#FFFFFF', w='m', mt=6), id='n_next', w='m', h='m', g='center', p=(8, 0))
     else: body = row(*head(), cnt(w=25, pad=(0, 9, 6), ms=7), msg(S, 14, '#FFFFFF', ms=6), id='n_next', w='m', h='m', p=(9, 0))
-    return box(body, s_live(36, 38 if small else 42, 12, 46 if small else 59, 12, 18, '#FFFFFF', '#FFFFFF', h='m', p=(8, 0)), none(S, 22, '#FFFFFF'), w='m', h=h, bg='ws_ink')
-def s_clock(t, s): return row(S.time(t, 'ws_tx'), S.d(s * .72, '#FFFFFF', tag='TextClock', id='c_sec', format24Hour='ss', format12Hour='ss', g='center', w=s * .92, h=s, bg='ws_red', ms=7), g='bottom', dir='ltr')
+    return box(body, s_live(36, 38 if small else 42, 12, 46 if small else 59, 12 if small else 11, 18 if small else 15, '#FFFFFF', '#FFFFFF', h='m', p=(8, 0)), none(S, 22, '#FFFFFF'), w='m', h=h, bg='ws_ink')
+def s_clock(t, s): return row(S.time(t, 'ws_tx'), S.k(s * .72, '#FFFFFF', tag='TextClock', id='c_sec', format24Hour='ss', format12Hour='ss', g='center', w=s * .92, h=s, bg='ws_red', ms=7), g='bottom', dir='ltr')
 layout('w_studio_clock', root(S, row(
     col(img('hpj_crest', w=58, h=58, mb=8), *s_titles(), w=112, h='m', g='center', bg='ws_red', p=(10, 0)),
     col(col(s_clock(100, 36), dates(S, 15, 'ws_tx', 'ws_tx', 'ws_line', gap=7, mt=9), w='m', wt=1, h=0, g='center'), s_game(66, False), wt=1, w=0, h='m'), w='m', h='m'), bg='ws_root'))
