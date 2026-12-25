@@ -63,7 +63,7 @@ P.push(...[
   ['הצגת הברקוד', 'Show barcode'],
   ['מחפש את הברקוד…', 'Looking for the barcode…'],
   ['קורא את הפרטים מהכרטיס…', 'Reading the ticket details…'],
-  ['כרטיס כניסה', 'Game ticket'],
+  ['כרטיס כניסה', 'Game ticket'], ['עריכת הכרטיס', 'Edit ticket'], ['עריכת המנוי', 'Edit season ticket'], ['מחיקת המנוי', 'Delete season ticket'],
   ['לא נמצא ברקוד בקובץ – מוצג הקובץ המלא', 'No barcode found – showing the full file'],
   ['הוספת מנוי (תמונה או PDF)', 'Add season ticket (image or PDF)'], ['הוספת כרטיס (תמונה או PDF)', 'Add ticket (image or PDF)'], ['שעת המשחק', 'Tip-off'], ['עריכה', 'Edit'],
   ['שמירה', 'Save'],

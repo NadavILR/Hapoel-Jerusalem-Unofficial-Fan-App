@@ -6,7 +6,7 @@ import { useApp, Seg, Skel, HeaderSlot, Crest } from '../ui/kit.js';
 import { ME } from '../data/constants.js';
 import { DB, compLabel } from '../data/store.js';
 import { D, H, SEASON, fdLong, fdShort } from '../core/env.js';
-import { venueName, isEn } from '../core/i18n.js';
+import { venueName, isEn, t } from '../core/i18n.js';
 import { getDesign } from '../core/design.js';
 import { TIX, TIX_TTL, keepTo, purge, pdfPages, findCode, codeSvg, qrPath, readText, gameOf, seatView } from '../data/tickets.js';
 
@@ -60,28 +60,32 @@ const scan = it => { if (busyIds.has(it.id)) return busyIds.get(it.id); const ru
 }; const p = run().finally(() => busyIds.delete(it.id)); busyIds.set(it.id, p); return p; };
 
 function TixCard({ it, games, onOpen, onDel, onChange }) {
-  const g = gameFor(it), season = it.kind === 'season', [ed, setEd] = useState(false), reading = it.info === undefined || (!it.ed && it.rv !== 2);
+  const g = gameFor(it), season = it.kind === 'season', [ed, setEd] = useState(false), root = useRef(null), reading = it.info === undefined || (!it.ed && it.rv !== 2);
   useEffect(() => { if (!reading) return; let on = true; scan(it).then(n => { if (!on || !n) return; onChange(n); if (!n.ed && (!Object.keys(n.info || {}).length || (!season && !n.gid))) setEd(true); }).catch(() => { }); return () => { on = false; }; }, [it.id]);
   const left = season ? 0 : Math.max(0, Math.ceil((keepTo(it) - Date.now()) / D)), [day, date, time] = g ? fdLong(g).split(' · ') : [];
-  const code = it.qr ? html`<${Code} it=${it} size=${168}/>` : it.qr === '' ? html`<${Pages} it=${it} one/>` : html`<span class="t-s">מחפש את הברקוד…</span>`;
+  const pic = it.qr ? html`<${Code} it=${it} size=${168}/>` : it.qr === '' ? html`<${Pages} it=${it} one/>` : html`<span class="t-s">מחפש את הברקוד…</span>`;
   const num = it.qr ? html`<span class="tk-n ltr">${it.qr.length > 34 ? it.qr.slice(0, 34) + '…' : it.qr}</span>` : null;
+  const code = html`<div class="tk-q" role="button" tabindex="0" aria-label="הצגת הקוד במסך מלא" onKeyDown=${e => { if (e.key === 'Enter') onOpen(); }}>${pic}</div>`;
+  /* תחתית הכרטיס: עיפרון בצד שבו מתחילה השורה, פח בצד השני, וביניהם המספר ומתי הכרטיס נמחק */
+  const tap = f => e => { e.stopPropagation(); f(); }, edit = () => { setEd(!ed); if (!ed) setTimeout(() => { const f = root.current && root.current.querySelector('.tk-e'); if (f) f.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); };
+  const foot = html`<div class="tk-ft"><button onClick=${tap(edit)} aria-expanded=${String(ed)} aria-label=${season ? 'עריכת המנוי' : 'עריכת הכרטיס'} class="tk-ib press"><${Icon} n="pen" s=${20}/></button>
+    <div>${num}<small>${season ? 'נשמר עד שתמחקו אותו' : left <= 1 ? 'יימחק אוטומטית היום' : it.gid ? 'יימחק אוטומטית יום אחרי המשחק' : 'יימחק אוטומטית בעוד ' + left + ' ימים'}</small></div>
+    <button onClick=${tap(onDel)} aria-label=${season ? 'מחיקת המנוי' : 'מחיקת הכרטיס'} class="tk-ib del press"><${Icon} n="trash" s=${20}/></button></div>`;
   const wait = reading ? html`<p class="tk-r"><${Icon} n="sync" s=${15} cls="spin"/>קורא את הפרטים מהכרטיס…</p>` : null;
-  return html`<article class=${cx('tix tk', season && 'mb')}>
-    <div class="tk-b" role="button" tabindex="0" aria-label="הצגת הקוד במסך מלא" onClick=${onOpen} onKeyDown=${e => { if (e.key === 'Enter') onOpen(); }}>
+  return html`<article ref=${root} class=${cx('tix tk', season && 'mb')}>
+    <div class="tk-b" onClick=${onOpen}>
       ${season ? html`<div class="tk-t"><img class="tk-wm" src="icons/club-logo.png" alt=""/><div class="tk-h"><img src="icons/club-logo.png" alt=""/><b>${ME}</b></div>
           <div class="tk-mi"><strong>מנוי</strong><span>${'עונת ' + SEASON}</span></div><${Seats} it=${it}/>${wait}</div>
-        <div class="tk-c"><div class="tk-q">${code}</div>${num}</div>`
+        <div class="tk-c">${code}${foot}</div>`
       : html`<div class="tk-t"><div class="tk-h"><img src="icons/club-logo.png" alt=""/><b>כרטיס כניסה</b><span>${g ? compLabel(g) : ''}</span></div>
           ${g ? html`<div class="tk-m">${[g.h ? ME : g.o, g.h ? g.o : ME].map((n, i) => html`<div key=${i}><${Crest} n=${n} s=${68}/><b>${n}</b></div>`)}</div>
           <div class="tk-d"><div><small>${day}</small><b class="num">${date}</b></div><div><small>שעת המשחק</small><b class="num">${g.tbd ? 'לא סופי' : time}</b></div></div>
           ${g.v ? html`<p class="tk-l"><${Icon} n="pin" s=${15}/>${venueName(g.v)}</p>` : null}` : html`<div class="tk-x">${ME}</div>`}
           <${Seats} it=${it}/>${wait}</div>
-        <div class="tk-c"><div class="tk-q">${code}</div>${num}</div>`}
+        <div class="tk-c">${code}${foot}</div>`}
     </div>
     ${it.qr === '' ? html`<p class="tk-no">לא נמצא ברקוד בקובץ – מוצג הקובץ המלא</p>` : null}
     ${ed ? html`<${Edit} it=${it} games=${games} onClose=${() => setEd(false)} onSave=${v => patch(it.id, () => v).then(n => { setEd(false); if (n) onChange(n); })}/>` : null}
-    <div class="tk-f"><span>${season ? 'נשמר עד שתמחקו אותו' : left <= 1 ? 'יימחק אוטומטית היום' : it.gid ? 'יימחק אוטומטית יום אחרי המשחק' : 'יימחק אוטומטית בעוד ' + left + ' ימים'}</span>
-      <button onClick=${() => setEd(!ed)} aria-expanded=${String(ed)} class="btn btn-s press tk-g">עריכה</button><button onClick=${onDel} aria-label="מחיקת הכרטיס" class="btn btn-s press tk-g">מחיקה</button></div>
   </article>`;
 }
 /* כמה כרטיסים: שורה אחת שמדפדפים בה לצדדים, כרטיס אחד בכל פעם. כרטיס חדש נוסף ראשון, והשורה חוזרת אליו */
@@ -111,7 +115,7 @@ export default function MyTickets() {
       A.toast(kind === 'season' ? 'המנוי נשמר באפליקציה' : 'הכרטיס נשמר – יימחק אוטומטית יום אחרי המשחק'); await load();
     } catch (err) { A.toast(isPdf ? 'לא הצלחנו לקרוא את ה-PDF. נסו צילום מסך של הכרטיס' : 'לא הצלחנו לשמור את הקובץ'); } finally { setBusy(''); }
   };
-  const del = it => { if (!confirm(it.kind === 'season' ? 'למחוק את המנוי מהאפליקציה?' : 'למחוק את הכרטיס מהאפליקציה?')) return; TIX.del(it.id).then(load).catch(() => { }); };
+  const del = it => { if (!confirm(t(it.kind === 'season' ? 'למחוק את המנוי מהאפליקציה?' : 'למחוק את הכרטיס מהאפליקציה?'))) return; TIX.del(it.id).then(load).catch(() => { }); };
   const change = n => setItems(a => (a || []).map(x => x.id === n.id ? n : x)), mine = items && items.filter(x => (x.kind === 'season') === (kind === 'season'));
   if (!window.indexedDB) return html`<div class="glass r-lg pad t-s mu">המכשיר לא מאפשר לשמור קבצים באפליקציה.</div>`;
   /* הכפתורים מחוברים לכותרת, באותו רכיב כמו בעמודים האחרים של העיצוב */
