@@ -123,3 +123,6 @@ export async function loadLeaders() {
 const LORD = [/ליג|league/i, /יורו|euro/i, /ווינר|winner/i, /מדינה|state|israel cup/i];
 const lRank = c => { const k = LORD.findIndex(r => r.test(c.name || '')); return k < 0 ? LORD.length : k; };
 export const savedLeaders = () => LS.get('hpj-ldr', null);
+/* שחקנים גזורים מהרקע (cut/). שם הקובץ באתר נבדק: תמונה שהמועדון החליף, או שחקן חדש, מוצגים מהתמונה הרגילה */
+const CUT = { 26046: 'cacok.jpg', 26038: 'harper.jpg', 26048: 'lofton.jpg', 26045: 'smith.jpg', 27222: 'לורנזו copy.png', 26156: 'luberbuim.jpg', 26042: 'hanochi.jpg', 26049: 'miltonred.jpg', 26132: 'miletic.jpg', 26040: 'huber.jpg', 26041: 'levi.jpg', 26047: 'rooddy.jpg', 26039: 'chachshvili.jpg', 26044: 'burg.jpg', 26043: 'zoosman.jpg' };
+export const cutOf = p => { try { return CUT[p[9]] && decodeURIComponent(p[6] || '').split('/').pop() === CUT[p[9]] ? 'cut/' + p[9] + '.webp' : ''; } catch (e) { return ''; } };

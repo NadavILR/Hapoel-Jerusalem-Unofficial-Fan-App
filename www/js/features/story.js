@@ -1,6 +1,8 @@
-/* שיתוף לסטורי: כרטיס זכוכית מעל הרקע המונפש של האפליקציה. סרטון של 20 שניות (H.264 במכשיר, WebCodecs + mp4-muxer),
+/* שיתוף לסטורי, בעיצוב של האפליקציה: קלאסי וללא רקע – הכרטיס האדום של מסך הבית (כאן), אלבום וסטודיו – story-art.js.
+   בקלאסי הכרטיס מעל הרקע המונפש. סרטון של 20 שניות (H.264 במכשיר, WebCodecs + mp4-muxer),
    ואם המכשיר לא תומך – תמונה. במשחק הבא: בחירה בין גרסה עם ספירה לאחור לגרסה עם מקום למדבקת הספירה של אינסטגרם */
 import { getDesign } from '../core/design.js';
+import { ART } from './story-art.js';
 /* עיצוב "ללא רקע מונפש": רקע #F3F3F5 / #010101, והכרטיס #FCFCFE / #171719 – בלי זכוכית */
 const flat = () => getDesign() === 'flat', FB = dark => dark ? '#010101' : '#F3F3F5', FC = dark => dark ? '#171719' : '#FCFCFE';
 import { plug, D, H, jsLoad, fdLong } from '../core/env.js';
@@ -11,7 +13,11 @@ import { teamName, isEn, venueName } from '../core/i18n.js';
 
 const W = 1080, HH = 1920, RED = '#D21919', INK = '#282828';
 export const isDark = () => document.documentElement.classList.contains('dark');
-const imgLoad = src => new Promise(res => { if (!src) return res(null); const i = new Image(); i.crossOrigin = 'anonymous'; i.referrerPolicy = 'no-referrer'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+const ICACHE = new Map();
+/* כל תמונה נטענת פעם אחת: בסרטון הסטורי מצויר מחדש בכל שנייה */
+const imgLoad = src => { if (!ICACHE.has(src)) ICACHE.set(src, imgGet(src).then(i => { if (!i) ICACHE.delete(src); return i; })); return ICACHE.get(src); };
+const art = (g, L, o) => { const f = ART[getDesign()]; return f ? f(g, L, o, { dark: o.dark ?? isDark(), crest: crestImg, img: imgLoad }) : null; };
+const imgGet = src => new Promise(res => { if (!src) return res(null); const i = new Image(); i.crossOrigin = 'anonymous'; i.referrerPolicy = 'no-referrer'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 async function crestImg(n) {
   if (n === ME) return imgLoad('icons/club-logo.png');
   for (const s of crestSrcs(n)) { const i = await imgLoad(s); if (i) return i; }
@@ -29,41 +35,41 @@ const cardRect = live => { const h = live ? 1110 : 1120; return { x: 80, y: (HH 
 export async function storyCard(g, L, o = {}) {
   const c = document.createElement('canvas'); c.width = W; c.height = HH; c.setAttribute('dir', 'rtl');
   c.style.cssText = 'position:fixed;left:-99999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none'; document.body.appendChild(c);
-  const x = c.getContext('2d'), dark = o.dark ?? isDark(), fg = dark ? '#fff' : INK, mu = dark ? 'rgba(255,255,255,.72)' : 'rgba(40,40,40,.68)';
+  const x = c.getContext('2d'), dark = o.dark ?? isDark(), fin = L && L.status === 'end', red = !fin, fg = dark || red ? '#fff' : INK, mu = red ? 'rgba(255,255,255,.88)' : dark ? 'rgba(255,255,255,.72)' : 'rgba(40,40,40,.68)', en = isEn(), mx = X => en ? W - X : X;
   try { await document.fonts.load('800 80px "Noto Sans Hebrew"'); await document.fonts.load('400 40px "Noto Sans Hebrew"'); } catch (e) { }
   const F = (w, s) => w + ' ' + s + 'px "Noto Sans Hebrew", sans-serif';
   const T = (t, y, w, s, col = fg, al = 'center', xx = W / 2) => { x.font = F(w, s); x.fillStyle = col; x.textAlign = al; x.direction = isEn() ? 'ltr' : 'rtl'; x.fillText(teamName(t), xx, y); };
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
   const hm = g.h ? ME : g.o, aw = g.h ? g.o : ME, [ih, ia] = await Promise.all([crestImg(hm), crestImg(aw)]);
   /* משחק שהסתיים: אותו מבנה כמו משחק בלייב, עם "סיום" במקום "לייב" */
-  const fin = L && L.status === 'end', live = L && (L.status === 'live' || fin), { x: cx0, y: cy, w: cw, h: ch, r: cr } = cardRect(live), IN = 80, L0 = cx0 + IN, R0 = cx0 + cw - IN;
+  const live = L && (L.status === 'live' || fin), { x: cx0, y: cy, w: cw, h: ch, r: cr } = cardRect(live), IN = 80, L0 = cx0 + IN, R0 = cx0 + cw - IN;
   /* זכוכית: הרקע מטושטש, שכבה שקופה, קו מתאר וברק עליון */
   if (o.bgSrc) blurInto(x, o.bgSrc, () => rr(cx0, cy, cw, ch, cr));
   const fl = flat();
-  x.save(); if (!fl) { x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = 80; x.shadowOffsetY = 24; } rr(cx0, cy, cw, ch, cr); x.fillStyle = fl ? FC(dark) : dark ? 'rgba(40,40,40,.72)' : 'rgba(255,255,255,.76)'; x.fill(); x.restore();
-  if (!fl) { rr(cx0 + 1, cy + 1, cw - 2, ch - 2, cr - 1); x.strokeStyle = dark ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.9)'; x.lineWidth = 3; x.stroke(); }
-  /* הפס האדום העליון */
-  const BAND = 230;
-  x.save(); rr(cx0, cy, cw, ch, cr); x.clip(); x.fillStyle = RED; x.fillRect(cx0, cy, cw, BAND); x.restore();
+  x.save(); if (!fl) { x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = 80; x.shadowOffsetY = 24; } rr(cx0, cy, cw, ch, cr); if (red) { const q = x.createLinearGradient(cx0, cy, cx0 + cw * .55, cy + ch); q.addColorStop(0, fl ? '#D21919' : 'rgba(210,25,25,.93)'); q.addColorStop(1, fl ? '#D21919' : dark ? 'rgba(150,12,12,.94)' : 'rgba(170,14,14,.91)'); x.fillStyle = q; } else x.fillStyle = fl ? FC(dark) : dark ? 'rgba(40,40,40,.72)' : 'rgba(255,255,255,.76)'; x.fill(); x.restore();
+  if (!fl) { rr(cx0 + 1, cy + 1, cw - 2, ch - 2, cr - 1); x.strokeStyle = red ? 'rgba(255,255,255,.3)' : dark ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.9)'; x.lineWidth = 3; x.stroke(); }
+  /* תיבה שקופה בתוך הכרטיס, כמו תיבות הספירה והכפתורים במסך הבית */
+  const pane = (X, Y, w, h, r) => { rr(X, Y, w, h, r); x.fillStyle = red ? 'rgba(255,255,255,.13)' : dark ? 'rgba(255,255,255,.08)' : 'rgba(40,40,40,.06)'; x.fill(); if (red) { x.strokeStyle = 'rgba(255,255,255,.24)'; x.lineWidth = 2; x.stroke(); } };
+  const BAND = 200;
   if (live) {
-    const tag = fin ? 'סיום' : 'לייב'; x.font = F('800', 50); const lw = x.measureText(tag).width + 64; rr(L0, cy + 74, lw, 84, 42); x.fillStyle = '#fff'; x.fill(); T(tag, cy + 134, '800', 50, RED, 'center', L0 + lw / 2);
-    T(ME, cy + 134, '800', 62, '#fff', 'right', R0);
-  } else { T(o.kicker || 'המשחק הבא', cy + 112, '800', 64, '#fff'); T(compLabel(g), cy + 176, '400', 38, 'rgba(255,255,255,.95)'); }
-  const top = cy + BAND + 70, cs = live ? 150 : 200, xr = R0 - cs, xl = L0;
+    const tag = fin ? 'סיום' : 'לייב'; x.font = F('800', 46); const lw = x.measureText(teamName(tag)).width + 60, tx0 = en ? W - L0 - lw : L0; rr(tx0, cy + 74, lw, 78, 39); x.fillStyle = red ? '#fff' : RED; x.fill(); T(tag, cy + 129, '800', 46, red ? RED : '#fff', 'center', tx0 + lw / 2);
+    T(ME, cy + 132, '800', 60, fg, en ? 'left' : 'right', mx(R0));
+  } else { T(o.kicker || 'המשחק הבא', cy + 124, '800', 68, '#fff'); T(compLabel(g), cy + 186, '400', 40, mu); }
+  const top = cy + BAND + 50, cs = live ? 160 : 230, xr = en ? L0 : R0 - cs, xl = en ? R0 - cs : L0;
   const crest = (im, X, n) => { if (im) { const k = Math.min(cs / im.width, cs / im.height), w = im.width * k, h = im.height * k; x.drawImage(im, X + (cs - w) / 2, top + (cs - h) / 2, w, h); } else { x.beginPath(); x.arc(X + cs / 2, top + cs / 2, cs / 2, 0, 7); x.fillStyle = 'rgba(128,128,128,.2)'; x.fill(); T(n[0], top + cs / 2 + 36, '800', 100, fg, 'center', X + cs / 2); } };
   crest(ih, xr, hm); crest(ia, xl, aw);
   /* השמות מתחת לסמלים: שם ארוך מוקטן, ואם צריך מקוצר – תמיד בתוך הכרטיס */
   const maxW = (cw - 2 * IN) / 2 - 30;
-  const nm = (t, side, me) => { let fs = 44, s = t; x.font = F(me ? '800' : '500', fs); while (x.measureText(s).width > maxW && fs > 32) { fs -= 2; x.font = F(me ? '800' : '500', fs); } while (x.measureText(s).width > maxW && s.length > 3) s = s.slice(0, -2) + '…'; T(s, top + cs + 72, me ? '800' : '500', fs, fg, side === 'r' ? 'right' : 'left', side === 'r' ? R0 : L0); };
+  const nm = (t, side, me) => { let fs = 44, s = t; x.font = F(me ? '800' : '500', fs); while (x.measureText(s).width > maxW && fs > 32) { fs -= 2; x.font = F(me ? '800' : '500', fs); } while (x.measureText(s).width > maxW && s.length > 3) s = s.slice(0, -2) + '…'; T(s, top + cs + 72, me ? '800' : '500', fs, fg, (side === 'r') !== en ? 'right' : 'left', mx(side === 'r' ? R0 : L0)); };
   nm(hm, 'r', hm === ME); nm(aw, 'l', aw === ME);
   if (live) {
-    T(String(L.hs), top + cs / 2 + 44, '800', 124, fg, 'center', W / 2 + 100); T(String(L.as), top + cs / 2 + 44, '800', 124, fg, 'center', W / 2 - 100); T('–', top + cs / 2 + 34, '400', 80, mu);
-    const won = fin && (g.h ? L.hs > L.as : L.as > L.hs), st = fin ? 'סיום · ' + (won ? 'ניצחון' : 'הפסד') : (L.st || 'LIVE') + (L.clock ? ' · ' + L.clock : ''); x.font = F('800', 42); const sw = x.measureText(st).width + 80; rr(W / 2 - sw / 2, top + cs + 124, sw, 82, 41); x.fillStyle = RED; x.fill(); T(st, top + cs + 180, '800', 42, '#fff');
-    T(compLabel(g) + ' · ' + fdLong(g).split(' · ').slice(0, 2).join(' · '), top + cs + 280, '400', 34, mu);
+    T(String(L.hs), top + cs / 2 + 44, '800', 124, fg, 'center', mx(W / 2 + 104)); T(String(L.as), top + cs / 2 + 44, '800', 124, fg, 'center', mx(W / 2 - 104)); T('–', top + cs / 2 + 34, '400', 80, mu);
+    const won = fin && (g.h ? L.hs > L.as : L.as > L.hs), st = fin ? 'סיום · ' + (won ? 'ניצחון' : 'הפסד') : (L.st || 'LIVE') + (L.clock ? ' · ' + L.clock : ''); x.font = F('800', 42); const sw = x.measureText(teamName(st)).width + 80; rr(W / 2 - sw / 2, top + cs + 124, sw, 82, 41); x.fillStyle = red ? '#fff' : RED; x.fill(); T(st, top + cs + 180, '800', 42, red ? RED : '#fff');
+    { const l = compLabel(g) + ' · ' + fdLong(g).split(' · ').slice(0, 2).join(' · '); let fs = 34; x.font = F('400', fs); while (x.measureText(teamName(l)).width > R0 - L0 && fs > 24) x.font = F('400', --fs); T(l, top + cs + 280, '400', fs, mu); }
     const qs = (L.q || []).filter(q => q && q.n).slice(0, 8), ty = top + cs + 330, row = 80;
     if (qs.length) {
-      const bx = L0, bw = R0 - L0, pad = 40, n = qs.length + 2, cwd = (bw - 2 * pad) / n, ccx = k => bx + bw - pad - cwd * (k + .5);
-      rr(bx, ty, bw, row * 3 + 20, 36); x.fillStyle = dark ? 'rgba(255,255,255,.08)' : 'rgba(40,40,40,.06)'; x.fill();
+      const bx = L0, bw = R0 - L0, pad = 40, n = qs.length + 2, cwd = (bw - 2 * pad) / n, ccx = k => mx(bx + bw - pad - cwd * (k + .5));
+      pane(bx, ty, bw, row * 3 + 20, 36);
       [...qs.map(q => q.n), 'סה״כ'].forEach((q, i) => T(q, ty + 58, '800', 30, mu, 'center', ccx(i + 1)));
       [[ih, 'h', L.hs], [ia, 'a', L.as]].forEach(([im, k, tot], r) => {
         const y = ty + row * (r + 1) + 10;
@@ -76,8 +82,8 @@ export async function storyCard(g, L, o = {}) {
     T('VS', top + cs / 2 + 22, '800', 56, mu);
     T(fdLong(g), top + cs + 190, '500', 42); T(venueName(g.v) || (g.h ? 'משחק בית' : 'משחק חוץ'), top + cs + 252, '400', 38, mu);
     if (!o.noCd) {
-      const df = Math.max(0, g.t - (o.now || Date.now())), u = [['ימים', df / D | 0], ['שעות', (df % D) / H | 0], ['דקות', (df % H) / 6e4 | 0], ['שניות', (df % 6e4) / 1e3 | 0]], bw = 158, gap = 24, y0 = top + cs + 330, x0 = (W - (4 * bw + 3 * gap)) / 2;
-      u.forEach(([l, v], i) => { const X = x0 + i * (bw + gap); rr(X, y0, bw, 176, 36); x.fillStyle = RED; x.fill(); T(String(v).padStart(2, '0'), y0 + 104, '800', 78, '#fff', 'center', X + bw / 2); T(l, y0 + 152, '500', 30, 'rgba(255,255,255,.92)', 'center', X + bw / 2); });
+      const df = Math.max(0, g.t - (o.now || Date.now())), u = [['ימים', df / D | 0], ['שעות', (df % D) / H | 0], ['דקות', (df % H) / 6e4 | 0], ['שניות', (df % 6e4) / 1e3 | 0]], bw = 172, gap = 24, y0 = top + cs + 372, x0 = (W - (4 * bw + 3 * gap)) / 2;
+      T('יושב סופר את הדקות...', y0 - 34, '700', 40, '#fff'); u.forEach(([l, v], i) => { const X = x0 + i * (bw + gap); pane(X, y0, bw, 190, 36); T(String(v).padStart(2, '0'), y0 + 112, '800', 86, '#fff', 'center', X + bw / 2); T(l, y0 + 160, '500', 32, 'rgba(255,255,255,.92)', 'center', X + bw / 2); });
     }
   }
   c.remove(); return c;
@@ -85,6 +91,7 @@ export async function storyCard(g, L, o = {}) {
 /* עיצוב "ללא רקע מונפש": הסטורי על רקע חלק, בלי הפסים ובלי טשטוש הרקע */
 /* תמונה סטטית: הרקע (פריים ראשון) + הכרטיס */
 export async function storyImage(g, L, o = {}) {
+  const own = await art(g, L, o); if (own) return own;
   const dark = isDark(), c = document.createElement('canvas'); c.width = W; c.height = HH; const x = c.getContext('2d');
   const fl = flat(); x.fillStyle = fl ? FB(dark) : dark ? INK : '#fff'; x.fillRect(0, 0, W, HH);
   const pat = fl ? null : await imgLoad(dark ? 'bg/pattern-dark.jpg' : 'bg/pattern-light.jpg');
@@ -93,7 +100,7 @@ export async function storyImage(g, L, o = {}) {
   return c;
 }
 export async function storyVideo(g, L, prog, opt = {}) {
-  const fl = flat();
+  const fl = getDesign() !== 'classic', own = !!ART[getDesign()];
   if (!window.VideoEncoder || !window.VideoFrame || (!fl && !window.ImageDecoder)) return null;
   const fps = 30, N = fps * 20, us = 1e6 / fps, dark = isDark();
   const base = { width: W, height: HH, bitrate: 4e6, framerate: fps, avc: { format: 'avc' } }; let cfg = null;
@@ -117,7 +124,7 @@ export async function storyVideo(g, L, prog, opt = {}) {
       if (dec) { const { image: fr } = await dec.decode({ frameIndex: at(i * us) }), iw = fr.displayWidth, ih = fr.displayHeight, k = Math.max(W / iw, HH / ih);
         bx.drawImage(fr, (W - iw * k) / 2, (HH - ih * k) / 2, iw * k, ih * k); fr.close(); }
       const s = Math.floor(i / fps);
-      if (!card || (!live && !opt.noCd && s !== sec)) { sec = s; card = await storyCard(g, L, { now: t0 + s * 1000, noCd: opt.noCd, kicker: opt.kicker }); }
+      if (!card || (!live && !opt.noCd && s !== sec)) { sec = s; const co = { now: t0 + s * 1000, noCd: opt.noCd, kicker: opt.kicker }; card = await (own ? art(g, L, co) : storyCard(g, L, co)); }
       x.drawImage(bgc, 0, 0);
       /* הזכוכית: רק אזור הכרטיס מטושטש */
       const { x: X, y: Y, w, h, r } = cardRect(live);
@@ -141,8 +148,8 @@ export async function shareStory(ui, g, L, kicker) {
     if (!live && !fin) { opt = await ui.pick(g, kicker); if (!opt) return; opt = { ...opt, kicker }; }
     const txt = fin ? 'סיום המשחק: ' + NT.match(g) + ' ' + L.hs + '–' + L.as : (live ? 'הפועל לייב! ' : (kicker || 'המשחק הבא') + ' של הפועל ירושלים: ') + NT.match(g);
     let blob = null, mime = 'image/png', name = 'hapoel-story.png';
-    /* "ללא רקע מונפש": סטורי הוא תמונה; רק הגרסה עם הספירה לאחור (משחק שעוד לא התחיל) נשארת סרטון של 20 שניות */
-    const asVideo = !flat() || (!live && !fin && !opt.noCd);
+    /* רק בקלאסי הרקע זז. בשאר העיצובים הסטורי הוא תמונה; רק הגרסה עם הספירה לאחור (משחק שעוד לא התחיל) נשארת סרטון של 20 שניות */
+    const asVideo = getDesign() === 'classic' || (!live && !fin && !opt.noCd);
     if (asVideo) { bz = ui.busy(); try { blob = await storyVideo(g, L, bz.set, opt); } catch (e) { console.warn('story video', e); blob = null; } }
     if (blob) { mime = 'video/mp4'; name = 'hapoel-story.mp4'; }
     else { if (bz) { bz.done(); bz = null; } ui.toast('מכין תמונה לשיתוף…'); const c = await storyImage(g, L, { noCd: opt.noCd, kicker: opt.kicker }); blob = await new Promise(r => c.toBlob(r, 'image/png')); }

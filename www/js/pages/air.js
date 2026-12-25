@@ -8,7 +8,7 @@ import { hasHeb, teamName, t } from '../core/i18n.js';
 import { COMPS, CN, LINKS } from '../data/constants.js';
 import { gsOf } from '../data/store.js';
 import { pastEl } from '../data/live.js';
-import { ytId } from '../data/media.js';
+import { ytId, cutOf } from '../data/media.js';
 import { season, played, f1 } from '../data/season.js';
 import { SEASON } from '../core/env.js';
 import { useStand, Full } from './worlds/base.js';
@@ -68,9 +68,6 @@ function Wide({ s, two = true, max = 32, tag = 'h2', cls = '', kids }) {
   }, [s, kids && kids.key, isEn()]);
   return html`<${tag} ref=${ref} class=${cx('wd', cls)}>${kids ? html`<span class="wl">${kids.v}</span>` : L.map((l, i) => html`<span class="wl" key=${i}>${l}${i < L.length - 1 ? ' ' : ''}</span>`)}<//>`;
 }
-/* שחקנים גזורים מהרקע (cut/). שם הקובץ באתר נבדק: תמונה שהמועדון החליף, או שחקן חדש, מוצגים מהתמונה הרגילה */
-const CUT = { 26046: 'cacok.jpg', 26038: 'harper.jpg', 26048: 'lofton.jpg', 26045: 'smith.jpg', 27222: 'לורנזו copy.png', 26156: 'luberbuim.jpg', 26042: 'hanochi.jpg', 26049: 'miltonred.jpg', 26132: 'miletic.jpg', 26040: 'huber.jpg', 26041: 'levi.jpg', 26047: 'rooddy.jpg', 26039: 'chachshvili.jpg', 26044: 'burg.jpg', 26043: 'zoosman.jpg' };
-const cutOf = p => { try { return CUT[p[9]] && decodeURIComponent(p[6] || '').split('/').pop() === CUT[p[9]] ? 'cut/' + p[9] + '.webp' : ''; } catch (e) { return ''; } };
 const Pl = ({ p, no = true }) => { const [bad, setBad] = useState(false), u = !bad && cutOf(p); useEffect(() => setBad(false), [p[9]]); return u ? html`<div class="air-pl cu">${no ? html`<b class="no num" aria-hidden="true">${p[0]}</b>` : null}<img class="ph" src=${u} alt="" decoding="async" onError=${() => setBad(true)}/></div>` : html`<div class="air-pl"><${Photo} u=${p[6]} k=${p[9]} fallback=${no && p[0] !== '' ? html`<b class="nf num" aria-hidden="true">${p[0]}</b>` : ''}/></div>`; };
 
 /* ---------- תמונות ---------- */

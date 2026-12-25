@@ -1,11 +1,14 @@
-/* הכרטיסים שלי: מעלים צילום או PDF, האפליקציה מוצאת את קוד ה-QR ומציגה אותו נקי בכרטיס בסגנון המועדון */
-import { html, useState, useEffect, useRef, useMemo, portal } from '../ui/html.js';
+/* הכרטיסים שלי: מעלים צילום או PDF. האפליקציה קוראת את הברקוד ואת הפרטים שעל הכרטיס (שער, גוש, שורה, מושב, תאריך), ומציירת כרטיס כניסה או כרטיס מנוי.
+   הצבעים והאותיות של כל עיצוב: .tk ב-css/app.css */
+import { html, useState, useEffect, useRef, useMemo, portal, cx } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
-import { useApp, Seg, Skel } from '../ui/kit.js';
+import { useApp, Seg, Skel, HeaderSlot, Crest } from '../ui/kit.js';
 import { ME } from '../data/constants.js';
-import { DB } from '../data/store.js';
+import { DB, compLabel } from '../data/store.js';
 import { D, H, SEASON, fdLong, fdShort } from '../core/env.js';
-import { TIX, TIX_TTL, purge, pdfPages, findQR, qrPath } from '../data/tickets.js';
+import { venueName } from '../core/i18n.js';
+import { getDesign } from '../core/design.js';
+import { TIX, TIX_TTL, purge, pdfPages, findCode, codeSvg, qrPath, readText, gameOf } from '../data/tickets.js';
 
 function QR({ text, size = 200 }) {
   const [d, setD] = useState(null);
@@ -13,39 +16,86 @@ function QR({ text, size = 200 }) {
   return d ? html`<svg width=${size} height=${size} viewBox=${'-2 -2 ' + (d.n + 4) + ' ' + (d.n + 4)} role="img" aria-label="קוד QR של הכרטיס" shape-rendering="crispEdges" style=${{ display: 'block' }}><rect x="-2" y="-2" width=${d.n + 4} height=${d.n + 4} fill="#fff"/><path d=${d.d} fill="#000"/></svg>`
     : html`<div style=${{ width: size, height: size, color: 'rgb(0 0 0 / .4)' }} class="row center t-s">טוען…</div>`;
 }
-function Viewer({ it, onClose }) {
-  const urls = useMemo(() => it.qr ? [] : it.pages.map(b => URL.createObjectURL(b)), [it]);
-  useEffect(() => () => urls.forEach(u => URL.revokeObjectURL(u)), [urls]);
-  const sz = Math.min(window.innerWidth - 72, 420);
-  return portal(html`<div role="dialog" aria-modal="true" aria-label="הכרטיס במסך מלא" class="full white" style=${{ background: '#1c1c1c', paddingTop: 'calc(var(--sat) + 12px)', paddingBottom: 'calc(24px + var(--sab))' }}>
-    <div class="row between" style=${{ padding: '0 16px 12px' }}><span class="t-s" style=${{ opacity: .9 }}>הגבירו את בהירות המסך לסריקה בכניסה</span><button onClick=${onClose} aria-label="סגירה" class="icon-btn press" style=${{ background: 'rgb(255 255 255 / .14)' }}><${Icon} n="x" s=${20}/></button></div>
-    ${it.qr ? html`<div class="col" style=${{ alignItems: 'center', paddingTop: 24 }}><div class="qr-box" style=${{ padding: 24 }}><${QR} text=${it.qr} size=${sz - 48}/></div><div class="t-s md ltr" style=${{ marginTop: 16, opacity: .9, wordBreak: 'break-all', textAlign: 'center', padding: '0 16px' }}>${it.qr.length > 60 ? it.qr.slice(0, 60) + '…' : it.qr}</div></div>`
-    : html`<div class="stack" style=${{ padding: '0 12px' }}>${urls.map((u, i) => html`<img key=${i} src=${u} alt=${'עמוד ' + (i + 1) + ' של הכרטיס'} style=${{ width: '100%', borderRadius: 14, background: '#fff' }}/>`)}</div>`}</div>`);
+/* הקוד מצויר מחדש. QR כריבוע, ברקוד פסים לרוחב */
+const isWide = f => !!f && !/QR|Aztec|DataMatrix|MaxiCode/i.test(f);
+function Code({ it, size }) {
+  const other = it.fmt && it.fmt !== 'QRCode', [u, setU] = useState('');
+  useEffect(() => { if (!other) return; let on = true; codeSvg(it.qr, it.fmt).then(x => on && setU(x)).catch(() => on && setU('x')); return () => { on = false; }; }, [it.qr, it.fmt]);
+  if (!other) return html`<${QR} text=${it.qr} size=${size}/>`;
+  if (u === 'x') return html`<${Pages} it=${it} one/>`;
+  return html`<img class=${cx('tk-code', isWide(it.fmt) && 'w', /PDF417/i.test(it.fmt) && 'p')} src=${u || undefined} alt="הברקוד של הכרטיס" style=${isWide(it.fmt) ? null : { width: size, height: size }}/>`;
 }
-function TixCard({ it, onOpen, onDel }) {
-  const g = it.gid ? DB.F.find(f => String(f.id) === String(it.gid)) : null, [qr, setQr] = useState(it.qr), noQr = qr === '';
-  useEffect(() => { if (it.qr !== undefined) return; let on = true; findQR(it.pages).then(t => { if (!on) return; setQr(t); TIX.put({ ...it, qr: t }).catch(() => { }); }).catch(() => on && setQr('')); return () => { on = false; }; }, [it.id]);
-  const thumb = useMemo(() => noQr && it.pages[0] ? URL.createObjectURL(it.pages[0]) : '', [it, noQr]);
-  useEffect(() => () => thumb && URL.revokeObjectURL(thumb), [thumb]);
-  const left = it.kind === 'season' ? 0 : Math.max(0, Math.ceil((it.exp - Date.now()) / D));
-  const sub = it.kind === 'season' ? 'עונת ' + SEASON : g ? (g.h ? 'משחק בית מול ' : 'משחק חוץ מול ') + g.o : '';
-  return html`<article class="tix">
-    <div class="col" style=${{ alignItems: 'center', textAlign: 'center', padding: '24px 20px 20px' }}>
-      <div class="ring"><img src="icons/club-logo.png" alt="" style=${{ width: 74, height: 74, objectFit: 'contain' }}/></div>
-      <div class="t-m md" style=${{ marginTop: 12, opacity: .95 }}>${ME}</div>
-      <div class="lt" style=${{ fontSize: 34, lineHeight: 1.15, marginTop: 4 }}>${it.kind === 'season' ? 'מנוי' : 'כרטיס למשחק'}</div>
-      ${sub ? html`<div class="t-m md" style=${{ marginTop: 4, opacity: .9 }}>${sub}</div>` : null}
-      ${g ? html`<div class="t-s" style=${{ opacity: .75, marginTop: 2 }}>${fdLong(g)}</div>` : null}
-      <button onClick=${onOpen} aria-label="הצגת הקוד במסך מלא" class="qr-box press" style=${{ marginTop: 20 }}>${qr ? html`<${QR} text=${qr} size=${190}/>` : noQr ? html`<img src=${thumb} alt="הכרטיס" style=${{ width: 190, maxHeight: 260, objectFit: 'contain' }}/>` : html`<div style=${{ width: 190, height: 190, color: 'rgb(0 0 0 / .4)' }} class="row center t-s">מחפש את הקוד…</div>`}</button>
-      ${qr ? html`<div class="t-s md ltr" style=${{ marginTop: 12, wordBreak: 'break-all' }}>${qr.length > 40 ? qr.slice(0, 40) + '…' : qr}</div>` : noQr ? html`<div class="t-xs" style=${{ marginTop: 12, opacity: .75 }}>לא נמצא קוד QR בקובץ – מוצג הקובץ המלא</div>` : null}
+function Pages({ it, one }) {
+  const urls = useMemo(() => (one ? it.pages.slice(0, 1) : it.pages).map(b => URL.createObjectURL(b)), [it.id, one]);
+  useEffect(() => () => urls.forEach(u => URL.revokeObjectURL(u)), [urls]);
+  return urls.map((u, i) => html`<img key=${i} src=${u} class="tk-pg" alt=${'עמוד ' + (i + 1) + ' של הכרטיס'}/>`);
+}
+const gameFor = it => it.gid ? DB.F.find(f => String(f.id) === String(it.gid)) : null;
+const SEATS = [['gate', 'שער'], ['block', 'גוש'], ['row', 'שורה'], ['seat', 'מושב']];
+const Seats = ({ it }) => { const a = SEATS.filter(([k]) => it.info && it.info[k]); return a.length ? html`<div class="tk-s">${a.map(([k, l]) => html`<div key=${k}><small>${l}</small><b class="num">${it.info[k]}</b></div>`)}</div>` : null; };
+function Viewer({ it, onClose }) {
+  const [orig, setOrig] = useState(!it.qr), g = gameFor(it), sz = Math.min(window.innerWidth - 88, 400);
+  return portal(html`<div role="dialog" aria-modal="true" aria-label="הכרטיס במסך מלא" class="full white tk-v" style=${{ background: '#1c1c1c', paddingTop: 'calc(var(--sat) + 12px)', paddingBottom: 'calc(24px + var(--sab))' }}>
+    <div class="row between" style=${{ padding: '0 16px 12px', gap: 12 }}><span class="t-s" style=${{ opacity: .9 }}>הגבירו את בהירות המסך לסריקה בכניסה</span><button onClick=${onClose} aria-label="סגירה" class="icon-btn press" style=${{ background: 'rgb(255 255 255 / .14)' }}><${Icon} n="x" s=${20}/></button></div>
+    ${orig ? html`<div class="stack" style=${{ padding: '0 12px' }}><${Pages} it=${it}/></div>`
+    : html`<div class="tk-vb"><div class="tk-vc"><${Code} it=${it} size=${sz}/></div><p class="ltr">${it.qr.length > 60 ? it.qr.slice(0, 60) + '…' : it.qr}</p>${g ? html`<h2>${g.h ? ME + ' – ' + g.o : g.o + ' – ' + ME}</h2>` : it.kind === 'season' ? html`<h2>${'מנוי · עונת ' + SEASON}</h2>` : null}<${Seats} it=${it}/></div>`}
+    ${it.qr ? html`<div class="row center" style=${{ paddingTop: 20 }}><button onClick=${() => setOrig(!orig)} class="btn btn-s press" style=${{ background: 'rgb(255 255 255 / .14)', color: '#fff' }}>${orig ? 'הצגת הברקוד' : 'הצגת הקובץ המקורי'}</button></div>` : null}</div>`);
+}
+/* שדות לתיקון ידני: מה שלא נקרא, או נקרא לא נכון */
+function Edit({ it, games, onSave, onClose }) {
+  const [f, setF] = useState({ ...(it.info || {}) }), [gid, setGid] = useState(it.gid ? String(it.gid) : ''), old = gid && !games.some(x => String(x.id) === gid) ? gameFor(it) : null;
+  return html`<form class="tk-e" onSubmit=${e => { e.preventDefault(); onSave({ info: Object.fromEntries(Object.entries(f).map(([k, v]) => [k, String(v).trim()]).filter(x => x[1])), gid: gid || null, ed: true }); }}>
+    ${it.kind === 'game' ? html`<label><span>משחק</span><select value=${gid} onChange=${e => setGid(e.target.value)}><option value="">משחק אחר / לא מהרשימה</option>${(old ? [old, ...games] : games).map(x => html`<option key=${x.id} value=${String(x.id)}>${x.o + ' · ' + fdShort(x)}</option>`)}</select></label>` : null}
+    <div class="tk-ei">${SEATS.map(([k, l]) => html`<label key=${k}><span>${l}</span><input value=${f[k] || ''} maxLength="6" onInput=${e => setF({ ...f, [k]: e.target.value })}/></label>`)}</div>
+    <div class="row" style=${{ gap: 8 }}><button type="submit" class="btn btn-red btn-s press grow">שמירה</button><button type="button" onClick=${onClose} class="btn btn-s press tk-g">ביטול</button></div></form>`;
+}
+/* קריאת הפרטים ברקע, פעם אחת לכל כרטיס (גם לכרטיסים שנשמרו לפני שהקריאה הייתה קיימת). מה שתוקן ביד לא נדרס */
+const busyIds = new Map();
+const patch = (id, f) => TIX.all().then(a => { const x = (a || []).find(y => y.id === id); if (!x) return null; const n = { ...x, ...f(x) }; return TIX.put(n).then(() => n); });
+const scan = it => { if (busyIds.has(it.id)) return busyIds.get(it.id); const run = async () => {
+  if (it.qr === undefined || (!it.qr && !it.fmt)) { const c = await findCode(it.pages).catch(() => ({ qr: '', fmt: '' })); await patch(it.id, () => ({ qr: c.qr, fmt: c.fmt || 'none' })); }
+  const r = await readText(it.pages[0]).catch(e => { console.warn('ocr', e); return { text: '', info: {} }; });
+  return patch(it.id, x => x.ed ? {} : { info: r.info, gid: x.kind === 'game' ? x.gid || gameOf(r.text) || null : null });
+}; const p = run().finally(() => busyIds.delete(it.id)); busyIds.set(it.id, p); return p; };
+
+function TixCard({ it, games, onOpen, onDel, onChange }) {
+  const g = gameFor(it), season = it.kind === 'season', [ed, setEd] = useState(false), reading = it.info === undefined;
+  useEffect(() => { if (!reading) return; let on = true; scan(it).then(n => { if (!on || !n) return; onChange(n); if (!n.ed && !Object.keys(n.info || {}).length) setEd(true); }).catch(() => { }); return () => { on = false; }; }, [it.id]);
+  const left = season ? 0 : Math.max(0, Math.ceil((it.exp - Date.now()) / D)), [day, date, time] = g ? fdLong(g).split(' · ') : [];
+  const code = it.qr ? html`<${Code} it=${it} size=${168}/>` : it.qr === '' ? html`<${Pages} it=${it} one/>` : html`<span class="t-s">מחפש את הברקוד…</span>`;
+  const num = it.qr ? html`<span class="tk-n ltr">${it.qr.length > 34 ? it.qr.slice(0, 34) + '…' : it.qr}</span>` : null;
+  const wait = reading ? html`<p class="tk-r"><${Icon} n="sync" s=${15} cls="spin"/>קורא את הפרטים מהכרטיס…</p>` : null;
+  return html`<article class=${cx('tix tk', season && 'mb')}>
+    <div class="tk-b" role="button" tabindex="0" aria-label="הצגת הקוד במסך מלא" onClick=${onOpen} onKeyDown=${e => { if (e.key === 'Enter') onOpen(); }}>
+      ${season ? html`<div class="tk-t"><img class="tk-wm" src="icons/club-logo.png" alt=""/><div class="tk-h"><img src="icons/club-logo.png" alt=""/><b>${ME}</b></div>
+          <div class="tk-mi"><strong>מנוי</strong><span>${'עונת ' + SEASON}</span></div><${Seats} it=${it}/>${wait}</div>
+        <div class="tk-c">${code}${num}</div>`
+      : html`<div class="tk-t"><div class="tk-h"><img src="icons/club-logo.png" alt=""/><b>כרטיס כניסה</b><span>${g ? compLabel(g) : ''}</span></div>
+          ${g ? html`<div class="tk-m">${[g.h ? ME : g.o, g.h ? g.o : ME].map((n, i) => html`<div key=${i}><${Crest} n=${n} s=${68}/><b>${n}</b></div>`)}</div>
+          <div class="tk-d"><div><small>${day}</small><b class="num">${date}</b></div><div><small>שעת המשחק</small><b class="num">${g.tbd ? 'לא סופי' : time}</b></div></div>
+          ${g.v ? html`<p class="tk-l"><${Icon} n="pin" s=${15}/>${venueName(g.v)}</p>` : null}` : html`<div class="tk-x">${ME}</div>`}
+          <${Seats} it=${it}/>${wait}</div>
+        <div class="tk-c">${code}${num}</div>`}
     </div>
-    <div class="foot row between" style=${{ padding: '12px 20px' }}><span class="t-xs" style=${{ opacity: .75 }}>${it.kind === 'season' ? 'נשמר עד שתמחקו אותו' : left <= 1 ? 'יימחק אוטומטית היום' : 'יימחק אוטומטית בעוד ' + left + ' ימים'}</span>
-      <div class="row" style=${{ gap: 8 }}><button onClick=${onOpen} class="btn btn-red btn-s press">הצגה</button><button onClick=${onDel} aria-label="מחיקת הכרטיס" class="btn btn-s press" style=${{ background: 'rgb(255 255 255 / .1)' }}>מחיקה</button></div></div>
+    ${it.qr === '' ? html`<p class="tk-no">לא נמצא ברקוד בקובץ – מוצג הקובץ המלא</p>` : null}
+    ${ed ? html`<${Edit} it=${it} games=${games} onClose=${() => setEd(false)} onSave=${v => patch(it.id, () => v).then(n => { setEd(false); if (n) onChange(n); })}/>` : null}
+    <div class="tk-f"><span>${season ? 'נשמר עד שתמחקו אותו' : left <= 1 ? 'יימחק אוטומטית היום' : 'יימחק אוטומטית בעוד ' + left + ' ימים'}</span>
+      <button onClick=${() => setEd(!ed)} aria-expanded=${String(ed)} class="btn btn-s press tk-g">עריכה</button><button onClick=${onDel} aria-label="מחיקת הכרטיס" class="btn btn-s press tk-g">מחיקה</button></div>
   </article>`;
 }
+/* כמה כרטיסים: שורה אחת שמדפדפים בה לצדדים, כרטיס אחד בכל פעם. כרטיס חדש נוסף ראשון, והשורה חוזרת אליו */
+function Row({ ids, children }) {
+  const el = useRef(null), [i, setI] = useState(0), n = ids.length, first = ids[0];
+  const to = (k, smooth) => { const e = el.current, c = e && e.children[k]; if (c) e.scrollTo({ left: c.offsetLeft - e.children[0].offsetLeft, behavior: smooth ? 'smooth' : 'instant' }); };
+  useEffect(() => { to(0); setI(0); }, [first]);
+  useEffect(() => { if (i >= n) setI(n - 1); }, [n]);
+  return html`<div class="tk-rw"><div class=${cx('tk-row', n > 1 && 'many')} ref=${el} onScroll=${e => { const x = e.currentTarget, c = x.children; if (c.length > 1) setI(Math.max(0, Math.min(c.length - 1, Math.round(Math.abs(x.scrollLeft) / Math.abs(c[1].offsetLeft - c[0].offsetLeft))))); }}>${children}</div>
+    ${n > 1 ? html`<div class="dots">${ids.map((x, k) => html`<button key=${x} aria-label=${'כרטיס ' + (k + 1)} class=${k === i ? 'on' : ''} onClick=${() => to(k, 1)}></button>`)}</div>` : null}</div>`;
+}
+const MEM = { kind: 'game' }, KINDS = [['game', 'כרטיסים'], ['season', 'מנוי']];
 export default function MyTickets() {
-  const A = useApp(), [items, setItems] = useState(null), [kind, setKind] = useState('game'), [busy, setBusy] = useState(''), [view, setView] = useState(null), fr = useRef(null);
-  const up = DB.F.filter(f => !f.r && f.t > Date.now() - 6 * H).sort((a, b) => a.t - b.t), [gid, setGid] = useState(up[0] ? String(up[0].id) : '');
+  const A = useApp(), [items, setItems] = useState(null), [kind, setKind0] = useState(MEM.kind), setKind = k => { MEM.kind = k; setKind0(k); }, [busy, setBusy] = useState(''), [view, setView] = useState(null), fr = useRef(null);
+  const up = DB.F.filter(f => !f.r && f.t > Date.now() - 6 * H).sort((a, b) => a.t - b.t), [gid, setGid] = useState('');
   const load = () => purge().then(() => TIX.all()).then(a => setItems((a || []).sort((x, y) => y.at - x.at))).catch(() => setItems([]));
   useEffect(() => { load(); }, []);
   const pick = async e => {
@@ -56,23 +106,27 @@ export default function MyTickets() {
     setBusy(isPdf ? 'ממיר את ה-PDF…' : 'שומר את הכרטיס…');
     try {
       const pages = isPdf ? await pdfPages(file) : [file], now = Date.now(); if (!pages.length) throw new Error('empty');
-      setBusy('מחפש את קוד ה-QR…'); const qr = await findQR(pages).catch(() => '');
-      await TIX.put({ id: 't' + now, kind, gid: kind === 'game' && gid ? gid : null, name: file.name || 'כרטיס', at: now, exp: kind === 'season' ? 0 : now + TIX_TTL, pages, qr });
+      setBusy('מחפש את הברקוד…'); const c = await findCode(pages).catch(() => ({ qr: '', fmt: '' }));
+      await TIX.put({ id: 't' + now, kind, gid: kind === 'game' && gid ? gid : null, name: file.name || 'כרטיס', at: now, exp: kind === 'season' ? 0 : now + TIX_TTL, pages, qr: c.qr, fmt: c.fmt || 'none' });
       A.toast(kind === 'season' ? 'המנוי נשמר באפליקציה' : 'הכרטיס נשמר – יימחק אוטומטית בעוד שבוע'); await load();
     } catch (err) { A.toast(isPdf ? 'לא הצלחנו לקרוא את ה-PDF. נסו צילום מסך של הכרטיס' : 'לא הצלחנו לשמור את הקובץ'); } finally { setBusy(''); }
   };
   const del = it => { if (!confirm(it.kind === 'season' ? 'למחוק את המנוי מהאפליקציה?' : 'למחוק את הכרטיס מהאפליקציה?')) return; TIX.del(it.id).then(load).catch(() => { }); };
+  const change = n => setItems(a => (a || []).map(x => x.id === n.id ? n : x)), mine = items && items.filter(x => (x.kind === 'season') === (kind === 'season'));
   if (!window.indexedDB) return html`<div class="glass r-lg pad t-s mu">המכשיר לא מאפשר לשמור קבצים באפליקציה.</div>`;
-  return html`<div class="stack">
-    <section class="glass r-lg pad stack-s">
-      <h2 class="sec-t" style=${{ margin: 0 }}>הוספת כרטיס או מנוי</h2>
-      <p class="t-s mu" style=${{ margin: 0 }}>מעלים צילום מסך או PDF של הכרטיס, והאפליקציה מציגה רק את קוד ה-QR שלו. הקובץ נשמר רק בטלפון שלך. כרטיס למשחק נמחק אחרי שבוע; מנוי נשמר עד שתמחקו אותו.</p>
-      <${Seg} items=${[['game', 'כרטיס למשחק'], ['season', 'מנוי']]} val=${kind} set=${setKind} label="סוג"/>
-      ${kind === 'game' ? html`<label class="col t-s" style=${{ gap: 4 }}><span class="mu">לאיזה משחק?</span><select value=${gid} onChange=${e => setGid(e.target.value)} class="glass-2 r-md" style=${{ padding: '10px 12px', border: '1px solid var(--edge)' }}>${up.map(f => html`<option key=${f.id} value=${String(f.id)}>${(f.h ? 'בית' : 'חוץ') + ' · ' + f.o + ' · ' + fdShort(f)}</option>`)}<option value="">משחק אחר / לא מהרשימה</option></select></label>` : null}
+  /* הכפתורים מחוברים לכותרת, באותו רכיב כמו בעמודים האחרים של העיצוב */
+  const bar = html`<${HeaderSlot}>${getDesign() === 'studio' ? html`<div class="tb" role="tablist" aria-label="סוג">${KINDS.map(([k, l]) => html`<button key=${k} role="tab" aria-selected=${String(k === kind)} class=${k === kind ? 'on' : ''} onClick=${() => setKind(k)}>${l}</button>`)}</div>`
+    : html`<div style=${{ paddingBottom: 8 }}><${Seg} items=${KINDS} val=${kind} set=${setKind} label="סוג"/></div>`}<//>`;
+  const add = html`<section class="glass r-lg pad stack-s">
+      ${kind === 'game' ? html`<label class="col t-s" style=${{ gap: 4 }}><span class="mu">לאיזה משחק?</span><select value=${gid} onChange=${e => setGid(e.target.value)} class="glass-2 r-md" style=${{ padding: '10px 12px', border: '1px solid var(--edge)' }}><option value="">זיהוי אוטומטי מהכרטיס</option>${up.map(f => html`<option key=${f.id} value=${String(f.id)}>${(f.h ? 'בית' : 'חוץ') + ' · ' + f.o + ' · ' + fdShort(f)}</option>`)}</select></label>` : null}
       <input ref=${fr} type="file" accept="image/*,application/pdf" hidden onChange=${pick}/>
       <button disabled=${!!busy} onClick=${() => fr.current && fr.current.click()} class="btn btn-red press" style=${{ width: '100%' }}><${Icon} n=${busy ? 'sync' : 'upload'} s=${18} cls=${busy ? 'spin' : ''}/>${busy || (kind === 'season' ? 'העלאת מנוי (תמונה או PDF)' : 'העלאת כרטיס (תמונה או PDF)')}</button>
-    </section>
-    ${items === null ? html`<${Skel} n=${2} h=${200}/>` : items.length ? items.map(it => html`<${TixCard} key=${it.id} it=${it} onOpen=${() => setView(it)} onDel=${() => del(it)}/>`) : html`<div class="glass r-lg tix-e"><${Icon} n="qr" s=${44}/><span>עוד לא שמרת כרטיסים. הכרטיס יופיע כאן, ובלחיצה ייפתח במסך מלא לסריקה בכניסה.</span></div>`}
+      <p class="t-s mu" style=${{ margin: 0 }}>${kind === 'season' ? 'הקובץ נשמר ונקרא רק בטלפון שלך, עד שתמחקו אותו.' : 'הקובץ נשמר ונקרא רק בטלפון שלך, ונמחק אחרי שבוע.'}</p>
+    </section>`;
+  return html`<div class="stack">${bar}
+    ${mine === null ? html`<${Skel} n=${2} h=${200}/>` : mine.length ? html`<${Row} key=${kind} ids=${mine.map(x => x.id)}>${mine.map(it => html`<${TixCard} key=${it.id} it=${it} games=${up} onChange=${change} onOpen=${() => setView(it)} onDel=${() => del(it)}/>`)}<//>` : null}
+    ${add}
+    ${mine && !mine.length ? html`<div class="glass r-lg tix-e"><${Icon} n=${kind === 'season' ? 'card' : 'tix'} s=${44}/><span>${kind === 'season' ? 'עוד לא שמרת מנוי. מעלים צילום מסך או PDF, והוא יופיע כאן ככרטיס מנוי עם הברקוד.' : 'עוד לא שמרת כרטיסים. מעלים צילום מסך או PDF, והוא יופיע כאן ככרטיס כניסה עם הברקוד.'}</span></div>` : null}
     ${view ? html`<${Viewer} it=${view} onClose=${() => setView(null)}/>` : null}
   </div>`;
 }
