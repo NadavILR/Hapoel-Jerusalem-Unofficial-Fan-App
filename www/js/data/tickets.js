@@ -1,4 +1,4 @@
-/* הכרטיסים שלי: נשמרים רק במכשיר (IndexedDB). כרטיס למשחק נמחק אחרי שבוע, מנוי – עד שמוחקים */
+/* הכרטיסים שלי: נשמרים רק במכשיר (IndexedDB). כרטיס למשחק נשמר עד סוף היום שאחרי המשחק, מנוי – עד שמוחקים */
 import { D, jsLoad, idle, fmt } from '../core/env.js';
 import { DB } from './store.js';
 export const TIX_TTL = 7 * D;
@@ -6,7 +6,10 @@ let p = null;
 const db = () => p || (p = new Promise((ok, no) => { const r = indexedDB.open('hpj-tix', 1); r.onupgradeneeded = () => r.result.createObjectStore('t', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => { p = null; no(r.error); }; }));
 const tx = (m, f) => db().then(d => new Promise((ok, no) => { const t = d.transaction('t', m), r = f(t.objectStore('t')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error); }));
 export const TIX = { all: () => tx('readonly', s => s.getAll()), put: v => tx('readwrite', s => s.put(v)), del: id => tx('readwrite', s => s.delete(id)) };
-export const expired = x => x.kind !== 'season' && x.exp && x.exp <= Date.now();
+/* עד מתי הכרטיס נשמר: סוף היום שאחרי המשחק, לפי המועד המעודכן בלוח (גם אם נדחה). gt – המועד השמור, למקרה שהמשחק כבר לא בלוח. משחק שלא זוהה – שבוע מההעלאה */
+export const keepTo = x => { const g = x.gid && DB.F.find(f => String(f.id) === String(x.gid)), t = g ? g.t : x.gid && x.gt; if (!t) return x.gid ? x.at + 60 * D : x.exp; const d = new Date(t); d.setHours(48, 0, 0, 0); return d.getTime(); };
+/* בלי תוצאה (נדחה, או שהלוח בטלפון עוד לא התעדכן) מחכים עוד שבוע, כדי לא למחוק כרטיס למשחק שלא התקיים */
+export const expired = x => { if (x.kind === 'season') return false; const to = keepTo(x), g = x.gid && DB.F.find(f => String(f.id) === String(x.gid)); return !!to && to + (x.gid && !(g && g.r) ? 7 * D : 0) <= Date.now(); };
 export const purge = () => window.indexedDB ? TIX.all().then(a => Promise.all((a || []).filter(expired).map(x => TIX.del(x.id)))).catch(() => { }) : Promise.resolve();
 idle(() => purge(), 4000);
 /* PDF → תמונות (עד 4 עמודים) */

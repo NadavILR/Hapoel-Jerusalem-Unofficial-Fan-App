@@ -8,7 +8,7 @@ import { DB, compLabel } from '../data/store.js';
 import { D, H, SEASON, fdLong, fdShort } from '../core/env.js';
 import { venueName } from '../core/i18n.js';
 import { getDesign } from '../core/design.js';
-import { TIX, TIX_TTL, purge, pdfPages, findCode, codeSvg, qrPath, readText, gameOf } from '../data/tickets.js';
+import { TIX, TIX_TTL, keepTo, purge, pdfPages, findCode, codeSvg, qrPath, readText, gameOf } from '../data/tickets.js';
 
 function QR({ text, size = 200 }) {
   const [d, setD] = useState(null);
@@ -51,7 +51,7 @@ function Edit({ it, games, onSave, onClose }) {
 }
 /* קריאת הפרטים ברקע, פעם אחת לכל כרטיס (גם לכרטיסים שנשמרו לפני שהקריאה הייתה קיימת). מה שתוקן ביד לא נדרס */
 const busyIds = new Map();
-const patch = (id, f) => TIX.all().then(a => { const x = (a || []).find(y => y.id === id); if (!x) return null; const n = { ...x, ...f(x) }; return TIX.put(n).then(() => n); });
+const patch = (id, f) => TIX.all().then(a => { const x = (a || []).find(y => y.id === id); if (!x) return null; const n = { ...x, ...f(x) }, g = gameFor(n); n.gt = g ? g.t : n.gid ? n.gt : 0; return TIX.put(n).then(() => n); });
 const scan = it => { if (busyIds.has(it.id)) return busyIds.get(it.id); const run = async () => {
   if (it.qr === undefined || (!it.qr && !it.fmt)) { const c = await findCode(it.pages).catch(() => ({ qr: '', fmt: '' })); await patch(it.id, () => ({ qr: c.qr, fmt: c.fmt || 'none' })); }
   const r = await readText(it.pages[0]).catch(e => { console.warn('ocr', e); return { text: '', info: {} }; });
@@ -61,7 +61,7 @@ const scan = it => { if (busyIds.has(it.id)) return busyIds.get(it.id); const ru
 function TixCard({ it, games, onOpen, onDel, onChange }) {
   const g = gameFor(it), season = it.kind === 'season', [ed, setEd] = useState(false), reading = it.info === undefined;
   useEffect(() => { if (!reading) return; let on = true; scan(it).then(n => { if (!on || !n) return; onChange(n); if (!n.ed && (!Object.keys(n.info || {}).length || (!season && !n.gid))) setEd(true); }).catch(() => { }); return () => { on = false; }; }, [it.id]);
-  const left = season ? 0 : Math.max(0, Math.ceil((it.exp - Date.now()) / D)), [day, date, time] = g ? fdLong(g).split(' · ') : [];
+  const left = season ? 0 : Math.max(0, Math.ceil((keepTo(it) - Date.now()) / D)), [day, date, time] = g ? fdLong(g).split(' · ') : [];
   const code = it.qr ? html`<${Code} it=${it} size=${168}/>` : it.qr === '' ? html`<${Pages} it=${it} one/>` : html`<span class="t-s">מחפש את הברקוד…</span>`;
   const num = it.qr ? html`<span class="tk-n ltr">${it.qr.length > 34 ? it.qr.slice(0, 34) + '…' : it.qr}</span>` : null;
   const wait = reading ? html`<p class="tk-r"><${Icon} n="sync" s=${15} cls="spin"/>קורא את הפרטים מהכרטיס…</p>` : null;
@@ -79,7 +79,7 @@ function TixCard({ it, games, onOpen, onDel, onChange }) {
     </div>
     ${it.qr === '' ? html`<p class="tk-no">לא נמצא ברקוד בקובץ – מוצג הקובץ המלא</p>` : null}
     ${ed ? html`<${Edit} it=${it} games=${games} onClose=${() => setEd(false)} onSave=${v => patch(it.id, () => v).then(n => { setEd(false); if (n) onChange(n); })}/>` : null}
-    <div class="tk-f"><span>${season ? 'נשמר עד שתמחקו אותו' : left <= 1 ? 'יימחק אוטומטית היום' : 'יימחק אוטומטית בעוד ' + left + ' ימים'}</span>
+    <div class="tk-f"><span>${season ? 'נשמר עד שתמחקו אותו' : left <= 1 ? 'יימחק אוטומטית היום' : it.gid ? 'יימחק אוטומטית יום אחרי המשחק' : 'יימחק אוטומטית בעוד ' + left + ' ימים'}</span>
       <button onClick=${() => setEd(!ed)} aria-expanded=${String(ed)} class="btn btn-s press tk-g">עריכה</button><button onClick=${onDel} aria-label="מחיקת הכרטיס" class="btn btn-s press tk-g">מחיקה</button></div>
   </article>`;
 }
@@ -108,7 +108,7 @@ export default function MyTickets() {
       const pages = isPdf ? await pdfPages(file) : [file], now = Date.now(); if (!pages.length) throw new Error('empty');
       setBusy('מחפש את הברקוד…'); const c = await findCode(pages).catch(() => ({ qr: '', fmt: '' }));
       await TIX.put({ id: 't' + now, kind, gid: null, name: file.name || 'כרטיס', at: now, exp: kind === 'season' ? 0 : now + TIX_TTL, pages, qr: c.qr, fmt: c.fmt || 'none' });
-      A.toast(kind === 'season' ? 'המנוי נשמר באפליקציה' : 'הכרטיס נשמר – יימחק אוטומטית בעוד שבוע'); await load();
+      A.toast(kind === 'season' ? 'המנוי נשמר באפליקציה' : 'הכרטיס נשמר – יימחק אוטומטית יום אחרי המשחק'); await load();
     } catch (err) { A.toast(isPdf ? 'לא הצלחנו לקרוא את ה-PDF. נסו צילום מסך של הכרטיס' : 'לא הצלחנו לשמור את הקובץ'); } finally { setBusy(''); }
   };
   const del = it => { if (!confirm(it.kind === 'season' ? 'למחוק את המנוי מהאפליקציה?' : 'למחוק את הכרטיס מהאפליקציה?')) return; TIX.del(it.id).then(load).catch(() => { }); };

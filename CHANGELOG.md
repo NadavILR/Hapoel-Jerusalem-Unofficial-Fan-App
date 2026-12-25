@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.161
+
+גרסת בטא (ניסיונית). בעמוד "הכרטיסים שלי" הכרטיסים והמנוי מוצגים ככרטיס אמיתי: משחק, תאריך, שעה, שער, גוש, שורה ומושב נקראים מהקובץ בתוך הטלפון, עם הברקוד למטה. הכרטיס נמתח מהכותרת ועד פס הניווט, עוברים בין כרטיסים בהחלקה לצדדים, כפתורי "כרטיסים" ו"מנוי" בכותרת, וכפתור ההוספה מוצמד לפס הניווט. כרטיס נשמר עד יום אחרי המשחק. בכל העיצובים החזרה היא חץ בכותרת במקום סמל הקבוצה, וכפתורי הסינון בסטטיסטיקה ובתקצירים הם חלק מהכותרת. הסטורי לשיתוף מותאם לכל עיצוב, ואנימציית הלחיצה של כל הכפתורים אחידה. בעיצוב סטודיו: כפתורי הכותרת מתוחים לכל רוחבה, גם בסגל, ובמסך הבית מופיע "יושב סופר את הדקות..." מעל הספירה לאחור, המיקום והמפעל בשתי שורות, והוסר רווח מיותר. בהגדרות, אפשרויות תצוגת הלייב כבר לא נחתכות.
+@en: Beta (experimental). On My tickets, tickets and the season ticket now look like a real ticket: the game, date, time, gate, block, row and seat are read from the file on your phone, with the barcode below. The ticket stretches from the header to the navigation bar, you swipe sideways between tickets, the Tickets and Season Ticket buttons are in the header, and the add button is attached to the navigation bar. A ticket is kept until the day after the game. In every design, going back is an arrow in the header in place of the crest, and the filters in Statistics and Highlights are part of the header. The share story matches each design, and all buttons share one press animation. In the Studio design: the header buttons stretch across its full width, in the squad too, and on the home screen there is a caption above the countdown, venue and competition are on two lines, and a spare gap was removed. In settings, the live view options are no longer cut off.
+
 ## 2.160
 
 גרסת בטא (ניסיונית). בעיצוב סטודיו, בעמוד הטבלאות, הוסר הרקע הלבן מאחורי הסמל של הפועל, בטבלאות ובבראקטים.
