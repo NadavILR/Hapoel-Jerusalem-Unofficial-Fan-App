@@ -8,6 +8,9 @@ export const TITLES = [
   ['uleb', 'גביע יול"ב', 'ULEB Cup', [2004]],
   ['super', 'סופרקאפ', 'Super Cup', [2025]],
 ];
+/* הסמלים של המועדון: [השנה הראשונה, השנה האחרונה (null = הסמל של היום), קובץ] */
+export const CRESTS = [[1943, 1991, 'crest-1943.webp'], [1991, 1999, 'crest-1991.webp'], [1999, 2014, 'crest-1999.webp'], [2014, 2026, 'crest-2014.webp'], [2026, null, 'club-logo.png']];
+export const crestIn = y => CRESTS.find(c => c[0] === y);
 export const FOUNDED = 1943;
 export const titlesIn = y => TITLES.filter(t => t[3].includes(y)).map(t => t[0]);
 /* תוצאה, המנצחת קודם לפי כיוון הקריאה של השפה */
@@ -30,10 +33,14 @@ export const STORY = [
     ['Goodbye Straus, hello Malha', 'The team moves to the Malha Arena, its home for almost 30 years.']],
   [1986, ['עולים ולא יורדים יותר', 'עם המאמן שימי ריגר הקבוצה עולה לליגה הבכירה. מאז היא לא ירדה ליגה.'],
     ['Promoted for good', 'With coach Simi Riger the team returns to the top league, and has never been relegated since.']],
+  [1991, ['האריה נכנס לסמל', 'סמל חדש למועדון: אריה שחור וכדורסל על רקע אדום.'],
+    ['The lion joins the crest', 'A new crest for the club: a black lion and a basketball on red.']],
   [1996, ['הסל של עדי', `עדי גורדון קולע מעל תום צ'יימברס, והפועל מנצחת את מכבי תל אביב ${h(67, 65)} בגמר. גביע ראשון בתולדות המועדון, עם המאמן פיני גרשון.`],
     ['Adi\'s shot', 'Adi Gordon scores over Tom Chambers and Hapoel beats Maccabi Tel Aviv 67\u2060–\u206065 in the final. The first State Cup in club history, with coach Pini Gershon.']],
   [1997, ['שוב גביע, שוב מול מכבי', 'גביע המדינה נשאר בירושלים, הפעם עם המאמן גדי קידר.'],
     ['Again, and again over Maccabi', 'The State Cup stays in Jerusalem, this time with coach Gadi Keidar.']],
+  [1999, ['סמל אדום-לבן', 'האריה נשאר, עכשיו לצד חצי כדורסל, ושם המועדון מקיף אותו בעברית ובאנגלית.'],
+    ['Red and white', 'The lion stays, now beside half a basketball, with the club\'s name around it in Hebrew and English.']],
   [2004, ['אירופה אדומה', `הפועל מנצחת את ריאל מדריד ${h(83, 72)} בגמר גביע היול"ב בשרלרואה, מול אלפי אוהדים ירושלמים. הקבוצה הישראלית הראשונה מלבד מכבי תל אביב שזוכה בתואר אירופי.`],
     ['Europe turns red', 'Hapoel beats Real Madrid 83\u2060–\u206072 in the ULEB Cup final in Charleroi, in front of thousands of Jerusalem fans. The first Israeli club other than Maccabi Tel Aviv to win a European title.']],
   [2007, ['גביע שלישי', `ניצחון ${h(103, 85)} על בני השרון בגמר גביע המדינה.`],
@@ -44,9 +51,9 @@ export const STORY = [
     ['Second Winner Cup in a row', 'This time with a win over Maccabi Tel Aviv in the final.']],
   [2013, ['עידן אורי אלון', 'קבוצת רכישה בראשות איש ההייטק אורי אלון קונה את המועדון.'],
     ['The Ori Allon era', 'A group led by tech entrepreneur Ori Allon buys the club.']],
-  [2014, ['בית חדש: פיס ארנה', 'הקבוצה עוברת לאולם עם 11,000 מקומות, וזוכה בגביע ווינר כבר במשחקים הראשונים בו.'],
-    ['A new home: Pais Arena', 'The team moves to an 11,000-seat arena and wins the Winner Cup in its very first games there.']],
-  [2015, ['אלופת המדינה', `אליפות ראשונה בתולדות המועדון. ${h(88, 68)} על הפועל אילת במשחק המכריע, עם המאמן דני פרנקו.`],
+  [2014, ['בית חדש: פיס ארנה', 'הקבוצה עוברת לאולם עם 11,000 מקומות, וזוכה בגביע ווינר כבר במשחקים הראשונים בו. גם הסמל מתחלף: הפועל המניף פטיש חוזר למרכז, ושני אריות משני צדיו.'],
+    ['A new home: Pais Arena', 'The team moves to an 11,000-seat arena and wins the Winner Cup in its very first games there. The crest changes too: the Hapoel emblem returns to the centre, with a lion on each side.']],
+  [2015, ['אלופת המדינה', `אליפות ראשונה בתולדות המועדון. ${h(88, 68)} על הפועל\u2060 אילת במשחק המכריע, עם המאמן דני פרנקו.`],
     ['Champions of Israel', 'The first championship in club history. 88\u2060–\u206068 over Hapoel Eilat in the deciding game, with coach Danny Franco.']],
   [2016, ['סטודמאייר בירושלים', 'כוכב ה-NBA אמארה סטודמאייר מצטרף, והקבוצה זוכה בגביע ווינר.'],
     ['Stoudemire in Jerusalem', 'NBA star Amar\'e Stoudemire joins, and the team wins the Winner Cup.']],

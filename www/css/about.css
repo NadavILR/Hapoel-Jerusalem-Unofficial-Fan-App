@@ -26,3 +26,5 @@ html.studio .ab-h { margin-top: 14px; } html.studio .ab-h > h2 { margin-bottom: 
 /* הכפתור ב"עוד" */
 html.studio .air-gd .ot .abt { grid-column: 1 / -1; min-height: 58px; flex-direction: row; justify-content: flex-start; gap: 12px; padding-inline: 14px; } html.studio .air-gd .ot .abt b { font-family: var(--kf); font-size: 25px; line-height: 1; font-weight: 800; } html.studio .air-gd .ot .abt span { margin-inline-start: auto; display: flex; align-items: flex-end; gap: 9px; color: var(--rd); }
 html.album .ab-t { margin-top: 12px; } html.album .al-gd button { min-height: 0; padding-block: 4px; gap: 12px; } html.album .al-gd .c { width: 42px; height: 46px; }
+/* הסמלים לאורך השנים, על הקו */
+.ab-tl .cr { box-sizing: border-box; display: block; flex-shrink: 0; width: 56px; max-width: none; height: 56px; margin-inline: -6px; object-fit: contain; } .ab-tl .cy { margin-top: 5px; font-size: 13.5px; font-weight: 700; color: var(--mu); }
