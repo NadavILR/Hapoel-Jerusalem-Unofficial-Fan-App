@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.159
+
+גרסת בטא (ניסיונית). תוקנו הווידג'טים שמשתנים לפי עיצוב האפליקציה, בכל ארבעת העיצובים: מסך הבית של הטלפון החליף את הגופנים בגופן רחב, ולכן בסטודיו נעלמו התאריך והשניות ונחתכו הספירה לאחור ושמות. עכשיו הטקסטים מופיעים בגופן של העיצוב, והשעון והספירה לאחור מתאימים את הגודל לגופן של הטלפון כך ששום דבר לא נחתך. הווידג'טים המקוריים לא השתנו.
+@en: Beta (experimental). Fixed the widgets that follow the app's design, in all four designs (Classic, No background, Sticker Album, Studio): the phone's home screen replaced their fonts with a wide one, so in Studio the date and the seconds disappeared and the countdown and names were cut. Texts now appear in the design's own font, and the clock and countdown adjust their size to the phone's font so nothing is cut. The original widgets are unchanged.
+
 ## 2.158
 
 גרסת בטא (ניסיונית). נוספו שני ווידג'טים חדשים למסך הבית, "המשחק הבא · לפי עיצוב האפליקציה" ו"שעון · לפי עיצוב האפליקציה": המראה שלהם מתחלף לפי העיצוב שבחרתם באפליקציה (קלאסי, ללא רקע, אלבום מדבקות או סטודיו), ביום ובלילה, ולשעון צר יש סידור משלו. הווידג'טים המקוריים נשארו כפי שהיו, כווידג'טים נפרדים ברשימה, ומה שכבר הצבתם במסך הבית לא משתנה.
