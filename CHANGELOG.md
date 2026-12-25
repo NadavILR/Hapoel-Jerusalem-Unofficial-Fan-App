@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.168
+
+גרסת בטא (ניסיונית). עמוד חדש ב"עוד": אודות המועדון. בראש העמוד כל תארי הקבוצה עם האייקונים שלהם, ומתחתיהם ציר זמן מ-1943 ועד היום, עם התארים והסמלים של המועדון לאורך השנים. העמוד מותאם לכל עיצוב, בעברית ובאנגלית.
+@en: Beta (experimental). A new page under More: About the club. All the team's titles with their icons at the top, and below them a timeline from 1943 to today, with the titles and the club's crests through the years. Styled for every design, in Hebrew and English.
+
 ## 2.167
 
 גרסת בטא (ניסיונית). השלד שמופיע בפתיחת האפליקציה תואם עכשיו לעמוד הבית של כל עיצוב, באותם מקומות ובאותם גדלים, ובסטודיו מופיעה צללית של השחקן. השלד נבנה מהעמוד עצמו, ולכן כל דבר שיתווסף לעמוד הבית יופיע גם בו.
