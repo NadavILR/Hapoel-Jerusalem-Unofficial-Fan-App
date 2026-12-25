@@ -156,7 +156,8 @@ export function Home() {
     up.length > 1 && html`<section key="up" class="air-s up"><${Wide} cls="in" max=${10} two=${false} s=${t('בהמשך')}/><div>${up.slice(1, 6).map(f => html`<${Row} key=${f.id} f=${f} now=${now} mid open=${() => A.openGame(f)}/>`)}</div><button class="mr" onClick=${() => A.go('sched')}>לכל המשחקים</button></section>`].filter(Boolean);
   return html`<div class="air-home" ref=${box}>${S}<${Ticks} n=${S.length}/>${vid ? html`<${VideoPop} id=${ytId(vid)} title=${vid.h ? ME + ' – ' + vid.o : vid.o + ' – ' + ME} onClose=${() => setVid(null)}/>` : null}</div>`;
 }
-const Name = ({ p }) => { const [a, b] = split(p[1]); return html`<p class="fn">${b ? a : ''}</p><${Wide} two=${false} max=${10} s=${b || a}/>`; };
+/* השם המלא בשורה אחת, ברוחב של שורת הסטטיסטיקה שמתחתיו */
+const Name = ({ p }) => html`<${Wide} cls="fnm" two=${false} max=${16} s=${split(p[1]).filter(Boolean).join(' ')}/>`;
 const Nums = ({ a }) => html`<div class="air-nm">${a.map(([l, v]) => html`<div key=${l}><b class="num ltr">${v}</b><i>${l}</i></div>`)}</div>`;
 
 /* ---------- משחקים: כל העונה על ציר אחד, נפתח על "עכשיו" ---------- */

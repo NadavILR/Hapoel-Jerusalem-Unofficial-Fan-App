@@ -8,7 +8,7 @@ import { SEASON, fmt } from '../core/env.js';
 
 function TeamPhoto() {
   const [src, err] = usePhoto(DB.TP, 'team'), [ok, setOk] = useState(false);
-  return src ? html`<div class="r-lg glass" style=${{ overflow: 'hidden', height: 190, padding: 0 }}><img src=${src} alt="קבוצת הפועל ירושלים" fetchpriority="high" decoding="async" referrerPolicy="no-referrer" onLoad=${() => setOk(true)} onError=${err} style=${{ width: '100%', height: '100%', objectFit: 'cover', opacity: ok ? 1 : 0, transition: 'opacity .3s' }}/></div>` : null;
+  return src ? html`<div class="r-lg glass tm-ph"><img src=${src} alt="קבוצת הפועל ירושלים" fetchpriority="high" decoding="async" referrerPolicy="no-referrer" onLoad=${() => setOk(true)} onError=${err} style=${{ width: '100%', height: '100%', objectFit: 'cover', opacity: ok ? 1 : 0, transition: 'opacity .3s' }}/></div>` : null;
 }
 const MEM = { v: 'pl', ps: 'all' };
 export default function Roster() {
