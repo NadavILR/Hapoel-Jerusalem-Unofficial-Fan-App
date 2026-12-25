@@ -87,7 +87,7 @@ export const Staff = ({ cls }) => html`<section class=${cx('w-staff', cls)}><h2>
 /* כל מה שיש ב"עוד": [שם, סמל, פעולה, מה יש בפנים, מונה] */
 export function useLinks() {
   const A = useApp(), s = useSeason(), N = news(), un = A.notes.filter(n => !n.r).length;
-  return [['סטטיסטיקה', 'chart', () => A.go('stats'), `${s.w} נצ׳ · ${s.l} הפ׳`], ['תקצירים', 'play', () => A.go('clips'), played().filter(ytId).length + ' סרטונים'], ['חדשות', 'news', () => A.go('news'), N[0] ? N[0].t : ''], ['הכרטיסים שלי', 'qr', () => A.go('mytix'), 'כרטיסים ומנויים ששמרת'], ['כרטיסים', 'tix', () => A.go('tix'), 'רכישת כרטיסים למשחקים'], ['חנות', 'bag', () => A.go('shop'), 'החנות הרשמית'], ['מנוי', 'card', () => A.go('mem'), 'אזור המנויים'], ['התראות', 'bell', A.openDrawer, un ? un + ' חדשות' : '', un], ['הגדרות', 'cog', A.openSettings, '']];
+  return [['סטטיסטיקה', 'chart', () => A.go('stats'), `${s.w} נצ׳ · ${s.l} הפ׳`], ['תקצירים', 'play', () => A.go('clips'), played().filter(ytId).length + ' סרטונים'], ['חדשות', 'news', () => A.go('news'), N[0] ? N[0].t : ''], ['אודות המועדון', 'cup', () => A.go('about'), 'היסטוריה ותארים'], ['הכרטיסים שלי', 'qr', () => A.go('mytix'), 'כרטיסים ומנויים ששמרת'], ['כרטיסים', 'tix', () => A.go('tix'), 'רכישת כרטיסים למשחקים'], ['חנות', 'bag', () => A.go('shop'), 'החנות הרשמית'], ['מנוי', 'card', () => A.go('mem'), 'אזור המנויים'], ['התראות', 'bell', A.openDrawer, un ? un + ' חדשות' : '', un], ['הגדרות', 'cog', A.openSettings, '']];
 }
 /* מספר התראות שלא נקראו, על הכפתור של "עוד" */
 export const Dot = () => { const A = useApp(), n = A.notes.filter(x => !x.r).length; return n ? html`<em class="w-dot num">${n}</em>` : null; };

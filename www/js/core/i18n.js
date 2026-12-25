@@ -20,7 +20,7 @@ const P = [
   ['הפועל ירושלים', 'Hapoel Jerusalem'], ['הפועל י-ם', 'Hapoel Jerusalem'], ['הפועל', 'Hapoel'],
   ['אפליקציית אוהדים לא רשמית', 'Unofficial fan app'], ['אפליקציית אוהדים · לא רשמית', 'Unofficial fan app'], ['לא רשמית', 'Unofficial'],
   ['הפועל לייב', 'Hapoel Live'], ['לייב', 'Live'], ['בית', 'Home'], ['משחקים ותוצאות', 'Games & results'], ['משחקים', 'Games'], ['משחק', 'Game'],
-  ['טבלאות', 'Standings'], ['סגל הקבוצה', 'Squad'], ['סגל', 'Squad'], ['עוד', 'More'], ['חדשות המועדון', 'Club news'], ['חדשות', 'News'],
+  ['טבלאות', 'Standings'], ['סגל הקבוצה', 'Squad'], ['סגל', 'Squad'], ['עוד', 'More'], ['חדשות המועדון', 'Club news'], ['אודות המועדון', 'About the club'], ['היסטוריה ותארים', 'History and titles'], ['חדשות', 'News'],
   ['הכרטיסים שלי', 'My tickets'], ['כרטיסים', 'Tickets'], ['כרטיס', 'Ticket'], ['מנוי ואזור אישי', 'Season Ticket & account'], ['מנוי', 'Season Ticket'], ['אזור המנויים', 'Members area'],
   ['חנות המועדון', 'Club store'], ['החנות הרשמית', 'Official store'], ['חנות', 'Store'], ['הגדרות התראות', 'Notification settings'], ['הגדרות', 'Settings'],
   ['מרכז התראות', 'Notifications'], ['התראות', 'Notifications'], ['על האפליקציה', 'About'], ['עיצוב האפליקציה', 'App design'], ['עיצוב', 'Design'],

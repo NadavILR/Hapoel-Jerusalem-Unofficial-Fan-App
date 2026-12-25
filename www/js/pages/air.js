@@ -10,6 +10,8 @@ import { gsOf } from '../data/store.js';
 import { pastEl } from '../data/live.js';
 import { ytId, cutOf } from '../data/media.js';
 import { season, played, f1 } from '../data/season.js';
+import { TITLES } from '../data/history.js';
+import { Trophy } from '../ui/trophies.js';
 import { SEASON } from '../core/env.js';
 import { useStand, Full } from './worlds/base.js';
 import { finalOf } from './home.js';
@@ -27,11 +29,11 @@ const liveScore = L => html`<${Score} r=${[L.jh ? L.hs : L.as, L.jh ? L.as : L.h
 /* ---------- פס הערוצים: חמישה ערוצים גלויים ולוחית אדומה שמחליקה לערוץ הפתוח. ---------- */
 const TABS = [['home', 'בית', 'home'], ['sched', 'משחקים', 'cal'], ['stand', 'טבלאות', 'table'], ['roster', 'סגל', 'users'], ['more', 'עוד', 'more']];
 /* מעבר בין עמודים: פאנל אדום מכסה את המסך, העמוד מתחלף מתחתיו, והפאנל ממשיך באותו כיוון – לפי הסדר בפס הניווט */
-const ORD = ['home', 'sched', 'stand', 'roster', 'more', 'stats', 'clips', 'news', 'mytix'], still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ORD = ['home', 'sched', 'stand', 'roster', 'more', 'stats', 'clips', 'news', 'about', 'mytix'], still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let WP = null;
 export function wipe(fn, to, from) {
   if (still() || document.hidden || !document.body.animate) return fn();
-  const nm = name((TABS.concat(CH).find(x => x[0] === to) || ['', to === 'mytix' ? 'הכרטיסים שלי' : ''])[1]);
+  const nm = name((TABS.concat(CH).find(x => x[0] === to) || ['', to === 'mytix' ? 'הכרטיסים שלי' : to === 'about' ? 'אודות המועדון' : ''])[1]);
   if (WP && !WP.open) { WP.fn = fn; WP.tx.textContent = nm; return; }
   if (WP) { WP.el.remove(); WP = null; }
   const el = document.createElement('div'), [a, b, tx] = ['i', 'i', 'span'].map(t => el.appendChild(document.createElement(t))), dir = (ORD.indexOf(to) >= ORD.indexOf(from) ? -1 : 1) * (isEn() ? -1 : 1);
@@ -221,5 +223,5 @@ export function Guide() {
   /* רק מה שאין בפס הניווט */
   const lv = played().find(ytId), sub = { stats: 'המאזן, הממוצעים והמובילים', clips: nc + ' סרטונים', news: NW[0] ? NW[0].t : '' }, art = { stats: html`<strong class="num ltr">${isEn() ? s.w + '–' + s.l : s.l + '–' + s.w}</strong>`, clips: lv && html`<${Still} g=${lv}/>`, news: DB.NEWS.length > 0 && html`<${Img} u=${(NW[0] || DB.NEWS[0]).i}/>` };
   return html`<div class="air-gd"><div class="ch">${CH.map(([k, l]) => html`<button key=${k} class=${k} onClick=${() => A.go(k)}><span class="im">${art[k]}</span><${Wide} cls="in" tag="b" two=${false} max=${k === 'stats' ? 8 : 5.5} s=${t(l)}/><i>${sub[k]}</i></button>`)}</div>
-    <div class="ot">${[['הכרטיסים שלי', 'qr', () => A.go('mytix')], ['כרטיסים', 'tix', () => A.go('tix')], ['חנות', 'bag', () => A.go('shop')], ['מנוי', 'card', () => A.go('mem')], ['התראות', 'bell', A.openDrawer, un], ['הגדרות', 'cog', A.openSettings]].map(([l, ic, fn, n]) => html`<button key=${l} onClick=${fn}><${Icon} n=${ic} s=${22}/>${l}${n ? html`<em class="num">${n}</em>` : null}</button>`)}</div></div>`;
+    <div class="ot"><button class="abt" onClick=${() => A.go('about')}><b>אודות המועדון</b><span>${TITLES.map(x => html`<${Trophy} key=${x[0]} k=${x[0]} h=${30}/>`)}</span></button>${[['הכרטיסים שלי', 'qr', () => A.go('mytix')], ['כרטיסים', 'tix', () => A.go('tix')], ['חנות', 'bag', () => A.go('shop')], ['מנוי', 'card', () => A.go('mem')], ['התראות', 'bell', A.openDrawer, un], ['הגדרות', 'cog', A.openSettings]].map(([l, ic, fn, n]) => html`<button key=${l} onClick=${fn}><${Icon} n=${ic} s=${22}/>${l}${n ? html`<em class="num">${n}</em>` : null}</button>`)}</div></div>`;
 }

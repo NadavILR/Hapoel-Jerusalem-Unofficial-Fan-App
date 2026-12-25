@@ -91,7 +91,7 @@ function watch(root, base = 0) {
 }
 
 /* ---------- כניסה של תוכן: הרשימה שעל המסך, שורה אחרי שורה ---------- */
-const ROWS = '.pod .al-k, .al-pl, .fr, .tbl.st tr, .air-g, .air-now, .al-g, .al-k, .air-gd button, .al-gd > button, .al-pg, .al-du, .sx-v, .sx-a, .sx-b, .w-staff p, .sf p, .sf h2, .roster-grid > *, .stg > *, .li, .mc-p, .pbp-row, .sx-p, .box .r, .tix, .glass, .stack > *';
+const ROWS = '.pod .al-k, .al-pl, .fr, .tbl.st tr, .air-g, .air-now, .al-g, .al-k, .air-gd button, .al-gd > button, .al-pg, .al-du, .sx-v, .sx-a, .sx-b, .w-staff p, .sf p, .sf h2, .roster-grid > *, .stg > *, .li, .mc-p, .pbp-row, .sx-p, .box .r, .ab-t li, .ab-tl li, .tix, .glass, .stack > *';
 export function scene(root, dir = 0, base = 0) {
   if (!root || still()) return; feel();
   const C = all(root, ROWS).filter(e => !e.closest('.air-home, .sl, .mc, .cd') && on(box(e))), S = new Set(C);
@@ -135,7 +135,7 @@ function morph(root) {
 }
 
 /* ---------- מעבר בין עמודים ---------- */
-const ORD = ['home', 'sched', 'stand', 'roster', 'more', 'stats', 'clips', 'news', 'stick', 'mytix', 'tix', 'shop', 'mem'];
+const ORD = ['home', 'sched', 'stand', 'roster', 'more', 'stats', 'clips', 'news', 'about', 'stick', 'mytix', 'tix', 'shop', 'mem'];
 const lvl = k => /^[gp]:/.test(k) ? 2 : ORD.indexOf(k) > 4 ? 1 : 0;
 /* סטודיו: הלוח האדום מכסה את המסך בזמן שהעמוד מתחלף (pages/air.js), ולכן אין צורך בתנועה של העמוד הישן */
 export const cover = { on: false };

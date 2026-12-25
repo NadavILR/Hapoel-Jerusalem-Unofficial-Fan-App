@@ -27,6 +27,7 @@ import * as air from './pages/air.js';
 import { WORLDS } from './pages/worlds/index.js';
 import { getDesign, isAir } from './core/design.js';
 import { StatsPage, ClipsPage, NewsPage } from './pages/looks/season.js';
+import { AboutPage } from './pages/about.js';
 import Settings from './pages/settings.js';
 import Drawer from './pages/drawer.js';
 import UpdateGate from './pages/updategate.js';
@@ -41,11 +42,11 @@ let sq = 0; addEventListener('scroll', () => { if (sq) return; sq = requestAnima
 const NAV = [['home', 'בית', 'home'], ['sched', 'משחקים', 'cal'], ['stand', 'טבלאות', 'table'], ['roster', 'סגל', 'users'], ['more', 'עוד', 'more']];
 const MORE = [['mytix', 'הכרטיסים שלי', 'qr', 'כרטיסים ומנויים ששמרת'], ['tix', 'כרטיסים', 'tix', 'רכישת כרטיסים למשחקים'], ['shop', 'חנות', 'bag', 'החנות הרשמית'], ['mem', 'מנוי', 'card', 'אזור המנויים']];
 /* עמודי הנתונים (pages/looks/season.js) */
-const DATA = [['stats', 'סטטיסטיקה', 'chart', 'העונה במספרים'], ['clips', 'תקצירים', 'play', 'כל תקצירי העונה'], ['news', 'חדשות', 'news', 'כל הכתבות מהמועדון']];
-const TITLES = { stats: 'סטטיסטיקה', clips: 'תקצירים', news: 'חדשות המועדון', stick: 'אלבום המדבקות', more: 'עוד', sched: 'משחקים ותוצאות', stand: 'טבלאות', roster: 'סגל הקבוצה', mytix: 'הכרטיסים שלי', tix: 'כרטיסים', shop: 'חנות המועדון', mem: 'מנוי ואזור אישי' };
+const DATA = [['stats', 'סטטיסטיקה', 'chart', 'העונה במספרים'], ['clips', 'תקצירים', 'play', 'כל תקצירי העונה'], ['news', 'חדשות', 'news', 'כל הכתבות מהמועדון'], ['about', 'אודות המועדון', 'cup', 'היסטוריה ותארים']];
+const TITLES = { stats: 'סטטיסטיקה', clips: 'תקצירים', news: 'חדשות המועדון', about: 'אודות המועדון', stick: 'אלבום המדבקות', more: 'עוד', sched: 'משחקים ותוצאות', stand: 'טבלאות', roster: 'סגל הקבוצה', mytix: 'הכרטיסים שלי', tix: 'כרטיסים', shop: 'חנות המועדון', mem: 'מנוי ואזור אישי' };
 const TK = () => plug('Tickets');
 /* העמודים שנפתחים מעמוד "עוד" – כפתור החזרה שלהם מחזיר לשם */
-const SUB = ['mytix', 'tix', 'shop', 'mem', 'stats', 'clips', 'news', 'stick'], SITES = ['tix', 'shop', 'mem'];
+const SUB = ['mytix', 'tix', 'shop', 'mem', 'stats', 'clips', 'news', 'about', 'stick'], SITES = ['tix', 'shop', 'mem'];
 
 /* משיכה למטה לרענון */
 function PullRefresh({ onRefresh, off, onShow }) {
@@ -272,7 +273,7 @@ function App() {
   useEffect(() => { if (pg === 'stick' && !(X && X.Stickers)) setPg('more'); });
   /* בעיצובים שיש להם עמודים משלהם "חזרה" הוא חץ בכותרת, רק בעמודים הפנימיים. בעמודים הראשיים (אלה שבפס הניווט) מופיע הסמל, כמו ב"ללא רקע" */
   const inner = !!(game || player || SUB.includes(pg));
-  const page = game ? html`<${Game} g=${game} Hero=${X && X.GameHero}/>` : player ? html`<${Player} p=${player} Hero=${X && X.PlayerHero}/>` : X && pg === 'home' ? html`<${X.Home}/>` : X && pg === 'sched' ? html`<${X.Sched}/>` : X && pg === 'stand' ? html`<${X.Stand} arg=${arg}/>` : X && pg === 'roster' ? html`<${X.Squad}/>` : X && pg === 'more' ? html`<${X.Guide}/>` : pg === 'stick' ? (X && X.Stickers ? html`<${X.Stickers}/>` : null) : pg === 'home' ? html`<${Home}/>` : pg === 'sched' ? html`<${Schedule}/>` : pg === 'stand' ? html`<${Standings} arg=${arg}/>` : pg === 'roster' ? html`<${Roster}/>` : pg === 'more' ? html`<${MorePage} go=${go}/>` : pg === 'stats' ? html`<${StatsPage}/>` : pg === 'clips' ? html`<${ClipsPage}/>` : pg === 'news' ? html`<${NewsPage}/>` : pg === 'mytix' ? html`<${MyTickets}/>` : pg === 'tix' || isOvl(pg) ? html`<div class="t-s mu" style=${{ textAlign: 'center', padding: 40 }}>טוען את האתר…</div>` : html`<${External} k=${pg}/>`;
+  const page = game ? html`<${Game} g=${game} Hero=${X && X.GameHero}/>` : player ? html`<${Player} p=${player} Hero=${X && X.PlayerHero}/>` : X && pg === 'home' ? html`<${X.Home}/>` : X && pg === 'sched' ? html`<${X.Sched}/>` : X && pg === 'stand' ? html`<${X.Stand} arg=${arg}/>` : X && pg === 'roster' ? html`<${X.Squad}/>` : X && pg === 'more' ? html`<${X.Guide}/>` : pg === 'stick' ? (X && X.Stickers ? html`<${X.Stickers}/>` : null) : pg === 'home' ? html`<${Home}/>` : pg === 'sched' ? html`<${Schedule}/>` : pg === 'stand' ? html`<${Standings} arg=${arg}/>` : pg === 'roster' ? html`<${Roster}/>` : pg === 'more' ? html`<${MorePage} go=${go}/>` : pg === 'stats' ? html`<${StatsPage}/>` : pg === 'clips' ? html`<${ClipsPage}/>` : pg === 'news' ? html`<${NewsPage}/>` : pg === 'about' ? html`<${AboutPage}/>` : pg === 'mytix' ? html`<${MyTickets}/>` : pg === 'tix' || isOvl(pg) ? html`<div class="t-s mu" style=${{ textAlign: 'center', padding: 40 }}>טוען את האתר…</div>` : html`<${External} k=${pg}/>`;
   /* בזמן משיכה לרענון (וגם בפתיחה): שלד שנבנה מהעמוד עצמו (ui/skeleton.js), ולכן הוא תמיד תואם לעמוד ולעיצוב. לפני שהנתונים נטענו העמוד
      נבנה מהעותק האחרון שנשמר (DB.shape). רק כשאין שום עותק והטעינה נמשכת יותר מרגע – מלבנים כלליים */
   const [pull, setPull] = useState(false), load = status.loading && !game && !player && ['home', 'sched', 'stand', 'roster', ...(DB.shape ? ['stats', 'clips', 'news', 'stick'] : [])].includes(pg), skel = load && !DB.ok && !DB.shape, sk = !skel && pg !== 'tix' && (load || pull);
@@ -304,7 +305,7 @@ function App() {
 /* עמוד "עוד": ארבעה כפתורים גדולים, שתי שורות של שניים, שממלאים את המסך */
 function MorePage({ go }) {
   /* מוצג ישירות במסך (לא בתוך העמוד, שיש לו אנימציית כניסה), כדי שהמרווחים יחושבו מהכותרת ומסרגל הניווט */
-  return portal(html`<div class="more-grid x7 fade-in">${[...DATA, ...MORE].map(([k, l, ic, sub]) => html`<button key=${k} onClick=${() => go(k)} class="more-b glass press">
+  return portal(html`<div class="more-grid x8 fade-in">${[...DATA, ...MORE].map(([k, l, ic, sub]) => html`<button key=${k} onClick=${() => go(k)} class="more-b glass press">
     <span class="ic-circle" style=${{ width: 64, height: 64 }}><${Icon} n=${ic} s=${30}/></span>
     <span class="t-l xb">${l}</span><span class="t-s mu">${sub}</span></button>`)}</div>`);
 }
