@@ -85,17 +85,16 @@ function TixCard({ it, games, onOpen, onDel, onChange }) {
   </article>`;
 }
 /* כמה כרטיסים: שורה אחת שמדפדפים בה לצדדים, כרטיס אחד בכל פעם. כרטיס חדש נוסף ראשון, והשורה חוזרת אליו */
-function Row({ ids, children }) {
-  const el = useRef(null), [i, setI] = useState(0), n = ids.length, first = ids[0];
-  const to = (k, smooth) => { const e = el.current, c = e && e.children[k]; if (c) e.scrollTo({ left: c.offsetLeft - e.children[0].offsetLeft, behavior: smooth ? 'smooth' : 'instant' }); };
+function Row({ ids, i, setI, go, children }) {
+  const el = useRef(null), n = ids.length, first = ids[0];
+  const to = (k, smooth) => { const e = el.current, c = e && e.children[k]; if (c) e.scrollTo({ left: c.offsetLeft - e.children[0].offsetLeft, behavior: smooth ? 'smooth' : 'instant' }); }; go.current = to;
   useEffect(() => { to(0); setI(0); }, [first]);
   useEffect(() => { if (i >= n) setI(n - 1); }, [n]);
-  return html`<div class="tk-rw"><div class=${cx('tk-row', n > 1 && 'many')} ref=${el} onScroll=${e => { const x = e.currentTarget, c = x.children; if (c.length > 1) setI(Math.max(0, Math.min(c.length - 1, Math.round(Math.abs(x.scrollLeft) / Math.abs(c[1].offsetLeft - c[0].offsetLeft))))); }}>${children}</div>
-    ${n > 1 ? html`<div class="dots">${ids.map((x, k) => html`<button key=${x} aria-label=${'כרטיס ' + (k + 1)} class=${k === i ? 'on' : ''} onClick=${() => to(k, 1)}></button>`)}</div>` : null}</div>`;
+  return html`<div class="tk-rw"><div class=${cx('tk-row', n > 1 && 'many')} ref=${el} onScroll=${e => { const x = e.currentTarget, c = x.children; if (c.length > 1) setI(Math.max(0, Math.min(c.length - 1, Math.round(Math.abs(x.scrollLeft) / Math.abs(c[1].offsetLeft - c[0].offsetLeft))))); }}>${children}</div></div>`;
 }
 const MEM = { kind: 'game' }, KINDS = [['game', 'כרטיסים'], ['season', 'מנוי']];
 export default function MyTickets() {
-  const A = useApp(), [items, setItems] = useState(null), [kind, setKind0] = useState(MEM.kind), setKind = k => { MEM.kind = k; setKind0(k); }, [busy, setBusy] = useState(''), [view, setView] = useState(null), fr = useRef(null);
+  const A = useApp(), [items, setItems] = useState(null), [kind, setKind0] = useState(MEM.kind), setKind = k => { MEM.kind = k; setKind0(k); }, [busy, setBusy] = useState(''), [view, setView] = useState(null), [at, setAt] = useState(0), go = useRef(null), fr = useRef(null);
   const up = DB.F.filter(f => !f.r && f.t > Date.now() - 6 * H).sort((a, b) => a.t - b.t);
   const load = () => purge().then(() => TIX.all()).then(a => setItems((a || []).sort((x, y) => y.at - x.at))).catch(() => setItems([]));
   useEffect(() => { load(); }, []);
@@ -118,11 +117,11 @@ export default function MyTickets() {
   /* הכפתורים מחוברים לכותרת, באותו רכיב כמו בעמודים האחרים של העיצוב */
   const bar = html`<${HeaderSlot}>${getDesign() === 'studio' ? html`<div class="tb" role="tablist" aria-label="סוג">${KINDS.map(([k, l]) => html`<button key=${k} role="tab" aria-selected=${String(k === kind)} class=${k === kind ? 'on' : ''} onClick=${() => setKind(k)}>${l}</button>`)}</div>`
     : html`<div style=${{ paddingBottom: 8 }}><${Seg} items=${KINDS} val=${kind} set=${setKind} label="סוג"/></div>`}<//>`;
-  /* ההוספה מוצמדת לפס הניווט ונשארת במקום בגלילה. המשחק מזוהה מהכרטיס, ומה שלא זוהה נבחר בעריכה */
-  const add = portal(html`<div class="tk-add bar"><div><input ref=${fr} type="file" accept="image/*,application/pdf" hidden onChange=${pick}/>
+  /* ההוספה מוצמדת לפס הניווט ונשארת במקום בגלילה. כשיש יותר מכרטיס אחד, מעל הכפתור יש פס לכל כרטיס, והפס האדום הוא של הכרטיס המוצג. המשחק מזוהה מהכרטיס, ומה שלא זוהה נבחר בעריכה */
+  const add = portal(html`<div class=${cx('tk-add bar', mine && mine.length > 1 && 'many')}><div>${mine && mine.length > 1 ? html`<div class="tk-bars">${mine.map((x, k) => html`<button key=${x.id} aria-label=${(kind === 'season' ? 'מנוי ' : 'כרטיס ') + (k + 1)} aria-current=${String(k === at)} class=${k === at ? 'on' : ''} onClick=${() => go.current && go.current(k, 1)}></button>`)}</div>` : null}<input ref=${fr} type="file" accept="image/*,application/pdf" hidden onChange=${pick}/>
       <button disabled=${!!busy} onClick=${() => fr.current && fr.current.click()} class="btn btn-red press"><${Icon} n=${busy ? 'sync' : 'upload'} s=${18} cls=${busy ? 'spin' : ''}/>${busy || (kind === 'season' ? 'הוספת מנוי (תמונה או PDF)' : 'הוספת כרטיס (תמונה או PDF)')}</button></div></div>`);
   return html`<div class="stack tk-page">${bar}
-    ${mine === null ? html`<${Skel} n=${2} h=${200}/>` : mine.length ? html`<${Row} key=${kind} ids=${mine.map(x => x.id)}>${mine.map(it => html`<${TixCard} key=${it.id} it=${it} games=${up} onChange=${change} onOpen=${() => setView(it)} onDel=${() => del(it)}/>`)}<//>` : null}
+    ${mine === null ? html`<${Skel} n=${2} h=${200}/>` : mine.length ? html`<${Row} key=${kind} ids=${mine.map(x => x.id)} i=${at} setI=${setAt} go=${go}>${mine.map(it => html`<${TixCard} key=${it.id} it=${it} games=${up} onChange=${change} onOpen=${() => setView(it)} onDel=${() => del(it)}/>`)}<//>` : null}
     ${mine && !mine.length ? html`<div class="glass r-lg tix-e"><${Icon} n=${kind === 'season' ? 'card' : 'tix'} s=${44}/><span>${kind === 'season' ? 'עוד לא שמרת מנוי. מעלים צילום מסך או PDF, והוא יופיע כאן ככרטיס מנוי עם הברקוד. הקובץ נשמר ונקרא רק בטלפון שלך.' : 'עוד לא שמרת כרטיסים. מעלים צילום מסך או PDF, והוא יופיע כאן ככרטיס כניסה עם הברקוד. הקובץ נשמר ונקרא רק בטלפון שלך.'}</span></div>` : null}
     ${add}
     ${view ? html`<${Viewer} it=${view} onClose=${() => setView(null)}/>` : null}
