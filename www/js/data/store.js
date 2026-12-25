@@ -63,6 +63,23 @@ export function saveSnap(ver) {
   for (const k of ['F', 'LG', 'PL', 'ST', 'OF', 'TP', 'M365', 'PBP', 'GP', 'FACTS', 'LAST', 'AVG', 'EC', 'WC', 'BR', 'ASOF', 'updated', 'CR', 'NEWS']) o[k] = DB[k];
   LS.set('hpj-snap', o);
 }
+/* קובץ הנתונים מהרשת יכול להיות ישן יותר ממה שכבר נקלט במכשיר. מה שחדש יותר נשאר, כדי שמקור שלא עונה לא יחזיר טבלה או תוצאות ישנות:
+   טבלה – לפי מספר המשחקים ששוחקו בה. המשחקים – מהעותק השמור, אם הוא של הגרסה הזו ונשמר אחרי שהקובץ עודכן */
+const nLG = a => a.reduce((s, r) => s + (r.g ?? ((r.w || 0) + (r.l || 0))), 0), nGr = a => a.reduce((s, g) => s + (g[1] || []).reduce((x, r) => x + (r[1] || 0) + (r[2] || 0), 0), 0);
+const nBr = a => (a || []).reduce((s, st) => s + (st || []).filter(m => m && m.a).length, 0);
+export function keepNewer(ver) {
+  const o = LS.get('hpj-snap', null); if (!o || o.season !== SEASON) return;
+  try {
+    if (Array.isArray(o.LG) && nLG(o.LG) > nLG(DB.LG)) DB.LG = o.LG;
+    if (Array.isArray(o.EC) && nGr(o.EC) > nGr(DB.EC)) DB.EC = o.EC;
+    if (o.WC && Array.isArray(o.WC.G) && nGr(o.WC.G) > nGr(DB.WC.G)) DB.WC = o.WC;
+    for (const k of ['euro', 'league', 'cup']) if (o.BR && nBr(o.BR[k]) > nBr(DB.BR[k])) DB.BR = { ...DB.BR, [k]: o.BR[k] };
+    if (o.ver === ver && Array.isArray(o.F) && o.at > (Date.parse(DB.updated) || 0)) {
+      const N = new Map(DB.F.map(f => [f.id, f])), old = new Set(o.F.map(f => f.id));
+      DB.F = o.F.map(f => { const n = N.get(f.id); return n && n.r && !f.r ? n : f; }).concat(DB.F.filter(f => !old.has(f.id)));
+    }
+  } catch (e) { }
+}
 export const loadSnap = ver => { const o = LS.get('hpj-snap', null); return o && o.season === SEASON && o.ver === ver && Array.isArray(o.F) ? o : null; };
 
 /* ---------- תוצאות סיום מהלייב: נשמרות עד שמגיעות גם בקובץ הנתונים ---------- */

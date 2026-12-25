@@ -68,7 +68,7 @@ function Wide({ s, two = true, max = 32, tag = 'h2', cls = '', kids }) {
 /* שחקנים גזורים מהרקע (cut/). שם הקובץ באתר נבדק: תמונה שהמועדון החליף, או שחקן חדש, מוצגים מהתמונה הרגילה */
 const CUT = { 26046: 'cacok.jpg', 26038: 'harper.jpg', 26048: 'lofton.jpg', 26045: 'smith.jpg', 27222: 'לורנזו copy.png', 26156: 'luberbuim.jpg', 26042: 'hanochi.jpg', 26049: 'miltonred.jpg', 26132: 'miletic.jpg', 26040: 'huber.jpg', 26041: 'levi.jpg', 26047: 'rooddy.jpg', 26039: 'chachshvili.jpg', 26044: 'burg.jpg', 26043: 'zoosman.jpg' };
 const cutOf = p => { try { return CUT[p[9]] && decodeURIComponent(p[6] || '').split('/').pop() === CUT[p[9]] ? 'cut/' + p[9] + '.webp' : ''; } catch (e) { return ''; } };
-const Pl = ({ p, no = true }) => { const [bad, setBad] = useState(false), u = !bad && cutOf(p); useEffect(() => setBad(false), [p[9]]); return u ? html`<div class="air-pl cu">${no ? html`<b class="no num" aria-hidden="true">${p[0]}</b>` : null}<img class="ph" src=${u} alt="" decoding="async" onError=${() => setBad(true)}/></div>` : html`<div class="air-pl"><${Photo} u=${p[6]} k=${p[9]} fallback=""/></div>`; };
+const Pl = ({ p, no = true }) => { const [bad, setBad] = useState(false), u = !bad && cutOf(p); useEffect(() => setBad(false), [p[9]]); return u ? html`<div class="air-pl cu">${no ? html`<b class="no num" aria-hidden="true">${p[0]}</b>` : null}<img class="ph" src=${u} alt="" decoding="async" onError=${() => setBad(true)}/></div>` : html`<div class="air-pl"><${Photo} u=${p[6]} k=${p[9]} fallback=${no && p[0] !== '' ? html`<b class="nf num" aria-hidden="true">${p[0]}</b>` : ''}/></div>`; };
 
 /* ---------- תמונות ---------- */
 /* תמונת התקציר באיכות מלאה; כשאין כזו יוטיוב מחזיר תמונה אפורה קטנה – ואז האיכות הרגילה */

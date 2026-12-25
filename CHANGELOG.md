@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.155
+
+גרסת בטא (ניסיונית). בסטודיו, שם השחקן בעמוד הסגל ובשחקן המצטיין במסך הבית מופיע בשורה אחת, ברוחב שורת הסטטיסטיקה שמתחתיו. באלבום מדבקות רק הסמל מסתובב כשמושכים לרענון, והמדבקה נשארת במקום. השוליים והמרווחים הודקו בכל העיצובים, והסמלים, התמונות והכותרות גדלו במקומם. תוקן מאזן וטבלאות שחזרו לנתונים ישנים כשאחד ממקורות הנתונים לא ענה: האפליקציה שומרת את הנתונים החדשים ביותר שכבר נקלטו.
+@en: Beta (experimental). In Studio, the player's name on the squad page and in the home page's MVP is on one line, as wide as the stats row beneath it. In Sticker Album only the crest spins when you pull to refresh, and the sticker stays still. Padding and gaps are tighter in every design, with larger crests, photos and headings in their place. Fixed: the record and tables no longer go back to old data when one of the data sources does not answer; the app keeps the newest data it has already received.
+
 ## 2.154
 
 גרסת בטא (ניסיונית). נשארו ארבעה עיצובים: קלאסי, ללא רקע, אלבום מדבקות וסטודיו. שידור, פריים טיים, שלשה, רק אדום ושידור חוזר הוסרו, ומי שבחר אחד מהם יעבור לקלאסי. השם הכפול בעמוד השחקן הוסר, וכל העמודים מתוחים מהכותרת עד פס הניווט. בסטודיו: פס התוצאה בזמן משחק לייב בנוי כמו בקלאסי, הגופן בעברית דק יותר ומתאים לספרות, ובמשיכה לרענון מסתובב רק הסמל. באלבום מדבקות פס הלייב קיבל רקע אטום.

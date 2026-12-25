@@ -9,9 +9,12 @@ export const CATS = [['pts', 'נקודות', w => w[4]], ['reb', 'ריבאונד
 const comps = c => c === 'all' ? ['league', 'euro', 'wcup', 'cup', 'super'] : [c];
 /* המאזן הרשמי: ליגה ויורוקאפ מהטבלה (גם משחקים שהתוצאה שלהם עוד לא נקלטה), שאר המפעלים מהתוצאות */
 function record(c, games) {
-  if (c === 'league') { const r = DB.LG.find(x => x.n === ME); if (r) return [r.w, r.l]; }
-  if (c === 'euro') { const g = DB.EC.find(([, t]) => t.some(r => r[0] === ME)), r = g && g[1].find(x => x[0] === ME); if (r && r[1] != null) return [r[1], r[2]]; }
-  const a = games.filter(f => f.c === c); return [a.filter(won).length, a.filter(f => !won(f)).length];
+  const a = games.filter(f => f.c === c), own = [a.filter(won).length, a.filter(f => !won(f)).length];
+  let t = null;
+  if (c === 'league') { const r = DB.LG.find(x => x.n === ME); if (r) t = [r.w, r.l]; }
+  if (c === 'euro') { const g = DB.EC.find(([, x]) => x.some(r => r[0] === ME)), r = g && g[1].find(x => x[0] === ME); if (r && r[1] != null) t = [r[1], r[2]]; }
+  /* טבלה שמפגרת אחרי התוצאות (המקור שלה לא ענה): קובעות התוצאות */
+  return t && t[0] + t[1] >= a.length ? t : own;
 }
 export const played = () => DB.F.filter(f => f.r && f.c !== 'prep').sort((a, b) => b.t - a.t);
 const mean = (a, fn) => a.length ? a.reduce((s, x) => s + fn(x), 0) / a.length : 0;

@@ -95,3 +95,5 @@ html.studio .air-gh:has(.gc) .tm { justify-content: flex-start; padding: 12px 10
 html.studio .sx-a:not(.lead) b { font-size: 28px; line-height: 1; } html.studio .air-s.sf p + h2 { margin-top: 18px; }
 html.studio .air-s .fnm { margin-top: 8px; } html.studio .air-s .fnm + .air-nm { margin-top: 10px; padding-top: 10px; }
 @media (min-height: 800px) { html.studio .air-gh:not(:has(.gc, strong)) .tm { gap: 16px; } html.studio .air-gh:not(:has(.gc, strong)) .tm > b { font-size: 37px !important; } }
+/* שחקן בלי תמונה: מספר החולצה במקום */
+html.studio .air-pl:has(.nf) .ph { inset: 0; left: 0; width: 100%; max-width: none; height: calc(100% - 140px); transform: none; -webkit-mask-image: none; mask-image: none; } html.studio .air-pl .nf { font-family: var(--kf); letter-spacing: -.02em; font-size: min(52vh, 100vw); line-height: .8; font-weight: 700; color: var(--red, #D01818); }
