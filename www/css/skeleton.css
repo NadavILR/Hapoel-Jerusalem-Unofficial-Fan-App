@@ -5,9 +5,8 @@ html { --skr: 6px; --ska: .22; --ski: 50%; --skc: rgb(var(--tx-rgb) / .15); }
 .sk-src svg { background: currentColor; opacity: .2 !important; border-radius: var(--ski); } .sk-src svg * { visibility: hidden; }
 .sk-bars { position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 8; pointer-events: none; } .sk-bars i { position: absolute; border-radius: var(--skr); overflow: hidden; }
 .sk-bars i::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: var(--ska); } .sk-bars i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, currentColor 50%, transparent 80%); opacity: .3; transform: translateX(100%); animation: skw 1.4s linear infinite; animation-delay: calc(var(--d) * .4); } html.en .sk-bars i::after { animation-direction: reverse; }
-@keyframes skw { to { transform: translateX(-100%); } } @keyframes skp { from { opacity: 1; } to { opacity: .55; } } 
-/* מצב כהה: תמונות שחקנים יושבות על לוח לבן, ולכן כאן המילוי אטום וכהה */
-html.dark:is(.replay) .sk-src img:not(.crest) { background: color-mix(in srgb, rgb(var(--tx-rgb)) 20%, #15110F) !important; animation-name: skn; } @keyframes skn { from { filter: brightness(1.15); } to { filter: brightness(.8); } }
+@keyframes skw { to { transform: translateX(-100%); } } @keyframes skp { from { opacity: 1; } to { opacity: .55; } }
+
 /* לפני שיש נתונים בכלל: מלבנים בפינות של העיצוב */
 html:is(.air) .sk { border-radius: 0; }
 
@@ -15,14 +14,10 @@ html:is(.air) .sk { border-radius: 0; }
 html.album { --skr: 3px; --ski: 4px; --ska: .14; } html.album .sk-bars i { outline: 1px dashed currentColor; outline-offset: -1px; } html.album .sk-src :is(img, video) { outline: 1.5px dashed color-mix(in srgb, currentColor 50%, transparent); outline-offset: -2px; }
 html.album.dark .sk-src img.crest { background: rgb(128 124 122 / .35) !important; outline-color: rgb(128 124 122 / .8); }
 
-/* שידור: לוחיות אלכסוניות ומעבר חד */
+/* סטודיו: מעבר חד */
 html.air { --skr: 0; --ski: 0; --ska: .2; } html.air .sk-bars i { transform: skewX(-12deg); } html.air .sk-bars i::after { background: linear-gradient(90deg, transparent 40%, currentColor 40% 70%, transparent 70%); opacity: .28; animation-duration: 1.1s; animation-timing-function: cubic-bezier(.6, 0, .3, 1); } html.air .sk-src img.crest { clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%); }
 @media (prefers-reduced-motion: reduce) { .sk-bars i::before, .sk-src :is(img, video) { animation: none !important; } .sk-bars i::after { display: none; } }
-/* שידור חוזר: כל פס הוא נגן שנטען. החלק האדום מתקדם על המסילה */
-html.replay { --skr: 3px; --ski: 4px; --ska: .15; } html.replay .sk-bars i::after { background: linear-gradient(var(--red), var(--red)) 100% 100% / 100% 3px no-repeat; opacity: 1; transform: scaleX(0); transform-origin: right; animation: skp 1.5s cubic-bezier(.4, 0, .3, 1) infinite; animation-delay: calc(var(--d) * .4); } html.replay.en .sk-bars i::after { transform-origin: left; animation-name: skp; } @keyframes skp { 0% { transform: scaleX(0); opacity: 1; } 75% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
-html.replay .rp-tk .sk-src *, html.replay .sk-src .rp-tk .t { animation: none; } @media (prefers-reduced-motion: reduce) { html.replay .sk-bars i::after { animation: none; } }
-html.three { --skr: 14px; --ski: 14px; } html.three .sk-bars i { transform: none; } html.three .sk-src img.crest { clip-path: none; }
-html.mono .sk-bars i { transform: none; } html.mono .sk-src img.crest { clip-path: none; }
+  
+
 html.studio .sk-bars i { transform: none; } html.studio .sk-src img.crest { clip-path: none; }
-html.replay .sk-src .rp-fr :is(img, .air-im) { opacity: 0; }
-html.replay.dark .sk-src .rp-h .sb .im { background: #3A3A41; }
+

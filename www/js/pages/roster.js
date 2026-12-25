@@ -28,7 +28,7 @@ export default function Roster() {
   </div>`;
 }
 
-/* ---------- עמוד שחקן ---------- */
+/* ---------- עמוד שחקן: השם בכותרת העמוד ---------- */
 const ppc = (m, a) => a ? Math.round(m / a * 100) + '%' : '-';
 const f1 = x => { const t = x.toFixed(1); return t.slice(-2) === '.0' ? t.slice(0, -2) : t; };
 const secOf = t => { const m = String(t).match(/^(\d+):(\d+)$/); return m ? (+m[1]) * 60 + (+m[2]) : 0; };
@@ -56,9 +56,9 @@ export function Player({ p, Hero }) {
   const facts = [...(last ? [['המשחק האחרון · ' + gl(last[0]), line(last[1])]] : []), ...(best && best !== last && played.length > 2 ? [['המשחק הכי חזק · ' + gl(best[0]), line(best[1])]] : [])];
   return html`<div><${Back} onClick=${A.back}/>
     <div class="stack stg">
-      ${Hero ? html`<${Hero} p=${p}/>` : html`<div class="glass-red r-lg row" style=${{ overflow: 'hidden', padding: 0, alignItems: 'stretch' }}>
-        <div class="rel shrink0" style=${{ width: 136, aspectRatio: '4/5' }}><${Photo} u=${p[6]} k=${p[9]} fallback=${p[0]} cls="abs-fill"/></div>
-        <div class="col pad" style=${{ justifyContent: 'center' }}><div class="num" style=${{ fontSize: 46, fontWeight: 800, lineHeight: 1, opacity: .92 }}>${p[0]}</div><div class="t-l xb" style=${{ marginTop: 4 }}>${p[1]}</div><div class="t-s" style=${{ opacity: .85 }}>${p[2]}</div></div></div>
+      ${Hero ? html`<${Hero} p=${p}/>` : html`<div class="glass-red r-lg row pl-hd">
+        <div class="rel shrink0 im"><${Photo} u=${p[6]} k=${p[9]} fallback=${p[0]} cls="abs-fill"/></div>
+        <div class="col pad" style=${{ justifyContent: 'center' }}><b class="num">${p[0]}</b><div class="t-l b">${p[2]}</div></div></div>
       <div class="grid2">${[['גובה', p[3] ? p[3] + ' מ׳' : '—'], ['אזרחות', p[4] || '—'], ['תאריך לידה', (p[5] || '—') + (ag !== '' ? ' · גיל ' + ag : '')], ['עמדה', p[2] || '—']].map(([l, v]) => html`<div key=${l} class="glass r-md pad-s"><div class="t-xs mu">${l}</div><div class="t-s b">${v}</div></div>`)}</div>`}
       ${facts.length ? html`<div class="glass r-lg" style=${{ overflow: 'hidden' }}>${facts.map(([l, v], i) => html`<div key=${i} class="li"><span class="grow t-s">${l}</span><b class="t-s num">${v}</b></div>`)}</div>` : null}
       <section class="glass r-lg pad-s"><div class="sec-t" style=${{ padding: '2px 4px 8px' }}>סטטיסטיקה אישית · עונת ${SEASON}</div>

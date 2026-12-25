@@ -1,8 +1,16 @@
 /* ==========================================================================
-   עיצוב "סטודיו": אותם עמודים ואנימציות של "שידור" (pages/air.js) על קיר אפור של סטודיו לצילום.
+   עיצוב "סטודיו" (js/pages/air.js): קיר אפור של סטודיו לצילום. הבסיס (מבנה, גלילה ומעבר בין עמודים) ב-css/air.css, וכאן המראה.
    שני כללים: תמונה מוצגת בצבעים המקוריים שלה, בלי מסנן ובלי דהייה; וטקסט לא יושב על תמונה, אלא על לוח אטום (--pn).
-   השחקנים גזורים מהרקע (cut/). גודל השמות נמדד ב-Wide. האות: כמו ב"פריים טיים" (css/prime.css), ובאנגלית האות של הספרות
+   השחקנים גזורים מהרקע (cut/). גודל השמות נמדד ב-Wide. האות: Prime, ובאנגלית האות של הספרות (Digits Latin)
    ========================================================================== */
+/* Prime: Noto Sans Hebrew צרה (SIL OFL, fonts/prime-noto-sans-hebrew-OFL.txt). המשקלים נבחרו במדידה: עובי הקו של העברית שווה לזה של הספרות והאנגלית
+   (700 במקום 900 לכותרות, 430 לטקסט רגיל). משקל 900 בקובץ הזה מקבל את 700 */
+@font-face { font-family: "Prime"; font-weight: 430; font-stretch: 62.5%; font-display: swap; size-adjust: 76%; src: url(../fonts/prime-hebrew-wdth.woff2) format("woff2"); unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: "Prime"; font-weight: 430; font-stretch: 62.5%; font-display: swap; size-adjust: 76%; src: url(../fonts/prime-latin-ext-wdth.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+2020, U+20A0-20AB, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Prime"; font-weight: 430; font-stretch: 62.5%; font-display: swap; size-adjust: 76%; src: url(../fonts/prime-latin-wdth.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: "Prime"; font-weight: 700; font-stretch: 62.5%; font-display: swap; size-adjust: 76%; src: url(../fonts/prime-hebrew-wdth.woff2) format("woff2"); unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: "Prime"; font-weight: 700; font-stretch: 62.5%; font-display: swap; size-adjust: 76%; src: url(../fonts/prime-latin-ext-wdth.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+2020, U+20A0-20AB, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Prime"; font-weight: 700; font-stretch: 62.5%; font-display: swap; size-adjust: 76%; src: url(../fonts/prime-latin-wdth.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
 @font-face { font-family: "Digits Latin"; font-weight: 400 600; font-display: swap; size-adjust: 96%; src: url(../fonts/sofia-sans-extra-condensed-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+2020, U+20A0-20AB, U+2113; }
 @font-face { font-family: "Digits Latin"; font-weight: 400 600; font-display: swap; size-adjust: 96%; src: url(../fonts/sofia-sans-extra-condensed-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
 @font-face { font-family: "Digits Latin"; font-weight: 700 900; font-display: swap; size-adjust: 96%; src: url(../fonts/sofia-sans-extra-condensed-latin-ext-800-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+2020, U+20A0-20AB, U+2113; }
@@ -79,3 +87,7 @@ html.studio:has(.air-gd) main .air-gd { padding-bottom: 12px !important; } html.
 html.studio .air-s.one .air-pl.cu .ph { top: calc(var(--sat) + 50px); }
 @media (max-width: 370px) { html.studio .air-g.big { gap: 9px; } html.studio .air-g.big .d { flex-basis: 70px; } html.studio .air-g.big .d b { font-size: 66px; } html.studio .air-g.big .crest { width: 48px !important; height: 48px !important; } html.studio .air-g.big .m b { font-size: 24px !important; } }
 html.studio .air-s.nx .air-pl:not(.cu) .ph { left: 64%; width: 130%; max-width: none; } html.studio.en .air-s.nx .air-pl:not(.cu) .ph { left: 36%; }
+/* משחק לייב בכל העמודים: המבנה של "קלאסי" (סמל ותוצאה בכל צד, הרבע והשעון באמצע) על פס אדום */
+html.studio .dock { max-width: none; padding: 7px 16px; border: 0; background: #D21919; color: #fff; } html.studio .dock .red { color: #fff; } html.studio .dock .dot { background: #fff; } html.studio .dock > .row { max-width: 688px; margin: 0 auto; } html.studio .dock .grow > .num { font-family: var(--kf); font-size: 38px !important; font-weight: 700 !important; line-height: .84 !important; } html.studio .dock .col { font-family: var(--kf); line-height: 1; } html.studio .dock .col .t-xs { font-size: 19px; font-weight: 700; } html.studio .dock .col .t-s { font-size: 20px; font-weight: 400; margin-top: 2px; }
+/* עמוד משחק: כשיש מקום הלוחות של הקבוצות גדלים, והסמל והשם במרכז */
+html.studio .air-gh .tm, html.studio .air-gh .tm.me { justify-content: center; } @media (min-height: 800px) { html.studio .air-gh .tm:not(:has(strong)) .crest { width: 118px !important; height: 118px !important; } html.studio .air-gh:has(.gc) .tm .crest { width: 84px !important; height: 84px !important; } }

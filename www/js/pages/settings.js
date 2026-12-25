@@ -14,12 +14,7 @@ export const NbPick = ({ pf, setPf }) => html`<${Seg} items=${[['c', 'כרטיס
 /* מה מיוחד בכל עיצוב */
 const DESC = {
   studio: 'קיר של סטודיו לצילום: השחקנים והתמונות בצבעים המקוריים שלהם, והטקסט על לוחות נקיים.',
-  mono: 'העמודים והאנימציות של "שידור" בשחור-לבן: הצבע היחיד שנשאר הוא האדום של הפועל, גם בתוך התמונות.',
-  three: 'העמודים והאנימציות של "שידור" בעולם אחר: צבעים מלאים, צורות עגולות ופינות שנלקחו מקשת השלוש, ותמונות גדולות במסגרת.',
-  prime: 'העמודים של "שידור" בגרפיקה חדשה: תמונות על כל המסך, ועליהן כתוביות שידור חתוכות בלבן, אדום ושחור.',
-  replay: 'העונה כסרטון אחד: ציר זמן שגוררים בין המשחקים, רשימת פרקים עם תמונות מהתקצירים, וסגל שנפתח במעבר אצבע.',
   album: 'בכל יום נפתחת חבילה עם שלוש מדבקות של שחקנים ויריבות. מה שיצא נשאר באלבום שלכם.',
-  air: 'האפליקציה כשידור טלוויזיה: תמונות על כל המסך, חמישה ערוצים בפס אחד למטה. כל המשחקים על ציר אחד, וכל שחקן מקבל מסך משלו.',
 };
 const Note = ({ children }) => html`<div class="t-xs mu" style=${{ padding: '0 16px 12px', marginTop: -4 }}>${children}</div>`;
 export default function Settings({ onClose }) {
@@ -60,7 +55,7 @@ export default function Settings({ onClose }) {
     <section class="glass r-lg pad stack-s"><h2 class="sec-t" style=${{ margin: 0 }}>שפה</h2>
       <${Seg} items=${[['he', 'עברית'], ['en', 'English']]} val=${lang()} set=${k => { if (k !== lang()) setLang(k); }} label="שפה"/></section>
     <section class="glass r-lg pad stack-s"><h2 class="sec-t" style=${{ margin: 0 }}>עיצוב</h2>
-      <div class="row wrapx" style=${{ gap: 8 }} role="group" aria-label="עיצוב האפליקציה">${[['classic', 'קלאסי'], ['flat', 'ללא רקע'], ['album', 'אלבום מדבקות'], ['air', 'שידור'], ['prime', 'פריים טיים'], ['three', 'שלשה'], ['mono', 'רק אדום'], ['studio', 'סטודיו'], ['replay', 'שידור חוזר']].map(([k, l]) => html`<button key=${k} class=${'chip' + (ds === k ? ' on' : '')} aria-pressed=${ds === k} onClick=${() => { setDs(k); setDesign(k); }}>${l}</button>`)}</div>
+      <div class="row wrapx" style=${{ gap: 8 }} role="group" aria-label="עיצוב האפליקציה">${[['classic', 'קלאסי'], ['flat', 'ללא רקע'], ['album', 'אלבום מדבקות'], ['studio', 'סטודיו']].map(([k, l]) => html`<button key=${k} class=${'chip' + (ds === k ? ' on' : '')} aria-pressed=${ds === k} onClick=${() => { setDs(k); setDesign(k); }}>${l}</button>`)}</div>
       <div class="t-xs mu">${DESC[ds] || (ds === 'flat' ? 'רקע חלק בלי הפסים המונפשים. הכותרת וסרגל הניווט נשארים מטושטשים.' : 'העיצוב המקורי של האפליקציה: זכוכית מעל הרקע האדום המונפש.')}</div></section>
     <section class="glass r-lg pad stack-s"><div class="row" style=${{ gap: 12 }}><img src="icons/club-logo.png" alt="" style=${{ width: 44, height: 44 }}/><div><h2 class="sec-t" style=${{ margin: 0 }}>על האפליקציה</h2><span class="unofficial">לא רשמית</span></div></div>
       <p class="t-s mu" style=${{ margin: 0 }}>אפליקציית אוהדים לא רשמית של הפועל ירושלים בכדורסל: לוח המשחקים והתוצאות, משחקים בלייב עם סטטיסטיקה ומהלך המשחק, הטבלאות והבראקטים, הסגל, החדשות והתקצירים, התראות על המשחקים, וגישה לכרטיסים, לחנות ולמנוי – הכל במקום אחד. האפליקציה לא שייכת למועדון ולא פועלת מטעמו.</p><p class="t-s mu" style=${{ margin: 0 }}><span>נדב רובינסון</span> ©</p></section>
