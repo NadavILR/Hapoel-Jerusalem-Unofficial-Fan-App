@@ -60,7 +60,7 @@ const scan = it => { if (busyIds.has(it.id)) return busyIds.get(it.id); const ru
 
 function TixCard({ it, games, onOpen, onDel, onChange }) {
   const g = gameFor(it), season = it.kind === 'season', [ed, setEd] = useState(false), reading = it.info === undefined;
-  useEffect(() => { if (!reading) return; let on = true; scan(it).then(n => { if (!on || !n) return; onChange(n); if (!n.ed && !Object.keys(n.info || {}).length) setEd(true); }).catch(() => { }); return () => { on = false; }; }, [it.id]);
+  useEffect(() => { if (!reading) return; let on = true; scan(it).then(n => { if (!on || !n) return; onChange(n); if (!n.ed && (!Object.keys(n.info || {}).length || (!season && !n.gid))) setEd(true); }).catch(() => { }); return () => { on = false; }; }, [it.id]);
   const left = season ? 0 : Math.max(0, Math.ceil((it.exp - Date.now()) / D)), [day, date, time] = g ? fdLong(g).split(' · ') : [];
   const code = it.qr ? html`<${Code} it=${it} size=${168}/>` : it.qr === '' ? html`<${Pages} it=${it} one/>` : html`<span class="t-s">מחפש את הברקוד…</span>`;
   const num = it.qr ? html`<span class="tk-n ltr">${it.qr.length > 34 ? it.qr.slice(0, 34) + '…' : it.qr}</span>` : null;
@@ -95,7 +95,7 @@ function Row({ ids, children }) {
 const MEM = { kind: 'game' }, KINDS = [['game', 'כרטיסים'], ['season', 'מנוי']];
 export default function MyTickets() {
   const A = useApp(), [items, setItems] = useState(null), [kind, setKind0] = useState(MEM.kind), setKind = k => { MEM.kind = k; setKind0(k); }, [busy, setBusy] = useState(''), [view, setView] = useState(null), fr = useRef(null);
-  const up = DB.F.filter(f => !f.r && f.t > Date.now() - 6 * H).sort((a, b) => a.t - b.t), [gid, setGid] = useState('');
+  const up = DB.F.filter(f => !f.r && f.t > Date.now() - 6 * H).sort((a, b) => a.t - b.t);
   const load = () => purge().then(() => TIX.all()).then(a => setItems((a || []).sort((x, y) => y.at - x.at))).catch(() => setItems([]));
   useEffect(() => { load(); }, []);
   const pick = async e => {
@@ -107,7 +107,7 @@ export default function MyTickets() {
     try {
       const pages = isPdf ? await pdfPages(file) : [file], now = Date.now(); if (!pages.length) throw new Error('empty');
       setBusy('מחפש את הברקוד…'); const c = await findCode(pages).catch(() => ({ qr: '', fmt: '' }));
-      await TIX.put({ id: 't' + now, kind, gid: kind === 'game' && gid ? gid : null, name: file.name || 'כרטיס', at: now, exp: kind === 'season' ? 0 : now + TIX_TTL, pages, qr: c.qr, fmt: c.fmt || 'none' });
+      await TIX.put({ id: 't' + now, kind, gid: null, name: file.name || 'כרטיס', at: now, exp: kind === 'season' ? 0 : now + TIX_TTL, pages, qr: c.qr, fmt: c.fmt || 'none' });
       A.toast(kind === 'season' ? 'המנוי נשמר באפליקציה' : 'הכרטיס נשמר – יימחק אוטומטית בעוד שבוע'); await load();
     } catch (err) { A.toast(isPdf ? 'לא הצלחנו לקרוא את ה-PDF. נסו צילום מסך של הכרטיס' : 'לא הצלחנו לשמור את הקובץ'); } finally { setBusy(''); }
   };
@@ -117,16 +117,13 @@ export default function MyTickets() {
   /* הכפתורים מחוברים לכותרת, באותו רכיב כמו בעמודים האחרים של העיצוב */
   const bar = html`<${HeaderSlot}>${getDesign() === 'studio' ? html`<div class="tb" role="tablist" aria-label="סוג">${KINDS.map(([k, l]) => html`<button key=${k} role="tab" aria-selected=${String(k === kind)} class=${k === kind ? 'on' : ''} onClick=${() => setKind(k)}>${l}</button>`)}</div>`
     : html`<div style=${{ paddingBottom: 8 }}><${Seg} items=${KINDS} val=${kind} set=${setKind} label="סוג"/></div>`}<//>`;
-  const add = html`<section class="glass r-lg pad stack-s">
-      ${kind === 'game' ? html`<label class="col t-s" style=${{ gap: 4 }}><span class="mu">לאיזה משחק?</span><select value=${gid} onChange=${e => setGid(e.target.value)} class="glass-2 r-md" style=${{ padding: '10px 12px', border: '1px solid var(--edge)' }}><option value="">זיהוי אוטומטי מהכרטיס</option>${up.map(f => html`<option key=${f.id} value=${String(f.id)}>${(f.h ? 'בית' : 'חוץ') + ' · ' + f.o + ' · ' + fdShort(f)}</option>`)}</select></label>` : null}
-      <input ref=${fr} type="file" accept="image/*,application/pdf" hidden onChange=${pick}/>
-      <button disabled=${!!busy} onClick=${() => fr.current && fr.current.click()} class="btn btn-red press" style=${{ width: '100%' }}><${Icon} n=${busy ? 'sync' : 'upload'} s=${18} cls=${busy ? 'spin' : ''}/>${busy || (kind === 'season' ? 'העלאת מנוי (תמונה או PDF)' : 'העלאת כרטיס (תמונה או PDF)')}</button>
-      <p class="t-s mu" style=${{ margin: 0 }}>${kind === 'season' ? 'הקובץ נשמר ונקרא רק בטלפון שלך, עד שתמחקו אותו.' : 'הקובץ נשמר ונקרא רק בטלפון שלך, ונמחק אחרי שבוע.'}</p>
-    </section>`;
+  /* ההוספה מוצמדת לפס הניווט ונשארת במקום בגלילה. המשחק מזוהה מהכרטיס, ומה שלא זוהה נבחר בעריכה */
+  const add = portal(html`<div class="tk-add bar"><div><input ref=${fr} type="file" accept="image/*,application/pdf" hidden onChange=${pick}/>
+      <button disabled=${!!busy} onClick=${() => fr.current && fr.current.click()} class="btn btn-red press"><${Icon} n=${busy ? 'sync' : 'upload'} s=${18} cls=${busy ? 'spin' : ''}/>${busy || (kind === 'season' ? 'הוספת מנוי (תמונה או PDF)' : 'הוספת כרטיס (תמונה או PDF)')}</button></div></div>`);
   return html`<div class="stack">${bar}
     ${mine === null ? html`<${Skel} n=${2} h=${200}/>` : mine.length ? html`<${Row} key=${kind} ids=${mine.map(x => x.id)}>${mine.map(it => html`<${TixCard} key=${it.id} it=${it} games=${up} onChange=${change} onOpen=${() => setView(it)} onDel=${() => del(it)}/>`)}<//>` : null}
+    ${mine && !mine.length ? html`<div class="glass r-lg tix-e"><${Icon} n=${kind === 'season' ? 'card' : 'tix'} s=${44}/><span>${kind === 'season' ? 'עוד לא שמרת מנוי. מעלים צילום מסך או PDF, והוא יופיע כאן ככרטיס מנוי עם הברקוד. הקובץ נשמר ונקרא רק בטלפון שלך.' : 'עוד לא שמרת כרטיסים. מעלים צילום מסך או PDF, והוא יופיע כאן ככרטיס כניסה עם הברקוד. הקובץ נשמר ונקרא רק בטלפון שלך.'}</span></div>` : null}
     ${add}
-    ${mine && !mine.length ? html`<div class="glass r-lg tix-e"><${Icon} n=${kind === 'season' ? 'card' : 'tix'} s=${44}/><span>${kind === 'season' ? 'עוד לא שמרת מנוי. מעלים צילום מסך או PDF, והוא יופיע כאן ככרטיס מנוי עם הברקוד.' : 'עוד לא שמרת כרטיסים. מעלים צילום מסך או PDF, והוא יופיע כאן ככרטיס כניסה עם הברקוד.'}</span></div>` : null}
     ${view ? html`<${Viewer} it=${view} onClose=${() => setView(null)}/>` : null}
   </div>`;
 }

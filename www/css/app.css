@@ -400,6 +400,11 @@ html.pulling main.wrap { transition: none; }
 .tk .tk-b { display: block; width: 100%; cursor: pointer; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .2)); }
 .tk small { display: block; font-size: 12.5px; line-height: 1.3; opacity: .86; }
 .tk-h { display: flex; align-items: center; gap: 9px; } .tk-h img { width: 34px; height: 34px; object-fit: contain; } .tk-h b { font-family: var(--kft); font-size: 19px; font-weight: var(--nw); line-height: 1.1; } .tk-h span { margin-inline-start: auto; font-size: 12.5px; opacity: .9; text-align: end; }
+/* כפתור ההוספה: פס שמוצמד לראש פס הניווט ונראה כהמשך שלו */
+.tk-add { position: fixed; left: 0; right: 0; bottom: var(--navh, 72px); z-index: 39; border-top: 1px solid var(--edge-out); } .tk-add > div { max-width: 720px; margin: 0 auto; padding: 8px 14px; } .tk-add .btn { width: 100%; min-height: 46px; }
+html:has(.tk-add) #nav { border-top-color: transparent; } html:has(.tk-add) .toasts { bottom: calc(var(--navh, 72px) + 74px); } html #hd[data-pg="mytix"] ~ main.wrap { padding-bottom: calc(var(--navh, 72px) + 76px) !important; }
+html.album .tk-add { bottom: 0; padding-bottom: var(--navh, 72px); border: 0; background: var(--card); } html.album .tk-add > div { padding-bottom: 0; } html.studio #hd[data-pg="mytix"] ~ main.wrap { padding-bottom: calc(var(--navh, 60px) + 58px) !important; }
+html.studio .tk-add { border: 0; background: var(--pn); } html.studio .tk-add > div { padding: 6px 6px 0; } html.studio .tk-add .btn { border-radius: var(--rr); font-family: var(--kf); font-size: 24px; font-weight: 700; line-height: 1; } html.studio:has(.tk-add) #nav.bar { box-shadow: none; }
 /* שורת הכרטיסים: גלילה לצדדים שנצמדת לכרטיס. השוליים נותנים מקום לצל ולהטיה */
 .tk-row { display: flex; align-items: flex-start; gap: 28px; margin: -16px -14px; padding: 16px 14px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline: 14px; overscroll-behavior-x: contain; scrollbar-width: none; } .tk-row::-webkit-scrollbar { display: none; }
 .tk-row > .tk { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; } .tk-row:not(.many) { overflow: visible; } .tk-rw .dots { margin: 10px 0 0; }
