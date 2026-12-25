@@ -5,7 +5,7 @@ import { ME, COMPS, CN, OFFICIAL, isClubNews } from './constants.js';
 import { CREST_PATHS } from './crest-map.js';
 
 export const DB = {
-  ok: false, ASOF: '—', updated: '', F: [], LG: [], PL: [], ST: [], OF: [], TP: '', M365: {}, PBP: {}, GP: {}, GS: {},
+  ok: false, shape: false, ASOF: '—', updated: '', F: [], LG: [], PL: [], ST: [], OF: [], TP: '', M365: {}, PBP: {}, GP: {}, GS: {},
   FACTS: {}, LAST: {}, AVG: {}, EC: [], WC: { G: [], KO: null }, BR: { euro: [], league: [], cup: [] }, NEWS: [],
   CR: { ...CREST_PATHS }, labels: LS.get('hpj-365lbl', { l: [] }).l || [],
 };
@@ -35,7 +35,7 @@ export function applyData(j) {
   }
   const s = x => typeof x === 'string' ? x : num(x) ? String(x) : '';
   Object.assign(DB, {
-    ok: true, ASOF: String(j.ASOF || '—'), updated: String(j.updated || ''),
+    ok: true, shape: false, ASOF: String(j.ASOF || '—'), updated: String(j.updated || ''),
     F: A(j.F, []).filter(f => f && num(f.t) && f.id != null && typeof f.o === 'string'),
     LG: A(j.LG, []).filter(r => r && typeof r.n === 'string'),
     PL: A(j.PL, []).filter(p => Array.isArray(p) && p.length >= 9 && typeof p[1] === 'string')
@@ -59,10 +59,27 @@ export function applyData(j) {
    נשמר רק אחרי רענון שהצליח, ורק בגרסה הנוכחית של האפליקציה (אחרי עדכון האפליקציה קובץ הנתונים שבתוכה חדש יותר) */
 export function saveSnap(ver) {
   if (!DB.ok) return;
-  const o = { season: SEASON, ver, at: Date.now() };
-  for (const k of ['F', 'LG', 'PL', 'ST', 'OF', 'TP', 'M365', 'PBP', 'GP', 'FACTS', 'LAST', 'AVG', 'EC', 'WC', 'BR', 'ASOF', 'updated', 'CR', 'NEWS']) o[k] = DB[k];
+  const o = { season: SEASON, ver, at: Date.now() }, was = LS.get('hpj-snap', null);
+  /* כל שדה במאגר נשמר, גם כזה שיתווסף בעתיד. הסטטיסטיקה המלאה (GS) כבדה: רק של המשחקים האחרונים, ורק בשביל צורת השלד */
+  for (const k of Object.keys(DB)) if (!['ok', 'shape', 'GS', 'labels'].includes(k)) o[k] = DB[k];
+  if (!DB.NEWS.length && was && Array.isArray(was.NEWS)) o.NEWS = was.NEWS;
+  o.sg = Object.fromEntries(DB.F.filter(f => f.r && DB.GS[f.id]).sort((a, b) => b.t - a.t).slice(0, 3).map(f => [f.id, DB.GS[f.id]]));
   LS.set('hpj-snap', o);
 }
+/* ---------- צורת העמודים לשלד של הפתיחה ----------
+   לפני שהנתונים נטענו, המאגר מתמלא בעותק האחרון שנשמר (מכל גרסה), והעמוד האמיתי נבנה ממנו כשהוא מוסתר. השלד נוצר מהעמוד הזה, ולכן כל דבר
+   שמתווסף לעמוד הבית מופיע גם בשלד. DB.ok נשאר false: שום דבר מהעותק לא מוצג, ולא נשלח להתראות, לתזכורות או לווידג'טים */
+const EMPTY = { ...DB }; let news0 = null;
+export function primeShape(j) {
+  if (DB.ok || DB.shape) return false; const o = j || LS.get('hpj-snap', null);
+  try {
+    if (!o || !applyData({ ...o, season: o.season ?? SEASON, GS: o.sg || o.GS })) { DB.ok = false; return false; }
+    for (const k of Object.keys(o)) if (k in EMPTY && JSON.stringify(DB[k]) === JSON.stringify(EMPTY[k]) && !['ok', 'shape', 'labels', 'CR'].includes(k)) DB[k] = o[k];
+    DB.NEWS = news0 = Array.isArray(o.NEWS) ? o.NEWS.filter(x => x && typeof x.t === 'string') : []; DB.ok = false; DB.shape = true; return true;
+  } catch (e) { Object.assign(DB, EMPTY); return false; }
+}
+/* סוף הטעינה: מה שנשאר מהעותק ולא הוחלף בנתונים אמיתיים יורד */
+export function dropShape() { if (DB.shape) Object.assign(DB, EMPTY, { CR: DB.CR, labels: DB.labels }); if (news0 && DB.NEWS === news0) DB.NEWS = []; news0 = null; }
 /* קובץ הנתונים מהרשת יכול להיות ישן יותר ממה שכבר נקלט במכשיר. מה שחדש יותר נשאר, כדי שמקור שלא עונה לא יחזיר טבלה או תוצאות ישנות:
    טבלה – לפי מספר המשחקים ששוחקו בה. המשחקים – מהעותק השמור, אם הוא של הגרסה הזו ונשמר אחרי שהקובץ עודכן */
 const nLG = a => a.reduce((s, r) => s + (r.g ?? ((r.w || 0) + (r.l || 0))), 0), nGr = a => a.reduce((s, g) => s + (g[1] || []).reduce((x, r) => x + (r[1] || 0) + (r[2] || 0), 0), 0);

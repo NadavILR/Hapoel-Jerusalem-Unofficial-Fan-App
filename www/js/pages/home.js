@@ -124,7 +124,7 @@ export default function Home() {
   const up = DB.F.filter(f => !f.r && !isPend(f, now)).sort((a, b) => a.t - b.t), nx = up[0], ls = DB.F.filter(f => f.r).sort((a, b) => b.t - a.t)[0], pd = DB.F.filter(f => isPend(f, now)).sort((a, b) => b.t - a.t)[0];
   const L = A.live && nx && A.live.app === nx.id && (A.live.status !== 'pre' || now >= nx.t) && A.live.status !== 'end' ? A.live : null;
   const rk = DB.LG.findIndex(r => r.n === ME), me = DB.LG[rk], eg = DB.EC.find(([, t]) => t.some(r => r[0] === ME)), er = eg ? eg[1].findIndex(r => r[0] === ME) : -1, em = er >= 0 ? eg[1][er] : null;
-  if (!DB.ok) return html`<div class="stack"><div class="sk" style=${{ height: 380, borderRadius: 24 }}></div><div class="sk" style=${{ height: 90 }}></div></div>`;
+  if (!DB.ok && !DB.shape) return html`<div class="stack"><div class="sk" style=${{ height: 380, borderRadius: 24 }}></div><div class="sk" style=${{ height: 90 }}></div></div>`;
   if (!nx && !ls) return html`<${Empty} title=${'עונת ' + SEASON} sub="משחקי העונה עוד לא נטענו לאפליקציה."><${ExtLink} href=${LINKS.club}>לאתר הרשמי של הקבוצה<//><//>`;
   const pv = pd && (!ls || pd.t > ls.t) ? ['pend', pd] : ls && ['prev', ls];
   const cards = [pv, nx && ['next', nx], up[1] && ['after', up[1]]].filter(Boolean);

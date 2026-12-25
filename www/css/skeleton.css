@@ -20,4 +20,5 @@ html.air { --skr: 0; --ski: 0; --ska: .2; } html.air .sk-bars i { transform: ske
   
 
 html.studio .sk-bars i { transform: none; } html.studio .sk-src img.crest { clip-path: none; }
-
+/* המלבנים הכלליים (אין עותק שמור, והנתונים מתעכבים) מופיעים רק אחרי רגע */ .sk-late { animation: skl .3s ease .7s both; } @keyframes skl { from { opacity: 0; } }
+/* שחקן בלי רקע (סטודיו): צללית שלו ולא מלבן */ html .sk-src .air-pl.cu img.ph { object-position: 50% 0 !important; background: none !important; filter: brightness(0) opacity(.13); } html.dark .sk-src .air-pl.cu img.ph { filter: brightness(0) invert(1) opacity(.13); }

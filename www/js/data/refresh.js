@@ -1,7 +1,7 @@
 /* רענון: קובץ הנתונים העדכני, ואחריו המקורות החיים (תוצאות, מועדים, טבלאות, בראקטים, חדשות) */
 import { NATIVE, VERSION } from '../core/env.js';
 import { SITE } from './constants.js';
-import { DB, applyData, keepResults, changed, saveSnap, loadSnap, keepNewer } from './store.js';
+import { DB, applyData, keepResults, changed, saveSnap, loadSnap, keepNewer, primeShape, dropShape } from './store.js';
 import { loadLeague, loadBrackets, loadLabels, loadStreaks } from './s365.js';
 import { loadIsrael, BK } from './basket.js';
 import { loadEuro } from './euro.js';
@@ -10,10 +10,15 @@ import { loadClub, loadRoster } from './club.js';
 
 export const status = { loading: false, at: null, live: false };
 let running = null;
+/* הפתיחה: עוד לפני הציור הראשון יש צורה לשלד – מהעותק האחרון שנשמר. בהתקנה חדשה אין עותק, והצורה נלקחת מקובץ הנתונים שבתוך האפליקציה */
+export function prime() {
+  if (DB.ok || DB.shape) return; status.loading = true;
+  if (!primeShape() && NATIVE) fetch('data.json').then(r => r.json()).then(j => { if (primeShape(j)) changed(); }).catch(() => { });
+}
 export function refresh() {
   if (running) return running;
   running = (async () => {
-    status.loading = true; changed();
+    status.loading = true; prime(); changed();
     let fresh = false;
     /* קודם הקובץ העדכני מהרשת; אם אין קליטה – העותק האחרון שנקלט (ולא קובץ הנתונים שהותקן עם האפליקציה, שעלול להיות ישן);
        ורק אם אין עותק כזה – הקובץ שבתוך האפליקציה */
@@ -42,7 +47,7 @@ export function refresh() {
       if (fresh || ok && ok.some(n => n > 0)) status.at = new Date();
       if (fresh || ok && ok.some(n => n > 0)) save(); else keepResults();
     }
-    status.live = fresh; status.loading = false; changed();
+    dropShape(); status.live = fresh; status.loading = false; changed();
   })().finally(() => { running = null; });
   return running;
 }

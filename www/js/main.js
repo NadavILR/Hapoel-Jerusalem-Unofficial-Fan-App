@@ -10,7 +10,7 @@ import './core/design.js';
 import { NATIVE, LS, H, MIN, plug, SEASON, VERSION, every, visible } from './core/env.js';
 import { ME, LINKS, COMPS, PF0 } from './data/constants.js';
 import { DB, markResult, liveGsCache, egCode, compLabel, crestSrcs, jerseyMap, changed, gsOf } from './data/store.js';
-import { refresh, loadOnce, status } from './data/refresh.js';
+import { refresh, prime, loadOnce, status } from './data/refresh.js';
 import { gsScan, squadOf } from './data/s365.js';
 import { hlScan } from './data/media.js';
 import { pollLive, savedLive, saveLive, mkDemo, demoTick, demoNames } from './data/live.js';
@@ -107,8 +107,8 @@ function App() {
   useLayoutEffect(() => { if (menuWas.current && !menu) { setMenuOut(true); const t = setTimeout(() => setMenuOut(false), 200); menuWas.current = false; return () => clearTimeout(t); } menuWas.current = menu; if (menu) setMenuOut(false); }, [menu]);
   /* ---------- נתונים ---------- */
   useEffect(() => { refresh(); loadOnce(); }, []);
-  useEffect(() => every(() => hlScan().then(n => { if (n) changed(); }).catch(() => { }), 10 * MIN), [DB.F.length]);
-  useEffect(() => every(() => gsScan().then(([n, res]) => { res.forEach(([id, r]) => markResult(id, r)); if (n) changed(); }).catch(() => { }), 15 * MIN), [DB.F.length]);
+  useEffect(() => DB.shape ? undefined : every(() => hlScan().then(n => { if (n) changed(); }).catch(() => { }), 10 * MIN), [DB.F.length, DB.shape]);
+  useEffect(() => DB.shape ? undefined : every(() => gsScan().then(([n, res]) => { res.forEach(([id, r]) => markResult(id, r)); if (n) changed(); }).catch(() => { }), 15 * MIN), [DB.F.length, DB.shape]);
 
   /* ---------- התראות ---------- */
   useEffect(() => { const L = LN(); if (!L) return; L.checkPermissions().then(r => { const p = permOf(r); setPerm(p);
@@ -124,17 +124,17 @@ function App() {
   };
   const notify = useCallback((t, c, k, m) => nfR.current(t, c, k, m), []);
   /* תזכורות בדפדפן (באנדרואיד – מתוזמנות במערכת) */
-  useEffect(() => { if (LN()) return; const chk = () => { const now = Date.now(), fired = LS.get('hpj-fired', {}); let ch = 0; for (const f of DB.F) { if (!rem[f.id] || f.r || fired[f.id] || f.tbd) continue; if (now >= f.t - H && now < f.t) { fired[f.id] = 1; ch = 1; const m = NT.hour(f); notify(NT.line(m), f.c, 'hour', m); } } if (ch) LS.set('hpj-fired', fired); }; chk(); const i = setInterval(chk, 3e4); return () => clearInterval(i); }, [rem, DB.F, pf]);
+  useEffect(() => { if (LN() || DB.shape) return; const chk = () => { const now = Date.now(), fired = LS.get('hpj-fired', {}); let ch = 0; for (const f of DB.F) { if (!rem[f.id] || f.r || fired[f.id] || f.tbd) continue; if (now >= f.t - H && now < f.t) { fired[f.id] = 1; ch = 1; const m = NT.hour(f); notify(NT.line(m), f.c, 'hour', m); } } if (ch) LS.set('hpj-fired', fired); }; chk(); const i = setInterval(chk, 3e4); return () => clearInterval(i); }, [rem, DB.F, pf]);
   /* תזכורות שהוגדרו: מתוזמנות מחדש בכל עדכון של לוח המשחקים – אם שעת המשחק השתנתה, או שנקבעה סופית אחרי שהתזכורת הוגדרה
      (כש"לא סופי" התזכורת לא תוזמנה בכלל). אותו מזהה – התזכורת הקודמת מוחלפת */
   /* כשהתזכורות כבויות בהגדרות ("תזכורת שעה לפני") – התזכורות שכבר תוזמנו מבוטלות, ומתוזמנות שוב כשמדליקים */
-  useEffect(() => { if (!LN() || pf.on === 0) return; DB.F.forEach(f => { if (!rem[f.id] || f.r) return; if (f.tbd || !pf.hour) cancelReminder(f); else scheduleReminder(f); }); }, [DB.F, rem, pf.hour, pf.on]);
+  useEffect(() => { if (!LN() || pf.on === 0 || DB.shape) return; DB.F.forEach(f => { if (!rem[f.id] || f.r) return; if (f.tbd || !pf.hour) cancelReminder(f); else scheduleReminder(f); }); }, [DB.F, rem, pf.hour, pf.on]);
   const togRem = f => { const on = !rem[f.id]; if (on && pf.hour && pf.on !== 0) scheduleReminder(f); else cancelReminder(f); setRem(r => ({ ...r, [f.id]: on })); toast(on ? 'תזכורת שעה לפני המשחק הוגדרה' : 'התזכורת בוטלה'); };
 
   /* ---------- לייב: מ-10 דקות לפני שריקת הפתיחה ועד הסיום ---------- */
   useEffect(() => { if (!demo) return; const i = setInterval(() => setDemo(d => d && demoTick(d)), 4000); return () => clearInterval(i); }, [!!demo]);
   useEffect(() => {
-    let stop = false, tm = null;
+    if (DB.shape) return; let stop = false, tm = null;
     const tick = async () => {
       let wait = 60000;
       try {
@@ -223,7 +223,7 @@ function App() {
   /* לחיצה על כרטיס הלייב במגש ההתראות: האפליקציה נפתחת בעמוד המשחק */
   const openAt = t => { retR.current = false; const f = DB.F.slice().sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0]; if (!f || Math.abs(f.t - t) > 6 * H) return; const T = TK(); if (T) T.hide().catch(() => { }); setSettings(false); setMenu0(false); setDrawer(false); setPlayer(null); setPg('home'); setGame(f); window.scrollTo(0, 0); };
   const openR = useRef(); openR.current = openAt;
-  useEffect(() => { const P = plug('LiveActivity'); if (!P || !P.takeOpen) return; const f = () => P.takeOpen().then(r => { if (r && r.t) openR.current(+r.t); }).catch(() => { }); f(); const v = () => { if (document.visibilityState === 'visible') f(); }; document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v); }, [DB.ok]);
+  useEffect(() => { const P = plug('LiveActivity'); if (!P || !P.takeOpen || DB.shape) return; const f = () => P.takeOpen().then(r => { if (r && r.t) openR.current(+r.t); }).catch(() => { }); f(); const v = () => { if (document.visibilityState === 'visible') f(); }; document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v); }, [DB.ok]);
 
   /* ---------- עדכונים ---------- */
   const checkUpd = useCallback(async () => { const r = await checkUpdate(); if (r.s === 'new') setUpd(r.r); return r.s; }, []);
@@ -273,9 +273,10 @@ function App() {
   /* בעיצובים שיש להם עמודים משלהם "חזרה" הוא חץ בכותרת, רק בעמודים הפנימיים. בעמודים הראשיים (אלה שבפס הניווט) מופיע הסמל, כמו ב"ללא רקע" */
   const inner = !!(game || player || SUB.includes(pg));
   const page = game ? html`<${Game} g=${game} Hero=${X && X.GameHero}/>` : player ? html`<${Player} p=${player} Hero=${X && X.PlayerHero}/>` : X && pg === 'home' ? html`<${X.Home}/>` : X && pg === 'sched' ? html`<${X.Sched}/>` : X && pg === 'stand' ? html`<${X.Stand} arg=${arg}/>` : X && pg === 'roster' ? html`<${X.Squad}/>` : X && pg === 'more' ? html`<${X.Guide}/>` : pg === 'stick' ? (X && X.Stickers ? html`<${X.Stickers}/>` : null) : pg === 'home' ? html`<${Home}/>` : pg === 'sched' ? html`<${Schedule}/>` : pg === 'stand' ? html`<${Standings} arg=${arg}/>` : pg === 'roster' ? html`<${Roster}/>` : pg === 'more' ? html`<${MorePage} go=${go}/>` : pg === 'stats' ? html`<${StatsPage}/>` : pg === 'clips' ? html`<${ClipsPage}/>` : pg === 'news' ? html`<${NewsPage}/>` : pg === 'mytix' ? html`<${MyTickets}/>` : pg === 'tix' || isOvl(pg) ? html`<div class="t-s mu" style=${{ textAlign: 'center', padding: 40 }}>טוען את האתר…</div>` : html`<${External} k=${pg}/>`;
-  /* בזמן משיכה לרענון (וגם בפתיחה): שלד שנבנה מהעמוד עצמו (ui/skeleton.js). רק כשאין עדיין שום נתונים – מלבנים כלליים */
-  const [pull, setPull] = useState(false), load = status.loading && !game && !player && ['home', 'sched', 'stand', 'roster'].includes(pg), skel = load && !DB.ok, sk = !skel && pg !== 'tix' && (load || pull);
-  const skeleton = pg === 'home' ? html`<div class="stack" aria-busy="true" aria-label="טוען"><div class="sk" style=${{ height: 420, borderRadius: 16 }}></div><div class="grid2"><div class="sk" style=${{ height: 92 }}></div><div class="sk" style=${{ height: 92 }}></div></div><div class="sk" style=${{ height: 260 }}></div></div>` : html`<${Skel} n=${8} h=${pg === 'roster' ? 120 : 64}/>`;
+  /* בזמן משיכה לרענון (וגם בפתיחה): שלד שנבנה מהעמוד עצמו (ui/skeleton.js), ולכן הוא תמיד תואם לעמוד ולעיצוב. לפני שהנתונים נטענו העמוד
+     נבנה מהעותק האחרון שנשמר (DB.shape). רק כשאין שום עותק והטעינה נמשכת יותר מרגע – מלבנים כלליים */
+  const [pull, setPull] = useState(false), load = status.loading && !game && !player && ['home', 'sched', 'stand', 'roster', ...(DB.shape ? ['stats', 'clips', 'news', 'stick'] : [])].includes(pg), skel = load && !DB.ok && !DB.shape, sk = !skel && pg !== 'tix' && (load || pull);
+  const skeleton = pg === 'home' ? html`<div class="stack sk-late" aria-busy="true" aria-label="טוען"><div class="sk" style=${{ height: 420, borderRadius: 16 }}></div><div class="grid2"><div class="sk" style=${{ height: 92 }}></div><div class="sk" style=${{ height: 92 }}></div></div><div class="sk" style=${{ height: 260 }}></div></div>` : html`<${Skel} n=${8} h=${pg === 'roster' ? 120 : 64}/>`;
 
   return html`<${AppCtx.Provider} value=${A}>
     <${PullRefresh} onRefresh=${() => { carHome(); return refresh(); }} off=${!!(ext || drawer || settings || menu || upd || pg === 'more')} onShow=${setPull}/>
@@ -318,6 +319,7 @@ function StoryPick({ g, kicker, done }) {
     <button onClick=${() => done(null)} class="btn btn-glass press" style=${{ width: '100%' }}>ביטול</button></div><//>`;
 }
 
+prime();
 ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const had = !!navigator.serviceWorker.controller; let done = false;
