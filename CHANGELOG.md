@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.154
+
+גרסת בטא (ניסיונית). נשארו ארבעה עיצובים: קלאסי, ללא רקע, אלבום מדבקות וסטודיו. שידור, פריים טיים, שלשה, רק אדום ושידור חוזר הוסרו, ומי שבחר אחד מהם יעבור לקלאסי. השם הכפול בעמוד השחקן הוסר, וכל העמודים מתוחים מהכותרת עד פס הניווט. בסטודיו: פס התוצאה בזמן משחק לייב בנוי כמו בקלאסי, הגופן בעברית דק יותר ומתאים לספרות, ובמשיכה לרענון מסתובב רק הסמל. באלבום מדבקות פס הלייב קיבל רקע אטום.
+@en: Beta (experimental). Four designs remain: Classic, No background, Sticker Album and Studio. Broadcast, Prime Time, Three-Pointer, Only Red and Replay were removed, and anyone using one of them moves to Classic. The repeated name on the player page is gone, and every page stretches from the header to the navigation bar. In Studio: the live score strip is built like the Classic one, the Hebrew font is lighter and matches the digits, and only the crest spins when you pull to refresh. In Sticker Album the live strip has a solid background.
+
 ## 2.153
 
 גרסת בטא (ניסיונית). הכותרות של העמודים עוצבו מחדש, וכל אחת מתאימה עכשיו לעיצוב שלה: שידור, פריים טיים, שלשה, רק אדום, סטודיו, שידור חוזר ואלבום מדבקות. גם מרכז ההתראות עוצב מחדש בכל העיצובים, ביום ובלילה. מהטבלאות הוסרו הקווים "עד כאן פלייאוף" ו"עד כאן פלייאין" (סימוני הצבעים נשארו), והוסרו כותרות כפולות בתוך העמודים. העיצובים עיתון, יום/לילה, Neu, זכוכית נוזלית, הקו האדום ותפאורה הוסרו; מי שבחר באחד מהם יעבור לעיצוב הקלאסי.
