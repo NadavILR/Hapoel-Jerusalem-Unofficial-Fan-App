@@ -141,6 +141,7 @@ P.push(...[
   ["לפתיחת הגדרות ההתראות במכשיר","Open the device notification settings"],
   ["במגש ההתראות ובמסך הנעילה","In the notification tray and on the lock screen"],
   ["איך להציג את התוצאה בלייב","How to show the live score"],
+  ["כרטיס התוצאה של האפליקציה, או ב-Now Bar (אנדרואיד 16 ומעלה). זו אותה בחירה כמו בהגדרות.","The app score card, or the Now Bar (Android 16 and up). The same choice as in Settings."],
   ["כרטיס התוצאה של האפליקציה, עם סמלי הקבוצות.","The app score card, with team logos."],
   ["מופעלים לאפליקציה). במכשיר אחר – כרטיס התוצאה של האפליקציה.","turned on for the app). On another device – the app score card."],
   ["להמשיך לעקוב ברקע גם כשהאפליקציה סגורה","Keep following in the background even when the app is closed"],

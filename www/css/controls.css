@@ -1,57 +1,80 @@
-/* הפקדים של מסך ההגדרות (.set) והמתגים בכל האפליקציה (.tg): לכל עיצוב משפחה משלו.
+/* הכפתורים והפקדים של כל האפליקציה: לכל עיצוב משפחה אחת, והיא תקפה בכל עמוד, חלון ומסך.
+   ראשי (פעולה אדומה), משני (שאר הפעולות), בחירה (סינון ומקטעים), מתג, וכפתורי האייקון.
+   הקובץ נטען אחרון. כפתור חדש שמשתמש ב-.btn / .chip / .seg / .icon-btn מקבל את העיצוב לבד.
    --d הכיוון שאליו נדלק המתג (שמאלה בעברית), --x כמה העיגול זז */
 html { --d: -1; } html.en { --d: 1; }
 .tg { --x: 22px; box-sizing: border-box; transition: background-color .2s, scale .2s; } .tg[aria-checked="true"]::after, html.en .tg[aria-checked="true"]::after { transform: translateX(calc(var(--d) * var(--x))); }
 .set .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .set .pick .chip { justify-content: center; height: 44px; padding: 0 6px; font-size: 14.5px; }
 .set .seg > button { min-height: 44px; font-size: 14.5px; } .set .seg:has(> button:nth-of-type(3)) > button { font-size: 12.5px; padding-inline: 1px; }
-.set .btn { width: 100%; min-height: 48px; }
-.set .ln { color: var(--red-tx); background: rgb(var(--red-rgb) / .1); }
+.set .btn { width: 100%; min-height: 48px; } .btn.ln { color: var(--red-tx); }
 
 /* ---------- קלאסי: זכוכית מבריקה, והמתג הוא כדורסל שמתגלגל מצד לצד ---------- */
 html:not(.flat, .wd, .air) .tg { width: 56px; height: 32px; background: rgb(var(--tx-rgb) / .16); box-shadow: inset 0 2px 5px rgb(0 0 0 / .2), 0 1px 0 rgb(255 255 255 / .35); }
 html:not(.flat, .wd, .air) .tg[aria-checked="true"] { background: linear-gradient(rgb(0 0 0 / .2), transparent 55%), var(--red); }
 html:not(.flat, .wd, .air) .tg::after { top: 2px; right: 2px; width: 28px; height: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23777' stroke-width='1.7'%3E%3Cpath d='M14 0v28M0 14h28M4.500 3.500c5 6 5 15 0 21M23.500 3.500c-5 6-5 15 0 21'/%3E%3C/svg%3E") center / 100%, radial-gradient(circle at 36% 28%, #fff 40%, #D9D9D9); box-shadow: 0 2px 6px rgb(0 0 0 / .35); transition: transform .5s cubic-bezier(.3, 1.25, .5, 1); } html.en:not(.flat, .wd, .air) .tg::after { right: auto; left: 2px; }
 html:not(.flat, .wd, .air) .tg[aria-checked="true"]::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23C81616' stroke-width='1.7'%3E%3Cpath d='M14 0v28M0 14h28M4.500 3.500c5 6 5 15 0 21M23.500 3.500c-5 6-5 15 0 21'/%3E%3C/svg%3E"), radial-gradient(circle at 36% 28%, #fff 40%, #F0DAD8); transform: translateX(calc(var(--d) * 24px)) rotate(calc(var(--d) * 205deg)); }
-html:not(.flat, .wd, .air) .set .seg { border-radius: 999px; background: rgb(var(--tx-rgb) / .1); border-color: transparent; box-shadow: inset 0 2px 5px rgb(0 0 0 / .14), 0 1px 0 rgb(255 255 255 / .3); }
-html:not(.flat, .wd, .air) .set :is(.seg-ind, .seg > button) { border-radius: 999px; }
-html:not(.flat, .wd, .air) .set :is(.seg-ind, .chip.on, .btn-red) { background: linear-gradient(rgb(255 255 255 / .24), rgb(255 255 255 / 0) 52%), var(--red); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 4px 12px rgb(var(--red-rgb) / .35); }
-html:not(.flat, .wd, .air) .set :is(.chip:not(.on), .ln) { background: linear-gradient(rgb(255 255 255 / .55), rgb(255 255 255 / .2)); border: 1px solid rgb(255 255 255 / .6); box-shadow: 0 2px 6px rgb(0 0 0 / .08); }
-html.dark:not(.flat, .wd, .air) .set :is(.chip:not(.on), .ln) { background: linear-gradient(rgb(255 255 255 / .16), rgb(255 255 255 / .05)); border-color: rgb(255 255 255 / .18); }
-html.dark:not(.flat, .wd, .air) :is(.tg, .set .seg) { box-shadow: inset 0 2px 5px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .1); }
-html:not(.flat, .wd, .air) .set .btn { border-radius: 999px; }
+html.dark:not(.flat, .wd, .air) .tg { box-shadow: inset 0 2px 5px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .1); }
+html:root:not(.flat, .wd, .air) :is(.btn.btn-red, .lk-acts .go, .nc-f .go, .mc-l button), html:root:not(.flat, .wd, .air) :is(.chip.on, .seg-ind, .hd-bk, .lk-acts .on, .lk-bell.on, .more-b .ic-circle) { background: linear-gradient(rgb(255 255 255 / .24), rgb(255 255 255 / 0) 52%), var(--red); color: #fff; border-color: transparent; box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 4px 12px rgb(var(--red-rgb) / .32); }
+html:root:not(.flat, .wd, .air) :is(:is(.btn.btn-red, .lk-acts .go, .nc-f .go, .mc-l button), :is(.btn:not(.btn-red, .btn-white), .lk-acts :is(.tx, .ic), .nc-f button:not(.go), .mc-h button, .lk-bell), .btn, .gc-btn, .chip, .seg, .seg-ind, .seg > button) { border-radius: 999px; }
+html:root:not(.flat, .wd, .air) :is(:is(.btn:not(.btn-red, .btn-white), .lk-acts :is(.tx, .ic), .nc-f button:not(.go), .mc-h button, .lk-bell), .chip:not(.on), #hd .icon-btn:not(.hd-bk), .nc-h .icon-btn):not(.on) { background: linear-gradient(rgb(255 255 255 / .75), rgb(255 255 255 / .32)); border: 1px solid rgb(255 255 255 / .75); box-shadow: 0 2px 6px rgb(0 0 0 / .1); }
+html.dark:root:not(.flat, .wd, .air) :is(:is(.btn:not(.btn-red, .btn-white), .lk-acts :is(.tx, .ic), .nc-f button:not(.go), .mc-h button, .lk-bell), .chip:not(.on), #hd .icon-btn:not(.hd-bk), .nc-h .icon-btn):not(.on) { background: linear-gradient(rgb(255 255 255 / .17), rgb(255 255 255 / .05)); border-color: rgb(255 255 255 / .18); }
+html:root:not(.flat, .wd, .air) .seg { background: rgb(var(--tx-rgb) / .1); border-color: transparent; box-shadow: inset 0 2px 5px rgb(0 0 0 / .14), 0 1px 0 rgb(255 255 255 / .3); } html.dark:root:not(.flat, .wd, .air) .seg { box-shadow: inset 0 2px 5px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .1); }
+html:root:not(.flat, .wd, .air) .gc-btn.on-red { background: linear-gradient(rgb(255 255 255 / .3), rgb(255 255 255 / .1)); border-color: rgb(255 255 255 / .34); }
+html:root:not(.flat, .wd, .air) .tk-ib { border-radius: 999px; background: linear-gradient(#fff, #E6E7EB); box-shadow: 0 0 0 1px rgb(0 0 0 / .08), 0 2px 5px rgb(0 0 0 / .16); } html:root:not(.flat, .wd, .air) .tk-ib[aria-expanded="true"] { background: linear-gradient(#4A4D53, #15171A); }
 
-/* ---------- ללא רקע: שטוח. קו דק, בלי צללים, והעיגול גדל כשהוא נדלק ---------- */
+html:root:not(.flat, .wd, .air) .sx-v .pl { background: linear-gradient(rgb(255 255 255 / .85), rgb(255 255 255 / .6)); color: #C81616; box-shadow: inset 0 1px 0 #fff, 0 4px 14px rgb(0 0 0 / .4); }
+/* ---------- ללא רקע: שטוח. בלי צללים ובלי ברק, פינות של 12, והנבחר מסומן בגוון ובקו ---------- */
 html.flat .tg { width: 52px; height: 32px; background: none; border: 2px solid rgb(var(--tx-rgb) / .5); transition: background-color .18s, border-color .18s, scale .2s; }
 html.flat .tg[aria-checked="true"] { background: var(--red); border-color: var(--red); }
 html.flat .tg::after { top: 2px; right: 2px; width: 24px; height: 24px; box-shadow: none; background: rgb(var(--tx-rgb) / .6); transform: scale(.62); transition: transform .2s cubic-bezier(.2, 0, 0, 1), background-color .18s; } html.flat.en .tg::after { right: auto; left: 2px; }
 html.flat .tg[aria-checked="true"]::after { background: #fff; transform: translateX(calc(var(--d) * 20px)); }
-html.flat .set .seg { padding: 4px; border: 0; border-radius: 12px; background: var(--faint); } html.flat .set .seg-ind { border-radius: 9px; background: var(--card); box-shadow: none; } html.flat.dark .set .seg-ind { background: rgb(255 255 255 / .16); }
-html.flat .set .seg > button[aria-selected="true"] { color: var(--red-tx); } html.flat.dark .set :is(.seg > button[aria-selected="true"], .chip.on) { color: #fff; }
-html.flat .set .chip { border-radius: 12px; } html.flat .set .chip.on { background: rgb(var(--red-rgb) / .1); color: var(--red-tx); border: 2px solid var(--red); } html.flat.dark .set .chip.on { background: rgb(var(--red-rgb) / .28); }
-html.flat .set .btn { border-radius: 12px; box-shadow: none; } html.flat .set .ln { background: var(--faint); }
+html:root.flat :is(:is(.btn.btn-red, .lk-acts .go, .nc-f .go, .mc-l button), :is(.btn:not(.btn-red, .btn-white), .lk-acts :is(.tx, .ic), .nc-f button:not(.go), .mc-h button, .lk-bell), .btn, .gc-btn, .chip, .hd-bk, .tk-ib) { border-radius: 12px; box-shadow: none; }
+html:root.flat :is(.btn.btn-red, .lk-acts .go, .nc-f .go, .mc-l button) { background: var(--red); color: #fff; } html:root.flat :is(.lk-acts .on, .lk-bell.on) { background: var(--red); color: #fff; }
+html:root.flat :is(.btn:not(.btn-red, .btn-white), .lk-acts :is(.tx, .ic), .nc-f button:not(.go), .mc-h button, .lk-bell):not(.on) { background: var(--faint); border: 0; }
+html:root.flat .chip { border: 2px solid transparent; } html:root.flat .chip.on { background: rgb(var(--red-rgb) / .1); color: var(--red-tx); border-color: var(--red); } html:root.flat.dark .chip.on { background: rgb(var(--red-rgb) / .28); color: #fff; }
+html:root.flat .seg { padding: 4px; border: 0; border-radius: 12px; background: var(--faint); box-shadow: none; } html:root.flat .seg-ind { border-radius: 9px; background: var(--card); box-shadow: none; } html:root.flat #hd .seg-ind { background: #fff; } html:root.flat.dark :is(.seg-ind, #hd .seg-ind) { background: rgb(255 255 255 / .16); }
+html:root.flat .seg > button[aria-selected="true"] { color: var(--red-tx); } html:root.flat.dark .seg > button[aria-selected="true"] { color: #fff; }
+html:root.flat .gc-btn.on-red { background: rgb(255 255 255 / .18); border-color: transparent; }
+html:root.flat .more-b .ic-circle { border-radius: 16px; background: rgb(var(--red-rgb) / .1); color: var(--red-tx); box-shadow: none; } html:root.flat.dark .more-b .ic-circle { background: rgb(var(--red-rgb) / .28); color: #fff; } html:root.flat .more-set .ic-circle { border-radius: 11px; }
 
-/* ---------- אלבום: מקום מקווקו בדף, ועליו מדבקה ---------- */
+html:root.flat .sx-v .pl { border-radius: 14px; } html:root.flat .gate span.btn-red { box-shadow: none; }
+/* ---------- אלבום: מדבקות. לחיצה היא מדבקה עם שוליים לבנים, ובחירה היא מדבקה על מקום מקווקו ---------- */
 html.album .tg { width: 60px; height: 34px; border-radius: 6px; background: none; border: 1.5px dashed var(--slot, var(--mu)); transition: background-color .2s, scale .2s; }
 html.album .tg[aria-checked="true"] { background: rgb(var(--red-rgb) / .12); border-color: rgb(var(--red-rgb) / .55); }
 html.album .tg::after { top: 0; right: 0; width: 31px; height: 31px; box-sizing: border-box; border: 3px solid #fff; border-radius: 5px; background: #B9BABD; box-shadow: 0 2px 5px rgb(0 0 0 / .3); transform: rotate(4deg); transition: transform .36s cubic-bezier(.3, 1.5, .5, 1), background-color .15s; } html.album.en .tg::after { right: auto; left: 0; }
 html.album .tg[aria-checked="true"]::after { background: #C81616 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l5 5 9-11'/%3E%3C/svg%3E") center / 17px no-repeat; transform: translateX(calc(var(--d) * 26px)) rotate(-5deg); }
-html.album .set :is(.seg > button, .chip, .btn) { font-family: var(--kf); font-weight: 400; font-size: 16px; } html.album .set .seg:has(> button:nth-of-type(3)) > button { font-size: 13px; }
-html.album .set .seg { padding: 4px; border: 1.5px dashed var(--slot, var(--mu)); border-radius: 8px; background: none; }
-html.album .set .seg-ind { box-sizing: border-box; border: 3px solid #fff; border-radius: 5px; background: #C81616; box-shadow: 0 2px 5px rgb(0 0 0 / .3); rotate: -1deg; }
-html.album .set .pick { gap: 10px; } html.album .set .chip { height: 48px; border-radius: 5px; border: 3px solid #fff; background: #E9EAED; color: #282828; box-shadow: 0 2px 5px rgb(0 0 0 / .22); } html.album .set .chip:nth-child(odd) { rotate: -1deg; } html.album .set .chip:nth-child(even) { rotate: 1deg; }
-html.album .set .chip.on { background: #C81616; color: #fff; }
-html.album .set .btn { min-height: 54px; border: 4px solid #fff; border-radius: 6px; box-shadow: 0 2px 6px rgb(0 0 0 / .28); font-size: 18px; } html.album .set .btn-red { background: #C81616; rotate: -.6deg; } html.album .set .ln { background: #F6D9D7; color: #B31515; rotate: .6deg; }
-html.album .set .unofficial { border-radius: 4px; }
+html:root.album :is(.btn, .lk-acts :is(.go, .tx), .nc-f button, .mc-l button, .gc-btn, .chip, .seg > button) { font-family: var(--kf); font-weight: 400; }
+html:root.album :is(:is(.btn.btn-red, .lk-acts .go, .nc-f .go, .mc-l button), :is(.btn:not(.btn-red, .btn-white), .lk-acts :is(.tx, .ic), .nc-f button:not(.go), .mc-h button, .lk-bell), .btn, .gc-btn) { border: 3px solid #fff; border-radius: 5px; box-shadow: 0 2px 5px rgb(0 0 0 / .26); }
+html:root.album :is(.btn.btn-red, .lk-acts .go, .nc-f .go, .mc-l button) { background: #C81616; color: #fff; } html:root.album :is(.lk-acts .on, .lk-bell.on) { background: #C81616; color: #fff; }
+html:root.album :is(.btn:not(.btn-red, .btn-white), .lk-acts :is(.tx, .ic), .nc-f button:not(.go), .mc-h button, .lk-bell):not(.on) { background: #E9EAED; color: #282828; } html:root.album :is(.lk-acts .ic, .mc-h button, .lk-bell):not(.on) { background: #fff; color: #B31515; }
+html:root.album .btn { font-size: 17px; } html:root.album .btn-s { font-size: 15px; padding: 0 9px; } html:root.album .btn.btn-white { border-color: #F6D9D7; } html:root.album .btn.ln { background: #F6D9D7; color: #B31515; }
+html:root.album :is(.btn-s, .lk-acts .ic, .mc-l button, .mc-h button:first-child, .lk-bell) { rotate: -2deg; } html:root.album :is(.lk-acts .ic + .ic, .mc-h button:last-child) { rotate: 2deg; } html:root.album :is(.btn:not(.btn-s), .lk-acts :is(.go, .tx), .nc-f button) { rotate: -.5deg; } html:root.album :is(.btn.ln, .nc-f button + button) { rotate: .5deg; }
+html:root.album .chip { height: 48px; border: 3px solid #fff; border-radius: 5px; box-shadow: 0 2px 5px rgb(0 0 0 / .26); background: #E9EAED; color: #282828; font-size: 16px; } html:root.album .chip:nth-child(odd) { rotate: -1deg; } html:root.album .chip:nth-child(even) { rotate: 1deg; } html:root.album .chip.on { background: #C81616; color: #fff; }
+html:root.album .seg { padding: 4px; border: 1.5px dashed var(--slot, var(--mu)); border-radius: 8px; background: none; box-shadow: none; } html:root.album .seg-ind { box-sizing: border-box; border: 3px solid #fff; border-radius: 5px; box-shadow: 0 2px 5px rgb(0 0 0 / .26); background: #C81616; rotate: -1deg; } html:root.album .seg > button { font-size: 15.5px; } html:root.album .seg > button[aria-selected="true"] { color: #fff; } html:root.album .set .seg > button { font-size: 16px; } html:root.album :is(.set, .full) .seg:has(> button:nth-of-type(3)) > button { font-size: 13px; }
+html:root.album #hd .chip { height: 36px; font-size: min(14px, 3.6vw); border: 1.5px dashed rgb(255 255 255 / .55); background: none; color: #fff; box-shadow: none; rotate: none; } html:root.album #hd .chip.on { border: 0; background: #fff; color: #B31515; box-shadow: 0 2px 5px rgb(0 0 0 / .28); rotate: -2deg; }
+html:root.album #hd .seg { border-color: rgb(255 255 255 / .55); } html:root.album #hd .seg-ind { border: 0; background: #fff; } html:root.album #hd .seg > button[aria-selected="true"] { color: #B31515; }
+html:root.album .set .pick { gap: 10px; } html:root.album .set .btn { min-height: 54px; font-size: 18px; } html:root.album .set .unofficial { border-radius: 4px; }
+html:root.album .tk-ib { border: 3px solid #fff; border-radius: 5px; box-shadow: 0 2px 5px rgb(0 0 0 / .26); background: #E9EAED; rotate: 3deg; } html:root.album .tk-ib.del { background: #F6D9D7; rotate: -3deg; } html:root.album .tk-ib[aria-expanded="true"] { background: #C81616; }
+html:root.album .nc-h .icon-btn { background: #fff; color: #B31515; border-radius: 5px; box-shadow: 0 2px 5px rgb(0 0 0 / .28); rotate: -3deg; }
+html:root.album .sheet .grid2 > button { border: 3px solid #fff; border-radius: 5px; box-shadow: 0 2px 5px rgb(0 0 0 / .26); }
 
+html:root.album .sx-v .pl { border: 3px solid #fff; border-radius: 5px; box-shadow: 0 2px 5px rgb(0 0 0 / .26); rotate: -3deg; } html:root.album .gate span.btn-red { border-radius: 5px; }
+html:root.album.en #hd .chips:has(> :nth-child(5)) { gap: 4px; } html:root.album.en #hd .chips:has(> :nth-child(5)) .chip { padding: 0 2px; font-size: min(12px, 3vw); }
 /* ---------- סטודיו: לוחות חדים ומלאים, בגופן של הספרות ---------- */
 html.studio .tg { width: 62px; height: 34px; border-radius: var(--rr); background: rgb(var(--tx-rgb) / .16); transition: background-color .12s, scale .2s; }
 html.studio .tg[aria-checked="true"] { background: #D21919; }
 html.studio .tg::after { top: 3px; right: 3px; width: 28px; height: 28px; border-radius: 2px; box-shadow: none; background: linear-gradient(#8A8F97, #8A8F97) center / 12px 3px no-repeat, #fff; } html.studio.en .tg::after { right: auto; left: 3px; }
 html.studio .tg[aria-checked="true"]::after { background: linear-gradient(#D21919, #D21919) center / 3px 14px no-repeat, #fff; transform: translateX(calc(var(--d) * 28px)); }
-html.studio .set .seg { padding: 4px; border: 0; border-radius: var(--rr); background: var(--soft); } html.studio .set .seg-ind { border-radius: 2px; background: var(--sel); box-shadow: none; }
-html.studio .set .seg > button { font-family: var(--kf); font-size: 23px; font-weight: 500; line-height: 1; letter-spacing: 0; } html.studio .set .seg > button[aria-selected="true"] { color: var(--selt); font-weight: 800; } html.studio .set .seg:has(> button:nth-of-type(3)) > button { font-size: min(19px, 4.9vw); }
-html.studio .set .pick { gap: var(--g); } html.studio .set .chip { height: 50px; font-family: var(--kf); font-size: 23px; background: var(--soft); } html.studio .set .chip.on { background: var(--sel); font-weight: 800; }
-html.studio .set .btn { min-height: 52px; border-radius: var(--rr); font-family: var(--kf); font-size: 24px; font-weight: 700; line-height: 1; } html.studio .set .btn-red { background: #D21919; } html.studio .set .ln { background: var(--soft); color: var(--tx); font-weight: 500; }
-html.studio .set .unofficial { border-radius: var(--rr); }
+html:root.studio :is(:is(.btn.btn-red, .lk-acts .go, .nc-f .go, .mc-l button), :is(.btn:not(.btn-red, .btn-white), .lk-acts :is(.tx, .ic), .nc-f button:not(.go), .mc-h button, .lk-bell), .btn, .gc-btn, .tk-ib, .nc-h .icon-btn) { border-radius: var(--rr); box-shadow: none; }
+html:root.studio :is(.btn, .nc-f button, .mc-l button) { font-family: var(--kf); font-size: 24px !important; font-weight: 700; line-height: 1; letter-spacing: 0; } html:root.studio .btn.btn-s { min-height: 40px; font-size: 21px !important; } html:root.studio .mc-l button { font-size: 19px !important; }
+html:root.studio :is(.btn.btn-red, .lk-acts .go, .nc-f .go, .mc-l button) { background: #D21919; color: #fff; } html:root.studio :is(.btn:not(.btn-red, .btn-white), .mc-h button) { border: 0; background: var(--soft); color: var(--tx); font-weight: 500; } html:root.studio .mc-h button { background: var(--pn); } html:root.studio .btn.btn-white { background: #fff; color: #17181A; }
+html:root.studio .lk-bell:not(.on) { background: var(--soft); height: 32px; }
+html:root.studio .seg { padding: 4px; border: 0; border-radius: var(--rr); background: var(--soft); box-shadow: none; } html:root.studio main .seg { background: var(--pn); } html:root.studio .seg-ind { border-radius: 2px; background: var(--sel); box-shadow: none; }
+html:root.studio .seg > button { font-family: var(--kf); font-size: 23px; font-weight: 500; line-height: 1; letter-spacing: 0; } html:root.studio .seg > button[aria-selected="true"] { color: var(--selt); font-weight: 800; } html:root.studio .full .seg:has(> button:nth-of-type(3)) > button { font-size: min(19px, 4.9vw); }
+html:root.studio .set .pick { gap: var(--g); } html:root.studio .set .chip { height: 50px; font-family: var(--kf); font-size: 23px; background: var(--soft); } html:root.studio .set .chip.on { background: var(--sel); font-weight: 800; } html:root.studio .set .btn { min-height: 52px; } html:root.studio .set .unofficial { border-radius: var(--rr); }
+html:root.studio :is(.air-s.ls .play, .play, .sx-v .pl) { border-radius: var(--rr) !important; } html:root.studio.dark .sheet .btn:not(.btn-red) { background: rgb(255 255 255 / .12); }
+/* באנגלית: שלוש אפשרויות ארוכות וכותרת של משחק בשורה אחת, בלי חיתוך */
+html.en:not(.wd, .air) main .seg:has(> button:nth-of-type(3)) > button { font-size: min(12.5px, 3.2vw); padding: 0 1px; }
+html.en:not(.wd, .air) #hd .ttl:has(+ .sub) { font-size: min(17px, 4.4vw); } @media (max-width: 380px) { html.en:not(.wd, .air) #hd[data-pg="game"] .ttl { font-size: 14.5px; } }
 @media (prefers-reduced-motion: reduce) { .tg, .tg::after { transition: none !important; } }
