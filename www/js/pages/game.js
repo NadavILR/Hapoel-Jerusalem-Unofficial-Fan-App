@@ -2,11 +2,11 @@
 import { venueName } from '../core/i18n.js';
 import { html, useState, useEffect, useRef, cx, portal } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
-import { useApp, useNow, Crest, Seg, Src } from '../ui/kit.js';
+import { useApp, useNow, Crest, Seg, Src, Skel } from '../ui/kit.js';
 import { LiveScore, MiniScore, Quarters, TeamStats, BoxScore, PlayByPlay, srcName } from '../ui/score.js';
 import { ME, LINKS } from '../data/constants.js';
-import { DB, compLabel, gsOfG, egCode } from '../data/store.js';
-import { pastLs, pastPbp, pastEl, gsLs, lsFinal, hasLs } from '../data/live.js';
+import { DB, compLabel, gsOfG, egCode, saveFinalGs, finalGs } from '../data/store.js';
+import { pastLs, pastPbp, pastEl, gsLs, lsFinal, hasLs, hasSrc } from '../data/live.js';
 import { ytId, hlUrl } from '../data/media.js';
 import { fdLong } from '../core/env.js';
 
@@ -40,15 +40,26 @@ export default function Game({ g: g0, Hero }) {
   const A = useApp(); let g = DB.F.find(f => f.id === g0.id) || g0;
   const live = A.live && A.live.app === g.id && A.live.status === 'live' ? A.live : null;
   const now = useNow(), cardR = useRef(null), [tab0, setTab] = useState(null), [pbp, setPbp] = useState(null), [ld, setLd] = useState(null);
-  useEffect(() => { setLd(null); if (!live && g.r && hasLs(g)) { let on = true; pastLs(g).then(d => { if (on && d) setLd(d); }); return () => { on = false; }; } }, [g.id, !!live]);
+  /* n – ניסיון הטעינה, wait – עדיין טוען. ניסיון שנכשל חוזר פעם אחת לבד, וגם כשהקליטה חוזרת */
+  const [n, setN] = useState(0), [wait, setWait] = useState(true);
+  useEffect(() => {
+    if (live || !g.r || !hasSrc(g)) { setWait(false); return; }
+    let on = true, tm = 0; setWait(true);
+    (g.c === 'euro' ? pastEl(g).then(d => !!(d && d.gs)) : pastLs(g).then(d => !!d)).then(ok => { if (!on) return; if (!ok && !n && hasSrc(g)) tm = setTimeout(() => setN(1), 2500); else setWait(false); });
+    const up = () => setN(x => x + 2); window.addEventListener('online', up);
+    return () => { on = false; clearTimeout(tm); window.removeEventListener('online', up); };
+  }, [g.id, !!live, !!g.r, egCode(g), n]);
+  useEffect(() => { setLd(null); }, [g.id, !!live]);
+  useEffect(() => { if (!live && g.r && hasLs(g)) { let on = true; pastLs(g).then(d => { if (d) try { saveFinalGs(g.id, { ...gsLs(d), src: 'ls' }); } catch (e) { } if (on && d) setLd(d); }); return () => { on = false; }; } }, [g.id, !!live, !!g.r, n]);
   /* יורוקאפ: הסטטיסטיקה, הרבעים והתוצאה של משחק שהסתיים – רק מה-API של היורוליג */
   const [el, setEl] = useState(null);
-  useEffect(() => { setEl(null); if (!live && g.r && g.c === 'euro') { let on = true; pastEl(g).then(d => { if (on) setEl(d || {}); }); return () => { on = false; }; } }, [g.id, !!live, egCode(g)]);
-  useEffect(() => { setPbp(null); if (!live && g.r) { let on = true; pastPbp(g).then(x => { if (on) setPbp(x); }); return () => { on = false; }; } }, [g.id, !!live, !!g.r, egCode(g)]);
+  useEffect(() => { setEl(null); if (!live && g.r && g.c === 'euro') { let on = true; pastEl(g).then(d => { if (d && d.gs) saveFinalGs(g.id, d.gs); if (on) setEl(d || {}); }); return () => { on = false; }; } }, [g.id, !!live, egCode(g), n]);
+  useEffect(() => { setPbp(null); }, [g.id, !!live]);
+  useEffect(() => { if (!live && g.r) { let on = true; pastPbp(g).then(x => { if (on) setPbp(x); }); return () => { on = false; }; } }, [g.id, !!live, !!g.r, egCode(g), n]);
   const lsGs = ld ? (() => { try { return { ...gsLs(ld), src: 'ls' }; } catch (e) { return null; } })() : null, lr = ld ? lsFinal(ld) : null;
   if (lr && (lr[0] || lr[1])) g = { ...g, r: lr };
   if (el && el.r) g = { ...g, r: el.r };
-  const gs = live && live.gs ? { ...live.gs, src: live.src } : g.c === 'euro' ? (el && el.gs) || null : (lsGs || gsOfG(g)), gg = live ? { ...g, r: live.r } : g;
+  const gs = live && live.gs ? { ...live.gs, src: live.src } : g.c === 'euro' ? (el && el.gs) || finalGs(g.id) : (lsGs || gsOfG(g)), gg = live ? { ...g, r: live.r } : g;
   const pf = g.c !== 'euro' && Array.isArray(DB.GP[g.id]) ? DB.GP[g.id].filter(p => Array.isArray(p) && p.length > 1) : null;
   const hm = g.h ? ME : g.o, aw = g.h ? g.o : ME, sc = g.r ? (g.h ? [g.r[0], g.r[1]] : [g.r[1], g.r[0]]) : null, wn = sc && sc[0] !== sc[1] ? (sc[0] > sc[1] ? 0 : 1) : -1;
   const plays = live && live.pbp ? live.pbp : pbp;
@@ -60,7 +71,7 @@ export default function Game({ g: g0, Hero }) {
     <div class="stack">
       <div ref=${cardR} class=${Hero ? 'hero-x' : 'glass-red r-lg pad'}>${Hero ? html`<${Hero} g=${g} L=${live}/>` : html`
         <div class="t-xs" style=${{ marginBottom: 12 }}>${fdLong(g)}</div>
-        ${live ? html`<${LiveScore} L=${live} g=${g} big=${1}/>` : html`<div class=${cx('row gm-hd', sc && 'sc', sc && !gs && 'big')} style=${{ justifyContent: 'space-around', textAlign: 'center' }}>
+        ${live ? html`<${LiveScore} L=${live} g=${g} big=${1}/>` : html`<div class=${cx('row gm-hd', sc && 'sc', sc && !gs && !wait && 'big')} style=${{ justifyContent: 'space-around', textAlign: 'center' }}>
           <div class="col" style=${{ alignItems: 'center', gap: 6, width: 110 }}><${Crest} n=${hm} s=${68}/><div class=${cx('t-s', wn === 0 ? 'xb' : 'md')}>${hm}</div></div>
           ${sc ? html`<div class="row num gm-sc" style=${{ gap: 8, fontSize: 42 }}><span class=${wn === 0 ? 'xb' : 'lt'}>${sc[0]}</span><span style=${{ opacity: .55 }}>–</span><span class=${wn === 1 ? 'xb' : 'lt'}>${sc[1]}</span></div>` : html`<div class="t-l xb" style=${{ }}>VS</div>`}
           <div class="col" style=${{ alignItems: 'center', gap: 6, width: 110 }}><${Crest} n=${aw} s=${68}/><div class=${cx('t-s', wn === 1 ? 'xb' : 'md')}>${aw}</div></div></div>
@@ -72,7 +83,9 @@ export default function Game({ g: g0, Hero }) {
           : tab === 's' ? html`<${TeamStats} g=${gg} gs=${gs}/>` : html`<${BoxScore} g=${gg} gs=${gs} pf=${pf}/>`}</div>`
       : html`${g.r && !live ? html`<${Highlight} g=${g}/>` : null}
         ${plays ? html`<${PlayByPlay} pbp=${plays} g=${g}/>` : null}
-        ${pf && pf.length ? html`<${BoxScore} g=${gg} gs=${{}} pf=${pf}/>` : !g.r ? html`<${PreGame} g=${g}/>` : html`<div class="glass r-lg pad t-s mu">הסטטיסטיקה המפורטת של המשחק לא נטענה לאפליקציה.</div>`}`}
+        ${pf && pf.length ? html`<${BoxScore} g=${gg} gs=${{}} pf=${pf}/>` : !g.r ? html`<${PreGame} g=${g}/>` : wait ? html`<${Skel} n=${4} h=${64}/>`
+          : hasSrc(g) ? html`<div class="glass r-lg pad t-s mu gm-no"><span>הסטטיסטיקה של המשחק לא נטענה.</span><button class="btn btn-red press" onClick=${() => setN(x => x + 2)}><${Icon} n="sync" s=${16}/>לנסות שוב</button></div>`
+            : html`<div class="glass r-lg pad t-s mu">לא פורסמה סטטיסטיקה מלאה למשחק הזה.</div>`}`}
       <${Src}>${g.c === 'prep' && !gs && !plays ? '' : 'הסטטיסטיקה, התוצאות לפי רבעים ומהלך המשחק: ' + srcName(gs || (live && { src: live.src }), g.c) + ' · '}המועד והמיקום: האתר הרשמי של הפועל ירושלים · שמות הקבוצות, הסמלים, המפעל והשלב: 365Scores<//>
     </div></div>`;
 }

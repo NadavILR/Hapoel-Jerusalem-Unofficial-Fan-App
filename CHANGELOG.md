@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.174
+
+גרסת בטא (ניסיונית). תוקנה הסטטיסטיקה שלא נטענה במשחקים שהסתיימו, למשל מול עירוני נס ציונה ומול מכבי רמת גן. בזמן הטעינה מופיע שלד במקום הודעת שגיאה, ואם אין קליטה יש כפתור "לנסות שוב". סטטיסטיקה שכבר נטענה נשמרת במכשיר ומוצגת גם בלי קליטה. במשחקי הכנה שלא פורסמה להם סטטיסטיקה מלאה, זה כתוב במפורש.
+@en: Beta (experimental). Fixed stats that did not load for finished games, such as the ones against Ironi Ness Ziona and Maccabi Ramat Gan. While stats load you now see a placeholder instead of an error, and with no connection there is a Try again button. Stats that already loaded are saved on the device and also show offline. Preseason games with no full published stats now say so.
+
 ## 2.173
 
 גרסת בטא (ניסיונית). בכל העיצובים, עמודים שלא צריכים גלילה מתוחים עכשיו מהכותרת עד פס הניווט: עמוד המשחק, תקצירים, לוח משחקים עם מעט משחקים, הבראקט של גביע המדינה ולוח השנה. בקלאסי ובללא רקע, תוצאה תלת-ספרתית בעמוד המשחק כבר לא עולה על סמל היריבה.

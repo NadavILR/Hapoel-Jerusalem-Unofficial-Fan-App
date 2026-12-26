@@ -182,3 +182,5 @@ html.album .mc { --ch: 58px; } html.air .mc { --ch: 62px; }
 .gm-hd.big { flex-wrap: wrap; row-gap: 18px; } .gm-hd.big > .gm-sc { order: 3; flex: 1 0 100%; justify-content: center; gap: 14px !important; font-size: 76px !important; line-height: 1; } .gm-hd.big :is(.crest, img) { width: 116px !important; height: 116px !important; } .gm-hd.big .t-s { font-size: 18px; }
 html.studio #hd[data-pg="game"] ~ main .air-gh .tm { justify-content: center; align-content: center; }
 html.album #hd[data-pg="game"] ~ main .al-du .i { margin-top: 10px; }
+/* עמוד משחק: הסטטיסטיקה לא נטענה – הודעה וכפתור */
+.gm-no { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .gm-no .btn { flex: none; }

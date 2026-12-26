@@ -135,6 +135,9 @@ export const gsCache = () => GSX || (GSX = LS.get('hpj-gs365' + SFX, {}));
 export const saveGsCache = () => LS.set('hpj-gs365' + SFX, Object.fromEntries(Object.entries(gsCache()).slice(-40)));
 let LGS = null;
 export const liveGsCache = () => LGS || (LGS = LS.get('hpj-livegs' + SFX, {}));
+/* סטטיסטיקה סופית של משחק שהסתיים, מהמקור הרשמי: נשמרת במכשיר, ומוצגת מיד וגם בלי קליטה */
+export const saveFinalGs = (id, gs) => { const c = liveGsCache(); if (!gs || !gs.pl || !gs.pl[0] || !gs.pl[0].length || (c[id] && c[id].fin)) return; c[id] = { ...gs, fin: 1 }; LS.set('hpj-livegs' + SFX, c); };
+export const finalGs = id => { const x = liveGsCache()[id]; return x && x.fin ? x : null; };
 /* ליגת ווינר / גביע ווינר: הסטטיסטיקה רק מ-LiveStats (מה ששמור מהמשחק בלייב), לא מ-365Scores */
 export const lsOnly = c => c === 'league' || c === 'wcup';
 export const gsOfG = f => lsOnly(f.c) ? (liveGsCache()[f.id] && liveGsCache()[f.id].src === 'ls' ? liveGsCache()[f.id] : null) : gsOf(f.id);

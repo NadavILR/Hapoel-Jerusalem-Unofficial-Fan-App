@@ -1,7 +1,7 @@
 /* משחק בלייב: ליגת ווינר וגביע ווינר – LiveStats של מנהלת ליגת ווינר סל (באנדרואיד); יורוקאפ – ה-API הרשמי של היורוליג;
    כל השאר (וגיבוי) – 365scores. וגם: מהלך המשחק של משחקים שהסתיימו, ומצב בדיקה */
 import { getJSON } from '../core/net.js';
-import { NATIVE, LS, H, D, ilToUtc } from '../core/env.js';
+import { NATIVE, LS, H, D, SEASON_Y, ilToUtc } from '../core/env.js';
 import { ME, TEAM365 } from './constants.js';
 import { DB, egCode, url365, id365 } from './store.js';
 import { EL_SEASON } from './euro.js';
@@ -92,24 +92,32 @@ const isJ = t => /ירושלים/.test((t && t.nameLocal) || '') || /JERUSALEM/i
 const lsTime = x => { const m = /(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec((x && x.time) || ''); return m ? ilToUtc(+m[1], +m[2], +m[3], +m[4], +m[5]) : NaN; };
 const LSID = {}; let LSK = null; const lsk = () => LSK || (LSK = LS.get('hpj-lsid', {}));
 const keep = (f, id) => { LSID[f.id] = id; const k = lsk(); if (k[f.id] !== id) { k[f.id] = id; LS.set('hpj-lsid', k); } return id; };
-let MISS = null; const miss = () => MISS || (MISS = LS.get('hpj-lsmiss', {}));
-/* משחק שכבר ירד מהרשימה: לפי קובצי המשחקים (המספרים עולים עם הזמן) – עד 24 מספרים אחרי המשחק הקודם באותו מפעל */
-async function lsScan(f) {
+let MISS = null; const miss = () => MISS || (MISS = LS.get('hpj-lsmiss2', {}));
+/* משחק שכבר ירד מהרשימה: לפי קובצי המשחקים. המספרים עולים בערך עם הזמן, ולכן מעריכים את המספר לפי משחקים ידועים מלפניו ומאחריו
+   (הנתונים, מה שכבר נמצא, והרשימה של היום), ומחפשים מההערכה החוצה – 6 קבצים בכל פעם, עד 60 */
+async function lsScan(f, list) {
   const ms = miss()[f.id]; if (ms && Date.now() - ms < (Date.now() - f.t < 3 * D ? 6e5 : D)) return null;
-  const kn = DB.F.filter(x => x.t < f.t && (DB.PBP[x.id] || lsk()[x.id])).sort((x, y) => y.t - x.t), pv = kn.find(x => x.c === f.c) || kn[0], from = (pv ? +(DB.PBP[pv.id] || lsk()[pv.id]) : 390) + 1;
-  for (let a = from; a < from + 24; a += 6) {
-    const got = await Promise.all([0, 1, 2, 3, 4, 5].map(i => getJSON(LSB + 'game-' + (a + i) + '.json').then(d => ({ id: a + i, d })).catch(() => null)));
+  const kn = DB.F.filter(x => x.id !== f.id && (DB.PBP[x.id] || lsk()[x.id])).map(x => ({ c: x.c, t: x.t, n: +(DB.PBP[x.id] || lsk()[x.id]) })), same = kn.filter(x => x.c === f.c), ref = same.length ? same : kn;
+  const lo = ref.filter(x => x.t < f.t).sort((x, y) => y.t - x.t)[0] || { t: Date.UTC(SEASON_Y, 7, 25), n: 390 };
+  const hi = [...ref, ...list.map(x => ({ t: lsTime(x), n: +x.id }))].filter(x => x.t > f.t && x.n > lo.n && x.n - lo.n < 400).sort((x, y) => x.t - y.t || x.n - y.n)[0];
+  const est = Math.max(lo.n + 1, Math.round(hi ? lo.n + (hi.n - lo.n) * (f.t - lo.t) / (hi.t - lo.t) : lo.n + (f.t - lo.t) / D * .9)), ids = [est];
+  for (let i = 1; ids.length < 60; i++) { ids.push(est + i); if (est - i > 0) ids.push(est - i); }
+  let seen = 0, bad = 0;
+  for (let a = 0; a < ids.length; a += 6) {
+    const got = await Promise.all(ids.slice(a, a + 6).map(id => getJSON(LSB + 'game-' + id + '.json').then(d => { seen++; return { id, d }; }).catch(e => { if (!/http 404/.test(String(e && e.message))) bad++; return null; })));
     const hit = got.find(x => x && x.d && x.d.gameInfo && (isJ(x.d.gameInfo.homeTeam) || isJ(x.d.gameInfo.awayTeam)) && Math.abs(lsTime(x.d.gameInfo) - f.t) < 48 * H);
     if (hit) return hit.id;
+    if (!seen && bad > 3) return null; /* אין קליטה: לא ממשיכים, ולא רושמים שהמשחק חסר */
   }
-  miss()[f.id] = Date.now(); LS.set('hpj-lsmiss', miss()); return null;
+  if (seen && !bad) { miss()[f.id] = Date.now(); LS.set('hpj-lsmiss2', miss()); }
+  return null;
 }
 async function lsId(f) {
   if (LSID[f.id]) return LSID[f.id]; if (lsk()[f.id]) return LSID[f.id] = lsk()[f.id];
-  const list = await getJSON(LSB + 'games.json?w=' + bucket()), mine = (list.games || []).filter(x => isJ(x.homeTeam) || isJ(x.awayTeam));
+  const past = f.r || Date.now() > f.t + 4 * H, list = await getJSON(LSB + 'games.json?w=' + bucket()).catch(e => { if (past) return {}; throw e; }), all = list.games || [], mine = all.filter(x => isJ(x.homeTeam) || isJ(x.awayTeam));
   const gm = mine.find(x => Math.abs(lsTime(x) - f.t) < 4 * H) || mine.find(x => !x.gameFinished && (+x.currentQuarter || 0) >= 1 && Math.abs(lsTime(x) - f.t) < 48 * H);
   if (gm) return keep(f, gm.id);
-  if (f.r || Date.now() > f.t + 4 * H) { const id = await lsScan(f).catch(() => null); if (id) return keep(f, id); }
+  if (past) { const id = await lsScan(f, all).catch(() => null); if (id) return keep(f, id); }
   return null;
 }
 async function lsGame(f) { const id = await lsId(f); return id ? getJSON(LSB + 'game-' + id + '.json?w=' + bucket()) : null; }
@@ -176,7 +184,9 @@ export const lsFinal = d => { const gi = d.gameInfo || {}, bg = (d.boxscore && d
 const PAST = {}, PBPC = {}, official = c => c === 'league' || c === 'wcup' || c === 'super';
 /* משחק הכנה נתמך רק אם יש לו רישום ב-LiveStats, והתוצאה בו זהה לתוצאה הרשמית (רישום חלקי לא מוצג) */
 export const hasLs = f => official(f.c) || (f.c === 'prep' && !!DB.PBP[f.id]);
-const lsMatch = (d, f) => f.c !== 'prep' || !f.r || (lsFinal(d)[0] === f.r[0] && lsFinal(d)[1] === f.r[1]);
+const PART = {}, lsMatch = (d, f) => { const ok = f.c !== 'prep' || !f.r || (lsFinal(d)[0] === f.r[0] && lsFinal(d)[1] === f.r[1]); if (!ok) PART[f.id] = 1; return ok; };
+/* יש למשחק מקור שאמורה להיות בו סטטיסטיקה מלאה (אם לא נטענה – אפשר לנסות שוב) */
+export const hasSrc = f => !PART[f.id] && (hasLs(f) || (f.c === 'euro' && !!egCode(f)));
 export function pastLs(f) {
   if (!hasLs(f)) return Promise.resolve(null); if (PAST[f.id]) return PAST[f.id];
   const id = DB.PBP[f.id] || lsk()[f.id];
