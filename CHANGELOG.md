@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.185
+
+גרסת בטא (ניסיונית). צבעי המועדון בכל העיצובים, בווידג'טים המעוצבים ובסטורי: בורדו לטקסט אדום על רקע בהיר ולצד הכהה של כרטיסים, ואפור לרקעים, לכפתורים משניים ולקווים. באלבום מדבקות האדום הוא עכשיו בדיוק האדום של המועדון, ובללא רקע הכרטיסים לבנים ובולטים יותר על הרקע האפור.
+@en: Beta (experimental). The club colours in every design, in the styled widgets and in stories: burgundy for red text on light backgrounds and for the dark side of cards, and grey for backgrounds, secondary buttons and lines. In Sticker Album the red is now exactly the club red, and in No background the cards are white and stand out more on the grey background.
+
 ## 2.184
 
 גרסת בטא (ניסיונית). כשהאפליקציה באנגלית, כל ההתראות יוצאות באנגלית: תחילת המשחק, הרבעים, סיום המשחק, התזכורת שעה לפני, עדכוני לוח המשחקים והתוצאה החיה. לוח המשחקים באנגלית מתעדכן מיד, בדיוק כמו בעברית. התראה חדשה על משחק שנוסף ללוח המשחקים או על שינוי במועד של משחק. סדר חדש במסך ההגדרות, וכל הגדרות ההתראות בתפריט נפרד שנפתח בלחיצה על שורת ההתראות. הוסרו ה-Now Bar וההגדרה של פתיחת מכירת כרטיסים ומבצעים בחנות.
