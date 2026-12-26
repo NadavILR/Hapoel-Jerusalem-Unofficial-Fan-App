@@ -51,8 +51,5 @@ export function deviceNotify(text, m) {
     else plain();
   } catch (e) { }
 }
-/* איך מוצגת התוצאה בלייב: c – כרטיס, m/t – Now Bar (שורה / טקסט) */
-export const nbMode = pf => pf && (pf.nb === 'm' || pf.nb === 't') ? pf.nb : 'c';
-export const nbMsg = (x, pf) => !x || nbMode(pf) === 'c' || !(x.sdk >= 36) || x.shown === false ? '' : x.promoted ? 'התוצאה מוצגת עכשיו גם ב-Now Bar' : x.nowbar ? 'אנדרואיד לא הציג את התוצאה ב-Now Bar' : 'כדי לראות את התוצאה ב-Now Bar יש להפעיל "עדכונים חיים" לאפליקציה בהגדרות ההתראות של המכשיר';
 export const firedOnce = (k, id) => { const m = LS.get(k, {}); if (m[id]) return false; m[id] = 1; LS.set(k, m); return true; };
 export { NATIVE };

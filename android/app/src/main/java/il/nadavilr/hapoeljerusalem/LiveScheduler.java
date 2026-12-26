@@ -64,20 +64,8 @@ final class LiveScheduler {
     }
 
     /** Settings from the app (sync): quarter alerts and competitions. */
-    /**
-     * How the live score is shown, chosen in the app's settings: "c" – the app's own live card (default), or in the
-     * Now Bar (Android 16+): "m" – the row of scores, "t" – text with the crests.
-     */
-    static String nowBar(Context c) {
-        return prefs(c).getString("nb", "c");
-    }
-
-    static void saveNowBar(Context c, String nb) {
-        if (nb != null && !nb.equals(nowBar(c))) prefs(c).edit().putString("nb", nb).apply();
-    }
-
     static void saveSettings(Context c, Boolean quarter, org.json.JSONObject comps) {
-        SharedPreferences.Editor e = prefs(c).edit();
+        SharedPreferences.Editor e = prefs(c).edit().remove("nb"); // "nb": a display choice of older versions
         if (quarter != null) e.putBoolean("quarter", quarter);
         if (comps != null) e.putString("comps", comps.toString());
         e.apply();
@@ -286,7 +274,6 @@ final class LiveScheduler {
             o.put("done", prefs(c).getLong("done", 0));
             o.put("games", times(c).size());
             o.put("bg", background(c));
-            o.put("nb", nowBar(c));
         } catch (Exception ignored) {
         }
         return o;

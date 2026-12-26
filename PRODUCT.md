@@ -6,7 +6,7 @@
 
 web
 
-The interface is a single-file web app (React 18 + htm, Tailwind) running inside a Capacitor 6 Android shell, and also served as a web app on GitHub Pages. Android is the primary experience. Its native surfaces are drawn by Android itself: the home-screen widget, the live score notification card, Samsung Now Bar, and notifications. Their design follows the web app's look.
+The interface is a single-file web app (React 18 + htm, Tailwind) running inside a Capacitor 6 Android shell, and also served as a web app on GitHub Pages. Android is the primary experience. Its native surfaces are drawn by Android itself: the home-screen widget, the live score notification card, and notifications. Their design follows the web app's look.
 
 ## Users
 
@@ -20,7 +20,7 @@ Everything a Hapoel Jerusalem fan follows, in one Hebrew app: schedule and resul
 
 - **One place, one team.** Only Hapoel Jerusalem, in Hebrew, across all competitions (Winner League, EuroCup, State Cup, Winner Cup, preseason).
 - **Live from the official sources.** Live score, quarter scores, play-by-play and box scores come directly from basket.co.il livestats (Winner League / Cup) and the EuroLeague live API (EuroCup); 365scores is used for crests, names, competition labels, standings and brackets.
-- **Built into the phone.** Live notification card, Samsung Now Bar, home-screen widget, game alerts, and a 9:16 story video share — things a website or general sports app does not do.
+- **Built into the phone.** Live notification card, home-screen widget, game alerts, and a 9:16 story video share — things a website or general sports app does not do.
 - **Fan look and feel.** It should feel like it belongs to the fans and the club's red, not like a generic sports app.
 
 ## Operating Context
@@ -35,7 +35,6 @@ Everything a Hapoel Jerusalem fan follows, in one Hebrew app: schedule and resul
 - **Hebrew only, right-to-left.** No other languages. Home team on the right everywhere scores are shown.
 - **Android first.** The Android app (with widget and live notification) is the main experience; the web version is secondary.
 - Live data, standings and stats come from third-party sources (basket.co.il, EuroLeague, 365scores, the club site, official YouTube channels); the app must not fabricate data when a source is missing.
-- Custom fonts cannot be applied where Android draws the text itself (Now Bar MetricStyle / text modes).
 
 ## Brand Commitments
 

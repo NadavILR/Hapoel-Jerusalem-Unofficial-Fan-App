@@ -15,7 +15,7 @@ import { gsScan, squadOf } from './data/s365.js';
 import { hlScan } from './data/media.js';
 import { pollLive, savedLive, saveLive, mkDemo, demoTick, demoNames } from './data/live.js';
 import { checkUpdate } from './data/updates.js';
-import { NT, LN, permOf, askPerm, scheduleReminder, cancelReminder, deviceNotify, nbMode, nbMsg, firedOnce } from './features/notify.js';
+import { NT, LN, permOf, askPerm, scheduleReminder, cancelReminder, deviceNotify, firedOnce } from './features/notify.js';
 import Home, { carHome } from './pages/home.js';
 import Schedule from './pages/schedule.js';
 import Standings from './pages/standings.js';
@@ -177,7 +177,7 @@ function App() {
     const sync = () => {
       const games = DB.F.filter(f => !f.r && !f.tbd && f.t > Date.now() - 3 * H && (!f.c || !pf.comps || pf.comps[f.c])).sort((a, b) => a.t - b.t).slice(0, 8)
         .map(f => ({ t: f.t, c: f.c || '', eg: f.c === 'euro' ? egCode(f) || 0 : 0, l: compLabel(f), o: teamNameHe(f.o), h: f.h ? 1 : 0, v: f.v || '', img: crestSrcs(f.o)[0] || '' }));
-      P.sync({ on: pf.on !== 0 && pf.live !== 0, games, jer: jerseyMap(), bg: pf.bg === 1, quarter: !!pf.quarter, comps: pf.comps || {}, nb: nbMode(pf) }).then(() => P.group && P.group()).catch(() => { });
+      P.sync({ on: pf.on !== 0 && pf.live !== 0, games, jer: jerseyMap(), bg: pf.bg === 1, quarter: !!pf.quarter, comps: pf.comps || {} }).then(() => P.group && P.group()).catch(() => { });
     };
     sync(); const v = () => { if (document.visibilityState === 'visible') sync(); }; document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v);
   }, [DB.F, DB.ok, pf]);
@@ -190,7 +190,7 @@ function App() {
     const me = { name: ME, score: r[0], img: 'https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v8/Competitors/634' }, them = { name: op, score: r[1], img: crestSrcs(op)[0] || null }, p0 = (demo.pbp || [])[0];
     const o = { t: n ? n.t : 0, comp: n ? compLabel(n) : '', play: p0 ? (p0.clock ? p0.clock + ' · ' : '') + p0.text : '', status: demo.st || '', clock: demo.clock || '', home: n && !n.h ? them : me, away: n && !n.h ? me : them }, k = JSON.stringify(o), first = !demoKey.current;
     if (k === demoKey.current) return; demoKey.current = k;
-    P.demo({ ...o, check: first }).then(x => { if (first && x && x.shown === false) toast('כדי לראות את התוצאה בלייב במגש ההתראות יש לאשר התראות לאפליקציה בהגדרות המכשיר'); else if (first && nbMsg(x, pf)) toast(nbMsg(x, pf)); }).catch(() => { });
+    P.demo(o).then(x => { if (first && x && x.shown === false) toast('כדי לראות את התוצאה בלייב במגש ההתראות יש לאשר התראות לאפליקציה בהגדרות המכשיר'); }).catch(() => { });
   }, [demo]);
 
   /* ---------- ניווט ---------- */
@@ -267,7 +267,7 @@ function App() {
   useEffect(() => { if (isOvl(pg) && !menu) { const x = ovlShow(pg, false); if (x && x.catch) x.catch(() => { }); } }, [!!(dockL && dockG)]);
   const navOn = pg === 'more' || SUB.includes(pg) ? 'more' : pg, navI = NAV.findIndex(x => x[0] === navOn), unread = notes.filter(n => !n.r).length, ext = ['shop', 'mem'].includes(pg);
   const navGo = k => { go(k); if (k === 'home') tapHome(); };
-  const A = { returning: () => retR.current, pg, go, navGo, openGame, openPlayer, back, toast, rem, togRem, notes, setNotes, pf, setPf, perm, setPerm, notify, live: L, refresh, checkUpdate: checkUpd, openSettings: () => setSettings(true), openDrawer: () => setDrawer(true), storyUI };
+  const A = { returning: () => retR.current, pg, go, navGo, openGame, openPlayer, back, toast, rem, togRem, notes, setNotes, pf, setPf, perm, setPerm, notify, live: L, refresh, checkUpdate: checkUpd, openSettings: () => setSettings(true), openNotifSettings: () => setSettings('notif'), openDrawer: () => setDrawer(true), storyUI };
   /* בעמוד משחק: המפעל והשלב ככותרת, והמשחק (בשמות המלאים) ככותרת משנה */
   const title = game ? compLabel(game) : player ? player[1] : TITLES[pg], gsub = game ? (game.h ? ME + ' – ' + game.o : game.o + ' – ' + ME) : '';
   const X = isAir() ? air : WORLDS[getDesign()];

@@ -32,8 +32,6 @@ public class LiveScoreService extends Service {
 
     /** The live score card's channel (IMPORTANCE_LOW). "hpj-live" was the old one, at IMPORTANCE_DEFAULT. */
     static final String CHANNEL = "hpj-live";
-    /** The Now Bar's channel (Live Update), IMPORTANCE_LOW. */
-    static final String NOW_CHANNEL = "hpj-live-low";
     static final int NOTIF_ID = 63401;
     static final String ACTION_STOP = "il.nadavilr.hapoeljerusalem.LIVE_STOP";
     private static final String API = "https://webws.365scores.com/web/games/current/?appTypeId=5&langId=2"
@@ -516,14 +514,10 @@ public class LiveScoreService extends Service {
             ch.setShowBadge(false);
             nm.createNotificationChannel(ch);
         }
-        // The Now Bar (when chosen in the settings): low – no sound, no pop-up; a Live Update only rules out MIN
-        if (nm.getNotificationChannel(NOW_CHANNEL) == null) {
-            NotificationChannel ch = new NotificationChannel(NOW_CHANNEL, "תוצאה בלייב ב-Now Bar", NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription("התוצאה של המשחק בזמן אמת ב-Now Bar, כשהאפשרות נבחרה בהגדרות האפליקציה");
-            ch.setSound(null, null);
-            ch.enableVibration(false);
-            ch.setShowBadge(false);
-            nm.createNotificationChannel(ch);
+        // A second live channel older versions made: removed, so it is not left in the phone's notification settings
+        try {
+            nm.deleteNotificationChannel("hpj-live-low");
+        } catch (Exception ignored) { // a live card of the older version is still running on it
         }
     }
 

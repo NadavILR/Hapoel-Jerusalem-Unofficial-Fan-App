@@ -5,12 +5,11 @@ import { useApp, Seg, Toggle, FullPage, ExtLink } from '../ui/kit.js';
 import { COMPS, LINKS } from '../data/constants.js';
 import { DB } from '../data/store.js';
 import { NATIVE, plug, VERSION_LABEL, LS } from '../core/env.js';
-import { LN, askPerm, scheduleReminder, nbMode } from '../features/notify.js';
+import { LN, askPerm, scheduleReminder } from '../features/notify.js';
 import { channel, setChannel, channelReady } from '../data/updates.js';
 import { getDesign, setDesign } from '../core/design.js';
 import { lang, setLang } from '../core/i18n.js';
 
-export const NbPick = ({ pf, setPf }) => html`<${Seg} items=${[['c', 'כרטיס התוצאה'], ['m', 'Now Bar · שורה'], ['t', 'Now Bar · טקסט']]} val=${nbMode(pf)} set=${k => setPf({ ...pf, nb: k })} label="תצוגת הלייב"/>`;
 /* מה מיוחד בכל עיצוב */
 const DESC = {
   studio: 'קיר של סטודיו לצילום: השחקנים והתמונות בצבעים המקוריים שלהם, והטקסט על לוחות נקיים.',
@@ -51,8 +50,7 @@ export default function Settings({ onClose, subOpen, setSub }) {
         ${NATIVE ? html`<${Fragment}>
           <${Toggle} on=${pf.bg === 1 && pf.live !== 0} disabled=${pf.live === 0} set=${v => { sp('bg', v ? 1 : 0); const P = plug('LiveActivity'); if (v && P && P.background) P.background({ ask: true }).catch(() => { }); }} label="להמשיך לעקוב ברקע גם כשהאפליקציה סגורה"/>
           <${Note}>${pf.live === 0 ? 'זמין כשכרטיס התוצאה בלייב מופעל.' : 'כרטיס התוצאה ממשיך להתעדכן גם כשהאפליקציה סגורה לגמרי. אנדרואיד ישאל אם לאפשר פעולה בלי חיסכון בסוללה – כדאי לאשר.'}<//>
-          <div class="nt-c"><${Toggle} on=${pf.live !== 0} set=${v => sp('live', v ? 1 : 0)} label="כרטיס התוצאה בלייב" sub="במגש ההתראות ובמסך הנעילה"/></div>
-          ${pf.live !== 0 ? html`<div class="pad-x" style=${{ paddingBottom: 12 }}><div class="t-s md" style=${{ marginBottom: 6 }}>איך להציג את התוצאה בלייב</div><${NbPick} pf=${pf} setPf=${A.setPf}/><div class="t-xs mu" style=${{ marginTop: 6 }}>${nbMode(pf) === 'c' ? 'כרטיס התוצאה של האפליקציה, עם סמלי הקבוצות.' : 'ב-Now Bar ובשורת הסטטוס (אנדרואיד 16 ומעלה, כש"עדכונים חיים" מופעלים לאפליקציה). במכשיר אחר – כרטיס התוצאה של האפליקציה.'}</div></div>` : null}<//>` : null}
+          <div class="nt-c"><${Toggle} on=${pf.live !== 0} set=${v => sp('live', v ? 1 : 0)} label="כרטיס התוצאה בלייב" sub="במגש ההתראות ובמסך הנעילה"/></div><//>` : null}
       </section></div>
   </div><//>`;
   return html`<${Fragment}><${FullPage} title="הגדרות" onClose=${onClose}><div class="stack set">

@@ -169,7 +169,6 @@ public class LiveActivityPlugin extends Plugin {
         Boolean bg = call.getBoolean("bg");
         if (bg != null) LiveScheduler.setBackground(getContext(), bg);
         LiveScheduler.saveSettings(getContext(), call.getBoolean("quarter"), call.getObject("comps"));
-        LiveScheduler.saveNowBar(getContext(), call.getString("nb"));
         LiveScheduler.save(getContext(), on, games, jer);
         // The app is open: a game on now gets its live card back, even if it was swiped away earlier in the game
         LiveScheduler.undone(getContext());
@@ -218,8 +217,8 @@ public class LiveActivityPlugin extends Plugin {
     }
 
     /**
-     * Test mode: demo({t, comp, status, clock, play, home:{name, score, img}, away:{name, score, img}, check})
-     * shows / updates the card; demo({}) without teams removes it. Returns {shown, sdk, nowbar, promoted (with check)}. Runs on Capacitor's plugin thread, so the crests
+     * Test mode: demo({t, comp, status, clock, play, home:{name, score, img}, away:{name, score, img}})
+     * shows / updates the card; demo({}) without teams removes it. Returns {shown}. Runs on Capacitor's plugin thread, so the crests
      * can be downloaded here.
      */
     @PluginMethod
@@ -274,17 +273,6 @@ public class LiveActivityPlugin extends Plugin {
             nm.notify(LiveScoreService.NOTIF_ID, LiveGame.card(c, g, hc, ac, false, null));
             NotifGroup.refresh(c);
             r.put("shown", true);
-            // Android 17: whether the card is a Live Update (Now Bar). With check:true, waits a moment for Android to
-            // process it and reports whether it was actually promoted
-            r.put("sdk", android.os.Build.VERSION.SDK_INT);
-            r.put("nowbar", NowBar.available(c));
-            if (Boolean.TRUE.equals(call.getBoolean("check", false))) {
-                try {
-                    Thread.sleep(800);
-                } catch (InterruptedException ignored) {
-                }
-                r.put("promoted", NowBar.promoted(c, LiveScoreService.NOTIF_ID));
-            }
             // Remove the +N badge once it has faded (in case the next simulated update is late)
             if (demoClear != null) MAIN.removeCallbacks(demoClear);
             demoClear = null;

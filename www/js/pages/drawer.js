@@ -6,8 +6,7 @@ import { useApp, FullPage } from '../ui/kit.js';
 import { ME } from '../data/constants.js';
 import { DB, compLabel, crestSrcs } from '../data/store.js';
 import { plug, ago, dtf } from '../core/env.js';
-import { NT, deviceNotify, askPerm, nbMsg } from '../features/notify.js';
-import { NbPick } from './settings.js';
+import { NT, deviceNotify, askPerm } from '../features/notify.js';
 
 /* הסמל וההדגשה לפי סוג ההתראה. הנוסחים ב-features/notify.js */
 const kind = t => /ניצחון/.test(t) ? ['check', 'win'] : /הפסד/.test(t) ? ['ball', 'loss'] : /התחיל/.test(t) ? ['play', 'go'] : /רבע|מחצית|הארכה/.test(t) ? ['ball', ''] : /דקות|שעה/.test(t) ? ['cal', ''] : ['bell', ''];
@@ -29,7 +28,7 @@ function NativeState({ P }) {
   const t = v => v ? dtf(isEn() ? 'en-GB' : 'he-IL', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(+v).replace(',', '') : '—';
   const why = x.error ? x.error : !x.notif ? 'ההתראות של האפליקציה חסומות בהגדרות המכשיר' : !x.on ? 'כרטיס התוצאה כבוי בהגדרות האפליקציה' : x.channel === 0 ? 'הערוץ "תוצאה בלייב" כבוי בהגדרות ההתראות של המכשיר' : !x.games ? 'אין משחקים קרובים ברשימה של הטלפון' : x.current ? (x.shown ? 'פועל – הכרטיס מוצג' : 'משחק עכשיו, אבל הכרטיס לא מוצג') : x.done && x.done === x.next ? 'הכרטיס הוסר במשחק הזה – ייפתח שוב כשפותחים את האפליקציה' : 'אין משחק עכשיו (מופעל 10 דקות לפני שריקת הפתיחה)';
   return html`<div class="glass r-lg pad-s"><div class="b t-s">מצב כרטיס התוצאה בטלפון</div><div class="t-s">${why}</div>
-    <div class="t-xs mu">משחק עכשיו: ${t(x.current)} · המשחק הבא: ${t(x.next)} · ברשימה: ${x.games} · מוצג: ${x.shown ? 'כן' : 'לא'} · ערוץ: ${x.channel} · Now Bar: ${x.nb} · רקע: ${x.bg ? 'כן' : 'לא'}</div></div>`;
+    <div class="t-xs mu">משחק עכשיו: ${t(x.current)} · המשחק הבא: ${t(x.next)} · ברשימה: ${x.games} · מוצג: ${x.shown ? 'כן' : 'לא'} · ערוץ: ${x.channel} · רקע: ${x.bg ? 'כן' : 'לא'}</div></div>`;
 }
 function NotifTest({ onClose }) {
   const A = useApp(), P = plug('LiveActivity'), f = DB.F.filter(x => !x.r).sort((a, b) => a.t - b.t)[0] || DB.F[DB.F.length - 1] || { id: 0, h: 1, o: 'יריבה', c: 'league', t: Date.now() };
@@ -54,7 +53,7 @@ function NotifTest({ onClose }) {
     [null, game(NT.fin(f, [97, 101], true), 'final', [97, 101], { ot: true }), 'סיום אחרי הארכה – הפסד'],
     [null, [{ title: 'כרטיס התוצאה בלייב', l2: 'הסמלים, התוצאה, הרבע, השעון ומהלך המשחק (נעלם אחרי 20 שניות)' }, () => {
       if (!P || !P.demo) return A.toast('כרטיס התוצאה בלייב קיים רק באפליקציית האנדרואיד');
-      P.demo({ t: f.t || 0, comp: compLabel(f), status: 'רבע 3', clock: '04:12', play: '04:12 · ' + ME + ' – שלשה', home: { name: NT.home(f), score: 66, img: f.h ? ME365 : crestSrcs(f.o)[0] || null }, away: { name: NT.away(f), score: 61, img: f.h ? crestSrcs(f.o)[0] || null : ME365 }, check: true }).then(x => { if (nbMsg(x, A.pf)) A.toast(nbMsg(x, A.pf)); }).catch(() => { });
+      P.demo({ t: f.t || 0, comp: compLabel(f), status: 'רבע 3', clock: '04:12', play: '04:12 · ' + ME + ' – שלשה', home: { name: NT.home(f), score: 66, img: f.h ? ME365 : crestSrcs(f.o)[0] || null }, away: { name: NT.away(f), score: 61, img: f.h ? crestSrcs(f.o)[0] || null : ME365 } }).catch(() => { });
       setTimeout(() => P.demo({}).catch(() => { }), 2e4);
     }], 'כרטיס התוצאה בלייב'],
     ['כללי', [{ title: ME, l2: 'ההתראות הופעלו – עדכונים יופיעו גם במגש ההתראות של המכשיר' }, () => deviceNotify('ההתראות הופעלו – עדכונים יופיעו גם במגש ההתראות של המכשיר')], 'הפעלת ההתראות'],
@@ -64,7 +63,6 @@ function NotifTest({ onClose }) {
   return html`<${FullPage} title="בדיקת התראות" onClose=${onClose}><div class="stack-s">
     <div class="t-xs mu">כל ההתראות של האפליקציה בנוסח המדויק. "שליחה" שולחת עכשיו למכשיר. הנתונים מהמשחק הבא (${NT.match(f)}); התוצאות לדוגמה.</div>
     ${P && P.state ? html`<${NativeState} P=${P}/>` : null}
-    ${P && P.demo ? html`<div class="glass r-lg pad-s stack-s"><div class="b t-s">התוצאה בלייב</div><div class="t-xs mu">כרטיס התוצאה של האפליקציה, או ב-Now Bar (אנדרואיד 16 ומעלה). זו אותה בחירה כמו בהגדרות.</div><${NbPick} pf=${A.pf} setPf=${A.setPf}/></div>` : null}
     ${items.map(([sec, [m, go], l], i) => html`<${Fragment} key=${i}>${sec ? html`<div class="sec-t" style=${{ marginTop: 10 }}>${sec}</div>` : null}
       <div class="glass r-md pad-s row"><div class="grow"><div class="t-xs mu">${l}</div><div class="b t-s">${m.title}</div>${m.l1 ? html`<div class="t-xs mu">${m.l1}</div>` : null}<div class="t-xs mu">${m.l2}</div></div>
       <button onClick=${() => send(go, l)} class="btn btn-red btn-s press">שליחה</button></div><//>`)}
@@ -81,6 +79,6 @@ export default function Drawer({ onClose }) {
       <div class="nc-l">${list.length && !clr ? html`<p class="nc-n">החליקו התראה הצידה כדי למחוק אותה</p>` : null}
         ${clr === 'done' || (!list.length && !clr) ? html`<div class="nc-e fade-in"><span class="nc-i"><${Icon} n=${clr === 'done' ? 'check' : 'bell'} s=${26}/></span><b>${clr === 'done' ? 'כל ההתראות נקראו' : 'אין התראות חדשות'}</b></div>` : null}
         ${list.map((n, i) => html`<${NoteRow} key=${n.id} n=${n} i=${i} out=${clr === 'out'} onGone=${() => A.setNotes(x => x.filter(y => y.id !== n.id))}/>`)}</div>
-      <footer class="nc-f">${A.notes.length && clr !== 'done' ? html`<button onClick=${clearAll} class="go press"><${Icon} n="check" s=${17}/>סמן הכל כנקרא</button>` : null}<button onClick=${() => { onClose(); A.openSettings(); }} class="press"><${Icon} n="cog" s=${17}/>הגדרות התראות</button></footer></div>
+      <footer class="nc-f">${A.notes.length && clr !== 'done' ? html`<button onClick=${clearAll} class="go press"><${Icon} n="check" s=${17}/>סמן הכל כנקרא</button>` : null}<button onClick=${() => { onClose(); A.openNotifSettings(); }} class="press"><${Icon} n="cog" s=${17}/>הגדרות התראות</button></footer></div>
     ${test ? html`<${NotifTest} onClose=${() => setTest(false)}/>` : null}<//>`);
 }
