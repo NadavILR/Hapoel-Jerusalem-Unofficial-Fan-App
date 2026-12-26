@@ -184,3 +184,28 @@ html.studio #hd[data-pg="game"] ~ main .air-gh .tm { justify-content: center; al
 html.album #hd[data-pg="game"] ~ main .al-du .i { margin-top: 10px; }
 /* עמוד משחק: הסטטיסטיקה לא נטענה – הודעה וכפתור */
 .gm-no { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .gm-no .btn { flex: none; }
+/* ---------- לוח שנה בלי גלילה: הגובה הוא בדיוק מהכותרת עד פס הניווט, והשורות מתחלקות בו שווה בשווה ----------
+   --cgp: המרווח מהכותרת לשם החודש, וגם מהמשחק הנבחר לפס הניווט. --cin: המרווח בתוך הכרטיס. --lift: כמה הלשונית הפעילה בולטת מעל הפס */
+html:has(.mc) { --cgp: 10px; --cin: 10px; --lift: 0px; } html.album:has(.mc) { --lift: -12px; } html.studio:has(.mc) { --cgp: 12px; --cin: 0px; }
+html #hd[data-pg="sched"] ~ main.wrap:has(.mc) { height: calc(100vh - var(--hdh, 0px)); height: calc(100dvh - var(--hdh, 0px)); min-height: 0; padding-top: var(--cgp); padding-bottom: calc(var(--navh, 72px) + var(--lift) + var(--cgp)); overflow: hidden; }
+html #hd[data-pg="sched"] ~ main.wrap:has(.mc) div:has(> .mc), html #hd[data-pg="sched"] ~ main.wrap:has(.mc) div:has(.mc) { flex: 1 1 0; min-height: 0; margin-block: 0; padding-block: 0; display: flex; flex-direction: column; }
+html #hd[data-pg="sched"] ~ main.wrap .mc.mc { flex: 1 1 0; min-height: 0; margin-block: 0; padding-block: var(--cin); --ch: 0px; }
+.mc.mc > :not(.mc-g) { flex: none; } .mc.mc .mc-g { flex: 1 1 0; min-height: 0; grid-auto-rows: minmax(0, 1fr); align-content: stretch; } .mc.mc :is(.mc-d, .mc-e, .mc-m) { min-height: 0; height: auto; overflow: hidden; } .mc.mc :is(.mc-d, .mc-m) { container-type: size; }
+/* שם החודש: האותיות עצמן מתחילות בקו העליון של הכרטיס */
+.mc.mc .mc-h { align-items: start; } .mc.mc .mc-h button { margin-top: -4px; } .mc.mc .mc-t { margin-top: var(--tup, -4px); } .mc.mc .mc-l { min-height: 42px; } .mc.mc .mc-ps { padding-bottom: 0; }
+/* בתוך משבצת של משחק: הסמל מקבל את הגובה שנשאר */
+.mc.mc .mc-m { gap: 1px; } .mc.mc .mc-m > :not(.im) { flex: none; } .mc.mc .mc-m .im { flex: 1 1 0; min-height: 0; width: 100%; } .mc.mc .mc-m .im > .crest { width: 100% !important; height: 100% !important; max-width: 34px; max-height: 34px; } .mc.mc .mc-m em { font-size: clamp(9.5px, 22cqw, 13px); } html.air .mc.mc .mc-m em { font-size: clamp(14px, 36cqw, 22px); }
+/* מסך נמוך: הכול סביב הלוח מצטמצם, כדי שהמשבצות יישארו קריאות */
+@media (max-height: 780px) { .mc.mc .mc-h { margin-bottom: 2px; } .mc.mc .mc-h button { height: 38px; } .mc.mc .mc-l { min-height: 30px; } .mc.mc .mc-l button { height: 26px; } .mc.mc .mc-p { padding-block: 7px; } .mc.mc .mc-p .tx b { font-size: 17px; } html.air .mc.mc .mc-p .tx b { font-size: 25px; } .mc.mc .mc-p .tx i { line-height: 1.25; } }
+/* משחק ביום חג, או משבצת נמוכה: המספר והסמל זה לצד זה, כדי שהסמל לא יצטמק. HB – חצי מהרוחב לכל אחד */
+@container (max-height: 86px) { .mc.mc .mc-m:has(.hol) > b { align-self: flex-start; width: 48%; } .mc.mc .mc-m:has(.hol) > .im { position: absolute; top: 2px; inset-inline-end: 1px; width: 50%; height: min(26px, 100cqh - 34px); flex: none; } .mc.mc .mc-m:has(.hol) > em { margin-top: auto; } }
+@container (max-height: 48px) { .mc.mc .mc-m > b { align-self: flex-start; width: 48%; } .mc.mc .mc-m > .im { position: absolute; top: 2px; inset-inline-end: 1px; width: 50%; height: min(26px, 100cqh - 18px); flex: none; } .mc.mc .mc-m > em { margin-top: auto; } }
+@container (max-height: 56px) { .mc.mc .mc-m:has(.hol) > .im { height: min(18px, 100cqh - 28px); } .mc.mc .mc-m > b { line-height: 16px; } .mc.mc .hol { font-size: 9px; line-height: .95; margin-top: 0; } html.air .mc.mc .hol { font-size: 12.5px; line-height: .8; } html.air .mc.mc .mc-m > b { font-size: 20px; line-height: 18px; } html.air .mc.mc .mc-d b { font-size: 20px; } html.air .mc.mc .mc-m em { font-size: 15px; } }
+@container (max-height: 70px) { html.air .mc.mc .mc-m:has(.hol) > b { font-size: 20px; line-height: 18px; } html.air .mc.mc .mc-m:has(.hol) > em { font-size: 15px; } html.air .mc.mc .hol { font-size: 14px; line-height: .8; } }
+html.album:has(.mc) { --tup: -3px; } html.album.en:has(.mc) { --tup: -2px; } html.studio.en:has(.mc) { --tup: -3px; }
+/* מסך נמוך במיוחד: בלי מקרא הצבעים ובלי שורת האולם (הם בעמוד המשחק), כדי שגם שם חג בשתי שורות ייכנס */
+@media (max-height: 680px) { .mc.mc .mc-l > span { display: none; } .mc.mc .mc-l { min-height: 0; margin-top: 4px; } .mc.mc .mc-l:has(button) { margin-block: 4px; } .mc.mc .mc-p { padding-block: 5px; } .mc.mc .mc-p .tx i:nth-of-type(3) { display: none; } .mc.mc .mc-d { padding-top: 2px; } .mc.mc .mc-d b { line-height: 1.15; } }
+@container (max-height: 50px) { html.album .mc.mc .mc-m > b { line-height: 14px; } html.album .mc.mc .mc-m:has(.hol) > em { line-height: 1; } html .mc.mc .mc-m > .hol { font-size: 8.5px; } }
+@container (max-height: 56px) { html.air.en .mc.mc .mc-m > .hol { font-size: 11px; line-height: .8; } }
+@media (max-height: 680px) { .mc.mc .mc-t i { display: none; } .mc.mc .mc-h { margin-bottom: 0; } .mc.mc .mc-h button { height: 32px; } }
+@container (max-height: 46px) { html .mc.mc :is(.mc-m, .mc-d) > .hol { font-size: 8px; line-height: .88; padding: 0; margin-top: 0; letter-spacing: -.02em; } html.air .mc.mc :is(.mc-m, .mc-d) > .hol { font-size: 11px; line-height: .78; } html.en.air .mc.mc :is(.mc-m, .mc-d) > .hol { font-size: 10px; } .mc.mc .mc-m:has(.hol) { gap: 0; } html .mc.mc .mc-m:has(.hol) > em { line-height: 1; font-size: 9.5px; } html .mc.mc .mc-m:has(.hol) > b { line-height: 14px; } html.air .mc.mc .mc-m:has(.hol) > em { font-size: 14px; line-height: .8; } html.air .mc.mc .mc-m:has(.hol) > b { font-size: 17px; line-height: 15px; } }
