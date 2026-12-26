@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.179
+
+גרסת בטא (ניסיונית). בעיצוב סטודיו, החלק הראשון של מסך הבית נראה טוב עם כל יריבה: הרווח מעל ומתחת לשם הקבוצה אחיד גם בשמות ארוכים, ה-VS יושב במרחק קבוע מהסמל, וסמלים כהים נראים היטב במצב כהה. בכל העיצובים סמלי הקבוצות נטענים מהר יותר.
+@en: Beta (experimental). In the Studio design, the first section of the home screen now looks right with every opponent: the space above and below the team name is even, including for long names, VS sits at a steady distance from the crest, and dark crests stand out in dark mode. Team crests load faster in every design.
+
 ## 2.178
 
 גרסת בטא (ניסיונית). הכפתורים, המתגים והסינון מותאמים עכשיו לכל עיצוב, בכל העמודים, בהגדרות ובמסך בדיקת ההתראות. המרווחים בין כל האלמנטים סודרו ואוחדו בכל העיצובים. בסטטיסטיקה כל כפתורי דירוג השחקנים מופיעים במלואם, בלוח המשחקים בסטודיו השורות באותו גובה, ובמסך הבית ובעמוד השחקן שמות וטבלאות כבר לא נחתכים. באנגלית ובמסכים קטנים שמות ארוכים מופיעים במלואם.
