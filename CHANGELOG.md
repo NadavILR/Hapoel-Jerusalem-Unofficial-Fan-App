@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.192
+
+גרסת בטא (ניסיונית). מצב הבדיקה של משחק לייב ממשיך גם כשיוצאים מהאפליקציה וגם כשסוגרים אותה: התוצאה החיה, ההתראות והווידג'ט ממשיכים להתעדכן, וכשחוזרים לאפליקציה היא מציגה את הרגע הנוכחי במשחק. בנוסף, במעקב אחרי משחק אמיתי הטלפון כבר לא נרדם בין העדכונים כשהמסך כבוי, כדי שהתוצאה וההתראות לא יתעכבו.
+@en: Beta (experimental). The live game test mode now goes on when you leave the app and also when you close it: the live score, the notifications and the widget keep updating, and when you return the app shows the current moment of the game. Also, while a real game is followed, the phone no longer falls asleep between updates when the screen is off, so the score and the notifications are not delayed.
+
 ## 2.191
 
 גרסת בטא (ניסיונית). התוצאה בלייב שמופיעה מעל פס הניווט בכל עמודי האפליקציה קיבלה את אותו עיצוב כמו בעמוד המשחק, לכל עיצוב הפס שלו: אריחים בסטודיו, מדבקות באלבום מדבקות, קפסולת זכוכית בקלאסי, וכרטיס עם כדורסל מתגלגל בללא רקע.
