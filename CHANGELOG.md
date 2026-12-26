@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.184
+
+גרסת בטא (ניסיונית). כשהאפליקציה באנגלית, כל ההתראות יוצאות באנגלית: תחילת המשחק, הרבעים, סיום המשחק, התזכורת שעה לפני, עדכוני לוח המשחקים והתוצאה החיה. לוח המשחקים באנגלית מתעדכן מיד, בדיוק כמו בעברית. התראה חדשה על משחק שנוסף ללוח המשחקים או על שינוי במועד של משחק. סדר חדש במסך ההגדרות, וכל הגדרות ההתראות בתפריט נפרד שנפתח בלחיצה על שורת ההתראות. הוסרו ה-Now Bar וההגדרה של פתיחת מכירת כרטיסים ומבצעים בחנות.
+@en: Beta (experimental). When the app is in English, all notifications are in English: tip-off, quarters, final score, the one-hour reminder, schedule updates and the live score. The English schedule now updates right away, just like the Hebrew one. New notification when a game is added to the schedule or its date or time changes. New order in Settings, with all notification settings in their own menu that opens by tapping the notifications row. Removed the Now Bar and the setting for ticket sales and store offers.
+
 ## 2.183
 
 גרסת בטא (ניסיונית). במשחק לייב, כשקבוצה קולעת, התוצאה הישנה נעלמת, במקומה מופיע מספר הנקודות שנוספו (למשל "+3"), ואז נכנסת התוצאה המעודכנת. זה עובד בכל העיצובים ובכל מקום באפליקציה שבו מוצגת תוצאה חיה, עם תנועה שמתאימה לכל עיצוב. בנוסף תוקנו: התוצאה והשעון שלא נראו בפס המשחק החי באלבום מדבקות במצב כהה, וטקסט שעלה על התוצאה בלוח המשחקים בסטודיו באנגלית.
