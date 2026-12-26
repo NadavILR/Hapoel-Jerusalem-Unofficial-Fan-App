@@ -78,3 +78,7 @@ html:root.studio :is(.air-s.ls .play, .play, .sx-v .pl) { border-radius: var(--r
 html.en:not(.wd, .air) main .seg:has(> button:nth-of-type(3)) > button { font-size: min(12.5px, 3.2vw); padding: 0 1px; }
 html.en:not(.wd, .air) #hd .ttl:has(+ .sub) { font-size: min(17px, 4.4vw); } @media (max-width: 380px) { html.en:not(.wd, .air) #hd[data-pg="game"] .ttl { font-size: 14.5px; } }
 @media (prefers-reduced-motion: reduce) { .tg, .tg::after { transition: none !important; } }
+/* שורת ההתראות בהגדרות: הטקסט פותח תפריט, הכפתור מדליק ומכבה, וקו מפריד ביניהם */
+.nt-r .li { gap: 0; padding: 0; align-items: stretch; } .nt-g { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px 14px; padding-inline-end: 12px; text-align: start; } .nt-g > svg { flex: none; } html.en .nt-g > svg { transform: scaleX(-1); }
+.nt-l { flex: none; align-self: center; width: 1.5px; height: 34px; border-radius: 1px; background: rgb(var(--tx-rgb) / .24); } .nt-t { flex: none; display: flex; align-items: center; padding: 10px 14px; -webkit-tap-highlight-color: transparent; } .nt-t:active > .tg { scale: .94; }
+.nt-o { transition: opacity .2s; } .nt-o.dis { opacity: .45; } .full ~ .full { z-index: 56; }

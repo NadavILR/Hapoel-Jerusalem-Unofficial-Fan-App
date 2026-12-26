@@ -1,4 +1,4 @@
-/* הגדרות: התראות (תזכורות, רבעים, כרטיס לייב, Now Bar, רקע, מבצעים, לפי מפעל), על האפליקציה, ערוץ עדכונים */
+/* הגדרות: שפה, עיצוב, התראות (שורה שפותחת תפריט נפרד עם כל הגדרות ההתראות), אודות האפליקציה, עדכונים */
 import { html, useState, useRef, useEffect, Fragment } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
 import { useApp, Seg, Toggle, FullPage, ExtLink } from '../ui/kit.js';
@@ -17,7 +17,7 @@ const DESC = {
   album: 'בכל יום נפתחת חבילה עם שלוש מדבקות של שחקנים ויריבות. מה שיצא נשאר באלבום שלכם.',
 };
 const Note = ({ children }) => html`<div class="t-xs mu" style=${{ padding: '0 16px 12px', marginTop: -4 }}>${children}</div>`;
-export default function Settings({ onClose }) {
+export default function Settings({ onClose, subOpen, setSub }) {
   const A = useApp(), pf = A.pf, sp = (k, v) => A.setPf({ ...pf, [k]: v }), on = pf.on !== 0 && A.perm === 'granted', [chk, setChk] = useState(''), [ds, setDs] = useState(getDesign), [ch, setCh] = useState(channel);
   useEffect(() => { channelReady().then(() => setCh(channel())); }, []);
   /* גרסאות בטא: מופעלות ומבוטלות רק ב-7 לחיצות מהירות על מספר הגרסה (כמו "אפשרויות מפתחים" באנדרואיד) */
@@ -36,11 +36,13 @@ export default function Settings({ onClose }) {
     askPerm().then(p => { A.setPerm(p); if (p === 'granted') { A.setPf({ ...pf, on: 1 }); if (pf.hour) DB.F.forEach(f => { if (A.rem[f.id] && !f.r) scheduleReminder(f); }); setTimeout(() => A.notify('ההתראות הופעלו – עדכונים יופיעו גם במגש ההתראות של המכשיר'), 80); } else A.toast('ההרשאה להתראות לא אושרה – אפשר לאשר אותה בהגדרות המכשיר'); });
   };
   const check = () => { setChk('בודק אם יש גרסה חדשה…'); A.checkUpdate().then(r => setChk(r === 'new' ? '' : r === 'none' ? 'האפליקציה מעודכנת לגרסה האחרונה' : 'לא ניתן לבדוק כרגע. נסו שוב בעוד כמה דקות')); };
-  return html`<${FullPage} title="הגדרות" onClose=${onClose}><div class="stack set">
+  /* תפריט ההתראות נפתח מעל ההגדרות, ו"חזור" מחזיר אליהן */
+  const Notif = () => html`<${FullPage} title="התראות" onClose=${() => setSub(false)}><div class="stack set">
     <section class="glass r-lg" style=${{ overflow: 'hidden' }}>
-      <${Toggle} on=${on} set=${toggle} label="התראות" sub=${on ? 'פעילות – יופיעו גם במגש ההתראות של המכשיר' : A.perm === 'denied' ? 'חסומות בהגדרות המכשיר' : 'כבויות. הפעילו כדי לקבל תזכורות ועדכוני תוצאות'}/>
+      <${Toggle} on=${on} set=${toggle} label="הצגת התראות" sub=${on ? 'יופיעו גם במגש ההתראות של המכשיר' : A.perm === 'denied' ? 'חסומות בהגדרות המכשיר' : 'הפעילו כדי לקבל תזכורות ועדכוני תוצאות'}/>
       ${!on && A.perm === 'denied' && NATIVE ? html`<div class="pad-x" style=${{ paddingBottom: 14 }}><button onClick=${() => { const P = plug('LiveActivity'); P && P.openNotifSettings ? P.openNotifSettings().catch(() => { }) : A.toast('אפשר לאשר התראות בהגדרות המכשיר › אפליקציות'); }} class="btn btn-red press" style=${{ width: '100%' }}>לפתיחת הגדרות ההתראות במכשיר</button></div>` : null}
-      ${on ? html`<${Fragment}>
+    </section>
+    <div class=${'stack nt-o' + (on ? '' : ' dis')} inert=${on ? undefined : ''}><section class="glass r-lg" style=${{ overflow: 'hidden' }}>
         <${Toggle} on=${pf.hour} set=${v => sp('hour', +v)} label="תזכורת שעה לפני שריקת הפתיחה"/>
         <${Toggle} on=${pf.quarter} set=${v => sp('quarter', +v)} label="עדכוני תוצאה בהתחלה ובסיום של כל רבע ובסיום המשחק"/>
         ${NATIVE ? html`<${Fragment}>
@@ -48,20 +50,24 @@ export default function Settings({ onClose }) {
           ${pf.live !== 0 ? html`<div class="pad-x" style=${{ paddingBottom: 12 }}><div class="t-s md" style=${{ marginBottom: 6 }}>איך להציג את התוצאה בלייב</div><${NbPick} pf=${pf} setPf=${A.setPf}/><div class="t-xs mu" style=${{ marginTop: 6 }}>${nbMode(pf) === 'c' ? 'כרטיס התוצאה של האפליקציה, עם סמלי הקבוצות.' : 'ב-Now Bar ובשורת הסטטוס (אנדרואיד 16 ומעלה, כש"עדכונים חיים" מופעלים לאפליקציה). במכשיר אחר – כרטיס התוצאה של האפליקציה.'}</div></div>
             <${Toggle} on=${pf.bg === 1} set=${v => { sp('bg', v ? 1 : 0); const P = plug('LiveActivity'); if (v && P && P.background) P.background({ ask: true }).catch(() => { }); }} label="להמשיך לעקוב ברקע גם כשהאפליקציה סגורה"/>
             <${Note}>כרטיס התוצאה ממשיך להתעדכן גם כשהאפליקציה סגורה לגמרי. אנדרואיד ישאל אם לאפשר פעולה בלי חיסכון בסוללה – כדאי לאשר.<//>` : null}<//>` : null}
-        <${Toggle} on=${pf.sales} set=${v => sp('sales', +v)} label="פתיחת מכירת כרטיסים ומבצעים בחנות"/><//>` : null}
+        <${Toggle} on=${pf.sales} set=${v => sp('sales', +v)} label="פתיחת מכירת כרטיסים ומבצעים בחנות"/>
     </section>
-    ${on ? html`<section class="glass r-lg" style=${{ overflow: 'hidden' }}><div class="sec-t pad-x" style=${{ paddingTop: 14, paddingBottom: 2 }}>לפי מפעל</div>
-      ${Object.entries(COMPS).map(([k, l]) => html`<${Toggle} key=${k} on=${pf.comps[k]} set=${v => sp('comps', { ...pf.comps, [k]: +v })} label=${l}/>`)}</section>` : null}
+    <section class="glass r-lg" style=${{ overflow: 'hidden' }}><div class="sec-t pad-x" style=${{ paddingTop: 14, paddingBottom: 2 }}>לפי מפעל</div>
+      ${Object.entries(COMPS).map(([k, l]) => html`<${Toggle} key=${k} on=${pf.comps[k]} set=${v => sp('comps', { ...pf.comps, [k]: +v })} label=${l}/>`)}</section></div>
+  </div><//>`;
+  return html`<${Fragment}><${FullPage} title="הגדרות" onClose=${onClose}><div class="stack set">
     <section class="glass r-lg pad stack-s"><h2 class="sec-t" style=${{ margin: 0 }}>שפה</h2>
       <${Seg} items=${[['he', 'עברית'], ['en', 'English']]} val=${lang()} set=${k => { if (k !== lang()) setLang(k); }} label="שפה"/></section>
     <section class="glass r-lg pad stack-s"><h2 class="sec-t" style=${{ margin: 0 }}>עיצוב</h2>
       <div class="pick" role="group" aria-label="עיצוב האפליקציה">${[['classic', 'קלאסי'], ['flat', 'ללא רקע'], ['album', 'אלבום מדבקות'], ['studio', 'סטודיו']].map(([k, l]) => html`<button key=${k} class=${'chip' + (ds === k ? ' on' : '')} aria-pressed=${ds === k} onClick=${() => { setDs(k); setDesign(k); }}>${l}</button>`)}</div>
       <div class="t-xs mu">${DESC[ds] || (ds === 'flat' ? 'רקע חלק בלי הפסים המונפשים. הכותרת וסרגל הניווט נשארים מטושטשים.' : 'העיצוב המקורי של האפליקציה: זכוכית מעל הרקע האדום המונפש.')}</div></section>
-    <section class="glass r-lg pad stack-s"><div class="row" style=${{ gap: 12 }}><img src="icons/club-logo.png" alt="" style=${{ width: 44, height: 44 }}/><div><h2 class="sec-t" style=${{ margin: 0 }}>על האפליקציה</h2><span class="unofficial">לא רשמית</span></div></div>
+    <section class="glass r-lg nt-r" style=${{ overflow: 'hidden' }}><div class="li"><button class="grow nt-g press" onClick=${() => setSub(true)} aria-haspopup="dialog"><span class="grow"><span class="sec-t" style=${{ display: 'block' }}>התראות</span><span class="li-s" style=${{ display: 'block' }}>${on ? 'מופעלות' : A.perm === 'denied' ? 'חסומות בהגדרות המכשיר' : 'כבויות'}</span></span><${Icon} n="fwd" s=${20}/></button><i class="nt-l" aria-hidden="true"></i>
+      <button class="nt-t" role="switch" aria-checked=${String(on)} aria-label="התראות" onClick=${toggle}><span class="tg" aria-checked=${String(on)}></span></button></div></section>
+    <section class="glass r-lg pad stack-s"><div class="row" style=${{ gap: 12 }}><img src="icons/club-logo.png" alt="" style=${{ width: 44, height: 44 }}/><div><h2 class="sec-t" style=${{ margin: 0 }}>אודות האפליקציה</h2><span class="unofficial">לא רשמית</span></div></div>
       <p class="t-s mu" style=${{ margin: 0 }}>אפליקציית אוהדים לא רשמית של הפועל ירושלים בכדורסל: לוח המשחקים והתוצאות, משחקים בלייב עם סטטיסטיקה ומהלך המשחק, הטבלאות והבראקטים, הסגל, החדשות והתקצירים, התראות על המשחקים, וגישה לכרטיסים, לחנות ולמנוי – הכל במקום אחד. האפליקציה לא שייכת למועדון ולא פועלת מטעמו.</p><p class="t-s mu" style=${{ margin: 0 }}><span>נדב רובינסון</span> ©</p><${ExtLink} href=${LINKS.club} cls="btn ln">לאתר הרשמי של המועדון<//></section>
     <section class="glass r-lg pad stack-s"><div><h2 class="sec-t" style=${{ margin: 0 }}>עדכוני אפליקציה</h2><button onClick=${tapVersion} class="t-s mu" style=${{ display: 'block', textAlign: 'right', userSelect: 'none', WebkitUserSelect: 'none', padding: '2px 0' }}>גרסה מותקנת: <span class="num">${VERSION_LABEL()}</span></button></div>
       ${NATIVE ? html`<${Fragment}>
         <button onClick=${check} class="btn btn-red press" style=${{ width: '100%' }}><${Icon} n="sync" s=${17}/>חיפוש עדכונים</button>${chk ? html`<div class="t-xs mu">${chk}</div>` : null}
         <div class="t-xs mu">האפליקציה בודקת עדכונים בכל פתיחה. כשיש גרסה חדשה צריך לעדכן כדי להמשיך.</div><//>` : html`<div class="t-xs mu">בגרסת הדפדפן האפליקציה מתעדכנת לבד.</div>`}</section>
-  </div><//>`;
+  </div><//>${subOpen ? Notif() : null}<//>`;
 }

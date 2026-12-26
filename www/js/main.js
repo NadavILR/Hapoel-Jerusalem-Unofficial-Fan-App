@@ -235,7 +235,7 @@ function App() {
 
   /* ---------- כפתור "חזור" ---------- */
   const backR = useRef(); backR.current = () => {
-    if (VIDC.close) { VIDC.close(); return true; } if (menu) { setMenu(false); return true; } if (settings) { setSettings(false); return true; } if (drawer) { setDrawer(false); return true; }
+    if (VIDC.close) { VIDC.close(); return true; } if (menu) { setMenu(false); return true; } if (settings) { setSettings(settings === 'notif'); return true; } if (drawer) { setDrawer(false); return true; }
     if (game || player || SUB.includes(pg)) { back(); return true; }
     if (pg !== 'home') { go('home', null, true); return true; } return false;
   };
@@ -244,7 +244,7 @@ function App() {
   useEffect(() => { if (NATIVE) return; const f = () => { if (skipPop.current) { skipPop.current = false; return; } backR.current(); }; addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, []);
   useEffect(() => { if (NATIVE) return; const marked = !!(history.state && history.state.hpj); try { if (!atRoot && !marked) history.pushState({ hpj: 1 }, ''); else if (atRoot && marked) { skipPop.current = true; history.back(); } } catch (e) { } }, [atRoot]);
   /* גלילה נעולה מאחורי מסכים מלאים */
-  useEffect(() => { const lock = settings || !!upd; document.documentElement.style.overflow = lock ? 'hidden' : ''; }, [settings, upd]);
+  useEffect(() => { const lock = !!settings || !!upd; document.documentElement.style.overflow = lock ? 'hidden' : ''; }, [settings, upd]);
 
   /* ---------- מצב בדיקה של משחק לייב: 3 לחיצות על כפתור הבית בפס הניווט, בכל העיצובים ---------- */
   const nx = DB.F.filter(f => !f.r && f.t > Date.now() - 4 * H).sort((a, b) => a.t - b.t)[0]; // כמו המשחק הבא במסך הבית
@@ -297,7 +297,7 @@ function App() {
       ${X && X.Remote ? html`<${X.Remote} pg=${pg} sub=${game ? 'g' : player ? 'p' : ''}/>` : html`${X ? X.Nav ? html`<${X.Nav} on=${navOn} go=${navGo}/>` : null : html`<div class="nav-in"><span class="nav-ind" style=${{ transform: `translateX(${(isEn() ? 1 : -1) * navI * 100}%)`, opacity: navI < 0 ? 0 : 1 }}></span>
         ${NAV.map(([k, l, ic]) => { const on = k === navOn; return html`<button key=${k} class=${cx('nav-b', on && 'on')} aria-current=${on && k !== 'more' ? 'page' : undefined} onClick=${() => navGo(k)}><span class="pill"><${Icon} n=${ic} s=${22} w=${on ? 2.3 : 2}/></span>${l}</button>`; })}</div>`}`}</nav>
     ${drawer ? html`<${Drawer} onClose=${() => setDrawer(false)}/>` : null}
-    ${settings ? html`<${Settings} onClose=${() => setSettings(false)}/>` : null}
+    ${settings ? html`<${Settings} onClose=${() => setSettings(false)} subOpen=${settings === 'notif'} setSub=${v => setSettings(v ? 'notif' : true)}/>` : null}
     ${pick ? html`<${StoryPick} g=${pick.g} kicker=${pick.kicker} done=${v => { pick.done(v); setPick(null); }}/>` : null}
     ${busy != null ? html`<div class="glass-3 r-full t-s b" style=${{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(var(--navh, 72px) + 16px)', zIndex: 60, padding: '10px 18px' }}>מכין סרטון לסטורי… ${Math.round(busy * 100)}%</div>` : null}
     ${upd ? html`<${UpdateGate} u=${upd}/>` : null}
