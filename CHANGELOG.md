@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.187
+
+גרסת בטא (ניסיונית). מצב הבדיקה של משחק לייב (3 לחיצות על כפתור הבית) מתחיל עכשיו משריקת הפתיחה ועובר משחק שלם בכ-6 דקות, כולל הפסקות וסיום. התראות המשחק נשלחות גם בו, לפי ההגדרות ובאותה דרך כמו במשחק אמיתי, וממשיכות גם כשיוצאים מהאפליקציה.
+@en: Beta (experimental). The live game test mode (3 taps on the Home button) now starts at the tip-off and plays a whole game in about 6 minutes, with the breaks and the final buzzer. It sends the game notifications too, by your settings and in the same way as a real game, and keeps going when you leave the app.
+
 ## 2.186
 
 גרסת בטא (ניסיונית). כל ההתראות של משחק הן עכשיו התראה אחת שמתעדכנת: תחילת המשחק, תחילה וסיום של כל רבע וסיום המשחק מחליפים זה את זה, ובהתראה הפתוחה מופיע גם מהלך המשחק עם התוצאה בסוף כל רבע. בהתראות על לוח המשחקים, שמות הקבוצות והמועד מופיעים בשורות נפרדות. שמות הקבוצות בכל האפליקציה ובהתראות תואמים ל-365Scores, בעברית ובאנגלית.
