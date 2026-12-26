@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.188
+
+גרסת בטא (ניסיונית). התזכורת שעה לפני המשחק היא עכשיו חלק מההתראה האחת של המשחק, ואם מוחקים את ההתראה היא מתחילה מחדש ומציגה רק את מה שקרה מאז. במצב הבדיקה אפשר לבחור אם המשחק ייגמר אחרי 4 רבעים או אחרי הארכה, 2 או 3 הארכות. בעיצוב סטודיו, מסך הבית בזמן משחק מסודר מחדש: פס עם התאריך, השעה והמפעל, שם היריבה, התוצאה והזמן, ואז התוצאה לפי רבעים.
+@en: Beta (experimental). The reminder an hour before the game is now part of the game's single notification, and if you swipe the notification away it starts over and shows only what happened since. In test mode you can choose whether the game ends after 4 quarters or after 1, 2 or 3 overtimes. In the Studio design, the home screen during a game has a new order: a strip with the date, time and competition, the opponent, the score and clock, and then the score by quarter.
+
 ## 2.187
 
 גרסת בטא (ניסיונית). מצב הבדיקה של משחק לייב (3 לחיצות על כפתור הבית) מתחיל עכשיו משריקת הפתיחה ועובר משחק שלם בכ-6 דקות, כולל הפסקות וסיום. התראות המשחק נשלחות גם בו, לפי ההגדרות ובאותה דרך כמו במשחק אמיתי, וממשיכות גם כשיוצאים מהאפליקציה.
