@@ -26,8 +26,8 @@ function NativeState({ P }) {
   useEffect(() => { const load = () => P.state().then(setX).catch(e => setX({ error: String(e) })); load(); const i = setInterval(load, 3000); return () => clearInterval(i); }, []);
   if (!x) return null;
   const t = v => v ? dtf(isEn() ? 'en-GB' : 'he-IL', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(+v).replace(',', '') : '—';
-  const why = x.error ? x.error : !x.notif ? 'ההתראות של האפליקציה חסומות בהגדרות המכשיר' : !x.on ? 'כרטיס התוצאה כבוי בהגדרות האפליקציה' : x.channel === 0 ? 'הערוץ "תוצאה בלייב" כבוי בהגדרות ההתראות של המכשיר' : !x.games ? 'אין משחקים קרובים ברשימה של הטלפון' : x.current ? (x.shown ? 'פועל – הכרטיס מוצג' : 'משחק עכשיו, אבל הכרטיס לא מוצג') : x.done && x.done === x.next ? 'הכרטיס הוסר במשחק הזה – ייפתח שוב כשפותחים את האפליקציה' : 'אין משחק עכשיו (מופעל 10 דקות לפני שריקת הפתיחה)';
-  return html`<div class="glass r-lg pad-s"><div class="b t-s">מצב כרטיס התוצאה בטלפון</div><div class="t-s">${why}</div>
+  const why = x.error ? x.error : !x.notif ? 'ההתראות של האפליקציה חסומות בהגדרות המכשיר' : !x.on ? 'התוצאה החיה כבויה בהגדרות האפליקציה' : x.channel === 0 ? 'הערוץ "תוצאה בלייב" כבוי בהגדרות ההתראות של המכשיר' : !x.games ? 'אין משחקים קרובים ברשימה של הטלפון' : x.current ? (x.shown ? 'פועל – הכרטיס מוצג' : 'משחק עכשיו, אבל הכרטיס לא מוצג') : x.done && x.done === x.next ? 'הכרטיס הוסר במשחק הזה – ייפתח שוב כשפותחים את האפליקציה' : 'אין משחק עכשיו (מופעל 10 דקות לפני שריקת הפתיחה)';
+  return html`<div class="glass r-lg pad-s"><div class="b t-s">מצב התוצאה החיה בטלפון</div><div class="t-s">${why}</div>
     <div class="t-xs mu">משחק עכשיו: ${t(x.current)} · המשחק הבא: ${t(x.next)} · ברשימה: ${x.games} · מוצג: ${x.shown ? 'כן' : 'לא'} · ערוץ: ${x.channel} · רקע: ${x.bg ? 'כן' : 'לא'}</div></div>`;
 }
 function NotifTest({ onClose }) {
@@ -51,11 +51,11 @@ function NotifTest({ onClose }) {
     [null, game(NT.quarter(f, [90, 90], 5), 'quarter', [90, 90], { q: 5 }), 'סיום הארכה'],
     [null, game(NT.fin(f, [101, 97], true), 'final', [101, 97], { ot: true }), 'סיום אחרי הארכה – ניצחון'],
     [null, game(NT.fin(f, [97, 101], true), 'final', [97, 101], { ot: true }), 'סיום אחרי הארכה – הפסד'],
-    [null, [{ title: 'כרטיס התוצאה בלייב', l2: 'הסמלים, התוצאה, הרבע, השעון ומהלך המשחק (נעלם אחרי 20 שניות)' }, () => {
-      if (!P || !P.demo) return A.toast('כרטיס התוצאה בלייב קיים רק באפליקציית האנדרואיד');
+    [null, [{ title: 'תוצאה חיה', l2: 'הסמלים, התוצאה, הרבע, השעון ומהלך המשחק (נעלם אחרי 20 שניות)' }, () => {
+      if (!P || !P.demo) return A.toast('תוצאה חיה קיימת רק באפליקציית האנדרואיד');
       P.demo({ t: f.t || 0, comp: compLabel(f), status: 'רבע 3', clock: '04:12', play: '04:12 · ' + ME + ' – שלשה', home: { name: NT.home(f), score: 66, img: f.h ? ME365 : crestSrcs(f.o)[0] || null }, away: { name: NT.away(f), score: 61, img: f.h ? crestSrcs(f.o)[0] || null : ME365 } }).catch(() => { });
       setTimeout(() => P.demo({}).catch(() => { }), 2e4);
-    }], 'כרטיס התוצאה בלייב'],
+    }], 'תוצאה חיה'],
     ['כללי', [{ title: ME, l2: 'ההתראות הופעלו – עדכונים יופיעו גם במגש ההתראות של המכשיר' }, () => deviceNotify('ההתראות הופעלו – עדכונים יופיעו גם במגש ההתראות של המכשיר')], 'הפעלת ההתראות'],
     [null, [{ title: ME, l2: 'התראת בדיקה: ההתראות של הפועל ירושלים פועלות' }, () => deviceNotify('התראת בדיקה: ההתראות של הפועל ירושלים פועלות')], 'התראת בדיקה'],
   ];
