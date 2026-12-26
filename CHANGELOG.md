@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.178
+
+גרסת בטא (ניסיונית). הכפתורים, המתגים והסינון מותאמים עכשיו לכל עיצוב, בכל העמודים, בהגדרות ובמסך בדיקת ההתראות. המרווחים בין כל האלמנטים סודרו ואוחדו בכל העיצובים. בסטטיסטיקה כל כפתורי דירוג השחקנים מופיעים במלואם, בלוח המשחקים בסטודיו השורות באותו גובה, ובמסך הבית ובעמוד השחקן שמות וטבלאות כבר לא נחתכים. באנגלית ובמסכים קטנים שמות ארוכים מופיעים במלואם.
+@en: Beta (experimental). Buttons, switches and filters now match each design on every page, in Settings and on the notification test screen. Spacing between all elements is now consistent in every design. In Stats all the player ranking buttons are fully visible, in the Studio schedule all rows are the same height, and names and tables on the home and player pages are no longer cut off. In English and on small screens, long names now show in full.
+
 ## 2.177
 
 גרסת בטא (ניסיונית). סמלי הקבוצות הם עכשיו חלק מאנימציית הפתיחה של עמוד המשחק: הם לא מופיעים במעבר מהעמוד הקודם, וברגע שהעמוד עומד הם נכנסים, והתוצאה או הספירה לאחור נפתחת אחריהם. לכל עיצוב כניסה משלו: בקלאסי הסמלים מתגלגלים כמו כדור, בללא רקע הם מחליקים, באלבום מדבקות הם מודבקים ובסטודיו הם נכנסים חד מהצד.
