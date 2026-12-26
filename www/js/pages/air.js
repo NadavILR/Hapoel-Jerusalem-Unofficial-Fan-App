@@ -25,7 +25,6 @@ const len = n => teamName(n).length, fitK = (n, w, max) => Math.floor(Math.min(m
 const fit1 = (n, w, max) => Math.floor(Math.min(max, w / (len(n) * .33))) + 'px';
 const ageOf = b => { const m = /^(\d+)\/(\d+)\/(\d{4})$/.exec(b || ''); return m ? Math.floor((Date.now() - Date.UTC(+m[3], m[2] - 1, +m[1])) / (365.25 * D)) : 0; };
 const nextOf = now => DB.F.filter(f => !f.r && !isPend(f, now)).sort((a, b) => a.t - b.t);
-const liveScore = L => html`<${Score} r=${[L.jh ? L.hs : L.as, L.jh ? L.as : L.hs]} h=${L.jh}/>`;
 
 /* ---------- פס הערוצים: חמישה ערוצים גלויים ולוחית אדומה שמחליקה לערוץ הפתוח. ---------- */
 const TABS = [['home', 'בית', 'home'], ['sched', 'משחקים', 'cal'], ['stand', 'טבלאות', 'table'], ['roster', 'סגל', 'users'], ['more', 'עוד', 'more']];
@@ -149,6 +148,18 @@ function usePager(ref, ready, back) {
     return () => { cancelAnimationFrame(raf); ro && ro.disconnect(); removeEventListener('resize', fit); removeEventListener('keydown', key); main.removeEventListener('touchstart', start); main.removeEventListener('touchmove', move); main.removeEventListener('touchend', end); main.removeEventListener('touchcancel', end); main.removeEventListener('click', click, true); main.removeEventListener('wheel', wheel); };
   }, [ready]);
 }
+/* לוח התוצאה בלייב: אריח לכל קבוצה (הפועל באדום), ובאמצע הרבע, השעון ופס לכל רבע שמתמלא עם הזמן */
+const periods = L => {
+  const st = String(L.st || ''), q = /^רבע (\d)/.exec(st), o = /^הארכה ?(\d)?/.exec(st), i = q ? +q[1] : o ? 4 + +(o[1] || 1) : 0, m = /^(\d+):(\d+)/.exec(L.clock || '');
+  const done = i ? i - 1 : L.status !== 'live' ? 0 : st === 'מחצית' ? 2 : (L.q || []).filter(x => x && x.n).length, part = i && m ? Math.min(1, Math.max(0, 1 - (+m[1] * 60 + +m[2]) / (i > 4 ? 300 : 600))) : 0;
+  return Array.from({ length: Math.max(4, i, done) }, (_, k) => k < done ? 1 : k === done ? part : 0);
+};
+function Board({ L }) {
+  const on = L.status === 'live', side = j => html`<span class=${j ? 'j' : ''}>${j === !!L.jh ? L.hs : L.as}</span>`;
+  return html`<div class="cn bd"><div class="lk-sc num">${side(!!L.jh)}
+    <div class="tm"><i class=${on && L.clock ? '' : 'w'}>${on ? L.st : 'ממתינים לשריקת הפתיחה'}</i>${on && L.clock ? html`<b class="ltr">${L.clock}</b>` : null}<u aria-hidden="true">${periods(L).map((v, k) => html`<em key=${k}><s style=${{ width: v * 100 + '%' }}></s></em>`)}</u></div>
+    ${side(!L.jh)}</div></div>`;
+}
 /* גוף מלמעלה, בליטה מלמעלה, גוף מלמטה, בליטה מלמטה */
 const TRIM = [12, 6, 16, 8];
 export function Home() {
@@ -162,7 +173,7 @@ export function Home() {
   const c = nx && count(nx.t, now), rank = (i, l, w, ls2, x) => html`<button class="rk" onClick=${() => A.go('stand', x)}><b class="num">${i + 1}</b><span><${Wide} cls="in" tag="em" two=${false} max=${5} s=${t(l)}/><i class="num">${w} נצ׳ · ${ls2} הפ׳</i></span></button>`;
   const S = [
     nx && html`<section key="nx" class="air-s nx">${face ? html`<${Pl} p=${face} no=${false}/>` : null}
-      <div class="cn"><b class=${cx('num', L ? 's' : 'ltr')}>${L ? liveScore(L) : c.v}</b><i>${L ? liveCap(L) : c.l}</i></div><span class="cr" style=${{ '--pl': (CREST_PAD[nx.o] || [0])[0], '--pr': (CREST_PAD[nx.o] || [0, 0])[1] }}><b>VS</b><${Crest} n=${nx.o} s=${132}/></span>
+      ${L ? html`<${Board} L=${L}/>` : html`<div class="cn"><b class="num ltr">${c.v}</b><i>${c.l}</i></div>`}<span class="cr" style=${{ '--pl': (CREST_PAD[nx.o] || [0])[0], '--pr': (CREST_PAD[nx.o] || [0, 0])[1] }}><b>VS</b><${Crest} n=${nx.o} s=${132}/></span>
       <div class="pn"><p class="k">${L ? html`<span class="live-pill">לייב</span>` : nx.h ? 'הפועל מארחת את' : 'הפועל מתארחת אצל'}</p><${Wide} cls="tn" two=${false} max=${8.5} trim=${TRIM} s=${teamName(nx.o)}/>
         <div class="sp r">${fdLong(nx)}</div><div class="sp">${where(nx)}</div><div class="sp">${compLabel(nx)}</div><${Quarters} L=${L} g=${nx}/><${Acts} g=${nx} L=${L} finalOf=${finalOf}/></div></section>`,
     ls && html`<section key="ls" class="air-s ls"><${Still} g=${ls}/>${ytId(ls) ? html`<button class="play" onClick=${() => setVid(ls)} aria-label="לתקציר המשחק"><${Icon} n="play" s=${34}/></button>` : null}

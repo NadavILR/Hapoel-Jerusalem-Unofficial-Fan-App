@@ -105,3 +105,12 @@ html.studio .air-s .fnm { margin-top: 8px; } html.studio .air-s .fnm + .air-nm {
 @media (min-height: 800px) { html.studio .air-gh:not(:has(.gc, strong)) .tm { gap: 16px; } html.studio .air-gh:not(:has(.gc, strong)) .tm > b { font-size: 37px !important; } }
 /* שחקן בלי תמונה: מספר החולצה במקום */
 html.studio .air-pl:has(.nf) .ph { inset: 0; left: 0; width: 100%; max-width: none; height: calc(100% - 140px); transform: none; -webkit-mask-image: none; mask-image: none; } html.studio .air-pl .nf { font-family: var(--kf); letter-spacing: -.02em; font-size: min(52vh, 100vw); line-height: .8; font-weight: 700; color: var(--red, #D01818); }
+/* לוח התוצאה בלייב במסך הבית: אותם אריחים כמו הספירה לאחור */
+html.studio .air-s.nx .cn.bd { display: block; } html.studio .cn.bd .lk-sc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(112px, .95fr) minmax(0, 1fr); gap: var(--g); width: 100%; font-size: 1px; }
+html.studio .cn.bd .lk-sc > * { min-width: 0; height: 84px; display: flex; align-items: center; justify-content: center; border-radius: var(--rr); background: var(--soft); color: var(--tx); }
+html.studio .cn.bd .lk-sc > span { position: relative; font-family: var(--kf); font-size: 78px; line-height: 1; font-weight: 700; } html.studio .air-s .cn.bd .lk-sc > .j { background: #D21919; color: #fff; }
+html.studio .cn.bd .tm { flex-direction: column; gap: 6px; padding: 9px 10px; } html.studio .cn.bd .tm i { font-style: normal; font-family: "Noto Sans Hebrew", sans-serif; font-size: 13px; line-height: 1.1; font-weight: 700; color: var(--mu); opacity: 1; }
+html.studio .cn.bd .tm i.w { flex: 1; display: flex; align-items: center; text-align: center; text-wrap: balance; font-size: 16px; line-height: 1.15; color: var(--tx); }
+html.studio .air-s .cn.bd .tm b { font-family: var(--kf); font-size: 36px; line-height: .8; font-weight: 700; color: var(--tx); font-variant-numeric: tabular-nums; }
+html.studio .cn.bd u { display: flex; gap: 3px; width: 100%; margin-top: 3px; text-decoration: none; } html.studio .cn.bd u em { flex: 1; height: 4px; border-radius: 2px; background: rgb(var(--tx-rgb) / .2); overflow: hidden; } html.studio .cn.bd u s { display: block; height: 100%; background: var(--rd); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+@media (max-height: 700px) { html.studio .cn.bd .lk-sc > * { height: 72px; } html.studio .cn.bd .lk-sc > span { font-size: 66px; } html.studio .cn.bd .tm { padding: 7px 9px; gap: 5px; } html.studio .air-s .cn.bd .tm b { font-size: 32px; } }
