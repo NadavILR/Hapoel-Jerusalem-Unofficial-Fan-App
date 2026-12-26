@@ -143,6 +143,7 @@ public class LiveScoreService extends Service {
 
     private void poll() {
         long wait = LIVE_POLL, now = System.currentTimeMillis();
+        En.load(this); // the plays' names, by the app's language
         if (!LiveScheduler.allowed(this)) {
             finish(null);
             return;
@@ -466,19 +467,37 @@ public class LiveScoreService extends Service {
     static final String SCHED_CHANNEL = "hpj-sched";
 
     static void ensureScheduleChannel(Context c) {
+        scheduleChannel(c, false);
+    }
+
+    private static void scheduleChannel(Context c, boolean again) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        if (nm == null || nm.getNotificationChannel(SCHED_CHANNEL) != null) return;
-        NotificationChannel ch = new NotificationChannel(SCHED_CHANNEL, "לוח המשחקים", NotificationManager.IMPORTANCE_DEFAULT);
-        ch.setDescription("משחק חדש בלוח המשחקים, או שינוי במועד של משחק");
+        if (nm == null || (nm.getNotificationChannel(SCHED_CHANNEL) != null) != again) return;
+        NotificationChannel ch = new NotificationChannel(SCHED_CHANNEL, En.out("לוח המשחקים"), NotificationManager.IMPORTANCE_DEFAULT);
+        ch.setDescription(En.out("משחק חדש בלוח המשחקים, או שינוי במועד של משחק"));
         nm.createNotificationChannel(ch);
     }
 
     static void ensureGameChannel(Context c) {
+        gameChannel(c, false);
+    }
+
+    private static void gameChannel(Context c, boolean again) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        if (nm == null || nm.getNotificationChannel(GAME_CHANNEL) != null) return;
-        NotificationChannel ch = new NotificationChannel(GAME_CHANNEL, "עדכוני משחק", NotificationManager.IMPORTANCE_DEFAULT);
-        ch.setDescription("שריקת הפתיחה, התחלה וסיום של כל רבע, וסיום המשחק");
+        if (nm == null || (nm.getNotificationChannel(GAME_CHANNEL) != null) != again) return;
+        NotificationChannel ch = new NotificationChannel(GAME_CHANNEL, En.out("עדכוני משחק"), NotificationManager.IMPORTANCE_DEFAULT);
+        ch.setDescription(En.out("שריקת הפתיחה, התחלה וסיום של כל רבע, וסיום המשחק"));
         nm.createNotificationChannel(ch);
+    }
+
+    /**
+     * The app's language was changed: the names of the existing channels in the phone's settings. Creating a channel
+     * again changes only its name and description – what the user chose for it (sound, blocked) stays.
+     */
+    static void renameChannels(Context c) {
+        scheduleChannel(c, true);
+        gameChannel(c, true);
+        liveChannel(c, true);
     }
 
     private void cancel() {
@@ -497,13 +516,14 @@ public class LiveScoreService extends Service {
     }
 
     static NotificationCompat.Builder base(Context c, String title, String text) {
+        En.load(c);
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         return new NotificationCompat.Builder(c, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_hpj)
             .setColor(Color.parseColor("#D21919"))
-            .setContentTitle(title)
-            .setContentText(text)
+            .setContentTitle(En.out(title))
+            .setContentText(En.out(text))
             .setContentIntent(pi)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
@@ -514,20 +534,27 @@ public class LiveScoreService extends Service {
     static void ensureChannel(Context c) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
-        // The app's live card – as in 1.110 (if the channel was removed by 1.123–1.130, re-creating it restores it
-        // with the settings it had)
-        if (nm.getNotificationChannel(CHANNEL) == null) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "תוצאה בלייב", NotificationManager.IMPORTANCE_DEFAULT);
-            ch.setDescription("התוצאה של המשחק בזמן אמת, בזמן שהפועל ירושלים משחקת");
-            ch.setSound(null, null);
-            ch.enableVibration(false);
-            ch.setShowBadge(false);
-            nm.createNotificationChannel(ch);
-        }
+        En.load(c);
+        liveChannel(c, false);
         // A second live channel older versions made: removed, so it is not left in the phone's notification settings
         try {
             nm.deleteNotificationChannel("hpj-live-low");
         } catch (Exception ignored) { // a live card of the older version is still running on it
+        }
+    }
+
+    private static void liveChannel(Context c, boolean again) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        // The app's live card – as in 1.110 (if the channel was removed by 1.123–1.130, re-creating it restores it
+        // with the settings it had)
+        if ((nm.getNotificationChannel(CHANNEL) != null) == again) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, En.out("תוצאה בלייב"), NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setDescription(En.out("התוצאה של המשחק בזמן אמת, בזמן שהפועל ירושלים משחקת"));
+            ch.setSound(null, null);
+            ch.enableVibration(false);
+            ch.setShowBadge(false);
+            nm.createNotificationChannel(ch);
         }
     }
 

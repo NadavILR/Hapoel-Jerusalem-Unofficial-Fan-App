@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The live score card when the app is in English: notif_live_card.xml mirrored – home team on the left. Keep both the same.
+     English is longer: the two lines under the clock shrink to fit instead of being cut. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layoutDirection="ltr"
+    android:paddingStart="12dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="8dp">
+
+    <!-- The middle: locked in place -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginStart="92dp"
+        android:layout_marginEnd="92dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <TextView
+        android:fontFamily="@font/noto_sans_hebrew" android:textLocale="en"
+            android:id="@+id/status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/notif_pill"
+            android:includeFontPadding="false"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
+            android:singleLine="true"
+            android:textColor="#FFFFFF"
+            android:textDirection="ltr"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+        android:fontFamily="@font/noto_sans_hebrew" android:textLocale="en"
+            android:id="@+id/info"
+            style="@style/TextAppearance.Compat.Notification"
+            android:layout_width="match_parent"
+            android:layout_height="16dp"
+            android:layout_marginTop="3dp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="7sp"
+            android:autoSizeMaxTextSize="11sp"
+            android:autoSizeStepGranularity="0.25sp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textDirection="ltr"
+            android:textSize="11sp" />
+
+        <TextView
+        android:fontFamily="@font/noto_sans_hebrew" android:textLocale="en"
+            android:id="@+id/play"
+            style="@style/TextAppearance.Compat.Notification"
+            android:layout_width="match_parent"
+            android:layout_height="16dp"
+            android:layout_marginTop="2dp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="7sp"
+            android:autoSizeMaxTextSize="11sp"
+            android:autoSizeStepGranularity="0.25sp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textDirection="ltr"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- Home side (left edge): crest, then the score with its badge -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:elevation="2dp"
+        android:layout_gravity="start|center_vertical"
+        android:gravity="center_vertical"
+        android:layoutDirection="ltr"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/home_crest"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:scaleType="fitCenter" />
+
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:elevation="1dp"
+            android:layout_marginStart="6dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp">
+
+            <TextView
+        android:fontFamily="@font/noto_sans_hebrew" android:textLocale="en"
+                android:id="@+id/home_score"
+                style="@style/TextAppearance.Compat.Notification.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+        </FrameLayout>
+
+        <ViewFlipper
+            android:id="@+id/home_pop"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:layout_marginStart="-2dp"
+            android:animateFirstView="true"
+            android:autoStart="true"
+            android:flipInterval="2200"
+            android:inAnimation="@anim/notif_pop_in"
+            android:outAnimation="@anim/notif_pop_out"
+            android:visibility="invisible">
+
+            <TextView
+        android:fontFamily="@font/noto_sans_hebrew" android:textLocale="en"
+                android:id="@+id/home_pop_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:textColor="#D21919"
+                android:textDirection="ltr"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+        android:fontFamily="@font/noto_sans_hebrew" android:textLocale="en"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp" />
+        </ViewFlipper>
+    </LinearLayout>
+
+    <!-- Away side (right edge): the score with its badge, then the crest -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:elevation="2dp"
+        android:layout_gravity="end|center_vertical"
+        android:gravity="center_vertical"
+        android:layoutDirection="ltr"
+        android:orientation="horizontal">
+
+        <ViewFlipper
+            android:id="@+id/away_pop"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:layout_marginEnd="-2dp"
+            android:animateFirstView="true"
+            android:autoStart="true"
+            android:flipInterval="2200"
+            android:inAnimation="@anim/notif_pop_in"
+            android:outAnimation="@anim/notif_pop_out"
+            android:visibility="invisible">
+
+            <TextView
+        android:fontFamily="@font/noto_sans_hebrew" android:textLocale="en"
+                android:id="@+id/away_pop_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:textColor="#D21919"
+                android:textDirection="ltr"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+        android:fontFamily="@font/noto_sans_hebrew" android:textLocale="en"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp" />
+        </ViewFlipper>
+
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:elevation="1dp"
+            android:layout_marginEnd="6dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp">
+
+            <TextView
+        android:fontFamily="@font/noto_sans_hebrew" android:textLocale="en"
+                android:id="@+id/away_score"
+                style="@style/TextAppearance.Compat.Notification.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+        </FrameLayout>
+
+        <ImageView
+            android:id="@+id/away_crest"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:scaleType="fitCenter" />
+    </LinearLayout>
+</FrameLayout>

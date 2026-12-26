@@ -279,7 +279,8 @@ public class TicketsPlugin extends Plugin {
                 bar.setPadding(dp(8), 0, dp(8), 0);
                 bar.setBackgroundColor(dark ? 0xFF1E1E1E : 0xFFF2F2F2);
                 TextView close = new TextView(a);
-                close.setText("✕  סגירה");
+                En.load(a);
+                close.setText(En.out("✕  סגירה"));
                 close.setTextColor(MainActivity.RED);
                 close.setTextSize(15);
                 close.setTypeface(close.getTypeface(), android.graphics.Typeface.BOLD);

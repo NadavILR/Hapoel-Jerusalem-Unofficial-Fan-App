@@ -8,7 +8,7 @@ import { api } from './s365.js';
 import { TEAM365, ME, bName } from './constants.js';
 import { appName } from './names.js';
 import { isEn, addNames } from '../core/i18n.js';
-const MONTHS_EN = { January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, August: 8, September: 9, October: 10, November: 11, December: 12 };
+import { TEAM_NAMES } from './team-names.js';
 const MONTHS = { 'בינואר': 1, 'בפברואר': 2, 'במרץ': 3, 'באפריל': 4, 'במאי': 5, 'ביוני': 6, 'ביולי': 7, 'באוגוסט': 8, 'בספטמבר': 9, 'באוקטובר': 10, 'בנובמבר': 11, 'בדצמבר': 12 };
 const D = 864e5;
 /* משחק שהמועדון הוסיף ללוח ועוד לא נמצא בקובץ הנתונים (שמתעדכן פעם בלילה): נוסף מיד, באותו מזהה (התאריך) שיהיה לו שם.
@@ -25,21 +25,25 @@ export function addGames(F, L) {
   }
   return out;
 }
-const clubTeams = g => { const a = [...g.querySelectorAll('.game-data .text a')].find(x => x.querySelector('span')); if (!a) return null; const s = a.querySelector('span'), n = x => appName(bName((x ? x.textContent : '').trim())), h = n(s.previousSibling), w = n(s.nextSibling); return h === ME ? { h: 1, o: w } : w === ME ? { h: 0, o: h } : null; };
+const clubPage = async en => new DOMParser().parseFromString(await getText('https://hapoel.co.il/games.asp?cYear=' + (SEASON_Y + 1) + '&cMode=2' + (en ? '&lang=en' : '')), 'text/html').querySelectorAll('.games-container .game');
+const line = e => ((e || {}).textContent || '').replace(/\s+/g, ' ').trim();
+const gameId = g => { const a = g.querySelector('.date-time a'); return (/GameId=(\d+)/.exec(a ? a.getAttribute('href') || '' : '') || [])[1]; };
+/* שמות הקבוצות של משחק, כמו שהם כתובים בעמוד: [מארחת, אורחת] */
+const sides = g => { const s = [...g.querySelectorAll('.game-data .text a span')][0]; return s ? [line(s.previousSibling), line(s.nextSibling)] : ['', '']; };
+const clubTeams = g => { const [h, w] = sides(g).map(x => x ? appName(bName(x)) : ''); return h === ME ? { h: 1, o: w } : w === ME ? { h: 0, o: h } : null; };
 export async function loadClub() {
-  const doc = new DOMParser().parseFromString(await getText('https://hapoel.co.il/games.asp?cYear=' + (SEASON_Y + 1) + '&cMode=2' + (isEn() ? '&lang=en' : '')), 'text/html'), byId = {}, byDay = {}, L = [];
-  for (const g of doc.querySelectorAll('.games-container .game')) {
-    const a = g.querySelector('.date-time a') || g.querySelector('.date-time'), txt = a ? a.textContent : '';
-    /* עברית: "31 באוגוסט, שני 13:00"; אנגלית: "August 31,  13:00" */
-    const me = /([A-Za-z]+)\s+(\d{1,2})/.exec(txt), m = me ? [me[0], me[2], me[1]] : /(\d{1,2})\s+([^\s,]+)/.exec(txt), mo = m && (me ? MONTHS_EN[m[2]] : MONTHS[m[2]]); if (!mo) continue;
-    const tm = /(\d{1,2}):(\d\d)/.exec(txt), y = mo >= 8 ? SEASON_Y : SEASON_Y + 1;
-    const v = ((g.querySelector('.game-type .text') || {}).textContent || '').replace(/\s+/g, ' ').trim().replace(/"/g, isEn() ? '"' : '״');
+  /* המועדים והמשחקים נקראים תמיד מהלוח בעברית – כך הלוח באנגלית מתעדכן בדיוק כמו בעברית. מהלוח באנגלית נלקחים רק האולם
+     ושם היריבה באנגלית, ואם הוא לא נטען המועדים מתעדכנים בלעדיו */
+  const [page, pageEn] = await Promise.all([clubPage(false), isEn() ? clubPage(true).catch(() => []) : []]), byId = {}, byDay = {}, L = [], eng = {};
+  for (const g of pageEn) { const id = gameId(g); if (id) eng[id] = { v: line(g.querySelector('.game-type .text')), s: sides(g) }; }
+  for (const g of page) {
+    const txt = line(g.querySelector('.date-time')), m = /(\d{1,2})\s+([^\s,]+)/.exec(txt), mo = m && MONTHS[m[2]]; if (!mo) continue; /* "31 באוגוסט, שני 13:00" */
+    const tm = /(\d{1,2}):(\d\d)/.exec(txt), y = mo >= 8 ? SEASON_Y : SEASON_Y + 1, id = gameId(g), e = eng[id];
+    const v = e && e.v || line(g.querySelector('.game-type .text')).replace(/"/g, '״');
     const x = { t: tm ? ilToUtc(y, mo, +m[1], +tm[1], +tm[2]) : ilToUtc(y, mo, +m[1], 12, 0), tbd: !tm, v };
-    const id = (/GameId=(\d+)/.exec(a && a.getAttribute ? a.getAttribute('href') || '' : '') || [])[1];
     if (id) byId[id] = x;
     byDay[(+m[1]) + '.' + mo] = x;
-    /* שמות הקבוצות והמפעל נלקחים מהלוח בעברית, ובאנגלית משחק חדש מגיע מקובץ הנתונים */
-    if (id && !isEn()) { const l = [...g.querySelectorAll('.cycle')].map(e => e.textContent.trim()).filter(s => s && s[0] !== '(').pop() || ''; L.push({ ...x, id, l, c: compOf(l), ...clubTeams(g) }); }
+    if (id) { const l = [...g.querySelectorAll('.cycle')].map(line).filter(s => s && s[0] !== '(').pop() || ''; L.push({ ...x, id, l, c: compOf(l), ...clubTeams(g) }); }
   }
   let n = 0;
   DB.F = DB.F.map(f => {
@@ -53,6 +57,8 @@ export async function loadClub() {
     n++; return o;
   });
   const add = addGames(DB.F, L); if (add.length) { DB.F = [...DB.F, ...add].sort((a, b) => a.t - b.t); n += add.length; }
+  /* יריבה חדשה שאין לה שם באנגלית באפליקציה: כמו באתר */
+  if (isEn()) addNames(L.filter(x => x.o && eng[x.id] && !TEAM_NAMES.some(q => q[0] === x.o || q[1] === x.o)).map(x => [x.o, eng[x.id].s[x.h ? 1 : 0]]));
   return n;
 }
 

@@ -2,10 +2,12 @@
 import { NATIVE, plug, H, LS } from '../core/env.js';
 import { ME, NGROUP } from '../data/constants.js';
 import { compLabel } from '../data/store.js';
-import { teamName } from '../core/i18n.js';
+import { teamName, isEn } from '../core/i18n.js';
 export const LN = () => plug('LocalNotifications');
+/* שמות הקבוצות כמו ב-365Scores, ובאנגלית – כל הנוסח */
+const T = v => typeof v === 'string' ? teamName(v) : v, opp = f => isEn() ? teamName(f.o) : f.o;
 export const NT = {
-  home: f => f.h ? ME : f.o, away: f => f.h ? f.o : ME, match: f => NT.home(f) + ' מול ' + NT.away(f),
+  home: f => f.h ? ME : opp(f), away: f => f.h ? opp(f) : ME, match: f => NT.home(f) + ' מול ' + NT.away(f),
   score: (f, r) => NT.home(f) + ' ' + (f.h ? r[0] : r[1]) + ' - ' + (f.h ? r[1] : r[0]) + ' ' + NT.away(f),
   qt: q => q === 1 ? 'סיום רבע ראשון' : q === 2 ? 'מחצית' : q === 3 ? 'סיום רבע שלישי' : q === 4 ? 'סיום רבע רביעי' : 'סיום הארכה ' + (q - 4),
   hour: f => ({ title: 'יושב סופר את הדקות... עוד שעה מתחילים!!!', l1: compLabel(f), l2: NT.match(f) }),
@@ -16,7 +18,7 @@ export const NT = {
   qstart: (f, r, q) => ({ title: NT.qs(q), l2: NT.score(f, r) }),
   fin: (f, r, ot) => ({ title: (ot ? 'סיום המשחק (לאחר הארכה) - ' : 'סיום המשחק – ') + (r[0] > r[1] ? 'ניצחון' : 'הפסד'), l2: NT.score(f, r) }),
   line: m => m.title + (m.l1 ? ' · ' + m.l1 : '') + ' · ' + m.l2,
-  ln: m => ({ title: m.title, body: m.l2, largeBody: (m.l1 ? m.l1 + '\n' : '') + m.l2 }),
+  ln: m => ({ title: T(m.title), body: T(m.l2), largeBody: (m.l1 ? T(m.l1) + '\n' : '') + T(m.l2) }),
 };
 const base = { smallIcon: 'ic_stat_hpj', iconColor: '#D21919', group: NGROUP };
 export const remId = f => Number(f.id) % 2147483647;
@@ -40,14 +42,13 @@ export function askPerm() {
 /* התראה במגש של המכשיר */
 export function deviceNotify(text, m) {
   try {
-    /* שמות הקבוצות כמו ב-365Scores, בשפת האפליקציה */
-    text = teamName(text); if (m) { const f = v => typeof v === 'string' ? teamName(v) : v; m = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, f(v)])); }
+    text = T(text); const me = T(ME);
     const L = LN();
-    if (L) { L.schedule({ notifications: [{ id: Math.floor(Math.random() * 2e9), ...(m ? NT.ln(m) : { title: ME, body: text }), ...base }] }).then(() => { const P = plug('LiveActivity'); if (P && P.group) return P.group(); }).catch(() => { }); return; }
+    if (L) { L.schedule({ notifications: [{ id: Math.floor(Math.random() * 2e9), ...(m ? NT.ln(m) : { title: me, body: text }), ...base }] }).then(() => { const P = plug('LiveActivity'); if (P && P.group) return P.group(); }).catch(() => { }); return; }
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-    const o = { body: text, badge: 'icons/notify-badge.png', lang: 'he', dir: 'rtl', tag: 'hpj-' + Date.now(), data: { url: location.href } };
-    const plain = () => { try { new Notification(ME, o); } catch (e) { } };
-    if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(r => r || Promise.race([navigator.serviceWorker.ready, new Promise(z => setTimeout(z, 4000))])).then(r => r ? r.showNotification(ME, o) : plain()).catch(plain);
+    const o = { body: text, badge: 'icons/notify-badge.png', lang: isEn() ? 'en' : 'he', dir: isEn() ? 'ltr' : 'rtl', tag: 'hpj-' + Date.now(), data: { url: location.href } };
+    const plain = () => { try { new Notification(me, o); } catch (e) { } };
+    if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(r => r || Promise.race([navigator.serviceWorker.ready, new Promise(z => setTimeout(z, 4000))])).then(r => r ? r.showNotification(me, o) : plain()).catch(plain);
     else plain();
   } catch (e) { }
 }

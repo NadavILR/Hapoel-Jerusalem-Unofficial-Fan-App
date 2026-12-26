@@ -156,7 +156,8 @@ public class LiveActivityPlugin extends Plugin {
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             String text = call.getString("text", "");
             if (text != null && !text.isEmpty()) send.putExtra(Intent.EXTRA_TEXT, text);
-            Intent ch = Intent.createChooser(send, "שיתוף לסטורי").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            En.load(c);
+            Intent ch = Intent.createChooser(send, En.out("שיתוף לסטורי")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
             if (getActivity() != null) getActivity().startActivity(ch);
             else c.startActivity(ch);
             call.resolve();
@@ -196,6 +197,7 @@ public class LiveActivityPlugin extends Plugin {
         JSObject jer = call.getObject("jer");
         Boolean bg = call.getBoolean("bg");
         if (bg != null) LiveScheduler.setBackground(getContext(), bg);
+        En.save(getContext(), call.getString("lang"), call.getObject("names"));
         LiveScheduler.saveSettings(getContext(), call.getBoolean("quarter"), call.getObject("comps"));
         LiveScheduler.save(getContext(), on, games, jer);
         ScheduleWatch.setOn(getContext(), call.getBoolean("sched"));

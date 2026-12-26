@@ -202,7 +202,8 @@ public class MainActivity extends BridgeActivity {
         bar.setPadding((int) (10 * d), 0, (int) (10 * d), 0);
 
         TextView back = new TextView(this);
-        back.setText("→  חזרה");
+        En.load(this);
+        back.setText(En.out("→  חזרה"));
         back.setTextColor(fg);
         back.setTextSize(15);
         back.setTypeface(Typeface.DEFAULT_BOLD);
@@ -212,7 +213,7 @@ public class MainActivity extends BridgeActivity {
         pill.setCornerRadius(999 * d);
         pill.setColor(dark ? 0x1FFFFFFF : 0x0F282828);
         back.setBackground(pill);
-        back.setContentDescription("חזרה");
+        back.setContentDescription(En.out("חזרה"));
         back.setOnClickListener(v -> closeExternal());
         bar.addView(back, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (int) (38 * d)));
 

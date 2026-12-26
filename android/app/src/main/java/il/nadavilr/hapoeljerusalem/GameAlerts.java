@@ -85,14 +85,15 @@ final class GameAlerts {
      * it shows the second line (the teams / the score); expanded both. In the app's group, under the live card.
      */
     static void post(Context c, int id, String title, String line1, String line2, long tipOff) {
+        En.load(c);
         LiveScoreService.ensureGameChannel(c);
         String text = (line1 != null && !line1.isEmpty() ? RLM + line1 + "\n" : "") + RLM + line2;
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, LiveScoreService.GAME_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_hpj)
             .setColor(Color.parseColor("#D21919"))
-            .setContentTitle(RLM + title)
-            .setContentText(RLM + line2)
-            .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
+            .setContentTitle(En.out(RLM + title))
+            .setContentText(En.out(RLM + line2))
+            .setStyle(new NotificationCompat.BigTextStyle().bigText(En.out(text)))
             .setContentIntent(LiveGame.open(c, tipOff))
             .setAutoCancel(true)
             .setGroup(NotifGroup.KEY)

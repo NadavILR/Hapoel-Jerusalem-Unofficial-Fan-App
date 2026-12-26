@@ -258,8 +258,9 @@ final class LivePlay {
                 for (int i = 0; i < ps.length(); i++) {
                     JSONObject p = ps.optJSONObject(i);
                     if (p == null) continue;
-                    String n = (p.optString("firstNameLocal", "") + " " + p.optString("lastNameLocal", "")).trim();
-                    if (n.isEmpty()) n = titleCase((p.optString("firstName", "") + " " + p.optString("lastName", "")).trim());
+                    String he = (p.optString("firstNameLocal", "") + " " + p.optString("lastNameLocal", "")).trim();
+                    String en = titleCase((p.optString("firstName", "") + " " + p.optString("lastName", "")).trim());
+                    String n = En.on() ? (en.isEmpty() ? he : en) : he.isEmpty() ? en : he;
                     names.put((ti + 1) + ":" + p.optString("jerseyNumber", ""), n);
                 }
             }

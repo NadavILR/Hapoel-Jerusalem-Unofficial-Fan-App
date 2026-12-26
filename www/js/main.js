@@ -5,7 +5,7 @@ import { Skeletal } from './ui/skeleton.js';
 import { AppCtx, useDB, VIDC, Sheet, Skel } from './ui/kit.js';
 import { storyImage } from './features/story.js';
 import { MiniScore } from './ui/score.js';
-import { isEn, teamNameHe } from './core/i18n.js';
+import { isEn, lang, namesEn, teamNameHe } from './core/i18n.js';
 import './core/design.js';
 import { NATIVE, LS, H, MIN, plug, SEASON, VERSION, every, visible } from './core/env.js';
 import { ME, LINKS, COMPS, PF0 } from './data/constants.js';
@@ -177,7 +177,7 @@ function App() {
     const sync = () => {
       const games = DB.F.filter(f => !f.r && !f.tbd && f.t > Date.now() - 3 * H && (!f.c || !pf.comps || pf.comps[f.c])).sort((a, b) => a.t - b.t).slice(0, 8)
         .map(f => ({ t: f.t, c: f.c || '', eg: f.c === 'euro' ? egCode(f) || 0 : 0, l: compLabel(f), o: teamNameHe(f.o), h: f.h ? 1 : 0, v: f.v || '', img: crestSrcs(f.o)[0] || '' }));
-      P.sync({ on: pf.on !== 0 && pf.live !== 0, games, jer: jerseyMap(), bg: pf.bg === 1, quarter: !!pf.quarter, comps: pf.comps || {}, sched: pf.on !== 0 && !!pf.sched }).then(() => P.group && P.group()).catch(() => { });
+      P.sync({ on: pf.on !== 0 && pf.live !== 0, games, jer: jerseyMap(), bg: pf.bg === 1, quarter: !!pf.quarter, comps: pf.comps || {}, sched: pf.on !== 0 && !!pf.sched, lang: lang(), ...(isEn() ? { names: namesEn(Object.values(jerseyMap())) } : {}) }).then(() => P.group && P.group()).catch(() => { });
     };
     /* עדכוני לוח המשחקים שנשלחו כשהאפליקציה הייתה סגורה – גם למרכז ההתראות */
     const take = () => P.takeNotes && P.takeNotes().then(r => { const a = (r && r.notes) || []; if (a.length) setNotes(n => [...a.reverse().map(x => ({ id: x.ts + Math.random(), t: x.t, ts: x.ts, r: 0 })), ...n].slice(0, 30)); }).catch(() => { });

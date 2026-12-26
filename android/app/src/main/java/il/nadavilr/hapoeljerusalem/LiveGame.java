@@ -30,7 +30,8 @@ import org.json.JSONObject;
  *   **competition – stage / round**
  *   the latest line of the play-by-play
  *
- * Everything reads right to left (home team on the right) even on a phone set to English.
+ * In Hebrew everything reads right to left (home team on the right) even on a phone set to English; when the app is in
+ * English the card is mirrored (notif_live_card_en, home team on the left) and its texts are translated (En).
  * Tapping it opens the game's page in the app.
  */
 final class LiveGame {
@@ -105,7 +106,7 @@ final class LiveGame {
     }
 
     String key() {
-        return comp + "|" + hs + "|" + as + "|" + status + "|" + clock + "|" + play + "|" + popHome + "|" + popAway;
+        return En.on() + "|" + comp + "|" + hs + "|" + as + "|" + status + "|" + clock + "|" + play + "|" + popHome + "|" + popAway;
     }
 
     // ---------- crests ----------
@@ -173,22 +174,22 @@ final class LiveGame {
         v.setTextViewText(R.id.home_score, String.valueOf(g.hs));
         v.setTextViewText(R.id.away_score, String.valueOf(g.as));
         String st = fin ? "סיום" : g.status + (g.clock.isEmpty() ? "" : (g.status.isEmpty() ? "" : " • ") + g.clock);
-        v.setTextViewText(R.id.status, RLM + (st.isEmpty() ? "לייב" : st) + RLM);
+        v.setTextViewText(R.id.status, En.out(RLM + (st.isEmpty() ? "לייב" : st) + RLM));
         v.setInt(R.id.status, "setBackgroundResource", fin ? R.drawable.notif_pill_final : R.drawable.notif_pill);
         if (homeCrest != null) v.setImageViewBitmap(R.id.home_crest, homeCrest);
         else v.setViewVisibility(R.id.home_crest, View.GONE);
         if (awayCrest != null) v.setImageViewBitmap(R.id.away_crest, awayCrest);
         else v.setViewVisibility(R.id.away_crest, View.GONE);
-        v.setContentDescription(R.id.home_crest, g.homeName);
-        v.setContentDescription(R.id.away_crest, g.awayName);
+        v.setContentDescription(R.id.home_crest, En.out(g.homeName));
+        v.setContentDescription(R.id.away_crest, En.out(g.awayName));
         pop(v, R.id.home_pop, R.id.home_pop_text, fin ? 0 : g.popHome);
         pop(v, R.id.away_pop, R.id.away_pop_text, fin ? 0 : g.popAway);
         // **competition – stage / round**  (bold)
-        SpannableStringBuilder info = new SpannableStringBuilder(RLM + g.comp + RLM);
+        SpannableStringBuilder info = new SpannableStringBuilder(En.comp(RLM + g.comp + RLM));
         info.setSpan(new StyleSpan(Typeface.BOLD), 0, info.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         v.setTextViewText(R.id.info, info);
         v.setViewVisibility(R.id.info, g.comp.isEmpty() ? View.GONE : View.VISIBLE);
-        v.setTextViewText(R.id.play, g.play.isEmpty() ? "" : RLM + g.play + RLM);
+        v.setTextViewText(R.id.play, g.play.isEmpty() ? "" : En.play(RLM + g.play + RLM));
         v.setViewVisibility(R.id.play, g.play.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
@@ -230,7 +231,7 @@ final class LiveGame {
      * expand arrow (Notification.Builder: fullyCustomViewRequiresDecoration / expandedContentViewRequired).
      */
     static Notification card(Context c, LiveGame g, Bitmap homeCrest, Bitmap awayCrest, boolean fin, PendingIntent del) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.notif_live_card);
+        RemoteViews v = new RemoteViews(c.getPackageName(), En.load(c) ? R.layout.notif_live_card_en : R.layout.notif_live_card);
         fill(v, g, homeCrest, awayCrest, fin);
         NotificationCompat.Builder b = LiveScoreService.base(c, (fin ? RLM + "סיום: " : "") + g.scoreWithNames(), g.statusLine())
             .setContentIntent(open(c, g.t))

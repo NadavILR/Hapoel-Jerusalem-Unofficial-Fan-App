@@ -255,15 +255,16 @@ final class ScheduleWatch {
     }
 
     private static void show(Context c, int id, String title, String line, String big, long open) {
+        En.load(c);
         LiveScoreService.ensureScheduleChannel(c);
         Intent i = new Intent(c, MainActivity.class).setAction("il.nadavilr.hapoeljerusalem.SCHED." + id)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(LiveGame.EXTRA_OPEN, open);
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, LiveScoreService.SCHED_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_hpj)
             .setColor(Color.parseColor("#D21919"))
-            .setContentTitle(RLM + title)
-            .setContentText(RLM + line)
-            .setStyle(new NotificationCompat.BigTextStyle().bigText(big))
+            .setContentTitle(En.out(RLM + title))
+            .setContentText(En.out(RLM + line))
+            .setStyle(new NotificationCompat.BigTextStyle().bigText(En.out(big)))
             .setContentIntent(PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
             .setAutoCancel(true)
             .setGroup(NotifGroup.KEY)

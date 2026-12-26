@@ -135,6 +135,7 @@ P.push(...[
   ["לפתיחת הגדרות ההתראות במכשיר","Open the device notification settings"],
   ["משחק חדש או שינוי במועד של משחק","New game or schedule change"],["משחק חדש בלוח המשחקים","New game on the schedule"],["נקבעה שעת המשחק","Game time set"],
   ["שעת המשחק השתנתה","Game time changed"],["מועד המשחק השתנה","Game date changed"],["השעה טרם נקבעה","time not set yet"],["שינוי בשעה של משחק","Game time change"],["משחק חדש","New game"],
+  ["סופרקאפ","Super Cup"],["פיינל פור","Final Four"],
   ["תוצאה חיה במסך ההתראות","Live score in the notification tray"],
   ["פעילות האפליקציה ברקע","App background activity"],
   ["התוצאה החיה ממשיכה להתעדכן גם כשהאפליקציה סגורה לגמרי. אנדרואיד ישאל אם לאפשר פעולה בלי חיסכון בסוללה – כדאי לאשר.","The live score keeps updating even when the app is fully closed. Android will ask whether to allow running without battery saving – it is worth allowing."],
@@ -143,7 +144,7 @@ P.push(...[
   ["מעלים צילום מסך או PDF של הכרטיס, והאפליקציה מציגה רק את קוד ה-QR שלו. הקובץ נשמר רק בטלפון שלך. כרטיס למשחק נמחק אחרי שבוע; מנוי נשמר עד שתמחקו אותו.","Upload a screenshot or PDF of the ticket, and the app shows only its QR code. The file is saved only on your phone. A game ticket is deleted after a week; a season ticket is kept until you delete it."],
   ["הטבלאות והבראקט: 365Scores","Standings and bracket: 365Scores"],
   ["הטבלאות והבראקט","Standings and bracket"],
-  ['סיום רבע ראשון','End of 1st quarter'],['התחלת רבע ראשון','Start of 1st quarter'],['סיום רבע שני','End of 2nd quarter'],['התחלת רבע שני','Start of 2nd quarter'],['סיום רבע שלישי','End of 3rd quarter'],['התחלת רבע שלישי','Start of 3rd quarter'],['סיום רבע רביעי','End of 4th quarter'],['התחלת רבע רביעי','Start of 4th quarter'],['סיום הארכה','End of overtime'],['התחלת הארכה','Start of overtime'],['סיום אחרי הארכה – ניצחון','Final after overtime – win'],['סיום אחרי הארכה – הפסד','Final after overtime – loss'],['סיום המשחק – ניצחון','Final – win'],['סיום המשחק – הפסד','Final – loss'],['סיום המשחק (לאחר הארכה)','Game over (after overtime)'],['סיום המשחק','Game over'],
+  ['סיום רבע ראשון','End of 1st quarter'],['התחלת רבע ראשון','Start of 1st quarter'],['סיום רבע שני','End of 2nd quarter'],['התחלת רבע שני','Start of 2nd quarter'],['סיום רבע שלישי','End of 3rd quarter'],['התחלת רבע שלישי','Start of 3rd quarter'],['סיום רבע רביעי','End of 4th quarter'],['התחלת רבע רביעי','Start of 4th quarter'],['סיום הארכה','End of overtime'],['התחלת הארכה','Start of overtime'],['סיום אחרי הארכה – ניצחון','Final after overtime – win'],['סיום אחרי הארכה – הפסד','Final after overtime – loss'],['סיום המשחק – ניצחון','Final – win'],['סיום המשחק – הפסד','Final – loss'],['סיום המשחק (לאחר הארכה) - ניצחון','Final (after overtime) – win'],['סיום המשחק (לאחר הארכה) - הפסד','Final (after overtime) – loss'],['סיום המשחק (לאחר הארכה)','Game over (after overtime)'],['סיום המשחק','Game over'],
   ['בורגוס','Burgos'],['וילנה','Vilnius'],['טורטונה','Tortona'],['לובליאנה','Ljubljana'],['מלחה','Malha Arena'],['רוסטוק','Rostock'],['ספורט1','Sport 1'],['ספורט3','Sport 3'],['ספורט4','Sport 4'],['(לא סופי)','(not final)'],
   ["סשה אוברדוביץ׳","Sasa Obradovic"],
   ["מאמן ראשי","Head Coach"],
@@ -253,9 +254,9 @@ const R = [
   [/ בשעה (\d\d:\d\d)/g, ' at $1'], [/\(במקום ([\d.:]+)\)/g, '(was $1)'],
   [/^נ(\d+)$/, '$1W'], [/^ה(\d+)$/, '$1L'],
   [/אין משחק עכשיו \(מופעל 10 דקות לפני שריקת הפתיחה\)/g, 'No game now (turns on 10 minutes before tip-off)'], [/הסמלים, התוצאה, הרבע, השעון ומהלך המשחק \(נעלם אחרי 20 שניות\)/g, 'Logos, score, quarter, clock and play by play (disappears after 20 seconds)'],
-  [/סיום Q(\d)/g, 'End of Q$1'], [/תחילת Q(\d)/g, 'Start of Q$1'],
+  [/סיום (?:Q|רבע )(\d)/g, 'End of Q$1'], [/סיום OT(\d)/g, 'End of OT$1'], [/(?<![א-ת])שבת (\d)/g, 'Saturday $1'], [/תחילת Q(\d)/g, 'Start of Q$1'],
   [/ניצחה ב-(\d+) מתוך (\d+) הרבעים וההארכות/g, 'won $1 of $2 quarters and overtimes'], [/ניצחה ב-(\d+) מתוך (\d+) הרבעים/g, 'won $1 of $2 quarters'],
-  [/^נ$/, 'W'], [/^ה$/, 'L'], [/^(\d+) נ$/, '$1 W'], [/^(\d+) ה$/, '$1 L'],
+  [/^\s*לוח המשחקים\s*$/, 'Schedule'], [/^נ$/, 'W'], [/^ה$/, 'L'], [/^(\d+) נ$/, '$1 W'], [/^(\d+) ה$/, '$1 L'],
   [/מקום (\d+)/g, (m, n) => ORD(+n) + ' place'],
   [/בית ([א-ד])['׳]/g, (m, x) => 'Group ' + GR[x]], [/אין (\S+) להצגה/g, 'No $1 to show'],
   [/לפני (\d+) דקות/g, '$1 minutes ago'], [/לפני (\d+) שעות/g, '$1 hours ago'], [/לפני (\d+) ימים/g, '$1 days ago'],
@@ -289,6 +290,8 @@ const HE_RE = teamRE([...TEAM_HE.keys()].filter(k => !CITY.has(k)));
 export const teamName = s => { const v = String(s || ''); if (L === 'en') return EXACT_EN.get(v) || t(v); return TEAM_HE.get(v) || v.replace(HE_RE, m => TEAM_HE.get(m)); };
 /* לחלק הנייטיב (ווידג'טים, כרטיס לייב) שהוא בעברית בלבד */
 export const teamNameHe = s => TEAM_HE.get(String(s || '')) || String(s || '');
+/* כל השמות באנגלית (קבוצות, מה שנלמד מהאתר, והשחקנים) – לתרגום ההתראות בחלק הנייטיב */
+export const namesEn = more => ({ ...Object.fromEntries([...TEAM_EN, ...EXACT_EN, ...DYN]), ...Object.fromEntries(more.map(n => [n, t(n)])) });
 /* עיר המשחק: שלא תוחלף בשם הקבוצה שנקראת כמוה */
 const VENUE_EN = { 'אולם': 'Ulm', 'ריגה': 'Riga', 'רומא': 'Rome', 'ונציה': 'Venice', 'נאפולי': 'Naples', 'טרנטו': 'Trento', 'פרנקפורט': 'Frankfurt', 'מנרסה': 'Manresa', 'לה מאן': 'Le Mans' };
 export const venueName = v => L === 'en' && VENUE_EN[String(v || '').trim()] || v;
