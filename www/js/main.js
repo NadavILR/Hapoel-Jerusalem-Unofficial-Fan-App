@@ -2,12 +2,12 @@
 import { html, useState, useEffect, useRef, useCallback, useLayoutEffect, Fragment, cx, portal } from './ui/html.js';
 import { Icon } from './ui/icons.js';
 import { Skeletal } from './ui/skeleton.js';
-import { AppCtx, useDB, VIDC, Sheet, Skel } from './ui/kit.js';
+import { AppCtx, useDB, Crest, VIDC, Sheet, Skel } from './ui/kit.js';
 import { storyImage } from './features/story.js';
 import { MiniScore } from './ui/score.js';
 import { isEn, lang, namesEn, teamNameHe } from './core/i18n.js';
 import './core/design.js';
-import { NATIVE, LS, H, MIN, plug, SEASON, VERSION, every, visible } from './core/env.js';
+import { NATIVE, LS, H, MIN, plug, SEASON, VERSION, fmt, every, visible } from './core/env.js';
 import { ME, LINKS, COMPS, PF0 } from './data/constants.js';
 import { DB, markResult, liveGsCache, egCode, compLabel, crestSrcs, jerseyMap, changed, gsOf } from './data/store.js';
 import { refresh, prime, loadOnce, status } from './data/refresh.js';
@@ -100,7 +100,7 @@ function App() {
   }, [pg, arg, game && game.id, player && player[1]]);
   const [toasts, setToasts] = useState([]), [rem, setRem] = useState(() => LS.get('hpj-rem', {})), [notes, setNotes] = useState(() => LS.get('hpj-notes', [])), [pf, setPf] = useState(() => ({ ...PF0, ...LS.get('hpj-pf', {}) }));
   const [perm, setPerm] = useState(NATIVE ? 'default' : typeof Notification !== 'undefined' ? Notification.permission : 'denied');
-  const [live, setLive] = useState(savedLive), liveR = useRef(live), [demo, setDemo] = useState(null), [demoAsk, setDemoAsk] = useState(false), taps = useRef([]);
+  const [live, setLive] = useState(savedLive), liveR = useRef(live), [demo, setDemo] = useState(null), [demoAsk, setDemoAsk] = useState(null), taps = useRef([]);
   useEffect(() => LS.set('hpj-notes', notes.slice(0, 30)), [notes]); useEffect(() => LS.set('hpj-pf', pf), [pf]); useEffect(() => LS.set('hpj-rem', rem), [rem]);
   /* הודעה בתוך האפליקציה: נכנסת מלמטה, ואחרי 3.5 שניות יוצאת (אנימציית יציאה) ורק אז יורדת */
   const toast = useCallback(t => { const id = Math.random(); setToasts(x => [...x.slice(-2), { id, t }]); setTimeout(() => setToasts(x => x.map(y => y.id === id ? { ...y, out: 1 } : y)), 3500); setTimeout(() => setToasts(x => x.filter(y => y.id !== id)), 3500 + 280); }, []);
@@ -248,7 +248,7 @@ function App() {
 
   /* ---------- כפתור "חזור" ---------- */
   const backR = useRef(); backR.current = () => {
-    if (VIDC.close) { VIDC.close(); return true; } if (demoAsk) { setDemoAsk(false); return true; } if (menu) { setMenu(false); return true; } if (settings) { setSettings(settings === 'notif'); return true; } if (drawer) { setDrawer(false); return true; }
+    if (VIDC.close) { VIDC.close(); return true; } if (demoAsk) { setDemoAsk(demoAsk.list ? { g: demoAsk.g } : null); return true; } if (menu) { setMenu(false); return true; } if (settings) { setSettings(settings === 'notif'); return true; } if (drawer) { setDrawer(false); return true; }
     if (game || player || SUB.includes(pg)) { back(); return true; }
     if (pg !== 'home') { go('home', null, true); return true; } return false;
   };
@@ -259,15 +259,15 @@ function App() {
   /* גלילה נעולה מאחורי מסכים מלאים */
   useEffect(() => { const lock = !!settings || !!upd; document.documentElement.style.overflow = lock ? 'hidden' : ''; }, [settings, upd]);
 
-  /* ---------- מצב בדיקה של משחק לייב: 3 לחיצות על כפתור הבית בפס הניווט, בכל העיצובים. לפני ההתחלה בוחרים כמה הארכות יהיו ---------- */
-  const nx = DB.F.filter(f => !f.r && f.t > Date.now() - 4 * H).sort((a, b) => a.t - b.t)[0]; // כמו המשחק הבא במסך הבית
+  /* ---------- מצב בדיקה של משחק לייב: 3 לחיצות על כפתור הבית בפס הניווט, בכל העיצובים. לפני ההתחלה בוחרים משחק, וכמה הארכות יהיו ---------- */
+  const demoGs = DB.F.filter(f => !f.r && f.t > Date.now() - 4 * H).sort((a, b) => a.t - b.t); // הראשון – המשחק הבא, כמו במסך הבית
   const tapHome = () => {
     const t = Date.now(); taps.current = taps.current.filter(x => t - x < 700).concat(t); if (taps.current.length < 3) return; taps.current = [];
     if (demo) { setDemo(null); toast('מצב בדיקה כובה'); }
-    else if (nx) setDemoAsk(true);
+    else if (demoGs.length) setDemoAsk({ g: demoGs[0] });
   };
   const startDemo = ot => {
-    setDemoAsk(false); const n = nx; if (n) { setDemo(mkDemo(n, gsOf, ot)); toast('מצב בדיקה: המשחק הבא מוצג כמשחק בלייב'); squadOf(n).then(s => setDemo(d => d && d.app === n.id ? demoNames(d, s) : d)).catch(() => { }); }
+    const n = demoAsk && DB.F.find(f => f.id === demoAsk.g.id); setDemoAsk(null); if (n) { setDemo(mkDemo(n, gsOf, ot)); toast('מצב בדיקה: משחק מדומה מול ' + n.o); squadOf(n).then(s => setDemo(d => d && d.app === n.id ? demoNames(d, s) : d)).catch(() => { }); }
   };
 
   /* ---------- גובה הכותרת (לכפתורי חזרה ולתוצאה הנצמדת) ---------- */
@@ -315,7 +315,7 @@ function App() {
     ${drawer ? html`<${Drawer} onClose=${() => setDrawer(false)}/>` : null}
     ${settings ? html`<${Settings} onClose=${() => setSettings(false)} subOpen=${settings === 'notif'} setSub=${v => setSettings(v ? 'notif' : true)}/>` : null}
     ${pick ? html`<${StoryPick} g=${pick.g} kicker=${pick.kicker} done=${v => { pick.done(v); setPick(null); }}/>` : null}
-    ${demoAsk && nx ? html`<${DemoPick} g=${nx} start=${startDemo} close=${() => setDemoAsk(false)}/>` : null}
+    ${demoAsk ? html`<${DemoPick} ask=${demoAsk} games=${demoGs} set=${setDemoAsk} start=${startDemo}/>` : null}
     ${busy != null ? html`<div class="glass-3 r-full t-s b" style=${{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(var(--navh, 72px) + 16px)', zIndex: 60, padding: '10px 18px' }}>מכין סרטון לסטורי… ${Math.round(busy * 100)}%</div>` : null}
     ${upd ? html`<${UpdateGate} u=${upd}/>` : null}
   <//>`;
@@ -330,12 +330,19 @@ function MorePage({ go, settings }) {
     <button onClick=${settings} class="more-b more-set glass press"><span class="ic-circle"><${Icon} n="cog" s=${22}/></span><span class="t-l xb">הגדרות</span></button></div>`);
 }
 
-/* מצב בדיקה: מתי המשחק המדומה ייגמר. בחירה מתחילה אותו */
-function DemoPick({ g, start, close }) {
-  return html`<${Sheet} onClose=${close} label="מצב בדיקה"><div class="stack-s" style=${{ paddingBottom: 6 }}>
-    <div><div class="t-l">מצב בדיקה</div><div class="t-s mu">${"משחק מדומה מול " + g.o + ", משריקת הפתיחה. מתי הוא ייגמר?"}</div></div>
-    <div class="grid2 demo-p">${[['אחרי 4 רבעים', 'כ-6 דקות'], ['אחרי הארכה', 'כ-7 דקות'], ['אחרי 2 הארכות', 'כ-8 דקות'], ['אחרי 3 הארכות', 'כ-9 דקות']].map(([l, m], i) => html`<button key=${i} class="btn press" onClick=${() => start(i)}><span>${l}</span><small>${m}</small></button>`)}</div>
-  </div><//>`;
+/* מצב בדיקה: איזה משחק, ומתי הוא ייגמר. בחירת הסיום מתחילה אותו */
+const DemoRow = ({ f, on, now, ic, tap }) => html`<button ref=${now} class=${cx('li press', on && 'on')} aria-pressed=${on == null ? undefined : String(on)} onClick=${tap}><${Crest} n=${f.o} s=${36}/>
+    <span class="grow"><span class="li-t">${(f.h ? 'מול ' : 'אצל ') + f.o}</span><span class="li-s">${fmt.dmy(f.t) + ' · ' + (f.tbd ? 'שעה טרם נקבעה' : fmt.time(f.t))}</span><span class="li-s">${compLabel(f)}</span></span>${ic || null}</button>`;
+function DemoPick({ ask, games, set, start }) {
+  const now = useRef(null), g = ask.g, close = useRef(null); close.current = () => set(ask.list ? { g } : null);
+  /* הרשימה נפתחת על המשחק שנבחר */
+  useLayoutEffect(() => { const e = document.querySelector('.sheet'); if (ask.list && now.current) now.current.scrollIntoView({ block: 'center' }); else if (e) e.scrollTop = 0; }, [ask.list]);
+  return html`<${Sheet} onClose=${() => close.current()} label=${ask.list ? 'בחירת משחק' : 'מצב בדיקה'}>${ask.list ? html`<div key="ls" class="demo-g">
+    <div class="t-l">בחירת משחק</div><div class="ls">${games.map(f => html`<${DemoRow} key=${f.id} f=${f} on=${f.id === g.id} now=${f.id === g.id ? now : null} tap=${() => set({ g: f })}/>`)}</div></div>` : html`<div key="mn" class="demo-g">
+    <div class="t-l">מצב בדיקה</div>
+    <div class="ls"><${DemoRow} f=${g} ic=${html`<b class="t-s">החלפה</b><${Icon} n="fwd" s=${18} cls="go-i"/>`} tap=${() => set({ g, list: 1 })}/></div>
+    <div class="t-s mu">המשחק יתחיל משריקת הפתיחה. מתי הוא ייגמר?</div>
+    <div class="grid2 demo-p">${[['אחרי 4 רבעים', 'כ-6 דקות'], ['אחרי הארכה', 'כ-7 דקות'], ['אחרי 2 הארכות', 'כ-8 דקות'], ['אחרי 3 הארכות', 'כ-9 דקות']].map(([l, m], i) => html`<button key=${i} class="btn press" onClick=${() => start(i)}><span>${l}</span><small>${m}</small></button>`)}</div></div>`}<//>`;
 }
 
 /* בחירת גרסת הסטורי של המשחק הבא, עם תצוגה מקדימה של שתי הגרסאות */

@@ -113,6 +113,8 @@ export function markResult(id, r) {
 /* ---------- עזרים למשחקים ---------- */
 export const byTime = (a, b) => a.t - b.t;
 export const upcoming = () => DB.F.filter(f => !f.r).sort(byTime);
+/* במצב בדיקה: המשחק שנבחר ראשון, כאילו הוא הבא */
+export const demoFirst = (up, L) => { const g = L && L.demo && up.find(f => f.id === L.app); return g ? [g, ...up.filter(f => f !== g)] : up; };
 export const nextGame = () => upcoming()[0] || null;
 export const won = f => f.r && f.r[0] > f.r[1];
 export const egCode = f => { if (f && f.ec > 0) return +f.ec; const m = /\/U\d{4}\/(\d+)$/.exec((f && f.ou) || ''); return m ? +m[1] : null; };

@@ -5,7 +5,7 @@ import { Icon } from '../ui/icons.js';
 import { useApp, useNow, Crest, Seg, Empty, ExtLink, VideoPop, usePhoto, Photo, useSeen } from '../ui/kit.js';
 import { LiveScore, Pts, LiveQ, LiveSides, periods } from '../ui/score.js';
 import { ME, LINKS, CLUB_NEWS } from '../data/constants.js';
-import { DB, compLabel, won, gsOfG } from '../data/store.js';
+import { DB, compLabel, won, gsOfG, demoFirst } from '../data/store.js';
 import { H, D, SEASON, fdLong, dtf } from '../core/env.js';
 import { ytId, hlUrl, loadLeaders, savedLeaders, LCAT } from '../data/media.js';
 import { status } from '../data/refresh.js';
@@ -131,7 +131,7 @@ function NewsImg({ src }) { const [bad, setBad] = useState(false); return bad ? 
 
 export default function Home() {
   const A = useApp(), now = useNow();
-  const up = DB.F.filter(f => !f.r && !isPend(f, now)).sort((a, b) => a.t - b.t), nx = up[0], ls = DB.F.filter(f => f.r).sort((a, b) => b.t - a.t)[0], pd = DB.F.filter(f => isPend(f, now)).sort((a, b) => b.t - a.t)[0];
+  const up = demoFirst(DB.F.filter(f => !f.r && !isPend(f, now)).sort((a, b) => a.t - b.t), A.live), nx = up[0], ls = DB.F.filter(f => f.r).sort((a, b) => b.t - a.t)[0], pd = DB.F.filter(f => isPend(f, now)).sort((a, b) => b.t - a.t)[0];
   const L = A.live && nx && A.live.app === nx.id && (A.live.status !== 'pre' || now >= nx.t) && A.live.status !== 'end' ? A.live : null;
   const rk = DB.LG.findIndex(r => r.n === ME), me = DB.LG[rk], eg = DB.EC.find(([, t]) => t.some(r => r[0] === ME)), er = eg ? eg[1].findIndex(r => r[0] === ME) : -1, em = er >= 0 ? eg[1][er] : null;
   if (!DB.ok && !DB.shape) return html`<div class="stack"><div class="sk" style=${{ height: 380, borderRadius: 24 }}></div><div class="sk" style=${{ height: 90 }}></div></div>`;

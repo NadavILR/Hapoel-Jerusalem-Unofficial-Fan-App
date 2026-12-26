@@ -1,4 +1,5 @@
 /* הבסיס המשותף לעיצובים שיש להם עולם משלהם: נתונים, מסננים, טבלאות וקישורים. כל עיצוב מסדר ומצייר אותם בעצמו (css/worlds.css) */
+import { demoFirst } from '../../data/store.js';
 import { useView, ViewBtn, Calendar } from '../looks/cal.js';
 import { useEffect, useRef, useMemo } from '../../ui/html.js';
 import { useNow, Chips, HeaderSlot, Empty, Src, ExtLink, VideoPop, useSeen } from '../../ui/kit.js';
@@ -32,7 +33,7 @@ export const LiveSc = ({ L }) => html`<${Score} r=${[L.jh ? L.hs : L.as, L.jh ? 
 
 /* המשחק הבא, הקודם, אלה שאחריו, והלייב */
 export function useGames(ms = 15000) {
-  const A = useApp(), now = useNow(ms), up = nextUp(now), nx = up[0], ls = DB.F.filter(f => f.r).sort((a, b) => b.t - a.t)[0];
+  const A = useApp(), now = useNow(ms), up = demoFirst(nextUp(now), A.live), nx = up[0], ls = DB.F.filter(f => f.r).sort((a, b) => b.t - a.t)[0];
   const L = A.live && nx && A.live.app === nx.id && (A.live.status !== 'pre' || now >= nx.t) && A.live.status !== 'end' ? A.live : null, c = nx && count(nx.t, now);
   return { A, now, up, nx, ls, L, v: L ? html`<${LiveSc} L=${L}/>` : c && c.v, l: L ? liveCap(L) : c && c.l, small: !!L, pd: DB.F.filter(f => isPend(f, now)).sort((a, b) => b.t - a.t)[0] };
 }

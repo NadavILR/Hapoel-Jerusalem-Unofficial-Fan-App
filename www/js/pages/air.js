@@ -8,7 +8,7 @@ import { useNow, Chips, HeaderSlot, Empty, ExtLink, VideoPop, useSeen } from '..
 import { periods } from '../ui/score.js';
 import { hasHeb, teamName, t } from '../core/i18n.js';
 import { COMPS, CN, LINKS } from '../data/constants.js';
-import { gsOf } from '../data/store.js';
+import { gsOf, demoFirst } from '../data/store.js';
 import { pastEl } from '../data/live.js';
 import { ytId, cutOf } from '../data/media.js';
 import { season, played, f1 } from '../data/season.js';
@@ -165,7 +165,7 @@ function LiveInfo({ g }) {
     const e = ref.current, f = () => { e.style.fontSize = ''; const k = (e.parentNode.clientWidth - 24) / e.offsetWidth; if (k < 1) e.style.fontSize = Math.floor(parseFloat(getComputedStyle(e).fontSize) * k * 10) / 10 + 'px'; };
     f(); document.fonts.ready.then(() => { if (ref.current) f(); }); addEventListener('resize', f); return () => removeEventListener('resize', f);
   }, [c, g.t, isEn()]);
-  return html`<div class="lv-in"><div ref=${ref}><span class="num">${fmt.dmy(g.t)}</span><i>•</i><span class="num">${fmt.time(g.t)}</span><i>•</i><span>${c}</span></div></div>`;
+  return html`<div class="lv-in"><div ref=${ref}><span class="num">${fmt.dmy(g.t)}</span><i>•</i>${g.tbd ? null : html`<span class="num">${fmt.time(g.t)}</span><i>•</i>`}<span>${c}</span></div></div>`;
 }
 function Board({ L }) {
   const on = L.status === 'live', side = j => html`<span class=${j ? 'j' : ''}><span class="pts">${j === !!L.jh ? L.hs : L.as}</span></span>`;
@@ -176,7 +176,7 @@ function Board({ L }) {
 /* גוף מלמעלה, בליטה מלמעלה, גוף מלמטה, בליטה מלמטה */
 const TRIM = [12, 6, 16, 8];
 export function Home() {
-  const A = useApp(), now = useNow(15000), [vid, setVid] = useState(null), up = nextOf(now), nx = up[0], ls = DB.F.filter(f => f.r).sort((a, b) => b.t - a.t)[0], pd = DB.F.filter(f => isPend(f, now)).sort((a, b) => b.t - a.t)[0];
+  const A = useApp(), now = useNow(15000), [vid, setVid] = useState(null), up = demoFirst(nextOf(now), A.live), nx = up[0], ls = DB.F.filter(f => f.r).sort((a, b) => b.t - a.t)[0], pd = DB.F.filter(f => isPend(f, now)).sort((a, b) => b.t - a.t)[0];
   const L = A.live && nx && A.live.app === nx.id && (A.live.status !== 'pre' || now >= nx.t) && A.live.status !== 'end' ? A.live : null, star = useStar(ls);
   const top = useMemo(() => season('all').pl.sort((a, b) => b.avg.pts - a.avg.pts).slice(0, 5), [ls && ls.id, DB.PL.length]), face = top.length ? top[Math.floor(now / D) % top.length].p : DB.PL[0];
   const li = DB.LG.findIndex(r => r.n === ME), lg = DB.LG[li], eg = DB.EC.find(([, t]) => t.some(r => r[0] === ME)), ei = eg ? eg[1].findIndex(r => r[0] === ME) : -1, ec = ei >= 0 ? eg[1][ei] : null;
