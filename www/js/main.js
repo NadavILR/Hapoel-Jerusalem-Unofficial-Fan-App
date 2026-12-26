@@ -49,6 +49,7 @@ const TK = () => plug('Tickets');
 const SUB = ['mytix', 'tix', 'shop', 'mem', 'stats', 'clips', 'news', 'about', 'stick'], SITES = ['tix', 'shop', 'mem'];
 
 /* משיכה למטה לרענון */
+const PULL = '#hd .logo, main.wrap, .pull-bar';
 function PullRefresh({ onRefresh, off, onShow }) {
   const [d, setD] = useState(0), [busy, setBusy] = useState(false), st = useRef(null), offR = useRef(off), fnR = useRef(onRefresh), busyR = useRef(false), dR = useRef(0), topR = useRef(0);
   offR.current = off; fnR.current = onRefresh;
@@ -68,13 +69,14 @@ function PullRefresh({ onRefresh, off, onShow }) {
      והתוכן יורד מעט עם האצבע. בזמן הרענון הסמל קופץ כמו כדור בכדרור והפס זורם */
   useLayoutEffect(() => {
     const de = document.documentElement, k = Math.min(d / 64, 1.4);
-    de.style.setProperty('--pull', String(busy ? 1 : k));
+    /* רק על מה שזז עם האצבע, ולא על כל המסמך: אחרת כל הסגנונות מחושבים מחדש בכל תזוזה */
+    document.querySelectorAll(PULL).forEach(e => e.style.setProperty('--pull', String(busy ? 1 : k)));
     de.classList.toggle('pulling', !!st.current && d > 0 && !busy);
     de.classList.toggle('pull-on', d > 0 || busy);
     de.classList.toggle('pull-ready', d >= 64 && !busy);
     de.classList.toggle('refreshing', busy); onShow(busy || d >= 32);
   }, [d, busy]);
-  useEffect(() => () => { const de = document.documentElement; de.classList.remove('pulling', 'pull-on', 'pull-ready', 'refreshing'); de.style.removeProperty('--pull'); }, []);
+  useEffect(() => () => { const de = document.documentElement; de.classList.remove('pulling', 'pull-on', 'pull-ready', 'refreshing'); document.querySelectorAll(PULL).forEach(e => e.style.removeProperty('--pull')); }, []);
   return d || busy ? html`<div class="pull-bar" aria-hidden="true"></div>` : null;
 }
 
@@ -253,7 +255,7 @@ function App() {
   };
 
   /* ---------- גובה הכותרת (לכפתורי חזרה ולתוצאה הנצמדת) ---------- */
-  useLayoutEffect(() => { const h = document.getElementById('hd'); if (!h) return; const set = () => document.documentElement.style.setProperty('--hdh', h.getBoundingClientRect().height + 'px'); set(); let ro = null; try { ro = new ResizeObserver(set); ro.observe(h); } catch (e) { } return () => ro && ro.disconnect(); }, []);
+  useLayoutEffect(() => { const h = document.getElementById('hd'); if (!h) return; let was = ''; const set = () => { const v = h.getBoundingClientRect().height + 'px'; if (v !== was) document.documentElement.style.setProperty('--hdh', was = v); }; set(); let ro = null; try { ro = new ResizeObserver(set); ro.observe(h); } catch (e) { } return () => ro && ro.disconnect(); }, []);
 
   /* ---------- סטורי: בחירת גרסה וחיווי הכנה ---------- */
   const [pick, setPick] = useState(null), [busy, setBusy] = useState(null);

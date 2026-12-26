@@ -141,13 +141,13 @@ html.dark .glass-red { background: linear-gradient(150deg, rgb(var(--red-rgb) / 
 .chips { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: 4px 18px 12px; margin: 0 -14px; overscroll-behavior-x: contain; scroll-padding: 0 18px;
   -webkit-mask-image: linear-gradient(to left, transparent, #000 18px, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to left, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
 .chips::-webkit-scrollbar { display: none; }
-.chip { position: relative; flex-shrink: 0; height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 700; white-space: nowrap; background: var(--faint); border: 1px solid transparent; color: var(--tx); display: inline-flex; align-items: center; gap: 6px; transition: background-color .2s var(--ease), color .2s var(--ease), transform .18s var(--ease); }
+.chip { position: relative; flex-shrink: 0; height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 700; white-space: nowrap; background: var(--faint); border: 1px solid transparent; color: var(--tx); display: inline-flex; align-items: center; gap: 6px; transition: background-color .2s var(--ease), transform .18s var(--ease); }
 .chip.on { background: var(--red); color: #fff; }
 .chip.small { height: 30px; font-size: 12.5px; padding: 0 12px; }
 
 /* ---------- בורר מקטעים: הסימון האדום מחליק ---------- */
 .seg { position: relative; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; padding: 4px; border-radius: 14px; background: var(--faint); border: 1px solid var(--line); }
-.seg > button { position: relative; z-index: 1; min-height: 40px; padding: 0 6px; border-radius: 10px; font-size: 13.5px; font-weight: 700; color: var(--mu); transition: color .22s var(--ease); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg > button { position: relative; z-index: 1; min-height: 40px; padding: 0 6px; border-radius: 10px; font-size: 13.5px; font-weight: 700; color: var(--mu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .seg > button[aria-selected="true"] { color: #fff; }
 .seg-ind { position: absolute; top: 4px; bottom: 4px; right: 4px; border-radius: 10px; background: var(--red); box-shadow: 0 3px 10px rgb(var(--red-rgb) / .3); transition: transform .32s var(--ease); pointer-events: none; }
 .on-red-seg.seg { background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .2); }
@@ -200,7 +200,7 @@ html.en .hd-filters .seg:has(> button:nth-of-type(3)) > button { padding: 0; fon
 /* ---------- סרגל ניווט תחתון ---------- */
 #nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; padding-bottom: var(--sab); border-top: 1px solid var(--edge-out); }
 #nav .nav-in { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 720px; margin: 0 auto; }
-#nav .nav-b { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 7px; font-size: 11.5px; font-weight: 600; color: var(--mu); transition: color .2s var(--ease); }
+#nav .nav-b { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 7px; font-size: 11.5px; font-weight: 600; color: var(--mu); }
 #nav .nav-b .pill { width: 58px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 999px; transition: transform .2s var(--ease); }
 #nav .nav-b[aria-current="page"], #nav .nav-b.on { color: var(--red-tx); font-weight: 800; }
 .nav-ind { position: absolute; top: 8px; right: 0; width: 20%; height: 32px; display: flex; justify-content: center; pointer-events: none; transition: transform .38s var(--ease); }
@@ -263,8 +263,8 @@ html.dark .crest-l { background: #fff; color: var(--ink); }
 .ph { object-fit: cover; object-position: top; background: linear-gradient(160deg, var(--red), var(--ink)); }
 
 /* ---------- טעינה ---------- */
-.sk { border-radius: 14px; background: linear-gradient(90deg, var(--faint) 25%, rgb(var(--tx-rgb) / .12) 50%, var(--faint) 75%); background-size: 200% 100%; animation: sk 1.3s linear infinite; }
-@keyframes sk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.sk { border-radius: 14px; overflow: hidden; background: var(--faint); } :where(.sk) { position: relative; } .sk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(var(--tx-rgb) / .09), transparent); animation: sk 1.3s linear infinite; }
+@keyframes sk { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 .spin { animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(-360deg); } }
 
@@ -391,8 +391,10 @@ html.refreshing #hd .logo { animation: dribble .52s cubic-bezier(.45, 0, .55, 1)
 @keyframes dribble { 0% { transform: translateY(-3px); } 80% { transform: translateY(5px) scale(1.02, .98); } 100% { transform: translateY(6px) scale(1.06, .9); } }
 .pull-bar { position: fixed; left: 0; right: 0; top: var(--hdh, 64px); z-index: 31; height: 3px; pointer-events: none; transform-origin: right center; transform: scaleX(min(var(--pull, 0), 1)); background: rgb(var(--red-rgb) / .55); transition: transform .3s var(--ease), background-color .2s; }
 html.pull-ready .pull-bar { background: var(--red); }
-html.refreshing .pull-bar { transform: none; background: linear-gradient(90deg, transparent, var(--red) 30%, var(--red) 70%, transparent) 0 0 / 50% 100% no-repeat, rgb(var(--red-rgb) / .2); animation: barflow 1s linear infinite; }
-@keyframes barflow { from { background-position: 200% 0, 0 0; } to { background-position: -100% 0, 0 0; } }
+html.refreshing .pull-bar { transform: none; overflow: hidden; background: rgb(var(--red-rgb) / .2); } html.refreshing .pull-bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 50%; background: linear-gradient(90deg, transparent, var(--red) 30%, var(--red) 70%, transparent); animation: barflow 1s linear infinite; }
+@keyframes barflow { from { transform: translateX(200%); } to { transform: translateX(-100%); } }
+@property --pull { syntax: '<number>'; inherits: false; initial-value: 0; }
+html.pulling :is(main.wrap, .pull-bar) { transition: none; }
 main.wrap { transition: transform .35s var(--spring); }
 html.pull-on main.wrap { transform: translateY(calc(min(var(--pull, 0), 1.4) * 22px)); }
 html.pulling main.wrap { transition: none; }

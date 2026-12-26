@@ -1,6 +1,7 @@
 /* מנוע התנועה. צופה בשינויים במסך, מבין מה קרה (מעבר עמוד, כניסה לפרט וחזרה, החלפת לשונית, סל, תקתוק של שעון, פתיחה וסגירה של חלון),
    ומפעיל את התנועה שמתאימה לאלמנט. לכל עיצוב אופי משלו:
    קלאסי – פיזי, כמו כדור: קפיץ קל. ללא רקע – שקט וקצר, בלי קפיצים. אלבום – נייר: דפים מתהפכים ומדבקות מודבקות. סטודיו – חיתוך חד: לוחות ומסכות.
+   ביצועים: כל תנועה גדולה היא רק translate / scale / rotate / opacity (רצה על המעבד הגרפי), וכל המדידות נעשות לפני שמתחילים להזיז.
    התוכן אף פעם לא תלוי באנימציה: אם היא לא רצה, הוא פשוט מוצג. "הפחתת תנועה" במכשיר מכבה הכל */
 import { isEn } from '../core/i18n.js';
 import { getDesign } from '../core/design.js';
@@ -25,7 +26,7 @@ const all = (r, s) => [...(r.matches && r.matches(s) ? [r] : []), ...r.querySele
 /* ---------- תנועות לפי סוג האלמנט ---------- */
 /* שורה או כרטיס ברשימה. dir – הכיוון שממנו באו (לשונית, חודש), 0 – כניסה רגילה */
 function row(el, delay = 0, dir = 0, i = 0) {
-  if (D === 'studio') return an(el, [{ clipPath: `inset(0 ${(dir || fw()) > 0 ? '100% 0 0' : '0 0 100%'})`, translate: (dir || fw()) * F.x + 'px 0' }, { clipPath: 'inset(0 0 0 0)', translate: '0 0' }], 420, delay);
+  if (D === 'studio') return an(el, [{ opacity: 0, translate: (dir || fw()) * F.x * 1.6 + 'px 0' }, { opacity: 1, offset: .22 }, { translate: '0 0' }], 420, delay);
   /* שורת טבלה לא נוטה: רוחב השמות נמדד בזמן הכניסה */
   if (D === 'album' && el.matches('.fr, tr')) return an(el, [{ opacity: 0, translate: (dir * F.x || fw() * 14) + 'px 0' }, { opacity: 1, translate: '0 0' }], 300, delay, OUT);
   if (D === 'album') return an(el, [{ opacity: 0, scale: '1.09', rotate: (i % 2 ? 2.4 : -2.4) + 'deg', translate: dir * F.x + 'px 0' }, { opacity: 1, offset: .5 }, { scale: '1', rotate: '0deg', translate: '0 0' }], 340, delay);
@@ -40,39 +41,42 @@ function pic(el, delay = 0) {
 }
 /* שם או מספר ענק בסטודיו: עולה מתוך השורה שלו */
 const head = (el, delay = 0) => an(el, [{ clipPath: 'inset(0 -4% 100% -4%)', translate: '0 45%' }, { clipPath: 'inset(-12% -4% -20% -4%)', translate: '0 0' }], 480, delay, OUT);
-/* עמודה או פס: גדל מהבסיס שלו */
-function bar(el, delay = 0) {
-  const s = getComputedStyle(el), r = box(el), P = el.parentElement, up = el.closest('.bars, .fm'), first = s.direction === 'rtl', opp = P.classList.contains('bar2') && el === P.lastElementChild;
-  const from = up ? 'inset(100% 0 0 0)' : (first !== opp) ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
-  if (r.width) an(el, [{ clipPath: from }, { clipPath: 'inset(-40px -40px 0 -40px)' }], up ? 620 : 760, delay, up && D !== 'flat' && D !== 'studio' ? 'cubic-bezier(.25, 1.25, .4, 1)' : OUT);
+/* עמודה או פס: גדל מהבסיס שלו. barM מודד, bar מזיז */
+function barM(el) {
+  const s = getComputedStyle(el), P = el.parentElement, up = !!el.closest('.bars, .fm'), first = s.direction === 'rtl', opp = P.classList.contains('bar2') && el === P.lastElementChild;
+  return { up, w: el.offsetWidth, from: up ? 'inset(100% 0 0 0)' : (first !== opp) ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' };
 }
+function bar(el, delay, m) { if (m.w) an(el, [{ clipPath: m.from }, { clipPath: 'inset(-40px -40px 0 -40px)' }], m.up ? 620 : 760, delay, m.up && D !== 'flat' && D !== 'studio' ? 'cubic-bezier(.25, 1.25, .4, 1)' : OUT); }
 /* מספר: סופר עד הערך. מיקום בטבלה מטפס אל המקום */
 const own = new WeakMap();
+/* שעון אחד לכל המספרים: כולם נכתבים יחד, פעם בשני פריימים, ורק מה שהשתנה – כך הפריסה מחושבת פעם אחת לכולם */
+let runs = [], clock = 0, lastW = 0;
+const put = (x, t) => { if (x.n.nodeValue !== t) { own.set(x.n, t); x.n.nodeValue = t; } };
+function beat(t) {
+  clock = 0; if (t - lastW < 30) { clock = requestAnimationFrame(beat); return; } lastW = t;
+  runs = runs.filter(x => {
+    if (x.n.nodeValue !== own.get(x.n)) { own.delete(x.n); return false; }
+    x.t0 = x.t0 || t; const p = Math.min(1, Math.max(0, (t - x.t0 - x.delay) / x.T)); if (p < 1) { put(x, x.f(x.a + (x.v - x.a) * (x.lin ? p : 1 - Math.pow(1 - p, 3)))); return true; }
+    put(x, x.s); setTimeout(() => own.delete(x.n), 60); return false;
+  });
+  if (runs.length) clock = requestAnimationFrame(beat);
+}
 function num(el, delay = 0, climb) {
-  const n = el.childNodes.length === 1 && el.firstChild; if (!n || n.nodeType !== 3) return; const s = n.nodeValue, m = /\d+(\.\d+)?/.exec(s); if (!m) return;
-  const v = +m[0], dec = m[1] ? 1 : 0, a = climb ? v + Math.min(5, v + 2) : 0, T = Math.min(900, 420 + v * 8) * F.t, w = x => { const t = s.slice(0, m.index) + x.toFixed(dec) + s.slice(m.index + m[0].length); own.set(n, t); n.nodeValue = t; };
-  if (!climb && !dec && v < 2) return; let t0 = 0; w(a);
-  const f = t => { if (n.nodeValue !== own.get(n)) return own.delete(n); t0 = t0 || t; const p = Math.min(1, Math.max(0, (t - t0 - delay) / T)), q = D === 'flat' ? p : 1 - Math.pow(1 - p, 3); if (p < 1) { w(a + (v - a) * q); requestAnimationFrame(f); } else { own.set(n, s); n.nodeValue = s; setTimeout(() => own.delete(n), 60); } };
-  requestAnimationFrame(f);
+  const n = el.childNodes.length === 1 && el.firstChild; if (!n || n.nodeType !== 3 || own.has(n)) return; const s = n.nodeValue, m = /\d+(\.\d+)?/.exec(s); if (!m) return;
+  const v = +m[0], dec = m[1] ? 1 : 0, a = climb ? v + Math.min(5, v + 2) : 0; if (!climb && !dec && v < 2) return;
+  const x = { n, s, v, a, delay, T: Math.min(900, 420 + v * 8) * F.t, lin: D === 'flat', t0: 0, f: q => s.slice(0, m.index) + q.toFixed(dec) + s.slice(m.index + m[0].length) };
+  own.set(n, s); put(x, x.f(a)); runs.push(x); if (!clock) clock = requestAnimationFrame(beat);
   /* לשונית שעברה לרקע באמצע: הערך הסופי נכתב בכל מקרה */
-  setTimeout(() => { if (own.has(n) && n.nodeValue === own.get(n) && n.nodeValue !== s) { own.delete(n); n.nodeValue = s; } }, delay + T + 400);
+  setTimeout(() => { if (own.has(n) && n.nodeValue === own.get(n) && n.nodeValue !== s) { own.delete(n); n.nodeValue = s; } }, delay + x.T + 500);
 }
 /* הטבעת של אחוז ההצלחה */
 const ring = (el, delay = 0) => an(el, [{ strokeDashoffset: el.getAttribute('stroke-dasharray') }, { strokeDashoffset: el.getAttribute('stroke-dashoffset') }], 1000, delay, OUT);
-/* שתי קבוצות: כל אחת באה מהצד שלה ונפגשות באמצע, ואז מופיע מה שביניהן */
-function duel(a, b, mid) {
-  const s = Math.sign(box(a).left - box(b).left) || 1, one = (e, k) => D === 'flat' ? an(e, [{ opacity: 0, translate: k * 22 + 'px 0' }, { opacity: 1, translate: '0 0' }], 340, 40)
-    : D === 'studio' ? an(e, [{ translate: k * 110 + '% 0' }, { translate: '0 0' }], 460, 40, OUT)
-    : an(e, [{ opacity: 0, translate: k * 90 + 'px 0', rotate: k * (D === 'album' ? 14 : 28) + 'deg' }, { opacity: 1, translate: -k * 7 + 'px 0', offset: .6, easing: 'ease-out' }, { translate: '0 0', rotate: '0deg' }], 560, 40, 'cubic-bezier(.4, 0, .8, .6)');
-  one(a, s); one(b, -s);
-  if (mid) an(mid, D === 'flat' ? [{ opacity: 0 }, { opacity: 1 }] : D === 'studio' ? [{ clipPath: 'inset(50% 0 50% 0)' }, { clipPath: 'inset(0 0 0 0)' }] : [{ opacity: 0, scale: '.3', rotate: '-12deg' }, { opacity: 1, scale: '1', rotate: '0deg' }], 380, D === 'flat' ? 160 : 340);
-}
 /* ניצחון או הפסד: ניצחון נחתם, הפסד רק מופיע */
 const stamp = (el, delay = 0) => /ניצחון|Win|W/.test(el.textContent) && D !== 'flat' ? an(el, [{ opacity: 0, scale: '1.9', rotate: '-9deg' }, { opacity: 1, scale: '.94', offset: .7 }, { scale: '1', rotate: '0deg' }], 340, delay, 'cubic-bezier(.5, 0, .7, .4)') : an(el, [{ opacity: 0 }, { opacity: 1 }], 260, delay);
 
 /* ---------- מה זז כשהוא נכנס למסך, פעם אחת ---------- */
 const ONCE = [
-  ['.sx-vs em, .sx-p em, .bar2 > i, .sx-q .bars i, .air-s .fm span > i, .al-pk .pr u', (e, d) => bar(e, d)],
+  ['.sx-vs em, .sx-p em, .bar2 > i, .sx-q .bars i, .air-s .fm span > i, .al-pk .pr u', (e, d, i, m) => bar(e, d, m), barM],
   ['.sx-ring .v', ring],
   ['.air-nm b, .sx-vs b .num, .sx-vs i .num, .sx-3 b, .sx-ring .rg b, .sx-p .v .num, .al-ph dd, .al-s0 strong, .sx-r em b .num, .pcard .num, .ch .stats strong', (e, d) => num(e, d)],
   ['.air-s .rk > b.num, .al-pg .rk > strong, .grid3 > .press > .t-xl', (e, d) => num(e, d, 1)],
@@ -86,9 +90,13 @@ const ONCE = [
 ];
 let seen = new WeakSet(), io = null;
 const later = () => io || (io = new IntersectionObserver(es => { feel(); es.forEach(x => { if (!x.isIntersecting) return; io.unobserve(x.target); const f = fns.get(x.target); if (f) f(); }); }, { rootMargin: '0px 0px 6% 0px' })), fns = new WeakMap();
-function watch(root, base = 0) {
-  ONCE.forEach(([s, fn]) => { let i = 0; all(root, s).forEach(e => { if (seen.has(e)) return; seen.add(e); const sib = [...e.parentElement.children].indexOf(e); if (on(box(e))) fn(e, base + Math.min(i++, 10) * 28, sib); else { fns.set(e, () => fn(e, 0, sib)); later().observe(e); } }); });
+/* קודם מודדים את כולם ורק אז מזיזים. מחזיר פונקציה שמפעילה את התנועה */
+function plan(root) {
+  const J = [];
+  ONCE.forEach(([s, fn, pre]) => { let i = 0; all(root, s).forEach(e => { if (seen.has(e)) return; seen.add(e); const sib = [...e.parentElement.children].indexOf(e), v = on(box(e)); J.push({ e, fn, pre, sib, v, i: v ? i++ : 0, m: v && pre ? pre(e) : null }); }); });
+  return base => J.forEach(({ e, fn, pre, sib, v, i, m }) => { if (v) return fn(e, base + Math.min(i, 10) * 28, sib, m); fns.set(e, () => fn(e, 0, sib, pre && pre(e))); later().observe(e); });
 }
+const watch = (root, base = 0) => plan(root)(base);
 
 /* ---------- כניסה של תוכן: הרשימה שעל המסך, שורה אחרי שורה ---------- */
 const ROWS = '.pod .al-k, .al-pl, .fr, .tbl.st tr, .air-g, .air-now, .al-g, .al-k, .air-gd button, .al-gd > button, .al-pg, .al-du, .sx-v, .sx-a, .sx-b, .w-staff p, .sf p, .sf h2, .roster-grid > *, .stg > *, .li, .mc-p, .pbp-row, .sx-p, .box .r, .ab-t li, .ab-tl li, .tix, .glass, .stack > *';
@@ -97,11 +105,12 @@ export function scene(root, dir = 0, base = 0) {
   const C = all(root, ROWS).filter(e => !e.closest('.air-home, .sl, .mc, .cd') && on(box(e))), S = new Set(C);
   /* הכי פנימי: כרטיס שיש בו שורות מפנה להן את התנועה */
   const L = C.filter(e => !e.matches('.sr') && ![...S].some(x => x !== e && e.contains(x) && !e.matches('.li, .al-k, .air-g, .fr, tr, .sx-p'))).filter((e, i, a) => !a.some(x => x !== e && x.contains(e)));
-  const pod = L.filter(e => e.closest('.pod')); L.filter(e => !pod.includes(e)).slice(0, 26).forEach((e, i) => row(e, base + Math.min(i, F.cap || 12) * F.st, dir, i));
+  const pod = L.filter(e => e.closest('.pod')), me0 = root.querySelector('.fr.me, tr.me'), me = me0 && on(box(me0)) && me0, go = plan(root);
+  L.filter(e => !pod.includes(e)).slice(0, 26).forEach((e, i) => row(e, base + Math.min(i, F.cap || 12) * F.st, dir, i));
   /* הפודיום נבנה מהמקום השלישי לראשון */
   pod.forEach(e => an(e, [{ opacity: 0, translate: '0 70%' }, { opacity: 1, offset: .4 }, { translate: '0 0' }], 520, base + (e.classList.contains('p1') ? 300 : e.classList.contains('p2') ? 150 : 0)));
-  const me = root.querySelector('.fr.me, tr.me'); if (me && on(box(me))) an(me, D === 'flat' || D === 'studio' ? [{ filter: 'brightness(1)' }, { filter: 'brightness(1.35)', offset: .4 }, { filter: 'brightness(1)' }] : [{ scale: '1' }, { scale: '1.02', offset: .4 }, { scale: '1' }], 420, base + 620, 'ease-in-out', { fill: 'none' });
-  all(root, '.mc-g').forEach(g => month(g, 0, base)); watch(root, base + 80);
+  if (me) an(me, D === 'flat' || D === 'studio' ? [{ filter: 'brightness(1)' }, { filter: 'brightness(1.35)', offset: .4 }, { filter: 'brightness(1)' }] : [{ scale: '1' }, { scale: '1.02', offset: .4 }, { scale: '1' }], 420, base + 620, 'ease-in-out', { fill: 'none' });
+  all(root, '.mc-g').forEach(g => month(g, 0, base)); go(base + 80);
 }
 /* לוח שנה: הימים נפתחים כמו גל, מהצד שממנו באו */
 function month(g, dir = 0, base = 0) {
@@ -114,23 +123,22 @@ function month(g, dir = 0, base = 0) {
 const mine = new WeakSet();
 function layer(tag, cls, css, at = document.body) { const e = document.createElement(tag); e.className = cls; e.setAttribute('aria-hidden', 'true'); e.inert = true; Object.assign(e.style, css); mine.add(e); at.appendChild(e); return e; }
 const drop = (a, e) => after(a, () => e.remove());
-/* הנקודה האחרונה שנגעו בה: משם נפתחים חלונות, ומשם יוצא הסמל אל עמוד המשחק */
+/* הנקודה האחרונה שנגעו בה: משם נפתחים חלונות, ומשם יוצאת התמונה אל עמוד השחקן */
 let TAP = null, lastY = 0; const HT = new WeakMap(), SC = new WeakMap();
 addEventListener('scroll', e => { if (e.target === document) lastY = scrollY; else if (e.target.scrollTop != null) SC.set(e.target, [e.target.scrollTop, e.target.scrollLeft]); }, { capture: true, passive: true });
 addEventListener('pointerdown', e => { const n = e.target.closest && e.target.closest('.nc-l'); if (n) [...n.children].forEach(c => HT.set(c, c.offsetHeight)); }, { capture: true, passive: true });
 const tapped = max => TAP && performance.now() - TAP.at < max ? TAP : null;
-/* הסמל או התמונה שלחצו עליהם עוברים למקום שלהם בעמוד שנפתח */
+/* תמונה של שחקן שלחצו עליה עוברת למקום שלה בעמוד שנפתח. סמל של קבוצה לא עף: עמוד משחק נפתח ב-match */
 function morph(root) {
-  const T = tapped(700); if (!T || !T.im) return; const t = [...root.querySelectorAll('img')].find(x => x.src === T.im.src && x.src && !/club-logo/.test(x.src)); if (!t) return;
+  const T = tapped(700); if (!T || !T.im) return; const t = [...root.querySelectorAll('img')].find(x => x.src === T.im.src && x.src && !x.matches('.crest')); if (!t) return;
   const r = box(t), s = T.im.r; if (!on(r) || r.width < s.width * 1.05) return; const g = t.cloneNode(); g.removeAttribute('width'); g.removeAttribute('height');
   const c = getComputedStyle(t); Object.assign(g.style, { position: 'absolute', inset: 0, width: '100%', height: '100%', maxWidth: 'none', margin: 0, transform: 'none', objectFit: c.objectFit, objectPosition: c.objectPosition, opacity: 1 });
   const l = layer('div', 'mo-gh', { position: 'fixed', zIndex: 35, left: s.left + 'px', top: s.top + 'px', width: s.width + 'px', height: s.height + 'px', transformOrigin: '0 0', pointerEvents: 'none' }), h = t.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 3000 }), end = () => { h.cancel(); l.remove(); }; l.appendChild(g);
-  /* באלבום סמל מסתובב סיבוב שלם, ותמונה של שחקן רק מתיישרת */
-  const spin = D === 'album' && t.matches('.crest'); l.style.mixBlendMode = c.mixBlendMode;
+  l.style.mixBlendMode = c.mixBlendMode;
   /* גובה הכותרת מתעדכן רגע אחרי המעבר ומזיז את העמוד: מודדים את היעד אחרי שהוא התייצב, ומנכים את ההזזה של העמוד עצמו */
   const wait = n => requestAnimationFrame(() => { if (n) return wait(n - 1); if (!t.isConnected) return end(); feel(); const q = box(t), x = parseFloat(getComputedStyle(root).translate) || 0, L = q.left - x, W = q.width;
     Object.assign(l.style, { left: L + 'px', top: q.top + 'px', width: W + 'px', height: q.height + 'px' });
-    after(an(l, [{ translate: `${s.left - L}px ${s.top - q.top}px`, scale: String(s.width / W), rotate: D === 'album' && !spin ? fw() * 14 + 'deg' : '0deg' }, { translate: '0 0', scale: '1', rotate: spin ? (isEn() ? '-360deg' : '360deg') : '0deg' }], 420, 0, D === 'classic' ? 'cubic-bezier(.3, 1.12, .4, 1)' : OUT), end); });
+    after(an(l, [{ translate: `${s.left - L}px ${s.top - q.top}px`, scale: String(s.width / W), rotate: D === 'album' ? fw() * 14 + 'deg' : '0deg' }, { translate: '0 0', scale: '1', rotate: '0deg' }], 420, 0, D === 'classic' ? 'cubic-bezier(.3, 1.12, .4, 1)' : OUT), end); });
   wait(2); return t;
 }
 
@@ -144,6 +152,7 @@ function page(old, nw, main) {
   const hd = document.getElementById('hd'), nav = document.getElementById('nav'), H = hd ? box(hd).bottom : 0, Y = old.__y ?? lastY; lastY = scrollY;
   hd && hd.querySelectorAll('.ttl, .hd-in .sub, .unofficial').forEach((e, i) => D === 'studio' ? an(e, [{ clipPath: 'inset(0 0 100% 0)', translate: '0 60%' }, { clipPath: 'inset(-10% 0 -10% 0)', translate: '0 0' }], 340, i * 50, OUT) : an(e, [{ opacity: 0, translate: d * (D === 'flat' ? 8 : 18) + 'px 0' }, { opacity: 1, translate: '0 0' }], 300, i * 40, OUT));
   const bk = hd && hd.querySelector('.hd-bk'); if (bk && push && !la) an(bk, [{ opacity: 0, translate: -f * 26 + 'px 0' }, { opacity: 1, translate: '0 0' }], 320, 60);
+  const gm = !pop && /^g:/.test(b); if (gm) { land = performance.now() + LAND[D]; crests(nw); } else land = 0;
   if (cover.on) { if (!busy) scene(nw, 0, 30); return; }
   if (nw.className !== 'pg-in' || !main.isConnected) return;
   /* העמוד הישן נשאר לרגע מתחת לכותרת ויוצא */
@@ -152,7 +161,9 @@ function page(old, nw, main) {
   const m = box(main), lay = layer('main', 'wrap mo-out', { position: 'fixed', top: H + 'px', left: m.left + 'px', width: m.width + 'px', height: Math.max(0, innerHeight - H) + 'px', minHeight: 0, margin: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: D === 'album' ? 6 : -1 }, main.parentElement);
   const gone = lay.remove.bind(lay); lay.remove = () => { gone(); mk.remove(); };
   old.querySelectorAll('iframe, video').forEach(x => x.remove()); old.style.marginTop = -Y + 'px'; old.style.flex = '1 0 auto'; lay.appendChild(old); rescroll(old);
-  const t = push && lb === 2 && !busy ? morph(nw) : null;
+  if (push && lb === 2 && !gm && !busy) morph(nw);
+  /* בזמן המעבר הטשטוש שמאחורי הכרטיסים כבוי: הוא ממילא לא נראה כשהעמוד שקוף, והוא הדבר היקר ביותר לצייר */
+  lay.classList.add('mo-mv'); nw.classList.add('mo-mv'); setTimeout(() => nw.classList.remove('mo-mv'), 480 * F.t);
   if (D === 'album' && !push && !pop) {
     /* דף של אלבום: הישן מתהפך סביב הכריכה, קדימה או אחורה, והחדש כבר מתחתיו */
     const o = d < 0 ? 'right' : 'left', s = d < 0 ? 1 : -1; lay.classList.add('mo-leaf'); lay.style.transformOrigin = o + ' center';
@@ -162,20 +173,27 @@ function page(old, nw, main) {
     lay.classList.add('mo-leaf'); if (push) { lay.style.zIndex = -1; nw.classList.add('mo-leaf'); after(an(nw, [{ opacity: 0, translate: `${d * 46}px 0`, rotate: -d * 1.6 + 'deg' }, { opacity: 1, offset: .45 }, { translate: '0 0', rotate: '0deg' }], 380, 0, OUT), () => { nw.classList.remove('mo-leaf'); lay.remove(); }); }
     else drop(an(lay, [{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0, translate: `${f * 30}% 0`, rotate: f * -5 + 'deg' }], 320, 0, INN, { fill: 'both' }), lay);
   } else if (D === 'studio') {
-    /* חיתוך: כניסה לפרט נמשכת מעל, חזרה מגלה את מה שמתחת */
-    const L = 'inset(0 0 0 100%)', R = 'inset(0 100% 0 0)', Z = 'inset(0 0 0 0)'; if (pop) { lay.style.zIndex = 6; lay.classList.add('mo-leaf'); drop(an(lay, [{ clipPath: Z, translate: '0 0' }, { clipPath: d > 0 ? L : R, translate: '0 0' }], 340, 0, 'cubic-bezier(.6, 0, .2, 1)', { fill: 'both' }), lay); }
-    else { an(nw, [{ clipPath: d > 0 ? L : R, translate: d * 60 + 'px 0' }, { clipPath: Z, translate: '0 0' }], 400, 0, 'cubic-bezier(.6, 0, .15, 1)'); drop(an(lay, [{ clipPath: Z, translate: '0 0' }, { clipPath: d > 0 ? R : L, translate: -d * 60 + 'px 0' }], 400, 0, 'cubic-bezier(.6, 0, .15, 1)', { fill: 'both' }), lay); }
+    /* חיתוך: העמוד הישן מעל, והקצה שלו חוצה את המסך ומגלה את החדש. החלון זז לצד אחד והתוכן שבתוכו לצד השני, ולכן התוכן עומד במקום */
+    const k = pop ? d : -d, E = 'cubic-bezier(.6, 0, .15, 1)', T = pop ? 340 : 400, o = { fill: 'both' }; lay.style.zIndex = 6; lay.classList.add('mo-leaf');
+    an(old, [{ translate: '0 0' }, { translate: -k * m.width + 'px 0' }], T, 0, E, o); if (!pop) an(nw, [{ translate: d * 60 + 'px 0' }, { translate: '0 0' }], T, 0, E); drop(an(lay, [{ translate: '0 0' }, { translate: k * m.width + 'px 0' }], T, 0, E, o), lay);
   } else if (D === 'flat') {
     drop(an(lay, [{ opacity: 1 }, { opacity: 0 }], 130, 0, 'linear', { fill: 'both' }), lay); an(nw, [{ opacity: 0, translate: d * (push || pop ? 20 : 10) + 'px 0' }, { opacity: 1, translate: '0 0' }], 300, 70);
   } else {
     drop(an(lay, [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: -d * (push || pop ? 60 : 32) + 'px 0' }], 110, 0, 'linear', { fill: 'both' }), lay); an(nw, [{ opacity: 0, translate: d * (push || pop ? 120 : 54) + 'px 0' }, { opacity: 1, translate: '0 0' }], 400, 70, OUT);
   }
   /* בחזרה הכל כבר נראה פעם אחת, ולכן העמוד חוזר שלם */
-  if (busy || pop) return; if (push) { hero(nw, t); watch(nw, 160); if (lb === 1) scene(nw, 0, 90); } else scene(nw, 0, D === 'album' ? 60 : 40);
+  if (busy || pop) return; if (push) { if (gm) match(nw); else watch(nw, 160); if (lb === 1) scene(nw, 0, 90); } else scene(nw, 0, D === 'album' ? 60 : 40);
 }
-/* כרטיס של משחק: המפגש בין שתי הקבוצות. הסמל שכבר עף לכאן לא זז פעמיים */
-const DUEL = [['.al-du .tw', '.al-k', '.mm'], ['.air-gh', '.tm', '.in .gc'], ['.hero-x, .glass-red.pad > .row', ':scope > .col', '.num, .xb']];
-function hero(root, skip) { for (const [s, t, m] of DUEL) { const w = root.querySelector(s), p = w && w.querySelectorAll(t); if (p && p.length === 2) { const M = w.querySelector(m); if (skip) { if (M && !M.contains(skip)) an(M, [{ opacity: 0, scale: D === 'flat' || D === 'studio' ? '1' : '.6' }, { opacity: 1, scale: '1' }], 320, 260); [...p].forEach(x => { if (!x.contains(skip)) row(x, 80, 0, 0); }); } else duel(p[0], p[1], M); break; } } }
+/* עמוד משחק: התוצאה נפתחת מהאמצע, ומתחתיה הכרטיסים נכנסים אחד אחרי השני. סמלי הקבוצות מוסתרים כל זמן שהעמוד נפתח, ומתבהרים במקום רק כשהכל עומד */
+const LAND = { classic: 520, flat: 420, album: 440, studio: 470 };
+/* גם תוכן שנטען באמצע הפתיחה (טבלת הרבעים) מחכה: land – הרגע שבו העמוד עומד */
+let land = 0;
+const crests = (root, ms = LAND[D]) => all(root, 'img.crest').forEach(e => an(e, [{ opacity: 0 }, { opacity: 1 }], 220, ms, 'linear'));
+function match(root) {
+  const go = plan(root), M = root.querySelector('.al-du .mm, .hero-x .in .gc') || [...root.querySelectorAll('.gm-hd > .num, .gm-hd > .xb')][0], S = [...root.querySelectorAll('.stack > *')].slice(1, 8).filter(e => on(box(e)));
+  if (M) an(M, D === 'flat' || D === 'studio' ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, scale: '.7' }, { opacity: 1, scale: '1' }], 320, 160, OUT);
+  S.forEach((e, i) => row(e, 120 + i * F.st * 1.5, 0, i)); go(180);
+}
 
 /* ---------- חלונות: נפתחים ונסגרים לפי מה שהם ---------- */
 const OV = '.full, .nc, .sheet, .scrim, .vid, .gate';
@@ -219,7 +237,7 @@ const icon = v => { const n = v.dataset && v.dataset.ic; if (ICON[n]) ICON[n](v)
 let TAB = null;
 addEventListener('click', e => {
   if (still()) return; feel(); const b = e.target.closest && e.target.closest('button, a, [role=button]'); if (!b) return;
-  const im = e.target.closest('img') || b.querySelector('.air-pl img, img.crest:not([src*="club-logo"]), img.ph'); TAP = { at: performance.now(), r: box(b), im: im && im.src ? { src: im.src, r: box(im) } : null, tix: b.closest('.tix') && box(b.closest('.tix')) };
+  const im = e.target.closest('img') || b.querySelector('.air-pl img, img.ph'); TAP = { at: performance.now(), r: box(b), im: im && im.src ? { src: im.src, r: box(im) } : null, tix: b.closest('.tix') && box(b.closest('.tix')) };
   /* אחרי שהמצב התחלף: פעמון שהודלק מצלצל, פעמון שכבה רק נרגע */
   /* רק האייקון של הכפתור עצמו. בכרטיס לחיץ האייקונים הם מידע (מיקום) או כפתור אחר (פעמון), והם לא זזים */
   if (!b.matches('[role=button], .cv')) requestAnimationFrame(() => { const v = b.querySelector('svg[data-ic]'); if (!v || !v.isConnected) return; if (/^bell/.test(v.dataset.ic) && b.getAttribute('aria-pressed') === 'false') an(v, [{ opacity: .3, scale: '.85' }, { opacity: 1, scale: '1' }], 260, 0, OUT); else icon(v); });
@@ -249,6 +267,7 @@ function scored(el, n) {
 const NEW = '.stg, .fade-in, .sx-col, .sx-vids, .air-st, .box, .roster-grid, .mc-g, .mc-ps > .mc-p, .g3, .sf, .sl, .stack';
 function watchDom(recs) {
   if (still() || document.hidden) return; feel(); const main = document.querySelector('#root main'); let paged = false; const T = TAB && performance.now() - TAB.at < 400 ? TAB : null, plays = [];
+  const hold = land - performance.now();
   for (const m of recs) {
     if (m.type === 'characterData') {
       const n = m.target, p = n.parentElement; if (!p || own.has(n)) continue; if (p.matches(TICK)) { tick(p); continue; }
@@ -266,7 +285,7 @@ function watchDom(recs) {
       if (D === 'album' && x.matches('.mc-g') && T && t.isConnected) { const n = t.querySelector('.mc-g'); if (n && n !== x) { const r = box(n), l = layer('div', 'mo-cal al', { position: 'fixed', zIndex: 20, left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', pointerEvents: 'none', transformOrigin: 'top' }); l.appendChild(x); drop(an(l, [{ transform: 'perspective(900px) rotateX(0deg)', opacity: 1 }, { opacity: 1, offset: .7 }, { transform: 'perspective(900px) rotateX(75deg) translateY(-20px)', opacity: 0 }], 360, 0, 'ease-in', { fill: 'both' }), l); } }
     });
     m.addedNodes.forEach(x => {
-      if (x.nodeType !== 1 || mine.has(x) || !x.isConnected) return;
+      if (x.nodeType !== 1 || mine.has(x) || !x.isConnected) return; if (hold > 0 && main && main.contains(x)) crests(x, hold);
       if (x.matches('.pts-pop')) { scored(x.parentElement, 0); return; } if (x.matches('.tick')) { tick(x); return; } if (x.matches('#hd .badge')) { ring2(); return; }
       if (x.matches('.pbp-row')) { plays.push(x); return; }
       if (paged || !main || !t.closest('main, .full')) return; if (x.closest('.sk-src')) return;

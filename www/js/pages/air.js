@@ -40,12 +40,12 @@ export function wipe(fn, to, from) {
   el.className = 'air-wipe'; el.setAttribute('aria-hidden', 'true'); tx.textContent = nm; document.body.appendChild(el);
   /* הלוח נפתח מתוך הכפתור שלחצו עליו, מכסה את המסך, העמוד מתחלף מתחתיו, והוא ממשיך הלאה בכיוון של פס הניווט */
   const j = TABS.findIndex(t => t[0] === to), B = document.querySelectorAll('.air-tb button')[j < 0 ? 4 : j], r = B ? B.getBoundingClientRect() : { left: innerWidth / 2, right: innerWidth / 2, top: innerHeight, bottom: innerHeight };
-  const o = (duration, delay, easing) => ({ duration, delay, easing, fill: 'both' }), IN = 'cubic-bezier(.6, 0, .1, 1)', OUT = 'cubic-bezier(.7, 0, .2, 1)', W = WP = { el, tx, fn }, Z = { clipPath: 'inset(0px 0px 0px 0px)' }, from0 = { clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${Math.max(0, innerHeight - r.bottom)}px ${r.left}px)` }, gone = { clipPath: dir > 0 ? 'inset(0px 0px 0px 100%)' : 'inset(0px 100% 0px 0px)' };
+  const o = (duration, delay, easing) => ({ duration, delay, easing, fill: 'both' }), IN = 'cubic-bezier(.6, 0, .1, 1)', OUT = 'cubic-bezier(.7, 0, .2, 1)', W = WP = { el, tx, fn }, Z = { transform: 'translate(0px, 0px) scale(1, 1)' }, from0 = { transform: `translate(${r.left}px, ${r.top}px) scale(${(r.right - r.left) / innerWidth}, ${Math.max(0, Math.min(r.bottom, innerHeight) - r.top) / innerHeight})` }, gone = { transform: `translate(${dir > 0 ? 100 : -100}%, 0px) scale(1, 1)` };
   cover.on = true; a.animate([from0, Z], o(250, 0, IN)); b.animate([from0, Z], o(250, 40, IN));
-  tx.animate([{ clipPath: 'inset(0 0 100% 0)', translate: '0 50px' }, { clipPath: 'inset(0 0 0 0)', translate: '0 0' }], o(210, 120, 'cubic-bezier(.16, 1, .3, 1)'));
+  tx.animate([{ opacity: 0, translate: '0 50px' }, { opacity: 1, translate: '0 0' }], o(210, 120, 'cubic-bezier(.16, 1, .3, 1)'));
   setTimeout(() => { W.open = 1; W.fn(); setTimeout(() => requestAnimationFrame(() => {
     cover.on = false; b.animate([Z, gone], o(300, 0, OUT)); a.animate([Z, gone], o(300, 55, OUT));
-    tx.animate([{ clipPath: 'inset(0 0 0 0)', translate: '0 0' }, { clipPath: 'inset(100% 0 0 0)', translate: '0 -50px' }], o(180, 0, OUT));
+    tx.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -50px' }], o(180, 0, OUT));
     setTimeout(() => { el.remove(); if (WP === W) WP = null; }, 370); }), 50); }, 290);
 }
 export function Remote({ pg, sub }) {
@@ -60,12 +60,14 @@ export function Remote({ pg, sub }) {
 /* ---------- שם או מספר שממלא בדיוק את רוחב הלוח ----------
    כל שורה (.wl) נמדדת ומקבלת את הגודל שממלא את הרוחב, עד max אחוזים מגובה המסך לכל השם */
 const lines = (s, two) => { const w = s.split(' '); if (!two || w.length < 2 || w.length === 2 && /^[A-Z][a-z]?\.$/.test(w[1])) return [s]; let b = null; for (let i = 1; i < w.length; i++) { const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')], m = Math.max(l[0].length, l[1].length); if (!b || m < b.m) b = { l, m }; } return b.l; };
+/* גודל שכבר נמדד נשמר: בכניסה חוזרת לעמוד אין מדידות בזמן המעבר */
+const FIT = new Map(), ready = () => !document.fonts || document.fonts.status === 'loaded';
 function Wide({ s, two = true, max = 32, tag = 'h2', cls = '', kids }) {
   const ref = useRef(null), L = kids ? null : lines(String(s || ''), two);
   useLayoutEffect(() => {
     const e = ref.current; if (!e) return; let W0 = 0;
-    const f = () => { const W = e.clientWidth, a = [...e.querySelectorAll('.wl')]; if (!W) return; W0 = W; const cap = innerHeight * max / 100 / a.length / .74; a.forEach(x => { x.style.fontSize = '100px'; const r = document.createRange(); r.selectNodeContents(x); const w = r.getBoundingClientRect().width; x.style.fontSize = Math.floor(Math.min(cap, 100 * W / Math.max(1, w)) * 10) / 10 + 'px'; }); };
-    f(); try { document.fonts.ready.then(f); } catch (x) { } addEventListener('resize', f); let ro = null; try { ro = new ResizeObserver(() => { if (e.clientWidth !== W0) f(); }); ro.observe(e); } catch (x) { }
+    const f = () => { const W = e.clientWidth, a = [...e.querySelectorAll('.wl')]; if (!W) return; W0 = W; const cap = innerHeight * max / 100 / a.length / .74; a.forEach(x => { const k = [document.documentElement.className.replace(/\b(scrolled|pull\S*|refreshing|ld-on)\b/g, '').trim(), tag, cls, W, cap, x.textContent].join('|'); if (FIT.has(k)) { x.style.fontSize = FIT.get(k); return; } x.style.fontSize = '100px'; const r = document.createRange(); r.selectNodeContents(x); const w = r.getBoundingClientRect().width; x.style.fontSize = Math.floor(Math.min(cap, 100 * W / Math.max(1, w)) * 10) / 10 + 'px'; if (ready()) FIT.set(k, x.style.fontSize); }); };
+    f(); try { if (!ready()) document.fonts.ready.then(f); } catch (x) { } addEventListener('resize', f); let ro = null; try { ro = new ResizeObserver(() => { if (e.clientWidth !== W0) f(); }); ro.observe(e); } catch (x) { }
     return () => { removeEventListener('resize', f); ro && ro.disconnect(); };
   }, [s, kids && kids.key, isEn()]);
   return html`<${tag} ref=${ref} class=${cx('wd', cls)}>${kids ? html`<span class="wl">${kids.v}</span>` : L.map((l, i) => html`<span class="wl" key=${i}>${l}${i < L.length - 1 ? ' ' : ''}</span>`)}<//>`;
