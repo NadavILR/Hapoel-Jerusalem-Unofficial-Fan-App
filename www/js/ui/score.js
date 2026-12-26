@@ -129,3 +129,10 @@ export function PlayByPlay({ pbp, g }) {
     </div></div>`;
 }
 export { isDnp, Icon };
+
+/* כמה עבר מכל רבע: 1 הסתיים, 0 עוד לא התחיל. הארכות מתווספות בסוף */
+export const periods = L => {
+  const st = String(L.st || ''), q = /^רבע (\d)/.exec(st), o = /^הארכה ?(\d)?/.exec(st), i = q ? +q[1] : o ? 4 + +(o[1] || 1) : 0, m = /^(\d+):(\d+)/.exec(L.clock || '');
+  const done = i ? i - 1 : L.status !== 'live' ? 0 : st === 'מחצית' ? 2 : (L.q || []).filter(x => x && x.n).length, part = i && m ? Math.min(1, Math.max(0, 1 - (+m[1] * 60 + +m[2]) / (i > 4 ? 300 : 600))) : 0;
+  return Array.from({ length: Math.max(4, i, done) }, (_, k) => k < done ? 1 : k === done ? part : 0);
+};

@@ -1,7 +1,7 @@
 /* הבסיס המשותף לעיצובים שיש להם עולם משלהם: נתונים, מסננים, טבלאות וקישורים. כל עיצוב מסדר ומצייר אותם בעצמו (css/worlds.css) */
 import { useView, ViewBtn, Calendar } from '../looks/cal.js';
 import { useEffect, useRef, useMemo } from '../../ui/html.js';
-import { useNow, Chips, HeaderSlot, Empty, Src, ExtLink, VideoPop } from '../../ui/kit.js';
+import { useNow, Chips, HeaderSlot, Empty, Src, ExtLink, VideoPop, useSeen } from '../../ui/kit.js';
 import { hasHeb, teamName } from '../../core/i18n.js';
 import { COMPS, CN, LINKS } from '../../data/constants.js';
 import { ytId } from '../../data/media.js';
@@ -9,7 +9,8 @@ import { season, played, f1 } from '../../data/season.js';
 import { SEASON } from '../../core/env.js';
 import { finalOf } from '../home.js';
 import { Bracket, mine, grpRun, streakTx, pctTx, eqRows, useFit } from '../standings.js';
-import { useStar, useSeen, periods } from '../air.js';
+import { useStar } from '../air.js';
+import { periods } from '../../ui/score.js';
 import { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, isCd, liveCap, Score, Bell, End, Acts, Quarters, where, months, split, tap, stop, isEn, venueName, posGroups } from '../looks/common.js';
 
 export { useEffect, useRef, useMemo, useNow, Chips, HeaderSlot, Empty, Src, ExtLink, VideoPop, COMPS, CN, LINKS, ytId, season, played, f1, SEASON, finalOf, useStar, useSeen, periods };

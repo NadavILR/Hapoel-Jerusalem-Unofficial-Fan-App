@@ -269,7 +269,8 @@ function tick(el) {
 function scored(el, n) {
   const r = box(el); if (!on(r) || el.closest('.sk-src')) return;
   an(el, D === 'studio' ? [{ clipPath: 'inset(100% 0 0 0)', translate: '0 60%' }, { clipPath: 'inset(-10% -10% -10% -10%)', translate: '0 0' }] : D === 'album' ? [{ scale: '1.7', rotate: '-10deg' }, { scale: '.95', offset: .7 }, { scale: '1', rotate: '0deg' }] : D === 'flat' ? [{ opacity: .2 }, { opacity: 1 }] : [{ translate: '0 -26px', scale: '1' }, { translate: '0 0', scale: '1.14 .82', offset: .42, easing: 'ease-out' }, { translate: '0 -9px', scale: '1', offset: .68, easing: 'ease-in' }, { translate: '0 0', scale: '1' }], D === 'classic' ? 620 : 380, 0, D === 'classic' ? 'ease-in' : OUT);
-  if (el.querySelector('.pts-pop') || el.closest('.dock')) return;
+  /* ל-Pts יש ״+״ משלו */
+  if (el.matches('.rel') || el.closest('.dock')) return;
   const p = layer('span', 'mo-pts ltr', { left: r.left + r.width / 2 + 'px', top: Math.max(4, r.top - 6) + 'px' }); p.textContent = '+' + n; drop(an(p, [{ opacity: 0, translate: '-50% 60%', scale: '.6' }, { opacity: 1, translate: '-50% -10%', scale: '1', offset: .16 }, { opacity: 1, translate: '-50% -20%', offset: .8 }, { opacity: 0, translate: '-50% -70%' }], 1500, 0, 'ease-out', { fill: 'both' }), p);
 }
 

@@ -2,8 +2,8 @@
 import { isEn, hasHeb, venueName } from '../core/i18n.js';
 import { html, useState, useEffect, useRef, useLayoutEffect, memo, portal, cx } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
-import { useApp, useNow, Crest, Seg, Empty, ExtLink, VideoPop, usePhoto, Photo } from '../ui/kit.js';
-import { LiveScore, Pts, LiveQ, LiveSides } from '../ui/score.js';
+import { useApp, useNow, Crest, Seg, Empty, ExtLink, VideoPop, usePhoto, Photo, useSeen } from '../ui/kit.js';
+import { LiveScore, Pts, LiveQ, LiveSides, periods } from '../ui/score.js';
 import { ME, LINKS, CLUB_NEWS } from '../data/constants.js';
 import { DB, compLabel, won, gsOfG } from '../data/store.js';
 import { H, D, SEASON, fdLong, dtf } from '../core/env.js';
@@ -22,15 +22,24 @@ function Countdown({ t, now, red }) {
   const df = Math.max(0, t - now), u = [['ימים', df / D | 0], ['שעות', (df % D) / H | 0], ['דקות', (df % H) / 6e4 | 0], ['שניות', (df % 6e4) / 1e3 | 0]];
   return html`<div class="cd" aria-label="ספירה לאחור">${u.map(([l, v]) => html`<div key=${l} class=${red ? 'on-red' : 'cd-box'}><div class="v"><span key=${v} class="tick">${String(v).padStart(2, '0')}</span></div><div class=${cx('l', !red && 'mu')}>${l}</div></div>`)}</div>`;
 }
-/* המשחק בלייב בכרטיס האדום – המידות כמו בגרסה 1.161. הכותרת "הפועל לייב" ממלאת את השטח הפנוי בכרטיס
-   (כל הכרטיסים בקרוסלה באותו גובה), כך שאין רווח מת */
-function HomeLive({ L, g, intro, now, open, share }) {
-  const hm = L.jh ? ME : g.o, aw = L.jh ? g.o : ME, on = L.status === 'live';
-  return html`<div class="col grow">
-    <div class="row between t-s" style=${{ minHeight: 26 }}>${on ? html`<span class="live-pill">לייב</span>` : html`<span class="b">${L.status === 'end' ? 'סיום' : 'ממתינים לשריקת הפתיחה'}</span>`}<span class="b num pill-mate">${on ? L.st : ''}${on && L.clock ? html` · <span class="ltr">${L.clock}</span>` : null}</span></div>
+/* המשחק בלייב בכרטיס האדום. קלאסי: אור נוזלי מתחת לזכוכית, ובאמצע שעון שהטבעת שלו מתמלאת רבע אחרי רבע.
+   ללא רקע: שורה לכל קבוצה, וכדור שמתגלגל על ציר הזמן ונמצא איפה שהמשחק נמצא */
+const Ring = ({ P }) => { const n = P.length, w = 360 / n, len = w - 13; return html`<svg viewBox="0 0 100 100" aria-hidden="true">${P.map((v, k) => html`<g key=${k} transform=${`rotate(${k * w - 90 + 6.5} 50 50)`}><circle cx="50" cy="50" r="45" pathLength="360" strokeDasharray=${len + ' 400'} opacity=".28"/>${v ? html`<circle class="f" cx="50" cy="50" r="45" pathLength="360" strokeDasharray=${Math.max(.1, len * v) + ' 400'}/>` : null}</g>`)}</svg>`; };
+function HomeLive({ L, g, intro, open, share }) {
+  const el = useSeen(), flat = document.documentElement.classList.contains('flat'), on = L.status === 'live', P = periods(L), q = (L.q || []).filter(x => x && x.n), cur = on && L.clock ? P.findIndex(v => v < 1) : -1;
+  const T = [[L.jh ? ME : g.o, L.hs, !!L.jh], [L.jh ? g.o : ME, L.as, !L.jh]], st = on ? L.st : L.status === 'end' ? 'סיום' : 'ממתינים לשריקת הפתיחה', ck = on && L.clock ? html`<b class="num ltr">${L.clock}</b>` : null;
+  const Q = P.map((v, k) => { const x = q[k], s = v === 1 && x ? 'dn' : k === cur ? 'cu' : ''; return html`<span key=${k} class=${cx('q num', s)}><i>${k < 4 ? 'Q' + (k + 1) : 'OT' + (k - 3)}</i>${s ? html`<b>${x ? x.h : 0}–${x ? x.a : 0}</b>` : null}</span>`; });
+  /* איפה הכדור: סך הרבעים שעברו, מתוך כל הרבעים */
+  const at = P.reduce((a, v) => a + v, 0) / P.length;
+  return html`<div ref=${el} class=${cx('hl-c col grow', flat ? 'hf' : 'hg')}>
+    ${flat ? null : html`<div class="lq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>`}
     <div class=${cx('lv-title', intro && 'live-in')} aria-label="הפועל לייב"><span>הפועל</span><span class=${cx('live-tag', on && 'on')}><span class="lt-clip" aria-hidden="true"></span>לייב</span></div>
-    <${LiveSides} L=${L} hm=${hm} aw=${aw}/>
-    <${LiveQ} L=${L} hm=${hm} aw=${aw}/>
+    ${flat ? html`<div class="rw">${T.map(([n, v, me]) => html`<div key=${me} class=${cx('r', me && 'me')}><span class="c"><${Crest} n=${n} s=${46}/></span><span class="n">${n}</span><strong class="num"><${Pts} v=${v} k=${L.app}/></strong></div>`)}<b class="vs">VS</b></div>
+      <div class="ck"><span>${st}</span>${ck}</div>
+      <div class="tr" style=${{ '--at': at * 100 + '%' }} aria-hidden="true">${P.map((v, k) => html`<u key=${k}><s style=${{ width: v * 100 + '%' }}></s></u>`)}<span class="bl"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path d="M2 20H38M20 2V38M7 7.500C14 14 14 26 7 32.500M33 7.500C26 14 26 26 33 32.500"/></svg></span></div>`
+    : html`<div class="cr"><span class="c"><${Crest} n=${T[0][0]} s=${62}/></span><b class="vs">VS</b><span class="c"><${Crest} n=${T[1][0]} s=${62}/></span></div>
+      <div class="sc">${[0, 1].map(i => html`<div key=${i} class=${cx('t', 't' + i)}><strong class="num"><${Pts} v=${T[i][1]} k=${L.app}/></strong><span class=${T[i][2] ? 'xb' : ''}>${T[i][0]}</span></div>`)}<div class="di"><${Ring} P=${P}/><span class=${ck ? '' : 'w'}>${st}</span>${ck}</div></div>`}
+    <div class="qs" style=${{ '--n': P.length }}>${Q}</div>
     <${WithShare} share=${share}><button onClick=${open} class="gc-btn on-red press"><${Icon} n="cal" s=${16}/>לעמוד המשחק</button><//>
   </div>`;
 }

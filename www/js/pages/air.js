@@ -4,7 +4,8 @@ import { CREST_PAD } from '../data/crest-map.js';
 import { cover } from '../ui/motion.js';
 import { useEffect, useLayoutEffect, useRef, useMemo } from '../ui/html.js';
 import { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, liveCap, Score, End, Acts, Quarters, where, months, split, name, tap, isEn } from './looks/common.js';
-import { useNow, Chips, HeaderSlot, Empty, ExtLink, VideoPop } from '../ui/kit.js';
+import { useNow, Chips, HeaderSlot, Empty, ExtLink, VideoPop, useSeen } from '../ui/kit.js';
+import { periods } from '../ui/score.js';
 import { hasHeb, teamName, t } from '../core/i18n.js';
 import { COMPS, CN, LINKS } from '../data/constants.js';
 import { gsOf } from '../data/store.js';
@@ -149,22 +150,8 @@ function usePager(ref, ready, back) {
   }, [ready]);
 }
 /* לוח התוצאה בלייב: אריח לכל קבוצה (הפועל באדום), ובאמצע הרבע, השעון ופס לכל רבע שמתמלא עם הזמן */
-export const periods = L => {
-  const st = String(L.st || ''), q = /^רבע (\d)/.exec(st), o = /^הארכה ?(\d)?/.exec(st), i = q ? +q[1] : o ? 4 + +(o[1] || 1) : 0, m = /^(\d+):(\d+)/.exec(L.clock || '');
-  const done = i ? i - 1 : L.status !== 'live' ? 0 : st === 'מחצית' ? 2 : (L.q || []).filter(x => x && x.n).length, part = i && m ? Math.min(1, Math.max(0, 1 - (+m[1] * 60 + +m[2]) / (i > 4 ? 300 : 600))) : 0;
-  return Array.from({ length: Math.max(4, i, done) }, (_, k) => k < done ? 1 : k === done ? part : 0);
-};
 /* בלייב, במקום תמונת השחקן: לוחות אלכסוניים שמתהפכים בגל משחור לאדום, מהצד של הפועל; כל סמל מעל אריח התוצאה שלו. נעצר כשהחלק לא על המסך */
 const SLATS = 16;
-/* מסמן את האלמנט ב-off כשהוא לא על המסך, כדי שהאנימציה שלו תעצור */
-export function useSeen() {
-  const el = useRef(null);
-  useEffect(() => {
-    if (!el.current || !window.IntersectionObserver) return;
-    const io = new IntersectionObserver(([e]) => e.target.classList.toggle('off', !e.isIntersecting)); io.observe(el.current); return () => io.disconnect();
-  }, []);
-  return el;
-}
 function Stage({ L, o }) {
   const el = useSeen(), right = !!L.jh !== isEn();
   const cr = n => html`<span class="c"><${Crest} n=${n} s=${112}/></span>`;

@@ -93,3 +93,13 @@ export function HeaderAct({ children }) {
   return el ? portal(children, el) : null;
 }
 export const W = (a, b) => a > b ? 'ניצחון' : 'הפסד';
+
+/* מסמן את האלמנט ב-off כשהוא לא על המסך, כדי שהאנימציה שלו תעצור */
+export function useSeen() {
+  const el = useRef(null);
+  useEffect(() => {
+    if (!el.current || !window.IntersectionObserver) return;
+    const io = new IntersectionObserver(([e]) => e.target.classList.toggle('off', !e.isIntersecting)); io.observe(el.current); return () => io.disconnect();
+  }, []);
+  return el;
+}
