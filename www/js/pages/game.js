@@ -60,9 +60,9 @@ export default function Game({ g: g0, Hero }) {
     <div class="stack">
       <div ref=${cardR} class=${Hero ? 'hero-x' : 'glass-red r-lg pad'}>${Hero ? html`<${Hero} g=${g} L=${live}/>` : html`
         <div class="t-xs" style=${{ marginBottom: 12 }}>${fdLong(g)}</div>
-        ${live ? html`<${LiveScore} L=${live} g=${g} big=${1}/>` : html`<div class="row" style=${{ justifyContent: 'space-around', textAlign: 'center' }}>
+        ${live ? html`<${LiveScore} L=${live} g=${g} big=${1}/>` : html`<div class=${cx('row gm-hd', sc && 'sc', sc && !gs && 'big')} style=${{ justifyContent: 'space-around', textAlign: 'center' }}>
           <div class="col" style=${{ alignItems: 'center', gap: 6, width: 110 }}><${Crest} n=${hm} s=${68}/><div class=${cx('t-s', wn === 0 ? 'xb' : 'md')}>${hm}</div></div>
-          ${sc ? html`<div class="row num" style=${{ gap: 8, fontSize: 42 }}><span class=${wn === 0 ? 'xb' : 'lt'}>${sc[0]}</span><span style=${{ opacity: .55 }}>–</span><span class=${wn === 1 ? 'xb' : 'lt'}>${sc[1]}</span></div>` : html`<div class="t-l xb" style=${{ }}>VS</div>`}
+          ${sc ? html`<div class="row num gm-sc" style=${{ gap: 8, fontSize: 42 }}><span class=${wn === 0 ? 'xb' : 'lt'}>${sc[0]}</span><span style=${{ opacity: .55 }}>–</span><span class=${wn === 1 ? 'xb' : 'lt'}>${sc[1]}</span></div>` : html`<div class="t-l xb" style=${{ }}>VS</div>`}
           <div class="col" style=${{ alignItems: 'center', gap: 6, width: 110 }}><${Crest} n=${aw} s=${68}/><div class=${cx('t-s', wn === 1 ? 'xb' : 'md')}>${aw}</div></div></div>
           <div class="t-xs row center" style=${{ marginTop: 12, gap: 4 }}><${Icon} n="pin" s=${13}/>${venueName(g.v) || (g.h ? 'משחק בית' : 'משחק חוץ')}</div>`}`}
       </div>

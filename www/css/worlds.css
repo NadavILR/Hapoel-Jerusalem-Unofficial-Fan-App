@@ -129,9 +129,9 @@ html.air .air-s.one { height: auto; min-height: max(340px, min(560px, calc(100dv
 html.album #hd[data-pg="game"] ~ main .stack .al:has(> .al-du), html.album #hd[data-pg="game"] ~ main .stack .al-du { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: flex-start; } #hd[data-pg="game"] ~ main .al-du .tw { flex: 1 0 auto; } #hd[data-pg="game"] ~ main .al-k.big .im { flex: 1 0 auto; aspect-ratio: 1 / .86; }
 html.studio #hd[data-pg="game"] ~ main .stack .air-gh { display: grid; grid-template-rows: 1fr auto; }
 /* רשימה קצרה (סינון עם מעט משחקים, צוות): השורות גבוהות יותר, והשורה עם המקורות יורדת עד פס הניווט */
-#hd[data-pg="sched"] ~ main div:has(> .sch-lg) { display: flex; flex-direction: column; } .sch-lg { align-self: flex-start; } .sch-lg ~ .stack-s { flex: 1 0 auto; display: flex; flex-direction: column; } .sch-lg ~ .stack-s > .glass { flex: 1 0 auto; max-height: 128px; } .sch-lg ~ .stack-s > .mu:only-child { margin-block: auto; }
+#hd[data-pg="sched"] ~ main div:has(> .sch-lg) { display: flex; flex-direction: column; } .sch-lg { align-self: flex-start; } .sch-lg ~ .stack-s { flex: 1 0 auto; display: flex; flex-direction: column; } .sch-lg ~ .stack-s > .glass { flex: 1 0 auto; } .sch-lg ~ .stack-s > .mu:only-child { margin-block: auto; }
 #hd[data-pg="roster"] ~ main .stack { display: flex; flex-direction: column; } #hd[data-pg="roster"] ~ main .stack > .lite.stg { flex: 1 0 auto; display: flex; flex-direction: column; } #hd[data-pg="roster"] ~ main .stack > .lite.stg > .li { flex: 1 0 auto; }
-.air-sc:not(:has(.mc)) { flex: 1 0 auto; display: flex; flex-direction: column; } .air-sc > section { flex: 1 0 auto; display: flex; flex-direction: column; } .air-sc > section > .air-g { flex: 1 0 auto; max-height: 128px; } .air-sc > section > :is(h2, .air-now) { flex: none; }
+.air-sc:not(:has(.mc)) { flex: 1 0 auto; display: flex; flex-direction: column; } .air-sc > section { flex: 1 0 auto; display: flex; flex-direction: column; } .air-sc > section > .air-g { flex: 1 0 auto; } .air-sc > section > :is(h2, .air-now) { flex: none; }
 html.studio #hd:is([data-pg="mytix"], [data-pg="player"], [data-pg="stats"], [data-pg="clips"], [data-pg="news"], [data-pg="sched"]) ~ main.wrap { padding-bottom: calc(var(--navh, 60px) + 12px); }
 html.studio .air-s.one:not(:has(.air-nm)) .air-pl.cu .ph { height: calc(100% - 100px); }
 #hd[data-pg="sched"] ~ main .al:not(:has(.mc)) { flex: 1 0 auto; display: flex; flex-direction: column; } #hd[data-pg="sched"] ~ main .al > section { flex: none; }
@@ -161,3 +161,24 @@ html.album .dock { border: 0; border-radius: 10px 10px 0 0; background: #fff; co
 .al-sum strong { display: block; font-family: var(--kf); font-weight: 400; font-size: 27px; line-height: 1.1; } .al-sum .br { display: block; height: 10px; margin: 10px 0 12px; overflow: hidden; border-radius: 5px; background: rgb(var(--tx-rgb) / .14); } .al-sum .br u { display: block; height: 100%; border-radius: 5px; background: #C81616; } .al-sum .nt { margin: 0 !important; }
 html.en .al-pl > b { padding-inline: 9px; font-size: 14.5px; letter-spacing: -.01em; } html.en .al-pl > small { padding-inline: 9px; font-size: 13px; }
 #hd[data-pg="roster"] ~ main .al-sq > .w-staff { margin-top: 0; }
+
+/* ---------- עמוד שלא צריך גלילה: התוכן עצמו גדל עד פס הניווט, בלי רווח ריק מתחתיו ---------- */
+/* תקצירים: התמונה נשארת שלמה, ואזור הטקסט שמתחתיה גדל. כשיש עד שלושה סרטונים יש בו מקום גם לסמל היריבה */
+.sx-clips { display: flex; flex-direction: column; } .sx-clips > .sx-vids { flex: 1 0 auto; align-content: stretch; } .sx-clips .sx-v { display: flex; flex-direction: column; } .sx-clips .sx-v > button { flex: none; } .sx-clips .sx-v > .t { flex: 1 0 auto; align-content: center; }
+@media (min-height: 820px) { html:not(.studio) .sx-vids:not(:has(> :nth-child(4))) > .sx-v:not(:first-child) .t { align-content: space-evenly; } html:not(.studio) .sx-vids:not(:has(> :nth-child(4))) > .sx-v:not(:first-child) .t > img { display: block; width: 44px !important; height: 44px !important; } html:not(.studio) .sx-vids:not(:has(> :nth-child(4))) > .sx-v:first-child .t > img { width: 52px !important; height: 52px !important; } }
+/* אלבום: דפי החודשים והמדבקות */
+html.album #hd[data-pg="sched"] ~ main .al { display: flex; flex-direction: column; } html.album #hd[data-pg="sched"] ~ main .al > :is(.al-pg, .mc) { flex: 1 0 auto; display: flex; flex-direction: column; } html.album #hd[data-pg="sched"] ~ main .al-pg > .g3 { flex: 1 0 auto; } html.album #hd[data-pg="sched"] ~ main .al-g:not(:nth-child(3n + 1):last-child) > .crest { margin-block: auto; }
+/* בראקט באלבום ובסטודיו */
+#hd[data-pg="stand"] ~ main :is(.al, .air-st):has(> .w-br), #hd[data-pg="stand"] ~ main :is(.al, .air-st) > .w-br, #hd[data-pg="stand"] ~ main .w-br > .brs { display: flex; flex-direction: column; } #hd[data-pg="stand"] ~ main :is(.al, .air-st) > .w-br, #hd[data-pg="stand"] ~ main .w-br > .brs { flex: 1 0 auto; }
+/* לוח השנה: משבצות נמוכות יותר כבסיס, והן נמתחות עד פס הניווט. כך אין גלילה של כמה פיקסלים */
+html.album .mc { --ch: 58px; } html.air .mc { --ch: 62px; }
+#hd[data-pg="stand"] ~ main .w-br:first-child { margin-top: 0; }
+/* עמוד משחק ועמוד שחקן: העמוד כולו נמתח, ובו גדל החלק הראשי (הכללים למעלה) */
+#hd:is([data-pg="game"], [data-pg="player"]) ~ main div:has(> .stack), #hd:is([data-pg="game"], [data-pg="player"]) ~ main div > .stack { flex: 1 0 auto; display: flex; flex-direction: column; }
+/* "עוד" באלבום: במסך נמוך השורות נמוכות יותר, והעמוד נכנס בלי גלילה */
+@media (max-height: 800px) { html #hd[data-pg="more"] ~ main .al-gd button { min-height: 46px; } html #hd[data-pg="more"] ~ main .al-gd .c { width: 36px; height: 38px; } html #hd[data-pg="more"] ~ main .al-gd b { font-size: 17px; line-height: 1.2; } html #hd[data-pg="more"] ~ main .al-gd i { font-size: 13px; line-height: 1.25; } html #hd[data-pg="more"] ~ main .al-gd { padding-block: 6px; } }
+/* קלאסי וללא רקע: תוצאה תלת-ספרתית לא עולה על הסמלים. משחק בלי סטטיסטיקה: סמלים גדולים, והתוצאה בשורה משלה */
+.gm-hd.sc > .col { flex: 1 1 0; width: auto !important; min-width: 0; } .gm-hd.sc { gap: 6px; } .gm-sc { flex: none; gap: 6px !important; font-size: min(38px, 9.8vw) !important; }
+.gm-hd.big { flex-wrap: wrap; row-gap: 18px; } .gm-hd.big > .gm-sc { order: 3; flex: 1 0 100%; justify-content: center; gap: 14px !important; font-size: 76px !important; line-height: 1; } .gm-hd.big :is(.crest, img) { width: 116px !important; height: 116px !important; } .gm-hd.big .t-s { font-size: 18px; }
+html.studio #hd[data-pg="game"] ~ main .air-gh .tm { justify-content: center; align-content: center; }
+html.album #hd[data-pg="game"] ~ main .al-du .i { margin-top: 10px; }
