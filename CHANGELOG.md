@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.175
+
+גרסת בטא (ניסיונית). תצוגת לוח השנה בעמוד המשחקים נכנסת תמיד במסך אחד, בלי גלילה למעלה ולמטה, בכל העיצובים ובכל החודשים. המרווח בין הכותרת לשם החודש שווה למרווח בין המשחק הנבחר לפס הניווט, וכל השורות בחודש באותו גובה. באנגלית, משחקי הכנה מופיעים עכשיו כ-Club Friendly.
+@en: Beta (experimental). The calendar view on the Games page now always fits on one screen, with no vertical scrolling, in every design and every month. The gap between the header and the month name matches the gap between the selected game and the navigation bar, and all rows in a month have the same height. In English, preseason games now read Club Friendly.
+
 ## 2.174
 
 גרסת בטא (ניסיונית). תוקנה הסטטיסטיקה שלא נטענה במשחקים שהסתיימו, למשל מול עירוני נס ציונה ומול מכבי רמת גן. בזמן הטעינה מופיע שלד במקום הודעת שגיאה, ואם אין קליטה יש כפתור "לנסות שוב". סטטיסטיקה שכבר נטענה נשמרת במכשיר ומוצגת גם בלי קליטה. במשחקי הכנה שלא פורסמה להם סטטיסטיקה מלאה, זה כתוב במפורש.
