@@ -80,26 +80,26 @@ public class EnglishNotifyTest {
 
     @Test public void gameAlerts() {
         LiveGame g = game();
-        GameAlerts.start(c, g, 0);
-        Notification n = posted(GameAlerts.START);
+        GameAlerts.start(c, g, 0, false);
+        Notification n = posted(GameAlerts.ID);
         assertEquals("Game started", get(n, Notification.EXTRA_TITLE));
         assertEquals("Winner League, Round 13\nHapoel Jerusalem vs Maccabi Ashdod", get(n, Notification.EXTRA_BIG_TEXT));
         String[] end = {"End of 1st quarter", "Halftime", "End of 3rd quarter", "End of 4th quarter", "End of overtime 1", "End of overtime 2"};
         for (int q = 1; q <= 6; q++) {
-            GameAlerts.quarter(c, g, q, 0);
-            assertEquals(end[q - 1], get(posted(GameAlerts.QUARTER + q), Notification.EXTRA_TITLE));
-            assertEquals("Hapoel Jerusalem 66 - 61 Maccabi Ashdod", get(posted(GameAlerts.QUARTER + q), Notification.EXTRA_TEXT));
+            GameAlerts.quarter(c, g, q, 0, false);
+            assertEquals(end[q - 1], get(posted(GameAlerts.ID), Notification.EXTRA_TITLE));
+            assertEquals("Hapoel Jerusalem 66 - 61 Maccabi Ashdod", get(posted(GameAlerts.ID), Notification.EXTRA_TEXT));
         }
         String[] st = {"Start of 2nd quarter", "Start of 3rd quarter", "Start of 4th quarter", "Start of overtime 1"};
         for (int q = 2; q <= 5; q++) {
-            GameAlerts.quarterStart(c, g, q, 0);
-            assertEquals(st[q - 2], get(posted(GameAlerts.QSTART + q), Notification.EXTRA_TITLE));
+            GameAlerts.quarterStart(c, g, q, 0, false);
+            assertEquals(st[q - 2], get(posted(GameAlerts.ID), Notification.EXTRA_TITLE));
         }
-        GameAlerts.fin(c, g, false, 0);
-        assertEquals("Final – win", get(posted(GameAlerts.FINAL), Notification.EXTRA_TITLE));
+        GameAlerts.fin(c, g, false, 0, false);
+        assertEquals("Final – win", get(posted(GameAlerts.ID), Notification.EXTRA_TITLE));
         g.hs = 60;
-        GameAlerts.fin(c, g, true, 0);
-        assertEquals("Final (after overtime) – loss", get(posted(GameAlerts.FINAL), Notification.EXTRA_TITLE));
+        GameAlerts.fin(c, g, true, 0, false);
+        assertEquals("Final (after overtime) – loss", get(posted(GameAlerts.ID), Notification.EXTRA_TITLE));
     }
 
     @Test public void schedule() {

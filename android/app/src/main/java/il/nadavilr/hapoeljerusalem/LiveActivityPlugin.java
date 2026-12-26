@@ -72,10 +72,10 @@ public class LiveActivityPlugin extends Plugin {
         Long t = call.getLong("t");
         long tipOff = t != null ? t : 0L;
         String kind = call.getString("kind", "");
-        if ("start".equals(kind)) GameAlerts.start(c, g, tipOff);
-        else if ("quarter".equals(kind)) GameAlerts.quarter(c, g, call.getInt("q", 1), tipOff);
-        else if ("qstart".equals(kind)) GameAlerts.quarterStart(c, g, call.getInt("q", 2), tipOff);
-        else if ("final".equals(kind)) GameAlerts.fin(c, g, Boolean.TRUE.equals(call.getBoolean("ot", false)), tipOff);
+        if ("start".equals(kind)) GameAlerts.start(c, g, tipOff, true);
+        else if ("quarter".equals(kind)) GameAlerts.quarter(c, g, call.getInt("q", 1), tipOff, true);
+        else if ("qstart".equals(kind)) GameAlerts.quarterStart(c, g, call.getInt("q", 2), tipOff, true);
+        else if ("final".equals(kind)) GameAlerts.fin(c, g, Boolean.TRUE.equals(call.getBoolean("ot", false)), tipOff, true);
         JSObject r = new JSObject();
         r.put("notifications", NotificationManagerCompat.from(c).areNotificationsEnabled());
         call.resolve(r);

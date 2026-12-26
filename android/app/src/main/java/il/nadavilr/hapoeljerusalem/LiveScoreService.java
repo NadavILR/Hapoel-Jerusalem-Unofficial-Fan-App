@@ -407,7 +407,7 @@ public class LiveScoreService extends Service {
         // start included): opening the app in the middle of the game shows the live card, not that the game started
         int q0 = quarter(st);
         if (q0 <= 1 && System.currentTimeMillis() < tipOff + 45 * MIN) {
-            if (LiveScheduler.alertOnce(this, tipOff, "start")) GameAlerts.start(this, x, tipOff);
+            if (LiveScheduler.alertOnce(this, tipOff, "start")) GameAlerts.start(this, x, tipOff, false);
         } else LiveScheduler.alertOnce(this, tipOff, "start"); // late: marked as sent, never sent
         // A break is announced only when the status says so ("סיום רבע 1", "מחצית", "End of …"); any other status the
         // app does not know (e.g. "פסק זמן" from 365scores during a timeout) changes nothing – it once announced the
@@ -432,14 +432,14 @@ public class LiveScoreService extends Service {
         // After the 4th quarter / an overtime only when the score is tied (another overtime follows); otherwise the
         // game is over and the final notification says it
         boolean announce = ended > 0 && (ended < 4 || x.hs == x.as || q > ended);
-        if (announce && LiveScheduler.alertOnce(this, tipOff, "q" + ended)) GameAlerts.quarter(this, x, ended, tipOff);
+        if (announce && LiveScheduler.alertOnce(this, tipOff, "q" + ended)) GameAlerts.quarter(this, x, ended, tipOff, false);
         // THE START of a quarter / an overtime (2nd and on – the 1st is the tip-off notification), apart from the end:
         // when the play-by-play says "תחילת Q#", or the quarter is on and the game clock is back and running. Only when
         // the previous quarter (or the break after it) was seen in this game, and never earlier than (N-1)×10 minutes
         // from tip-off
         int startQ = playStart >= 2 && (q == 0 || playStart >= q) ? playStart : (q >= 2 && !brk && clockRuns ? q : 0);
         if (startQ >= 2 && startQ > ended && (lastQuarter > 0 || sawBreak) && System.currentTimeMillis() >= tipOff + (startQ - 1) * 10L * MIN
-            && LiveScheduler.alertOnce(this, tipOff, "s" + startQ)) GameAlerts.quarterStart(this, x, startQ, tipOff);
+            && LiveScheduler.alertOnce(this, tipOff, "s" + startQ)) GameAlerts.quarterStart(this, x, startQ, tipOff, false);
         if (brk) sawBreak = true;
         if (q > 0 && !brk) {
             lastQuarter = q;
@@ -461,7 +461,7 @@ public class LiveScoreService extends Service {
 
     private void finalAlert(LiveGame x) {
         if (!alertsOn() || !LiveScheduler.alertOnce(this, tipOff, "end")) return;
-        GameAlerts.fin(this, x, maxQuarter >= 5, tipOff);
+        GameAlerts.fin(this, x, maxQuarter >= 5, tipOff, false);
     }
 
     static final String SCHED_CHANNEL = "hpj-sched";
