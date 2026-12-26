@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.182
+
+גרסת בטא (ניסיונית). כרטיס המשחק החי במסך הבית עוצב מחדש בשני עיצובים. בקלאסי: אור אדום ושחור זורם מתחת לזכוכית, ושעון עגול שהטבעת שלו מתמלאת לפי הרבעים. בללא רקע: שורה לכל קבוצה, וכדור שמתגלגל על ציר הזמן ומראה איפה המשחק נמצא. בנוסף, ה-"+2" שקופץ אחרי סל כבר לא מופיע פעמיים.
+@en: Beta (experimental). The live game card on the home screen has been redesigned in two designs. In Classic: red and black light flows under the glass, with a round clock whose ring fills up quarter by quarter. In No background: a row for each team, and a ball rolling along a timeline that shows where the game is. Also, the "+2" that pops up after a basket no longer appears twice.
+
 ## 2.181
 
 גרסת בטא (ניסיונית). בעיצוב אלבום מדבקות, מסך הבית בזמן משחק לייב עוצב מחדש כעמוד באלבום שמתמלא תוך כדי המשחק: הכותרת "הפועל לייב" בנויה ממדבקות של אותיות, הקבוצות הן מדבקות מבריקות עם התוצאה עליהן, ולכל רבע יש משבצת שמקבלת מדבקה עם תוצאת הרבע.
