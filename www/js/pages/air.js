@@ -1,5 +1,6 @@
 /* עיצוב "סטודיו": בלי כרטיסים. מסך הבית הוא רצף שוטים על כל המסך, כל המשחקים על ציר אחד, והסגל הוא הצגת שחקנים.
    הבסיס ב-css/air.css והמראה ב-css/studio.css */
+import { CREST_PAD } from '../data/crest-map.js';
 import { cover } from '../ui/motion.js';
 import { useEffect, useLayoutEffect, useRef, useMemo } from '../ui/html.js';
 import { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, liveCap, Score, End, Acts, Quarters, where, months, split, name, tap, isEn } from './looks/common.js';
@@ -62,11 +63,20 @@ export function Remote({ pg, sub }) {
 const lines = (s, two) => { const w = s.split(' '); if (!two || w.length < 2 || w.length === 2 && /^[A-Z][a-z]?\.$/.test(w[1])) return [s]; let b = null; for (let i = 1; i < w.length; i++) { const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')], m = Math.max(l[0].length, l[1].length); if (!b || m < b.m) b = { l, m }; } return b.l; };
 /* גודל שכבר נמדד נשמר: בכניסה חוזרת לעמוד אין מדידות בזמן המעבר */
 const FIT = new Map(), ready = () => !document.fonts || document.fonts.status === 'loaded';
-function Wide({ s, two = true, max = 32, tag = 'h2', cls = '', kids }) {
+/* trim: רווח שווה מעל ומתחת לשם לפי הצורה של האותיות עצמן. גוף האותיות במרחק קבוע מהשורות השכנות,
+   ואות שבולטת (ל׳, ק׳, y) אף פעם לא נצמדת אליהן */
+let CV = null;
+const trimTo = (x, [bt, it, bb, ib]) => {
+  const c = getComputedStyle(x), g = CV || (CV = document.createElement('canvas').getContext('2d')); g.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+  const m = g.measureText(x.textContent.trim()), body = g.measureText(isEn() ? 'H' : 'ה').actualBoundingBoxAscent, A = m.fontBoundingBoxAscent, De = m.fontBoundingBoxDescent;
+  const up = Math.max(body + bt, m.actualBoundingBoxAscent + it), dn = Math.max(bb, m.actualBoundingBoxDescent + ib), lh = 2 * up - (A - De);
+  x.style.lineHeight = lh.toFixed(1) + 'px'; x.style.marginBottom = (up + dn - lh).toFixed(1) + 'px';
+};
+function Wide({ s, two = true, max = 32, tag = 'h2', cls = '', kids, trim }) {
   const ref = useRef(null), L = kids ? null : lines(String(s || ''), two);
   useLayoutEffect(() => {
     const e = ref.current; if (!e) return; let W0 = 0;
-    const f = () => { const W = e.clientWidth, a = [...e.querySelectorAll('.wl')]; if (!W) return; W0 = W; const cap = innerHeight * max / 100 / a.length / .74; a.forEach(x => { const k = [document.documentElement.className.replace(/\b(scrolled|pull\S*|refreshing|ld-on)\b/g, '').trim(), tag, cls, W, cap, x.textContent].join('|'); if (FIT.has(k)) { x.style.fontSize = FIT.get(k); return; } x.style.fontSize = '100px'; const r = document.createRange(); r.selectNodeContents(x); const w = r.getBoundingClientRect().width; x.style.fontSize = Math.floor(Math.min(cap, 100 * W / Math.max(1, w)) * 10) / 10 + 'px'; if (ready()) FIT.set(k, x.style.fontSize); }); };
+    const f = () => { const W = e.clientWidth, a = [...e.querySelectorAll('.wl')]; if (!W) return; W0 = W; const cap = innerHeight * max / 100 / a.length / .74; a.forEach(x => { const k = [document.documentElement.className.replace(/\b(scrolled|pull\S*|refreshing|ld-on)\b/g, '').trim(), tag, cls, W, cap, x.textContent].join('|'); if (FIT.has(k)) { [x.style.fontSize, x.style.lineHeight, x.style.marginBottom] = FIT.get(k); return; } x.style.fontSize = '100px'; const r = document.createRange(); r.selectNodeContents(x); const w = r.getBoundingClientRect().width; x.style.fontSize = Math.floor(Math.min(cap, 100 * W / Math.max(1, w)) * 10) / 10 + 'px'; if (trim) trimTo(x, trim); if (ready()) FIT.set(k, [x.style.fontSize, x.style.lineHeight, x.style.marginBottom]); }); };
     f(); try { if (!ready()) document.fonts.ready.then(f); } catch (x) { } addEventListener('resize', f); let ro = null; try { ro = new ResizeObserver(() => { if (e.clientWidth !== W0) f(); }); ro.observe(e); } catch (x) { }
     return () => { removeEventListener('resize', f); ro && ro.disconnect(); };
   }, [s, kids && kids.key, isEn()]);
@@ -139,6 +149,8 @@ function usePager(ref, ready, back) {
     return () => { cancelAnimationFrame(raf); ro && ro.disconnect(); removeEventListener('resize', fit); removeEventListener('keydown', key); main.removeEventListener('touchstart', start); main.removeEventListener('touchmove', move); main.removeEventListener('touchend', end); main.removeEventListener('touchcancel', end); main.removeEventListener('click', click, true); main.removeEventListener('wheel', wheel); };
   }, [ready]);
 }
+/* גוף מלמעלה, בליטה מלמעלה, גוף מלמטה, בליטה מלמטה */
+const TRIM = [12, 6, 16, 8];
 export function Home() {
   const A = useApp(), now = useNow(15000), [vid, setVid] = useState(null), up = nextOf(now), nx = up[0], ls = DB.F.filter(f => f.r).sort((a, b) => b.t - a.t)[0], pd = DB.F.filter(f => isPend(f, now)).sort((a, b) => b.t - a.t)[0];
   const L = A.live && nx && A.live.app === nx.id && (A.live.status !== 'pre' || now >= nx.t) && A.live.status !== 'end' ? A.live : null, star = useStar(ls);
@@ -150,8 +162,8 @@ export function Home() {
   const c = nx && count(nx.t, now), rank = (i, l, w, ls2, x) => html`<button class="rk" onClick=${() => A.go('stand', x)}><b class="num">${i + 1}</b><span><${Wide} cls="in" tag="em" two=${false} max=${5} s=${t(l)}/><i class="num">${w} נצ׳ · ${ls2} הפ׳</i></span></button>`;
   const S = [
     nx && html`<section key="nx" class="air-s nx">${face ? html`<${Pl} p=${face} no=${false}/>` : null}
-      <div class="cn"><b class=${cx('num', L ? 's' : 'ltr')}>${L ? liveScore(L) : c.v}</b><i>${L ? liveCap(L) : c.l}</i></div><span class="cr"><b>VS</b><${Crest} n=${nx.o} s=${132}/></span>
-      <div class="pn"><p class="k">${L ? html`<span class="live-pill">לייב</span>` : nx.h ? 'הפועל מארחת את' : 'הפועל מתארחת אצל'}</p><${Wide} two=${false} max=${8.5} s=${teamName(nx.o)}/>
+      <div class="cn"><b class=${cx('num', L ? 's' : 'ltr')}>${L ? liveScore(L) : c.v}</b><i>${L ? liveCap(L) : c.l}</i></div><span class="cr" style=${{ '--pl': (CREST_PAD[nx.o] || [0])[0], '--pr': (CREST_PAD[nx.o] || [0, 0])[1] }}><b>VS</b><${Crest} n=${nx.o} s=${132}/></span>
+      <div class="pn"><p class="k">${L ? html`<span class="live-pill">לייב</span>` : nx.h ? 'הפועל מארחת את' : 'הפועל מתארחת אצל'}</p><${Wide} cls="tn" two=${false} max=${8.5} trim=${TRIM} s=${teamName(nx.o)}/>
         <div class="sp r">${fdLong(nx)}</div><div class="sp">${where(nx)}</div><div class="sp">${compLabel(nx)}</div><${Quarters} L=${L} g=${nx}/><${Acts} g=${nx} L=${L} finalOf=${finalOf}/></div></section>`,
     ls && html`<section key="ls" class="air-s ls"><${Still} g=${ls}/>${ytId(ls) ? html`<button class="play" onClick=${() => setVid(ls)} aria-label="לתקציר המשחק"><${Icon} n="play" s=${34}/></button>` : null}
       <div class="pn"><p class="k">${won(ls) ? 'ניצחון' : 'הפסד'} · ${fmt.wd(ls.t)} ${fmt.dm(ls.t)}</p><${Wide} cls="in num sc" tag="div" max=${14} kids=${{ key: ls.id, v: html`<${Score} r=${ls.r} h=${ls.h}/>` }}/><div class="op"><${Crest} n=${ls.o} s=${46}/><${Wide} cls="in" two=${false} max=${5.6} s=${t(ls.h ? 'מול' : 'אצל') + ' ' + teamName(ls.o)}/></div>

@@ -145,7 +145,8 @@ export const gsOf = id => DB.GS[id] && DB.GS[id].pl ? DB.GS[id] : gsCache()[id] 
 
 /* ---------- סמלי קבוצות ---------- */
 export const CBASE = 'https://imagecache.365scores.com/image/upload/f_png,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/';
-export const crestSrcs = n => { const v = DB.CR[n]; if (!v) return []; const a = v.startsWith('http') ? v : CBASE + v, o = [a]; if (a.startsWith(CBASE)) o.push(a.replace('f_png,c_limit', 'f_png,w_64,h_64,c_limit')); return o; };
+/* עד 320 פיקסלים: חלק מהסמלים במקור הם בגודל 3000 פיקסלים ונטענים לאט */
+export const crestSrcs = n => { const v = DB.CR[n]; if (!v) return []; const a = v.startsWith('http') ? v : CBASE + v, o = [a.replace('/f_png,c_limit,', '/f_png,w_160,h_160,c_limit,')]; if (a.startsWith(CBASE)) o.push(a.replace('f_png,c_limit', 'f_png,w_64,h_64,c_limit')); return o; };
 export const crestUrl = n => n === ME ? 'icons/club-logo.png' : crestSrcs(n)[0] || '';
 /* שמות שחקני הפועל לפי מספר החולצה (לכרטיס הלייב הנייטיב) */
 export const jerseyMap = () => { const o = {}; DB.PL.forEach(r => { if (r && r[0] !== '' && r[1]) o[String(r[0])] = String(r[1]); }); return o; };

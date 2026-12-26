@@ -86,7 +86,9 @@ html.studio .air-tk { mix-blend-mode: normal; inset-inline-end: 4px; } html.stud
 html.studio .air-s:is(.nx, .pr) { gap: 0; padding: 0; } html.studio .air-s:is(.nx, .pr) .pn { padding: 14px 16px 16px; border-radius: 0; } html.studio .air-s.nx .cn:is(:has(.lk-cd), :has(.lk-sc)) { padding: 12px 16px 0; border-radius: 0; background: var(--pn); } html.studio .air-s.nx .lk-cd .u:not(:last-child) { background: var(--soft); }
 /* הכיתוב מעל הספירה לאחור; ושם היריבה צמוד לשורה שמעליו (לאותיות בעברית יש בגופן שטח ריק מעליהן) */
 html.studio .air-s.nx .cn:has(.lk-cd) { display: flex; flex-direction: column; } html.studio .air-s.nx .cn:has(.lk-cd) > i { order: -1; position: static; width: auto; height: auto; margin: 0 0 8px; overflow: visible; clip-path: none; background: none; color: var(--tx); font-size: 16px; line-height: 1.2; font-weight: 700; }
-html.studio .air-s.nx .k { margin-bottom: 3px; } html.studio:not(.en) .air-s.nx .pn h2 .wl { margin-top: -.14em; }
+html.studio .air-s.nx .k { margin-bottom: 3px; } html.studio .air-s.nx .pn h2.tn { margin: 0; } html.studio .air-s.nx .pn h2.tn + .sp { margin-top: 0; }
+/* הסמל ברוחב האמיתי שלו: VS תמיד באותו מרחק ממנו. סמל כהה על רקע כהה מקבל קו מתאר דק */
+html.studio .air-s.nx .cr img.crest { width: auto !important; max-width: 118px; margin-left: calc(var(--pl) * var(--cs) * -.01); margin-right: calc(var(--pr) * var(--cs) * -.01); } html.studio .air-s.nx .cr { --cs: 104px; gap: 9px; } @media (max-height: 700px) { html.studio .air-s.nx .cr { --cs: 78px; } } html.studio.dark .air-s.nx .cr img.crest { filter: drop-shadow(0 0 .7px rgb(255 255 255 / .85)); }
 html.studio .sx-a .ph { background: var(--soft); }
 @media (max-height: 700px) { html.studio .air-s:is(.nx, .pr) .pn { padding: 10px 14px 12px; } html.studio .air-s.nx .cn:is(:has(.lk-cd), :has(.lk-sc)) { padding: 10px 14px 0; } }
 html.studio:has(.air-gd) main .air-gd { padding-bottom: 12px !important; } html.studio.en .air-gd .ch i { min-height: 1.3em; }
