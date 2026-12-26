@@ -35,4 +35,4 @@ export const BRT = {
 };
 export const NGROUP = 'hpj-all';
 /* העדפות ברירת מחדל של ההתראות */
-export const PF0 = { hour: 1, quarter: 1, sales: 1, comps: { league: 1, euro: 1, wcup: 1, cup: 1, super: 1, prep: 1 } };
+export const PF0 = { hour: 1, quarter: 1, comps: { league: 1, euro: 1, wcup: 1, cup: 1, super: 1, prep: 1 } };
