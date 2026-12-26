@@ -158,6 +158,15 @@ function Stage({ L, o }) {
   return html`<div class="stg-l" ref=${el}><div class="slt" aria-hidden="true">${Array.from({ length: SLATS }, (_, i) => { const k = right ? SLATS - 1 - i : i; return html`<i key=${i} class=${k < SLATS / 2 ? 'h' : ''} style=${{ '--k': k }}></i>`; })}</div>
     <${Wide} cls="hl" two=${false} max=${innerHeight < 800 ? 7 : 10} s=${t('הפועל לייב')}/><div class="vs">${cr(L.jh ? ME : o)}<b>VS</b>${cr(L.jh ? o : ME)}</div></div>`;
 }
+/* הפס שמעל שם היריבה: תאריך • שעה • מפעל ושלב, תמיד בשורה אחת – טקסט ארוך מוקטן לרוחב המסך */
+function LiveInfo({ g }) {
+  const ref = useRef(null), c = compLabel(g);
+  useLayoutEffect(() => {
+    const e = ref.current, f = () => { e.style.fontSize = ''; const k = (e.parentNode.clientWidth - 24) / e.offsetWidth; if (k < 1) e.style.fontSize = Math.floor(parseFloat(getComputedStyle(e).fontSize) * k * 10) / 10 + 'px'; };
+    f(); document.fonts.ready.then(() => { if (ref.current) f(); }); addEventListener('resize', f); return () => removeEventListener('resize', f);
+  }, [c, g.t, isEn()]);
+  return html`<div class="lv-in"><div ref=${ref}><span class="num">${fmt.dmy(g.t)}</span><i>•</i><span class="num">${fmt.time(g.t)}</span><i>•</i><span>${c}</span></div></div>`;
+}
 function Board({ L }) {
   const on = L.status === 'live', side = j => html`<span class=${j ? 'j' : ''}><span class="pts">${j === !!L.jh ? L.hs : L.as}</span></span>`;
   return html`<div class="cn bd"><div class="lk-sc num">${side(!!L.jh)}
@@ -178,9 +187,10 @@ export function Home() {
   const S = [
     nx && html`<section key="nx" class="air-s nx">${L ? html`<${Stage} L=${L} o=${nx.o}/>` : face ? html`<${Pl} p=${face} no=${false}/>` : null}
       ${L ? null : html`<div class="cn"><b class="num ltr">${c.v}</b><i>${c.l}</i></div>`}${L ? null : html`<span class="cr" style=${{ '--pl': (CREST_PAD[nx.o] || [0])[0], '--pr': (CREST_PAD[nx.o] || [0, 0])[1] }}><b>VS</b><${Crest} n=${nx.o} s=${132}/></span>`}
+      ${L ? html`<${LiveInfo} g=${nx}/>` : null}
       <div class="pn"><p class="k">${L ? nx.h ? 'הפועל ירושלים מארחת את' : 'הפועל ירושלים מתארחת אצל' : nx.h ? 'הפועל מארחת את' : 'הפועל מתארחת אצל'}</p><${Wide} cls="tn" two=${false} max=${8.5} trim=${TRIM} s=${teamName(nx.o)}/>
-        ${/* בלייב: מי נגד מי, התוצאה והזמן, הרבעים, ורק אחר כך פרטי המשחק */ L ? html`<${Board} L=${L}/><${Quarters} L=${L} g=${nx}/>` : null}
-        <div class="sp r">${fdLong(nx)}</div><div class="sp">${where(nx)}</div><div class="sp">${compLabel(nx)}</div><${Acts} g=${nx} L=${L} finalOf=${finalOf}/></div></section>`,
+        ${/* בלייב: מי נגד מי, התוצאה והזמן, הרבעים. התאריך, השעה והמפעל – בפס שמעל */ L ? html`<${Board} L=${L}/><${Quarters} L=${L} g=${nx}/>`
+      : html`<div class="sp r">${fdLong(nx)}</div><div class="sp">${where(nx)}</div><div class="sp">${compLabel(nx)}</div>`}<${Acts} g=${nx} L=${L} finalOf=${finalOf}/></div></section>`,
     ls && html`<section key="ls" class="air-s ls"><${Still} g=${ls}/>${ytId(ls) ? html`<button class="play" onClick=${() => setVid(ls)} aria-label="לתקציר המשחק"><${Icon} n="play" s=${34}/></button>` : null}
       <div class="pn"><p class="k">${won(ls) ? 'ניצחון' : 'הפסד'} · ${fmt.wd(ls.t)} ${fmt.dm(ls.t)}</p><${Wide} cls="in num sc" tag="div" max=${14} kids=${{ key: ls.id, v: html`<${Score} r=${ls.r} h=${ls.h}/>` }}/><div class="op"><${Crest} n=${ls.o} s=${46}/><${Wide} cls="in" two=${false} max=${5.6} s=${t(ls.h ? 'מול' : 'אצל') + ' ' + teamName(ls.o)}/></div>
         ${star && star.own ? html`<ul>${star.rows.slice(0, 3).map(({ w, p }) => html`<li key=${p[7]} ...${tap(() => A.openPlayer(p))}><b>${p[1]}</b><span class="num">${w[4]} נק׳ · ${w[5]} ריב׳ · ${w[6]} אס׳</span></li>`)}</ul>` : html`<div class="sp">${compLabel(ls)}</div>`}
