@@ -44,6 +44,7 @@ final class En {
         String[][] w = {
             {"הפועל ירושלים", "Hapoel Jerusalem"}, {"מול", "vs"},
             // tip-off, quarters, final
+            {"יושב סופר את הדקות... עוד שעה מתחילים!!!", "Counting the minutes... one hour to go!!!"}, {"תזכורת שעה לפני המשחק", "Reminder one hour before the game"},
             {"המשחק התחיל", "Game started"}, {"סיום רבע ראשון", "End of 1st quarter"}, {"מחצית", "Halftime"}, {"סיום רבע שלישי", "End of 3rd quarter"},
             {"סיום רבע רביעי", "End of 4th quarter"}, {"התחלת רבע שני", "Start of 2nd quarter"}, {"התחלת רבע שלישי", "Start of 3rd quarter"},
             {"התחלת רבע רביעי", "Start of 4th quarter"}, {"סיום המשחק – ניצחון", "Final – win"}, {"סיום המשחק – הפסד", "Final – loss"},

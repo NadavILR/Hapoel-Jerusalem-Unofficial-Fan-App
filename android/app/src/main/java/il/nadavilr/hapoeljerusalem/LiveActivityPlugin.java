@@ -59,7 +59,7 @@ public class LiveActivityPlugin extends Plugin {
 
     /**
      * Notification test screen: posts an in-game notification exactly as the live score service does (GameAlerts).
-     * testAlert({kind: start | quarter | final, q, ot, comp, t, meHome, home:{name, score}, away:{name, score}})
+     * testAlert({kind: hour | start | quarter | qstart | final, q, ot, comp, t, meHome, home:{name, score}, away:{name, score}})
      */
     @PluginMethod
     public void testAlert(PluginCall call) {
@@ -75,7 +75,8 @@ public class LiveActivityPlugin extends Plugin {
         Long t = call.getLong("t");
         long tipOff = t != null ? t : 0L;
         String kind = call.getString("kind", "");
-        if ("start".equals(kind)) GameAlerts.start(c, g, tipOff, true);
+        if ("hour".equals(kind)) GameAlerts.reminder(c, g, tipOff, true);
+        else if ("start".equals(kind)) GameAlerts.start(c, g, tipOff, true);
         else if ("quarter".equals(kind)) GameAlerts.quarter(c, g, call.getInt("q", 1), tipOff, true);
         else if ("qstart".equals(kind)) GameAlerts.quarterStart(c, g, call.getInt("q", 2), tipOff, true);
         else if ("final".equals(kind)) GameAlerts.fin(c, g, Boolean.TRUE.equals(call.getBoolean("ot", false)), tipOff, true);
@@ -193,6 +194,13 @@ public class LiveActivityPlugin extends Plugin {
         call.resolve(r);
     }
 
+    @PluginMethod
+    public void reminders(PluginCall call) {
+        Reminders.save(getContext(), call.getArray("list"));
+        call.resolve();
+    }
+
+    /** The settings, the next games and the players, whenever one of them changes in the app. */
     @PluginMethod
     public void sync(PluginCall call) {
         boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
@@ -320,6 +328,7 @@ public class LiveActivityPlugin extends Plugin {
             if (demoWatch == null) {
                 demoWatch = new GameWatch();
                 demoSent.clear();
+                GameAlerts.forget(c, 100, true); // nothing left from an earlier test
             }
             String comp = call.getString("c", "");
             r.put("alerts", GameWatch.on(c, comp));

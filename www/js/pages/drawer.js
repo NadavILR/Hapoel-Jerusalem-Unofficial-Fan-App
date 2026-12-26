@@ -37,7 +37,7 @@ function NotifTest({ onClose }) {
   const game = (m, kind, r, extra) => [m, () => nat(kind, r, extra) || deviceNotify(NT.line(m), m)];
   const sch = (kind, m) => [m, () => P && P.testSchedule ? P.testSchedule({ kind, date: fmt.dateKey(f.t), time: fmt.time(f.t), was: fmt.time(f.t - H), comp: compLabel(f), home: NT.home(f), away: NT.away(f) }) : deviceNotify(NT.line(m), m)];
   const items = [
-    ['לפני המשחק', [NT.hour(f), () => deviceNotify(NT.line(NT.hour(f)), NT.hour(f))], 'תזכורת שעה לפני שריקת הפתיחה'],
+    ['לפני המשחק', game(NT.hour(f), 'hour', [0, 0]), 'תזכורת שעה לפני שריקת הפתיחה'],
     ['במהלך המשחק', game(NT.start(f), 'start', [0, 0]), 'תחילת המשחק'],
     [null, game(NT.quarter(f, [22, 18], 1), 'quarter', [22, 18], { q: 1 }), 'סיום רבע ראשון'],
     [null, game(NT.qstart(f, [22, 18], 2), 'qstart', [22, 18], { q: 2 }), 'התחלת רבע שני'],

@@ -2,7 +2,7 @@
 import { NATIVE, plug, H, LS } from '../core/env.js';
 import { ME, NGROUP } from '../data/constants.js';
 import { compLabel } from '../data/store.js';
-import { teamName, isEn } from '../core/i18n.js';
+import { teamName, teamNameHe, isEn } from '../core/i18n.js';
 export const LN = () => plug('LocalNotifications');
 /* שמות הקבוצות כמו ב-365Scores, ובאנגלית – כל הנוסח */
 const T = v => typeof v === 'string' ? teamName(v) : v, opp = f => teamName(f.o);
@@ -21,12 +21,13 @@ export const NT = {
   ln: m => ({ title: T(m.title), body: T(m.l2), largeBody: (m.l1 ? T(m.l1) + '\n' : '') + T(m.l2) }),
 };
 const base = { smallIcon: 'ic_stat_hpj', iconColor: '#D21919', group: NGROUP };
-export const remId = f => Number(f.id) % 2147483647;
-export function scheduleReminder(f) {
-  const L = LN(); if (!L || f.tbd || f.t - H <= Date.now()) return;
-  L.schedule({ notifications: [{ id: remId(f), ...NT.ln(NT.hour(f)), schedule: { at: new Date(f.t - H), allowWhileIdle: true }, ...base }] }).catch(() => { });
+/* התזכורות שעה לפני המשחק: החלק הנייטיב מתזמן אותן ושולח אותן כחלק מההתראה האחת של המשחק. הרשימה מחליפה את הקודמת */
+export function syncReminders(list) {
+  const P = plug('LiveActivity'), L = LN(); if (!P) return;
+  P.reminders({ list: list.filter(f => !f.r && !f.tbd && f.t - H > Date.now()).map(f => ({ t: f.t, comp: compLabel(f), home: f.h ? ME : teamNameHe(f.o), away: f.h ? teamNameHe(f.o) : ME })) }).catch(() => { });
+  /* תזכורות שגרסאות קודמות תזמנו בעצמן: מבוטלות, שלא תגיע תזכורת כפולה */
+  if (L) L.getPending().then(r => { const n = ((r && r.notifications) || []).map(x => ({ id: x.id })); if (n.length) return L.cancel({ notifications: n }); }).catch(() => { });
 }
-export function cancelReminder(f) { const L = LN(); if (L) L.cancel({ notifications: [{ id: remId(f) }] }).catch(() => { }); }
 export const permOf = r => r && r.display === 'granted' ? 'granted' : r && r.display === 'denied' ? 'denied' : 'default';
 export function checkPerm() {
   const L = LN(); if (L) return L.checkPermissions().then(permOf).catch(() => 'default');

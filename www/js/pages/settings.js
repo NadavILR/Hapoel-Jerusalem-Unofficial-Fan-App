@@ -5,7 +5,7 @@ import { useApp, Seg, Toggle, FullPage, ExtLink } from '../ui/kit.js';
 import { COMPS, LINKS } from '../data/constants.js';
 import { DB } from '../data/store.js';
 import { NATIVE, plug, VERSION_LABEL, LS } from '../core/env.js';
-import { LN, askPerm, scheduleReminder } from '../features/notify.js';
+import { LN, askPerm } from '../features/notify.js';
 import { channel, setChannel, channelReady } from '../data/updates.js';
 import { getDesign, setDesign } from '../core/design.js';
 import { lang, setLang } from '../core/i18n.js';
@@ -30,9 +30,9 @@ export default function Settings({ onClose, subOpen, setSub }) {
     } else if (n >= 3) A.toast('עוד ' + (7 - n) + (7 - n === 1 ? ' לחיצה' : ' לחיצות') + (ch >= 1 ? ' לביטול גרסאות בטא' : ' לגרסאות בטא'));
   };
   const toggle = () => {
-    if (on) { A.setPf({ ...pf, on: 0 }); const L = LN(); if (L) L.getPending().then(r => { const n = ((r && r.notifications) || []).map(x => ({ id: x.id })); if (n.length) return L.cancel({ notifications: n }); }).catch(() => { }); A.toast('ההתראות כובו'); return; }
+    if (on) { A.setPf({ ...pf, on: 0 }); A.toast('ההתראות כובו'); return; }
     if (typeof Notification === 'undefined' && !LN()) { A.toast('המכשיר או הדפדפן לא תומכים בהתראות'); return; }
-    askPerm().then(p => { A.setPerm(p); if (p === 'granted') { A.setPf({ ...pf, on: 1 }); if (pf.hour) DB.F.forEach(f => { if (A.rem[f.id] && !f.r) scheduleReminder(f); }); setTimeout(() => A.notify('ההתראות הופעלו – עדכונים יופיעו גם במגש ההתראות של המכשיר'), 80); } else A.toast('ההרשאה להתראות לא אושרה – אפשר לאשר אותה בהגדרות המכשיר'); });
+    askPerm().then(p => { A.setPerm(p); if (p === 'granted') { A.setPf({ ...pf, on: 1 }); setTimeout(() => A.notify('ההתראות הופעלו – עדכונים יופיעו גם במגש ההתראות של המכשיר'), 80); } else A.toast('ההרשאה להתראות לא אושרה – אפשר לאשר אותה בהגדרות המכשיר'); });
   };
   const check = () => { setChk('בודק אם יש גרסה חדשה…'); A.checkUpdate().then(r => setChk(r === 'new' ? '' : r === 'none' ? 'האפליקציה מעודכנת לגרסה האחרונה' : 'לא ניתן לבדוק כרגע. נסו שוב בעוד כמה דקות')); };
   /* תפריט ההתראות נפתח מעל ההגדרות, ו"חזור" מחזיר אליהן */

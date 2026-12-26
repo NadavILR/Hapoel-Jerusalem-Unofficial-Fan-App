@@ -1,6 +1,8 @@
 package il.nadavilr.hapoeljerusalem;
 
+import android.app.PendingIntent;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -25,8 +27,11 @@ import org.json.JSONObject;
  *   סיום רבע ראשון · 24 - 20
  *   המשחק התחיל
  *
+ * It begins with the reminder an hour before the game (Reminders), when there is one.
+ *
  * The start of a quarter is shown only while it is the last event: the quarter's end takes its place. What happened is
- * kept on the phone, so a notification that was swiped away comes back whole with the next event.
+ * kept on the phone until the notification is swiped away: then it starts over, and from the next event on it tells only
+ * what came after that. (Tapping it opens the game and is not a swipe: nothing is forgotten.)
  *
  *   tip-off              title "המשחק התחיל"                      text  competition, round/stage ⏎ home מול away
  *   end of quarter 1     "סיום רבע ראשון"                          home 00 - 00 away
@@ -39,7 +44,7 @@ import org.json.JSONObject;
 final class GameAlerts {
 
     static final int ID = 63420, TEST_ID = 63421;
-    private static final int TIP_OFF = 0, END = 100;
+    private static final int REMINDER = -2, TIP_OFF = 0, END = 100;
     private static final String RLM = "‏";
 
     private GameAlerts() {
@@ -83,6 +88,11 @@ final class GameAlerts {
         return x.meHome ? x.hs > x.as : x.as > x.hs;
     }
 
+    /** An hour before the game. */
+    static void reminder(Context c, LiveGame x, long tipOff, boolean test) {
+        post(c, x, REMINDER, "יושב סופר את הדקות... עוד שעה מתחילים!!!", tipOff, test);
+    }
+
     /** Tip-off: the competition and round/stage on the first line, the teams on the second. */
     static void start(Context c, LiveGame x, long tipOff, boolean test) {
         post(c, x, TIP_OFF, "המשחק התחיל", tipOff, test);
@@ -102,7 +112,7 @@ final class GameAlerts {
 
     /**
      * Adds the event to the game's list and returns what came before it, the newest first. {@code at}: the event's place
-     * in the game (0 tip-off, 2q-1 / 2q the start / end of quarter q, 100 final). Events from this place on are dropped
+     * in the game (-2 the reminder, 0 tip-off, 2q-1 / 2q the start / end of quarter q, 100 final). Events from this place on are dropped
      * (only the test screen goes back), and so are starts of quarters. The words are kept in Hebrew.
      */
     private static synchronized String before(Context c, int at, String line, long game, boolean test) {
@@ -134,12 +144,31 @@ final class GameAlerts {
         return out.toString();
     }
 
+    /** The notification was swiped away when its last event was {@code at}: that event and those before it are forgotten. */
+    static synchronized void forget(Context c, int at, boolean test) {
+        SharedPreferences p = c.getSharedPreferences("hpj-game", Context.MODE_PRIVATE);
+        String key = test ? "test" : "log";
+        try {
+            JSONObject o = new JSONObject(p.getString(key, "{}"));
+            JSONArray a = o.optJSONArray("ev"), keep = new JSONArray();
+            for (int i = 0; a != null && i < a.length(); i++) if (a.getJSONObject(i).getInt("at") > at) keep.put(a.getJSONObject(i));
+            p.edit().putString(key, o.put("ev", keep).toString()).commit();
+        } catch (Exception e) {
+            p.edit().remove(key).commit();
+        }
+    }
+
+    private static PendingIntent swiped(Context c, int at, boolean test) {
+        Intent i = new Intent(c, LiveAlarmReceiver.class).setAction(LiveAlarmReceiver.ACTION_SWIPED).putExtra("at", at).putExtra("test", test);
+        return PendingIntent.getBroadcast(c, test ? TEST_ID : ID, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
     private static void post(Context c, LiveGame x, int at, String title, long tipOff, boolean test) {
         En.load(c);
         LiveScoreService.ensureGameChannel(c);
-        boolean tip = at == TIP_OFF;
+        boolean tip = at <= TIP_OFF; // no score yet: the competition and the teams
         String main = tip ? matchup(x) : score(x);
-        String past = before(c, at, tip ? title : title + " · " + x.hs + " - " + x.as, test ? System.currentTimeMillis() : tipOff, test);
+        String past = before(c, at, at == REMINDER ? "תזכורת שעה לפני המשחק" : tip ? title : title + " · " + x.hs + " - " + x.as, test ? System.currentTimeMillis() : tipOff, test);
         SpannableStringBuilder big = new SpannableStringBuilder();
         if (tip && x.comp != null && !x.comp.isEmpty()) big.append(En.out(RLM + x.comp)).append("\n");
         big.append(En.out(RLM + main));
@@ -154,6 +183,7 @@ final class GameAlerts {
             .setContentText(En.out(RLM + main))
             .setStyle(new NotificationCompat.BigTextStyle().bigText(big))
             .setContentIntent(LiveGame.open(c, tipOff))
+            .setDeleteIntent(swiped(c, at, test))
             .setAutoCancel(true)
             .setGroup(NotifGroup.KEY)
             .setSortKey("1")

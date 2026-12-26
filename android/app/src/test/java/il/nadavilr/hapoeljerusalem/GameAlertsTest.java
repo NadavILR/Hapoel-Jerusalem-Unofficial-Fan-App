@@ -97,7 +97,7 @@ public class GameAlertsTest {
         GameAlerts.quarterStart(c, at(24, 20), 2, T, false);
         assertEquals("התחלת רבע שני\nהפועל ירושלים 24 - 20 מכבי אשדוד\nסיום רבע ראשון · 24 - 20\nהמשחק התחיל", said(GameAlerts.ID));
         shot("2", 3);
-        // swiped away, and the tip-off time was corrected by a few minutes: the next event brings all of it back
+        // tapped, and the tip-off time was corrected by a few minutes: the next event brings all of it back
         c.getSystemService(NotificationManager.class).cancelAll();
         GameAlerts.quarter(c, at(45, 40), 2, T + 300000, false);
         assertEquals("מחצית\nהפועל ירושלים 45 - 40 מכבי אשדוד\nסיום רבע ראשון · 24 - 20\nהמשחק התחיל", said(GameAlerts.ID));
@@ -172,5 +172,60 @@ public class GameAlertsTest {
         LiveScheduler.saveSettings(c, false, null);
         assertTrue(!GameWatch.on(c, "league"));
         LiveScheduler.saveSettings(c, true, null);
+    }
+
+    private void swipe(int id) throws Exception {
+        Notification n = only(id);
+        c.getSystemService(NotificationManager.class).cancel(id);
+        n.deleteIntent.send();
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+    }
+
+    /** The reminder opens the notification; once it is swiped away only what comes next is told. */
+    @Test public void reminderAndSwipe() throws Exception {
+        long t = System.currentTimeMillis() + 3600000 + 60000;
+        Reminders.save(c, new org.json.JSONArray().put(new JSONObject().put("t", t).put("comp", g.comp).put("home", g.homeName).put("away", g.awayName)));
+        android.app.AlarmManager am = c.getSystemService(android.app.AlarmManager.class);
+        assertEquals(t - 3600000, org.robolectric.Shadows.shadowOf(am).peekNextScheduledAlarm().getTriggerAtMs());
+        Reminders.fire(c, t);
+        assertEquals("יושב סופר את הדקות... עוד שעה מתחילים!!!\nליגת ווינר, מחזור 13\nהפועל ירושלים מול מכבי אשדוד", said(GameAlerts.ID));
+        shot("4", 2);
+        GameAlerts.start(c, at(0, 0), t, false);
+        assertEquals("המשחק התחיל\nליגת ווינר, מחזור 13\nהפועל ירושלים מול מכבי אשדוד\nתזכורת שעה לפני המשחק", said(GameAlerts.ID));
+        shot("5", 3);
+        GameAlerts.quarter(c, at(24, 20), 1, t, false);
+        assertEquals("סיום רבע ראשון\nהפועל ירושלים 24 - 20 מכבי אשדוד\nהמשחק התחיל\nתזכורת שעה לפני המשחק", said(GameAlerts.ID));
+        swipe(GameAlerts.ID);
+        GameAlerts.quarterStart(c, at(24, 20), 2, t, false);
+        assertEquals("התחלת רבע שני\nהפועל ירושלים 24 - 20 מכבי אשדוד", said(GameAlerts.ID));
+        shot("6", 1);
+        GameAlerts.quarter(c, at(45, 40), 2, t, false);
+        GameAlerts.quarter(c, at(66, 61), 3, t, false);
+        assertEquals("סיום רבע שלישי\nהפועל ירושלים 66 - 61 מכבי אשדוד\nמחצית · 45 - 40", said(GameAlerts.ID));
+        Reminders.fire(c, t); // only once
+        assertTrue(said(GameAlerts.ID).startsWith("סיום רבע שלישי"));
+        En.save(c, "en", new JSONObject().put("מכבי אשדוד", "Maccabi Ashdod"));
+        c.getSystemService(NotificationManager.class).cancelAll();
+        GameAlerts.reminder(c, at(0, 0), T, true);
+        GameAlerts.start(c, at(0, 0), T, true);
+        assertEquals("Game started\nWinner League, Round 13\nHapoel Jerusalem vs Maccabi Ashdod\nReminder one hour before the game", said(GameAlerts.TEST_ID));
+        swipe(GameAlerts.TEST_ID);
+        GameAlerts.quarter(c, at(20, 18), 1, T, true);
+        assertEquals("End of 1st quarter\nHapoel Jerusalem 20 - 18 Maccabi Ashdod", said(GameAlerts.TEST_ID));
+    }
+
+    /** A cancelled reminder, or one whose game moved, leaves no alarm behind. */
+    @Test public void remindersFollowTheList() throws Exception {
+        long t = System.currentTimeMillis() + 5 * 3600000L;
+        org.robolectric.shadows.ShadowAlarmManager am = org.robolectric.Shadows.shadowOf(c.getSystemService(android.app.AlarmManager.class));
+        Reminders.save(c, new org.json.JSONArray().put(new JSONObject().put("t", t)).put(new JSONObject().put("t", t + 86400000L)));
+        assertEquals(2, am.getScheduledAlarms().size());
+        Reminders.save(c, new org.json.JSONArray().put(new JSONObject().put("t", t + 1800000)));
+        assertEquals(1, am.getScheduledAlarms().size());
+        assertEquals(t + 1800000 - 3600000, am.peekNextScheduledAlarm().getTriggerAtMs());
+        Reminders.save(c, new org.json.JSONArray());
+        assertEquals(0, am.getScheduledAlarms().size());
+        Reminders.fire(c, t + 1800000);
+        assertEquals(0, c.getSystemService(NotificationManager.class).getActiveNotifications().length);
     }
 }
