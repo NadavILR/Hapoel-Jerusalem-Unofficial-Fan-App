@@ -133,6 +133,8 @@ P.push(...[
   ["כבויות. הפעילו כדי לקבל תזכורות ועדכוני תוצאות","off. Turn on to get reminders and score updates"],
   ["אפשר לאשר התראות בהגדרות המכשיר › אפליקציות","You can allow notifications in device settings › Apps"],
   ["לפתיחת הגדרות ההתראות במכשיר","Open the device notification settings"],
+  ["משחק חדש או שינוי במועד של משחק","New game or schedule change"],["משחק חדש בלוח המשחקים","New game on the schedule"],["נקבעה שעת המשחק","Game time set"],
+  ["שעת המשחק השתנתה","Game time changed"],["מועד המשחק השתנה","Game date changed"],["השעה טרם נקבעה","time not set yet"],["שינוי בשעה של משחק","Game time change"],["משחק חדש","New game"],
   ["תוצאה חיה במסך ההתראות","Live score in the notification tray"],
   ["פעילות האפליקציה ברקע","App background activity"],
   ["התוצאה החיה ממשיכה להתעדכן גם כשהאפליקציה סגורה לגמרי. אנדרואיד ישאל אם לאפשר פעולה בלי חיסכון בסוללה – כדאי לאשר.","The live score keeps updating even when the app is fully closed. Android will ask whether to allow running without battery saving – it is worth allowing."],
@@ -248,6 +250,7 @@ const ORD = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd',
 const R = [
   /* לפני השמות שנלמדו מהאתר, שמתרגמים את "הבתים" לבד */
   [/שלב הבתים/g, 'Group stage'],
+  [/ בשעה (\d\d:\d\d)/g, ' at $1'], [/\(במקום ([\d.:]+)\)/g, '(was $1)'],
   [/^נ(\d+)$/, '$1W'], [/^ה(\d+)$/, '$1L'],
   [/אין משחק עכשיו \(מופעל 10 דקות לפני שריקת הפתיחה\)/g, 'No game now (turns on 10 minutes before tip-off)'], [/הסמלים, התוצאה, הרבע, השעון ומהלך המשחק \(נעלם אחרי 20 שניות\)/g, 'Logos, score, quarter, clock and play by play (disappears after 20 seconds)'],
   [/סיום Q(\d)/g, 'End of Q$1'], [/תחילת Q(\d)/g, 'Start of Q$1'],

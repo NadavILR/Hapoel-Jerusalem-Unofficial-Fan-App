@@ -177,9 +177,11 @@ function App() {
     const sync = () => {
       const games = DB.F.filter(f => !f.r && !f.tbd && f.t > Date.now() - 3 * H && (!f.c || !pf.comps || pf.comps[f.c])).sort((a, b) => a.t - b.t).slice(0, 8)
         .map(f => ({ t: f.t, c: f.c || '', eg: f.c === 'euro' ? egCode(f) || 0 : 0, l: compLabel(f), o: teamNameHe(f.o), h: f.h ? 1 : 0, v: f.v || '', img: crestSrcs(f.o)[0] || '' }));
-      P.sync({ on: pf.on !== 0 && pf.live !== 0, games, jer: jerseyMap(), bg: pf.bg === 1, quarter: !!pf.quarter, comps: pf.comps || {} }).then(() => P.group && P.group()).catch(() => { });
+      P.sync({ on: pf.on !== 0 && pf.live !== 0, games, jer: jerseyMap(), bg: pf.bg === 1, quarter: !!pf.quarter, comps: pf.comps || {}, sched: pf.on !== 0 && !!pf.sched }).then(() => P.group && P.group()).catch(() => { });
     };
-    sync(); const v = () => { if (document.visibilityState === 'visible') sync(); }; document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v);
+    /* עדכוני לוח המשחקים שנשלחו כשהאפליקציה הייתה סגורה – גם למרכז ההתראות */
+    const take = () => P.takeNotes && P.takeNotes().then(r => { const a = (r && r.notes) || []; if (a.length) setNotes(n => [...a.reverse().map(x => ({ id: x.ts + Math.random(), t: x.t, ts: x.ts, r: 0 })), ...n].slice(0, 30)); }).catch(() => { });
+    sync(); take(); const v = () => { if (document.visibilityState === 'visible') { sync(); take(); } }; document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v);
   }, [DB.F, DB.ok, pf]);
   /* מצב בדיקה גם בכרטיס הלייב הנייטיב */
   const demoKey = useRef('');
@@ -224,7 +226,10 @@ function App() {
   const closePlayer = () => { const f = plFrom.current; plFrom.current = null; setPlayer(null); if (f) setPg(f); };
   const back = () => { retR.current = true; if (game) setGame(null); else if (player) closePlayer(); else if (SUB.includes(pg)) go(subFrom.current, null, subFrom.current === 'home'); };
   /* לחיצה על כרטיס הלייב במגש ההתראות: האפליקציה נפתחת בעמוד המשחק */
-  const openAt = t => { retR.current = false; const f = DB.F.slice().sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0]; if (!f || Math.abs(f.t - t) > 6 * H) return; const T = TK(); if (T) T.hide().catch(() => { }); setSettings(false); setMenu0(false); setDrawer(false); setPlayer(null); setPg('home'); setGame(f); window.scrollTo(0, 0); };
+  const openAt = t => { retR.current = false; const f = DB.F.slice().sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0], no = !f || Math.abs(f.t - t) > 6 * H; const T = TK(); if (T) T.hide().catch(() => { }); setSettings(false); setMenu0(false); setDrawer(false); setPlayer(null);
+    /* התראה על כמה משחקים (t=1), או משחק שהמועד החדש שלו עוד לא נטען: לוח המשחקים */
+    if (no) { setGame(null); setPg('sched'); window.scrollTo(0, 0); return; }
+    setPg('home'); setGame(f); window.scrollTo(0, 0); };
   const openR = useRef(); openR.current = openAt;
   useEffect(() => { const P = plug('LiveActivity'); if (!P || !P.takeOpen || DB.shape) return; const f = () => P.takeOpen().then(r => { if (r && r.t) openR.current(+r.t); }).catch(() => { }); f(); const v = () => { if (document.visibilityState === 'visible') f(); }; document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v); }, [DB.ok]);
 

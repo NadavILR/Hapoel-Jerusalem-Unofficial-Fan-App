@@ -463,6 +463,16 @@ public class LiveScoreService extends Service {
         GameAlerts.fin(this, x, maxQuarter >= 5, tipOff);
     }
 
+    static final String SCHED_CHANNEL = "hpj-sched";
+
+    static void ensureScheduleChannel(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null || nm.getNotificationChannel(SCHED_CHANNEL) != null) return;
+        NotificationChannel ch = new NotificationChannel(SCHED_CHANNEL, "לוח המשחקים", NotificationManager.IMPORTANCE_DEFAULT);
+        ch.setDescription("משחק חדש בלוח המשחקים, או שינוי במועד של משחק");
+        nm.createNotificationChannel(ch);
+    }
+
     static void ensureGameChannel(Context c) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null || nm.getNotificationChannel(GAME_CHANNEL) != null) return;

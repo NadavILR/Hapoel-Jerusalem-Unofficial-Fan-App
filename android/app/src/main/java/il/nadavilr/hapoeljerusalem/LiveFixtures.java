@@ -57,6 +57,10 @@ public class LiveFixtures extends Worker {
     @Override
     public Result doWork() {
         try {
+            ScheduleWatch.check(getApplicationContext());
+        } catch (Exception ignored) { // the club's site didn't answer: compared again next time
+        }
+        try {
             refresh(getApplicationContext());
             return Result.success();
         } catch (Exception e) {

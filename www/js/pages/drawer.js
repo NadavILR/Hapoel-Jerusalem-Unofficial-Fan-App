@@ -5,11 +5,11 @@ import { Icon } from '../ui/icons.js';
 import { useApp, FullPage } from '../ui/kit.js';
 import { ME } from '../data/constants.js';
 import { DB, compLabel, crestSrcs } from '../data/store.js';
-import { plug, ago, dtf } from '../core/env.js';
+import { plug, ago, dtf, fmt, H } from '../core/env.js';
 import { NT, deviceNotify, askPerm } from '../features/notify.js';
 
 /* הסמל וההדגשה לפי סוג ההתראה. הנוסחים ב-features/notify.js */
-const kind = t => /ניצחון/.test(t) ? ['check', 'win'] : /הפסד/.test(t) ? ['ball', 'loss'] : /התחיל/.test(t) ? ['play', 'go'] : /רבע|מחצית|הארכה/.test(t) ? ['ball', ''] : /דקות|שעה/.test(t) ? ['cal', ''] : ['bell', ''];
+const kind = t => /ניצחון/.test(t) ? ['check', 'win'] : /הפסד/.test(t) ? ['ball', 'loss'] : /התחיל/.test(t) ? ['play', 'go'] : /רבע|מחצית|הארכה/.test(t) ? ['ball', ''] : /דקות|שעה|שעת|מועד|לוח/.test(t) ? ['cal', ''] : ['bell', ''];
 /* החלקה הצידה מוחקת התראה */
 function NoteRow({ n, i, out, onGone }) {
   const r = useRef(null), st = useRef(null), [gone, setGone] = useState(0);
@@ -35,6 +35,7 @@ function NotifTest({ onClose }) {
   const ME365 = 'https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v8/Competitors/634';
   const nat = (kind, r, extra) => P && P.testAlert ? P.testAlert({ kind, ...extra, comp: compLabel(f), t: f.t || 0, meHome: !!f.h, home: { name: NT.home(f), score: f.h ? r[0] : r[1] }, away: { name: NT.away(f), score: f.h ? r[1] : r[0] } }) : null;
   const game = (m, kind, r, extra) => [m, () => nat(kind, r, extra) || deviceNotify(NT.line(m), m)];
+  const sch = (kind, m) => [m, () => P && P.testSchedule ? P.testSchedule({ kind, date: fmt.dateKey(f.t), time: fmt.time(f.t), was: fmt.time(f.t - H), comp: compLabel(f), home: NT.home(f), away: NT.away(f) }) : deviceNotify(NT.line(m), m)];
   const items = [
     ['לפני המשחק', [NT.hour(f), () => deviceNotify(NT.line(NT.hour(f)), NT.hour(f))], 'תזכורת שעה לפני שריקת הפתיחה'],
     ['במהלך המשחק', game(NT.start(f), 'start', [0, 0]), 'תחילת המשחק'],
@@ -56,6 +57,8 @@ function NotifTest({ onClose }) {
       P.demo({ t: f.t || 0, comp: compLabel(f), status: 'רבע 3', clock: '04:12', play: '04:12 · ' + ME + ' – שלשה', home: { name: NT.home(f), score: 66, img: f.h ? ME365 : crestSrcs(f.o)[0] || null }, away: { name: NT.away(f), score: 61, img: f.h ? crestSrcs(f.o)[0] || null : ME365 } }).catch(() => { });
       setTimeout(() => P.demo({}).catch(() => { }), 2e4);
     }], 'תוצאה חיה'],
+    ['לוח המשחקים', sch('new', { title: 'משחק חדש בלוח המשחקים', l1: compLabel(f), l2: NT.match(f) }), 'משחק חדש'],
+    [null, sch('time', { title: 'שעת המשחק השתנתה', l1: compLabel(f), l2: NT.match(f) }), 'שינוי בשעה של משחק'],
     ['כללי', [{ title: ME, l2: 'ההתראות הופעלו – עדכונים יופיעו גם במגש ההתראות של המכשיר' }, () => deviceNotify('ההתראות הופעלו – עדכונים יופיעו גם במגש ההתראות של המכשיר')], 'הפעלת ההתראות'],
     [null, [{ title: ME, l2: 'התראת בדיקה: ההתראות של הפועל ירושלים פועלות' }, () => deviceNotify('התראת בדיקה: ההתראות של הפועל ירושלים פועלות')], 'התראת בדיקה'],
   ];

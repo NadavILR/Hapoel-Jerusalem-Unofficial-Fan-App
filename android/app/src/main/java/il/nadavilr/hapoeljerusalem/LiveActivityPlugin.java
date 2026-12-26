@@ -81,6 +81,34 @@ public class LiveActivityPlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** Schedule updates found while the app was closed, for its notification centre: {notes: [{t, ts}]}. */
+    @PluginMethod
+    public void takeNotes(PluginCall call) {
+        JSObject r = new JSObject();
+        try {
+            r.put("notes", new JSArray(ScheduleWatch.takeNotes(getContext())));
+        } catch (Exception e) {
+            r.put("notes", new JSArray());
+        }
+        call.resolve(r);
+    }
+
+    /** Notification test screen: posts a schedule notification. testSchedule({kind: new | time, date, time, was, comp, home, away}) */
+    @PluginMethod
+    public void testSchedule(PluginCall call) {
+        ScheduleWatch.Game g = new ScheduleWatch.Game();
+        boolean isNew = "new".equals(call.getString("kind"));
+        g.id = isNew ? "1" : "2";
+        g.date = call.getString("date", "");
+        g.time = call.getString("time", "");
+        g.label = call.getString("comp", "");
+        g.home = call.getString("home", "");
+        g.away = call.getString("away", "");
+        ScheduleWatch.post(getContext(), java.util.Collections.singletonList(
+            new ScheduleWatch.Change(g, isNew ? ScheduleWatch.T_NEW : ScheduleWatch.T_TIME, isNew ? "" : g.date + " " + call.getString("was", ""))));
+        call.resolve();
+    }
+
     /** Notification test screen: the live card's state on the phone (settings, the game on now, running or not). */
     @PluginMethod
     public void state(PluginCall call) {
@@ -170,6 +198,8 @@ public class LiveActivityPlugin extends Plugin {
         if (bg != null) LiveScheduler.setBackground(getContext(), bg);
         LiveScheduler.saveSettings(getContext(), call.getBoolean("quarter"), call.getObject("comps"));
         LiveScheduler.save(getContext(), on, games, jer);
+        ScheduleWatch.setOn(getContext(), call.getBoolean("sched"));
+        ScheduleWatch.opened(getContext());
         // The app is open: a game on now gets its live card back, even if it was swiped away earlier in the game
         LiveScheduler.undone(getContext());
         NextGameWidget.refresh(getContext());
