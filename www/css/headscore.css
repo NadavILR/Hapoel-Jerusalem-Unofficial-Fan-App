@@ -29,3 +29,9 @@ html.flat .hs-m u::after { content: ""; position: absolute; top: 50%; inset-inli
 @media (prefers-reduced-motion: reduce) { .hs-m s, html.flat .hs-m u::after { transition: none; } }
 /* מסך צר: מקום לתוצאה של שלוש ספרות */
 @media (max-width: 380px) { html.studio .hs { grid-template-columns: minmax(0, 1fr) minmax(94px, .8fr) minmax(0, 1fr); } html.studio .hs .hs-t { padding-inline: 7px; } html.studio .hs-t .crest { width: 32px !important; height: 32px !important; } html.studio .hs-t b { font-size: 41px; } html:not(.flat, .album, .studio) .hs-t b { font-size: 26px; } html:not(.flat, .album, .studio) .hs-m { padding-inline: 10px; } }
+/* מעל הניווט, בשאר העמודים: אותו פס, על הרקע של הניווט עצמו */
+.dock .hs { margin: 0 !important; } html:not(.flat, .album, .studio) .dock .hs, html.flat .dock .hs { margin-bottom: 2px !important; }
+html.studio .dock { max-width: none; padding: 6px 6px 0; } html.studio .dock .hs { max-width: 720px; margin-inline: auto !important; padding-bottom: 0; } html.studio .dock .hs > :not(.me) { background: var(--soft); }
+html.album .dock { max-width: none; padding: 6px 14px 0; } html.album .dock .hs { max-width: 720px; margin-inline: auto !important; padding-bottom: 2px; } html.album .dock + .al-nav { padding-top: 6px; }
+/* אלבום: השכבה שמאחורי הניווט נמשכת גם מאחורי התוצאה */
+html.album.ld-on #nav.bar::before { height: 100%; }

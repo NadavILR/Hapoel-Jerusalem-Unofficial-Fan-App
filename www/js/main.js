@@ -4,7 +4,7 @@ import { Icon } from './ui/icons.js';
 import { Skeletal } from './ui/skeleton.js';
 import { AppCtx, useDB, Crest, VIDC, Sheet, Skel } from './ui/kit.js';
 import { storyImage } from './features/story.js';
-import { MiniScore } from './ui/score.js';
+import { HeadScore } from './ui/score.js';
 import { isEn, lang, namesEn, teamNameHe } from './core/i18n.js';
 import './core/design.js';
 import { NATIVE, LS, H, MIN, plug, SEASON, VERSION, fmt, every, visible } from './core/env.js';
@@ -309,7 +309,7 @@ function App() {
     <div class="toasts" aria-live="polite">${toasts.map(t => html`<div key=${t.id} class=${cx('toast', t.out && 'out')}>${t.t}</div>`)}</div>
     <main class="wrap"><div key=${game ? 'g' + game.id : player ? 'p' + player[1] : 'p' + pg} data-k=${game ? 'g:' + game.id : player ? 'p:' + player[1] : pg} class=${ext ? '' : 'pg-in'}>${skel ? skeleton : null}${skel && pg === 'home' ? null : html`<${Skeletal} on=${sk} hidden=${skel}>${page}<//>`}</div></main>
     <nav id="nav" class="bar" aria-label="ניווט ראשי" ref=${el => { if (el) document.documentElement.style.setProperty('--navh', el.offsetHeight + 'px'); }}>
-      ${dockL && dockG ? html`<button class="dock press" onClick=${() => openAt(dockG.t)} aria-label=${'משחק בלייב: ' + ME + ' ' + dockL.r[0] + ' – ' + dockL.r[1] + ' ' + dockG.o + '. לעמוד המשחק'}><${MiniScore} g=${dockG} L=${dockL}/></button>` : null}
+      ${dockL && dockG ? html`<button class="dock press" onClick=${() => openAt(dockG.t)} aria-label=${'משחק בלייב: ' + ME + ' ' + dockL.r[0] + ' – ' + dockL.r[1] + ' ' + dockG.o + '. לעמוד המשחק'}><${HeadScore} g=${dockG} L=${dockL}/></button>` : null}
       ${X && X.Remote ? html`<${X.Remote} pg=${pg} sub=${game ? 'g' : player ? 'p' : ''}/>` : html`${X ? X.Nav ? html`<${X.Nav} on=${navOn} go=${navGo}/>` : null : html`<div class="nav-in"><span class="nav-ind" style=${{ transform: `translateX(${(isEn() ? 1 : -1) * navI * 100}%)`, opacity: navI < 0 ? 0 : 1 }}></span>
         ${NAV.map(([k, l, ic]) => { const on = k === navOn; return html`<button key=${k} class=${cx('nav-b', on && 'on')} aria-current=${on && k !== 'more' ? 'page' : undefined} onClick=${() => navGo(k)}><span class="pill"><${Icon} n=${ic} s=${22} w=${on ? 2.3 : 2}/></span>${l}</button>`; })}</div>`}`}</nav>
     ${drawer ? html`<${Drawer} onClose=${() => setDrawer(false)}/>` : null}

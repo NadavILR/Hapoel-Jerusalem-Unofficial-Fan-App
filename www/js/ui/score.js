@@ -38,18 +38,7 @@ export function LiveScore({ L, g, big }) {
     <${LiveQ} L=${L} hm=${hm} aw=${aw}/>
   </div>`;
 }
-/* פס תוצאה קומפקטי (בתוך סרגל הניווט) */
-export function MiniScore({ g, L, sc }) {
-  const hm = g.h ? ME : g.o, aw = g.h ? g.o : ME, live = L && L.status === 'live', hs = L ? L.hs : sc[0], as = L ? L.as : sc[1], fin = !L && sc && sc[0] !== sc[1];
-  const num = v => html`<span class="num" style=${{ fontSize: 24, fontWeight: fin && v < Math.max(hs, as) ? 500 : 800, lineHeight: 1 }}>${L ? html`<${Pts} v=${v}/>` : v}</span>`;
-  return html`<div class="row" style=${{ gap: 12, width: '100%' }}>
-    <div class="row grow" style=${{ gap: 8 }}><${Crest} n=${hm} s=${30}/>${num(hs)}</div>
-    <div class="col" style=${{ alignItems: 'center', minWidth: 64 }}>${live ? html`<span class="red xb t-xs row" style=${{ gap: 4 }}><span class="dot" style=${{ width: 6, height: 6 }}></span>${L.st || 'לייב'}</span><span class="b t-s num ltr">${L.clock || ''}</span>` : html`<span class="mu b t-xs">${L ? '' : 'סיום'}</span>`}</div>
-    <div class="row grow" style=${{ gap: 8, justifyContent: 'flex-end' }}>${num(as)}<${Crest} n=${aw} s=${30}/></div>
-  </div>`;
-}
-
-/* פס התוצאה מתחת לכותרת בעמוד המשחק: קבוצה, מצב המשחק, קבוצה. העיצוב ב-headscore.css, לכל עיצוב משלו */
+/* פס התוצאה בלייב: מתחת לכותרת בעמוד המשחק, ומעל הניווט בשאר העמודים: קבוצה, מצב המשחק, קבוצה. העיצוב ב-headscore.css, לכל עיצוב משלו */
 export function HeadScore({ g, L, sc }) {
   const live = L && L.status === 'live', v = L ? [L.hs, L.as] : sc, P = live ? periods(L) : [];
   const side = i => { const me = (i === 0) === !!g.h, n = me ? ME : g.o; return html`<div class=${cx('hs-t', me && 'me', !L && +v[i] < +v[1 - i] && 'ls')}><span class="im"><${Crest} n=${n} s=${36}/></span><b class="num">${L ? html`<${Pts} v=${v[i]}/>` : v[i]}</b></div>`; };
