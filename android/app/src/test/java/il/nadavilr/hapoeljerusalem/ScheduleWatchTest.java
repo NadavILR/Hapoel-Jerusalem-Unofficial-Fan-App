@@ -58,6 +58,17 @@ public class ScheduleWatchTest {
         assertEquals(29, played);
     }
 
+    /** The club's spellings (this season's and earlier ones) come out as the names on 365scores. */
+    @Test public void namesAsOn365() {
+        String[][] n = {{"בחצ'שהיר", "באצ'שהיר"}, {"ורוצלאב", "וורוצלאב"}, {"טורק טלקום", "טלקום אנקרה"}, {"נפטונאס", "נפטונס"}, {"קלוז' נפוקה", "נאפוקה"}};
+        for (String[] x : n) {
+            assertTrue(page.contains("לה מאן"));
+            boolean found = false;
+            for (ScheduleWatch.Game g : ScheduleWatch.parse(page.replace("לה מאן", x[0]), 2026)) found |= x[1].equals(g.home) || x[1].equals(g.away);
+            assertTrue(x[0], found);
+        }
+    }
+
     @Test public void firstTimeAndNoChangeAreSilent() {
         assertEquals(0, run(page).size());
         assertEquals(0, run(page).size());

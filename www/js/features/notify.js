@@ -5,7 +5,7 @@ import { compLabel } from '../data/store.js';
 import { teamName, isEn } from '../core/i18n.js';
 export const LN = () => plug('LocalNotifications');
 /* שמות הקבוצות כמו ב-365Scores, ובאנגלית – כל הנוסח */
-const T = v => typeof v === 'string' ? teamName(v) : v, opp = f => isEn() ? teamName(f.o) : f.o;
+const T = v => typeof v === 'string' ? teamName(v) : v, opp = f => teamName(f.o);
 export const NT = {
   home: f => f.h ? ME : opp(f), away: f => f.h ? opp(f) : ME, match: f => NT.home(f) + ' מול ' + NT.away(f),
   score: (f, r) => NT.home(f) + ' ' + (f.h ? r[0] : r[1]) + ' - ' + (f.h ? r[1] : r[0]) + ' ' + NT.away(f),

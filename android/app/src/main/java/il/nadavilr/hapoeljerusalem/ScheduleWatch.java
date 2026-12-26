@@ -53,7 +53,7 @@ final class ScheduleWatch {
     static final String T_NEW = "משחק חדש בלוח המשחקים", T_SET = "נקבעה שעת המשחק", T_TIME = "שעת המשחק השתנתה",
         T_DATE = "מועד המשחק השתנה", T_MANY = "עדכונים בלוח המשחקים";
     private static final String PREFS = "hpj-live", RLM = "\u200F";
-    private static final int MANY_ID = 63450, ONE_ID = 63500, MAX_LINES = 6;
+    private static final int MANY_ID = 63450, ONE_ID = 63500, MAX_GAMES = 4;
     /** Tells the app to open the schedule page (instead of a game's tip-off time). */
     private static final long OPEN_SCHEDULE = 1;
     private static final TimeZone IL = TimeZone.getTimeZone("Asia/Jerusalem");
@@ -68,7 +68,15 @@ final class ScheduleWatch {
             {"מכבי ר\"ג", "מכבי עירוני רמת גן"}, {"מכבי רמת גן", "מכבי עירוני רמת גן"}, {"הפועל ב\"ש", "הפועל באר שבע/דימונה"},
             {"נס ציונה", "עירוני נס ציונה"}, {"קריית אתא", "עירוני קרית אתא"}, {"ראשון לציון", "מכבי ראשון לציון"},
             {"גליל עליון", "הפועל גליל עליון"}, {"הפועל אילת", "הפועל עירוני אילת"}, {"דרטונה", "טרטונה"}, {"ריגה זלי", "ריגה"},
-            {"בורגוס", "סאן פאבלו בורגוס"}, {"צדביטה אולימפיה", "אולימפיה לובליאנה"}, {"בורג", "בורג אן-ברס"}};
+            {"בורגוס", "סאן פאבלו בורגוס"}, {"צדביטה אולימפיה", "אולימפיה לובליאנה"}, {"בורג", "בורג אן-ברס"},
+            // EuroCup teams Hapoel may still meet, as the club has written them in other seasons
+            {"אריס", "אריס סלוניקי"}, {"ריגאס זלי", "ריגה"}, {"סן פבלו בורגוס", "סאן פאבלו בורגוס"},
+            {"בורג-אן-ברס", "בורג אן-ברס"}, {"לה לגונה טנריפה", "טנריפה"}, {"רומא באסקט", "רומא"},
+            {"מקסימה רומא", "Maxima Roma"}, {"שיאוליאי", "שאולאי"}, {"פרנקפורט", "סקיליינרס פרנקפורט"},
+            {"טורק טלקום", "טלקום אנקרה"}, {"קלוז' נפוקה", "נאפוקה"}, {"קלוז'-נאפוקה", "נאפוקה"}, {"קלוז'", "נאפוקה"},
+            {"טופאש", "טופאס"}, {"כמניץ", "חמקאטס חמניץ"}, {"נפטונאס", "נפטונס"}, {"ורוצלאב", "וורוצלאב"},
+            {"שלונסק", "וורוצלאב"}, {"שלונסק ורוצלאב", "וורוצלאב"}, {"בחצ'שהיר", "באצ'שהיר"}, {"בהצ'שהיר", "באצ'שהיר"},
+            {"פאוק", "פאוק סלוניקי"}, {"PAOK", "פאוק סלוניקי"}, {"בוסנה", "KK בוסנה"}, {"בוטבגרד", "בלקן"}};
         for (String[] x : n) NAMES.put(x[0], x[1]);
     }
 
@@ -242,15 +250,15 @@ final class ScheduleWatch {
         Change a = list.get(0);
         if (list.size() == 1) {
             String l = a.g.label.isEmpty() ? "" : RLM + a.g.label + "\n";
-            show(c, ONE_ID + (int) (Long.parseLong(a.g.id) % 400), a.title, matchup(a.g) + " – " + when(a), l + RLM + matchup(a.g) + "\n" + RLM + when(a), tip(a.g));
+            show(c, ONE_ID + (int) (Long.parseLong(a.g.id) % 400), a.title, matchup(a.g) + "\n" + RLM + when(a), l + RLM + matchup(a.g) + "\n" + RLM + when(a), tip(a.g));
             return;
         }
         StringBuilder b = new StringBuilder();
-        for (int i = 0; i < list.size() && i < MAX_LINES; i++) {
+        for (int i = 0; i < list.size() && i < MAX_GAMES; i++) {
             Change x = list.get(i);
-            b.append(i > 0 ? "\n" : "").append(RLM).append(T_NEW.equals(x.title) ? "חדש: " : "").append(matchup(x.g)).append(" – ").append(when(x));
+            b.append(i > 0 ? "\n" : "").append(RLM).append("• ").append(T_NEW.equals(x.title) ? "חדש: " : "").append(matchup(x.g)).append("\n").append(RLM).append(when(x));
         }
-        if (list.size() > MAX_LINES) b.append("\n").append(RLM).append("ועוד ").append(list.size() - MAX_LINES).append(" משחקים");
+        if (list.size() > MAX_GAMES) b.append("\n").append(RLM).append("ועוד ").append(list.size() - MAX_GAMES).append(" משחקים");
         show(c, MANY_ID, T_MANY, list.size() + " משחקים נוספו או עודכנו", b.toString(), OPEN_SCHEDULE);
     }
 

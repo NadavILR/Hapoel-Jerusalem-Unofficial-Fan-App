@@ -50,14 +50,16 @@ public class ScheduleNotifyTest {
         Notification n = posted(c, 63500 + 26707 % 400);
         assertEquals("נקבעה שעת המשחק", get(n, Notification.EXTRA_TITLE));
         assertEquals("ליגת ווינר, מחזור 14\nמכבי אשדוד מול הפועל ירושלים\nיום ראשון 17.1 בשעה 20:55", get(n, Notification.EXTRA_BIG_TEXT));
+        assertEquals("מכבי אשדוד מול הפועל ירושלים\nיום ראשון 17.1 בשעה 20:55", get(n, Notification.EXTRA_TEXT));
         assertEquals("hpj-sched", n.getChannelId());
         for (int i = 0; i < 8; i++) l.add(change(i));
         ScheduleWatch.post(c, l);
         n = posted(c, 63450);
         assertEquals("9 משחקים נוספו או עודכנו", get(n, Notification.EXTRA_TEXT));
         String[] lines = get(n, Notification.EXTRA_BIG_TEXT).split("\n");
-        assertEquals(7, lines.length);
-        assertEquals("ועוד 3 משחקים", lines[6]);
-        assertTrue(lines[0].endsWith("17.1 בשעה 20:55"));
+        assertEquals(9, lines.length);
+        assertEquals("ועוד 5 משחקים", lines[8]);
+        assertEquals("• מכבי אשדוד מול הפועל ירושלים", lines[0]);
+        assertEquals("יום ראשון 17.1 בשעה 20:55", lines[1]);
     }
 }
