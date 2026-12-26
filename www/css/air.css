@@ -67,7 +67,7 @@ html.air .sx-arts { grid-template-columns: 1fr; gap: 2px; margin-inline: -14px; 
 html.air .sx-v .lk-sc { align-items: baseline; } html.air .sx-v .lk-sc i { font-size: inherit; line-height: inherit; }
 @media (max-height: 760px) { .air-s .cn b { font-size: 92px; } .air-s .cr img { width: 56px !important; height: 56px !important; } }
 @media (max-width: 370px) { .air-s .cn > i { width: 86px; } }
-.air-s .cn .lk-sc { gap: 6px; } html.air #hd[data-pg="game"] .fx-sub.on > div > div { padding-top: 10px !important; }
+.air-s .cn .lk-sc { gap: 6px; } 
 html.air :is([class^="air-"], [class*=" air-"], .sx-col, .sx-vids) .num { font-variant-numeric: proportional-nums; } .air-ss b { font-variant-numeric: proportional-nums; }
 
 html.en .air-tb button span { font-size: 19px; } html.en .air-tb .on span { font-size: 18.5px; }

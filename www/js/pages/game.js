@@ -3,7 +3,7 @@ import { venueName } from '../core/i18n.js';
 import { html, useState, useEffect, useRef, cx, portal } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
 import { useApp, useNow, Crest, Seg, Src, Skel } from '../ui/kit.js';
-import { LiveScore, MiniScore, Quarters, TeamStats, BoxScore, PlayByPlay, srcName } from '../ui/score.js';
+import { LiveScore, HeadScore, Quarters, TeamStats, BoxScore, PlayByPlay, srcName } from '../ui/score.js';
 import { ME, LINKS } from '../data/constants.js';
 import { DB, compLabel, gsOfG, egCode, saveFinalGs, finalGs } from '../data/store.js';
 import { pastLs, pastPbp, pastEl, gsLs, lsFinal, hasLs, hasSrc } from '../data/live.js';
@@ -24,7 +24,7 @@ function Dock({ cardR, g, L, sc }) {
     const s = () => { if (!q) q = requestAnimationFrame(f); }; f(); window.addEventListener('scroll', s, { passive: true });
     return () => { window.removeEventListener('scroll', s); cancelAnimationFrame(q); };
   }, []);
-  return el ? portal(html`<div class=${cx('fx-sub', on && 'on')} aria-hidden=${on ? undefined : 'true'}><div><div style=${{ padding: '2px 2px 10px' }}><${MiniScore} g=${g} L=${L} sc=${sc}/></div></div></div>`, el) : null;
+  return el ? portal(html`<div class=${cx('fx-sub', on && 'on')} aria-hidden=${on ? undefined : 'true'}><div><${HeadScore} g=${g} L=${L} sc=${sc}/></div></div>`, el) : null;
 }
 /* לפני שריקת הפתיחה: המפגש הקודם העונה, הכושר של הפועל, ופרטי המשחק */
 function PreGame({ g }) {
