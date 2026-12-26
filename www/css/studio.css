@@ -138,3 +138,8 @@ html.studio:not(.dark) .stg-l .crest { filter: drop-shadow(0 0 .8px rgb(16 17 20
 @media (prefers-reduced-motion: reduce) { html.studio .slt i.h::after { transform: none; } }
 /* שורת המשחק הגדולה: המפעל יורד שורה ולא עולה על התוצאה */
 html.studio .air-g.big .m i { white-space: normal; }
+/* בלייב: לוח התוצאה בתוך הלוח הלבן, מתחת לשם היריבה, ומתחתיו הרבעים. בטלפון נמוך הרבעים קודמים לפרטי המשחק */
+html.studio .air-s.nx .pn > .cn.bd { padding: 0; margin-top: 12px; background: none; } html.studio .air-s.nx .pn > .cn.bd + .on-red { margin-top: var(--g); }
+@media (max-height: 700px) { html.studio .air-s.nx .pn > .cn.bd { margin-top: 8px; } html.studio .air-s.nx .pn > .cn.bd ~ .sp:not(.r) { display: none; } html.studio .air-s.nx .pn > .cn.bd ~ .sp.r { margin-top: 8px; } }
+/* הסמלים בלייב: תמיד שלמים, בגודל המקום שנשאר מתחת לכותרת */
+html.studio .stg-l .vs { container-type: size; margin-top: 8px; } html.studio .stg-l .c > .crest { width: min(112px, 100cqh) !important; height: min(112px, 100cqh) !important; }

@@ -87,7 +87,6 @@ html.air .ft-s { padding-top: 0; } html.air .ft-s > h2 { font-size: 42px; line-h
 /* VS לפני סמל היריבה: מימין בעברית, משמאל באנגלית */
 .air-s .cr { display: flex; align-items: center; gap: 7px; } .air-s .cr > b { font-family: var(--kf); font-size: 34px; font-weight: 700; line-height: .8; color: var(--onp); } @media (max-height: 760px) { .air-s .cr > b { font-size: 30px; } }
 /* מסך נמוך בלייב: בלי לוח הרבעים (הוא בעמוד המשחק), כדי שהתוצאה לא תוסתר */
-@media (max-height: 700px) { .air-s.nx:has(.cn .lk-sc) .pn > .on-red { display: none; } }
 .air-s .cn b.s:has(.lk-sc) { font-size: 52px; } .air-s .cn:has(.lk-sc) > i { width: fit-content; white-space: nowrap; }
 /* מסך הבית: השחקן מתחיל מתחת לשורת הסמל, ה-VS והתוצאה, כדי ששום תמונה לא תתנגש בהם. הרקע נמוג בצדדים והראש נשאר מלא */
 .air-s.nx .air-pl .ph { --mk: linear-gradient(transparent, #000 26%), radial-gradient(34% 24% at 50% 22%, #000 82%, transparent); top: calc(var(--sat) + 58px); -webkit-mask-image: var(--mk); mask-image: var(--mk); }
