@@ -47,7 +47,7 @@ const day = g => fdLong(g).split(' · ').slice(0, 2).join(' · ');
 /* ---------- אלבום: שתי מדבקות זו ליד זו, והספירה על מדבקה אדומה. בגרסה בלי הספירה – המקום הריק של מדבקה שעוד לא הודבקה ---------- */
 async function album(g, L, o, { dark, crest }) {
   await fonts(['400 80px "Secular One"', '700 40px ' + NOTO, '500 40px ' + NOTO, '800 40px ' + NOTO]);
-  const P = pen(), { x } = P, S = state(g, L), KF = s => `400 ${s}px "Secular One", ${NOTO}`, N = (w, s) => `${w} ${s}px ${NOTO}`, RED = '#C81616', bg = dark ? '#1C1A1B' : '#E4E5E9', tx = dark ? '#fff' : '#282828', mu = dark ? 'rgba(255,255,255,.76)' : 'rgba(40,40,40,.74)';
+  const P = pen(), { x } = P, S = state(g, L), KF = s => `400 ${s}px "Secular One", ${NOTO}`, N = (w, s) => `${w} ${s}px ${NOTO}`, RED = '#D21919', bg = dark ? '#1C1A1B' : '#E5E5E5', tx = dark ? '#fff' : '#282828', mu = dark ? 'rgba(255,255,255,.76)' : 'rgba(40,40,40,.74)';
   const hm = g.h ? ME : g.o, aw = g.h ? g.o : ME, im = await Promise.all([crest(hm), crest(aw)]);
   x.fillStyle = bg; x.fillRect(0, 0, W, HH); x.fillStyle = RED; x.fillRect(0, 0, W, 452);
   /* הקפל של האלבום הפתוח */
@@ -86,7 +86,7 @@ function face(g, fin) {
 async function studio(g, L, o, { dark, crest, img }) {
   const en = isEn(), KFF = en ? '"Air Digits", "Digits Latin", "Prime", ' + NOTO : '"Air Digits", "Prime", ' + NOTO;
   await fonts(['400', '700', '900'].flatMap(w => ['"Air Digits"', '"Digits Latin"', '"Prime"'].map(f => `${w} 80px ${f}`)).concat(['500 40px ' + NOTO, '700 40px ' + NOTO]));
-  const P = pen(), { x } = P, S = state(g, L), KF = (w, s) => `${w} ${s}px ${KFF}`, N = (w, s) => `${w} ${s}px ${NOTO}`, C = dark ? { pn: '#25282E', tx: '#F5F6F7', mu: '#B6BAC1', soft: '#30343A', rt: '#FF6F69', line: 'rgba(255,255,255,.13)', wall: ['#33373E', '#24272C', '#17191D'] } : { pn: '#fff', tx: '#15171A', mu: '#54585F', soft: '#EEF0F3', rt: '#D21919', line: 'rgba(21,23,26,.13)', wall: ['#EDEFF2', '#DFE2E7', '#CDD2D9'] };
+  const P = pen(), { x } = P, S = state(g, L), KF = (w, s) => `${w} ${s}px ${KFF}`, N = (w, s) => `${w} ${s}px ${NOTO}`, C = dark ? { pn: '#25282E', tx: '#F5F5F5', mu: '#B6BAC1', soft: '#30343A', rt: '#FF6F69', line: 'rgba(255,255,255,.13)', wall: ['#33373E', '#24272C', '#17191D'] } : { pn: '#fff', tx: '#15171A', mu: '#54585F', soft: '#EFEFEF', rt: '#D21919', line: 'rgba(21,23,26,.13)', wall: ['#F2F2F2', '#E5E5E5', '#D4D4D4'] };
   const RED = '#D21919', R = 11, G = 17, M = 48, p = face(g, S.fin), [im, om, pl] = await Promise.all([crest(ME), crest(g.o), p ? img(cutOf(p)) : null]);
   const wl = x.createLinearGradient(0, 0, 0, HH); C.wall.forEach((c, i) => wl.addColorStop([0, .46, 1][i], c)); x.fillStyle = wl; x.fillRect(0, 0, W, HH);
   const top = S.on ? 1010 : 1050, iw = W - 2 * M - 88, RX = W - M - 44, LX = M + 44;

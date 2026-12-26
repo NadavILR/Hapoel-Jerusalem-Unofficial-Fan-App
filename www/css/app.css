@@ -1,19 +1,20 @@
 /* ==========================================================================
    הפועל ירושלים – מערכת העיצוב
-   שלושה צבעים: אדום #D21919, דיו #282828, לבן #FFFFFF.
+   צבעי המועדון: אדום #D21919, לבן #FFFFFF, שחור #282828, בורדו #96141E, אפור #E5E5E5.
+   בורדו: טקסט אדום על בהיר והצד הכהה של משטחים אדומים. אפור: רקעים, שדות, קווים ומשטחים משניים.
    בהיר: בסיס לבן, טקסט בדיו. כהה: בסיס דיו, טקסט לבן. האדום – בשניהם.
    זכוכית: כל משטח צף מעל הרקע המונפש – טשטוש, מילוי שקוף, קו מתאר וברק עליון.
    ========================================================================== */
 :root {
   --red: #D21919; --red-rgb: 210 25 25; --ink: #282828; --ink-rgb: 40 40 40; --white: #FFFFFF;
   --bg: #FFFFFF; --bg-rgb: 255 255 255; --tx: #282828; --tx-rgb: 40 40 40;
-  --mu: rgb(40 40 40 / .72); --faint: rgb(40 40 40 / .08); --line: rgb(40 40 40 / .1);
+  --mu: rgb(40 40 40 / .72); --faint: rgb(40 40 40 / .12); --line: rgb(40 40 40 / .12); --gray: #E5E5E5; --bord: #96141E;
   --glass: rgb(255 255 255 / .58); --glass-2: rgb(255 255 255 / .74); --glass-3: rgb(255 255 255 / .86);
   --edge: rgb(255 255 255 / .75); --edge-out: rgb(40 40 40 / .08);
   --hi: inset 0 1px 0 rgb(255 255 255 / .9);
   --shadow: 0 1px 2px rgb(40 40 40 / .05), 0 8px 24px rgb(40 40 40 / .08);
   --shadow-lg: 0 18px 48px rgb(40 40 40 / .18);
-  --red-tx: #C01414; --green: #13804A;
+  --red-tx: var(--bord); --green: #107544;
   --blur: blur(22px) saturate(1.7);
   --ease: cubic-bezier(.22, 1, .36, 1); --spring: cubic-bezier(.34, 1.4, .64, 1);
   --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
@@ -76,11 +77,11 @@ a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transpar
 .glass.lite { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--glass-2); }
 .bar { background: var(--glass-2); box-shadow: var(--hi); border-width: 0; }
 .glass-red {
-  background: linear-gradient(150deg, rgb(var(--red-rgb) / .92), rgb(170 14 14 / .9)); color: #fff;
+  background: linear-gradient(150deg, rgb(var(--red-rgb) / .92), rgb(150 20 30 / .9)); color: #fff;
   -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
   border: 1px solid rgb(255 255 255 / .28); box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 14px 36px rgb(var(--red-rgb) / .28);
 }
-html.dark .glass-red { background: linear-gradient(150deg, rgb(var(--red-rgb) / .94), rgb(150 12 12 / .94)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 14px 36px rgb(0 0 0 / .4); }
+html.dark .glass-red { background: linear-gradient(150deg, rgb(var(--red-rgb) / .94), rgb(150 20 30 / .94)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 14px 36px rgb(0 0 0 / .4); }
 /* תיבה זכוכית בתוך הכרטיס האדום */
 .on-red { background: rgb(255 255 255 / .14); border: 1px solid rgb(255 255 255 / .22); box-shadow: inset 0 1px 0 rgb(255 255 255 / .18); }
 .r-lg { border-radius: var(--r-lg); } .r-md { border-radius: var(--r-md); } .r-sm { border-radius: var(--r-sm); } .r-full { border-radius: 999px; }
@@ -401,7 +402,7 @@ html.pulling main.wrap { transition: none; }
 
 /* כרטיס כרטיסייה (הכרטיסים שלי) – בהשראת הכרטיס הרשמי של המועדון */
 /* כרטיס כניסה וכרטיס מנוי (js/pages/mytickets.js). כל עיצוב קובע צבעים, פינות ואות במשתנים */
-.tk { --r: 24px; --t1: linear-gradient(150deg, #D21919, #A30E0E); --tt: #fff; --tl: rgb(255 255 255 / .26); --t2: rgb(255 255 255 / .14); --s1: #fff; --kft: inherit; --nw: 800; --ns: 26px; }
+.tk { --r: 24px; --t1: linear-gradient(150deg, #D21919, #96141E); --tt: #fff; --tl: rgb(255 255 255 / .26); --t2: rgb(255 255 255 / .14); --s1: #fff; --kft: inherit; --nw: 800; --ns: 26px; }
 .tk .tk-b { display: block; width: 100%; cursor: pointer; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .2)); }
 .tk small { display: block; font-size: 12.5px; line-height: 1.3; opacity: .86; }
 .tk-h { display: flex; align-items: center; gap: 9px; } .tk-h img { width: 34px; height: 34px; object-fit: contain; } .tk-h b { font-family: var(--kft); font-size: 19px; font-weight: var(--nw); line-height: 1.1; } .tk-h span { margin-inline-start: auto; font-size: 12.5px; opacity: .9; text-align: end; }
@@ -438,7 +439,7 @@ html:has(.tk-add.many) #hd[data-pg="mytix"] ~ main.wrap { padding-bottom: calc(v
 .mb .tk-t { overflow: hidden; } .mb .tk-t > :not(.tk-wm) { position: relative; } .tk-wm { position: absolute; width: 270px; height: 270px; object-fit: contain; opacity: .14; inset-inline-end: -44px; top: 34px; pointer-events: none; }
 .tk-mi { padding-block: 10px; } .tk-mi strong { display: block; font-family: var(--kft); font-size: 64px; font-weight: var(--nw); line-height: 1; } .tk-mi span { font-size: 18px; } html.en .tk-mi strong { font-size: min(42px, 10.6vw); }
 .tk-ft { width: 100%; display: grid; grid-template-columns: 42px minmax(0, 1fr) 42px; align-items: end; gap: 8px; cursor: default; } .tk-ft > div { min-height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; } .tk-ft .tk-n { max-width: 100%; overflow-wrap: anywhere; }
-.tk .tk-ft small { font-size: 12.5px; line-height: 1.25; opacity: 1; color: #5B5F66; } .tk-ib { width: 42px; height: 42px; padding: 0; border: 0; border-radius: min(12px, var(--r)); display: flex; align-items: center; justify-content: center; background: #EEEFF2; color: #15171A; cursor: pointer; } .tk-ib.del { color: #C81616; } .tk-ib[aria-expanded="true"] { background: #15171A; color: #fff; } .tk-g { background: var(--faint); color: var(--tx); } .tk-e { scroll-margin-bottom: calc(var(--navh, 72px) + 96px); } .tk-no { margin: 8px 4px 0; font-size: 13px; color: var(--mu); }
+.tk .tk-ft small { font-size: 12.5px; line-height: 1.25; opacity: 1; color: #5B5F66; } .tk-ib { width: 42px; height: 42px; padding: 0; border: 0; border-radius: min(12px, var(--r)); display: flex; align-items: center; justify-content: center; background: #E5E5E5; color: #15171A; cursor: pointer; } .tk-ib.del { color: #D21919; } .tk-ib[aria-expanded="true"] { background: #15171A; color: #fff; } .tk-g { background: var(--faint); color: var(--tx); } .tk-e { scroll-margin-bottom: calc(var(--navh, 72px) + 96px); } .tk-no { margin: 8px 4px 0; font-size: 13px; color: var(--mu); }
 .tk-e { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding: 14px; border-radius: calc(var(--r) * .7); background: var(--glass); border: 1px solid var(--line); } .tk-e label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; min-width: 0; } .tk-e label span { color: var(--mu); } .tk-ei { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .tk-e :is(input, select) { width: 100%; min-height: 44px; padding: 0 8px; border: 1px solid var(--line); border-radius: calc(var(--r) / 3); background: var(--bg); color: var(--tx); font: inherit; font-size: 16px; } .tk-e input { text-align: center; font-weight: 700; }
 .tk-vb { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 16px; } .tk-vc { background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 448px; display: flex; justify-content: center; } .tk-vb .tk-code.w { height: 150px; } .tk-vb .tk-code.p { height: 190px; } .tk-vb p { margin: 0; font-size: 14px; opacity: .9; word-break: break-all; text-align: center; } .tk-vb h2 { margin: 0; font-size: 19px; text-align: center; } .tk-vb .tk-s { width: 100%; max-width: 448px; text-align: center; } .tk-vb .tk-s > div { background: rgb(255 255 255 / .12); border-radius: 10px; } .tk-vb small { font-size: 13px; opacity: .85; display: block; } .tk-vb .tk-s b { font-size: 28px; font-weight: 800; }
@@ -446,7 +447,7 @@ html.en .tk-h b { white-space: nowrap; }
 html.flat .tk { --r: 22px; --t1: #D21919; } html.flat .tk .tk-b { filter: none; } html.flat:not(.dark) .tk .tk-c { box-shadow: inset 0 0 0 1px rgb(21 23 26 / .12); }
 /* אלבום: מדבקה עם מסגרת לבנה */
 html.album .tk { --r: 10px; --t1: linear-gradient(#F4DCDA, #EFC0BC); --tt: #231F20; --t2: #fff; --kft: "Secular One", "Noto Sans Hebrew", sans-serif; --nw: 400; --ns: 27px; }
-html.album .tk .tk-b { padding: 7px; background: #fff; border-radius: 10px; filter: none; box-shadow: var(--stk-sh); transform: rotate(-1deg); } html.album .tk-t, html.album .tk .tk-c { border-radius: 4px; } html.album .tk .tk-h { margin: -16px -18px 0; padding: 9px 14px; background: #C81616; color: #fff; } html.album .tk { margin-top: 8px; } html.album .tk-wm { opacity: .1; } html.album .mb .tk-mi strong { color: #C81616; }
+html.album .tk .tk-b { padding: 7px; background: #fff; border-radius: 10px; filter: none; box-shadow: var(--stk-sh); transform: rotate(-1deg); } html.album .tk-t, html.album .tk .tk-c { border-radius: 4px; } html.album .tk .tk-h { margin: -16px -18px 0; padding: 9px 14px; background: #D21919; color: #fff; } html.album .tk { margin-top: 8px; } html.album .tk-wm { opacity: .1; } html.album .mb .tk-mi strong { color: #D21919; }
 /* סטודיו: לוח, פס אדום וספרות גדולות */
 html.studio .tk { --r: 4px; --t1: var(--pn); --tt: var(--tx); --t2: var(--soft); --kft: var(--kf); --nw: 900; --ns: 42px; } html.studio .tk .tk-b { filter: drop-shadow(0 6px 14px rgb(0 0 0 / .14)); }
 html.studio .tk-t { --n: 8px; padding: 0 14px 16px; gap: 12px; } html.studio .tk .tk-c { --n: 8px; } html.studio .tk .tk-h { margin: 0 -14px; padding: 9px 14px; background: #D21919; color: #fff; } html.studio .tk-h b { font-size: 29px; line-height: .95; } html.studio .tk-m b { font-size: 25px; line-height: .95; } html.studio .tk-d b { font-size: 34px; line-height: 1; } html.studio .tk-s b { line-height: .95; } html.studio .tk-mi strong { font-size: 104px; line-height: .8; } html.studio.en .tk-mi strong { font-size: min(72px, 18vw); line-height: .86; } html.studio .tk-mi span { font-family: var(--kf); font-size: 28px; line-height: 1.1; } html.studio .tk-x { font-size: 52px; }
@@ -510,7 +511,7 @@ html.dark .tbl tr.me td.mk-p, html.dark .tbl td.mk-p { background: #A78BFA; }
 .more-b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: var(--r-lg); padding: 13px 10px; text-align: center; }
 
 /* ---------- עיצוב "ללא רקע מונפש": רקע וכרטיסים בצבעים אחידים, בלי זכוכית. רק הכותרת וסרגל הניווט נשארים שקופים ומטושטשים ---------- */
-html.flat { --bg: #F3F3F5; --bg-rgb: 243 243 245; --card: #FCFCFE; --card-rgb: 252 252 254; --glass: #FCFCFE; --glass-2: #FCFCFE; --glass-3: #FCFCFE; --edge: transparent; --hi: 0 0 0 transparent; --shadow: 0 0 0 transparent; --shadow-lg: 0 0 0 transparent; }
+html.flat { --bg: #E5E5E5; --bg-rgb: 229 229 229; --card: #FFFFFF; --card-rgb: 255 255 255; --glass: #FFFFFF; --glass-2: #FFFFFF; --glass-3: #FFFFFF; --edge: transparent; --hi: 0 0 0 transparent; --shadow: 0 0 0 transparent; --shadow-lg: 0 0 0 transparent; }
 html.flat.dark { --bg: #010101; --bg-rgb: 1 1 1; --card: #171719; --card-rgb: 23 23 25; --glass: #171719; --glass-2: #171719; --glass-3: #171719; }
 html.flat body::before, html.flat .full-bg { background: var(--bg) none; }
 html.flat .glass, html.flat .glass-2, html.flat .glass-3, html.flat .btn-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); border-color: transparent; box-shadow: none; }
@@ -572,9 +573,9 @@ html.flat .bar { background: rgb(var(--card-rgb) / .72); border-color: transpare
 }
 
 /* ---------- עיצוב "אלבום מדבקות": מדבקה (לבנה, מסגרת עבה) = קרה, משבצת מקווקוות = עוד לא. הפריסות ב-pages/album.js ---------- */
-html.album { --bg: #E6E8EC; --bg-rgb: 230 232 236; --card: #F7F8FA; --glass: #F7F8FA; --glass-2: #F7F8FA; --glass-3: #F7F8FA; --edge: transparent; --edge-out: transparent; --hi: 0 0 0 transparent; --shadow: 0 0 0 transparent; --blur: none;
+html.album { --bg: #E5E5E5; --bg-rgb: 229 229 229; --card: #F7F7F7; --glass: #F7F7F7; --glass-2: #F7F7F7; --glass-3: #F7F7F7; --edge: transparent; --edge-out: transparent; --hi: 0 0 0 transparent; --shadow: 0 0 0 transparent; --blur: none;
   --slot: rgb(40 40 40 / .38); --stk: #fff; --stk-sh: 0 1px 1px rgb(40 40 40 / .16), 0 5px 12px rgb(40 40 40 / .16); --r-lg: 10px; --r-md: 8px; --r-sm: 6px; }
-html.album.dark { --bg: #1C1A1B; --bg-rgb: 28 26 27; --card: #2A2728; --glass: #2A2728; --glass-2: #2A2728; --glass-3: #2A2728; --slot: rgb(255 255 255 / .34); --stk: #F3F2F2; --stk-sh: 0 2px 10px rgb(0 0 0 / .45); }
+html.album.dark { --bg: #1C1A1B; --bg-rgb: 28 26 27; --card: #2A2728; --glass: #2A2728; --glass-2: #2A2728; --glass-3: #2A2728; --slot: rgb(255 255 255 / .34); --stk: #F2F2F2; --stk-sh: 0 2px 10px rgb(0 0 0 / .45); }
 html.album body::before, html.album .full-bg { background: var(--bg) none; }
 html.album .glass, html.album .glass-2, html.album .glass-3, html.album .bar { -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.album .r-full, html.album .chip, html.album .gc-btn, html.album .btn, html.album .toast, html.album .legend { border-radius: 6px; }
@@ -583,10 +584,10 @@ html.album .seg { border-radius: 8px; } html.album .seg-ind, html.album .seg > b
 html.album .seg-ind, html.album .btn-red { box-shadow: none; }
 html.album .seg > button { padding-inline: 2px; }
 /* הכריכה: כותרת אדומה */
-html.album #hd.bar, html.album .full-hd { --tx: #fff; --tx-rgb: 255 255 255; --mu: rgb(255 255 255 / .9); --red-tx: #fff; --faint: rgb(255 255 255 / .14); --line: transparent; background: #C81616; color: #fff; border: 0; box-shadow: none; }
+html.album #hd.bar, html.album .full-hd { --tx: #fff; --tx-rgb: 255 255 255; --mu: rgb(255 255 255 / .9); --red-tx: #fff; --faint: rgb(255 255 255 / .14); --line: transparent; background: #D21919; color: #fff; border: 0; box-shadow: none; }
 html.album #hd .icon-btn, html.album .full-hd .btn, html.album .full-hd .icon-btn { background: rgb(255 255 255 / .14); color: #fff; border: 0; box-shadow: none; border-radius: 8px; }
-html.album #hd .badge { background: #fff; color: #B31515; box-shadow: none; }
-html.album #hd .chip.on, html.album #hd .seg-ind { background: #fff; color: #B31515; } html.album #hd .seg > button[aria-selected="true"] { color: #B31515; }
+html.album #hd .badge { background: #fff; color: #96141E; box-shadow: none; }
+html.album #hd .chip.on, html.album #hd .seg-ind { background: #fff; color: #96141E; } html.album #hd .seg > button[aria-selected="true"] { color: #96141E; }
 html.album #hd .seg > button { color: #fff; }
 /* ניווט: חוצצים של אלבום, הפעיל בולט מעל הקצה */
 
@@ -606,12 +607,12 @@ html.album .grid3 > div:nth-child(odd) > .pcard { transform: rotate(-1.5deg); } 
 html.album section > .li:first-of-type:has(> img) { flex-direction: column; align-items: stretch; gap: 8px; } html.album section > .li:first-of-type > img { width: 100% !important; height: 180px !important; border-radius: 6px !important; } html.album section > .li:first-of-type .t-s { font-size: 17px; }
 /* פודיום וטבלה */
 
-html.album .tbl tr.me td:not(.mark) { background: #C81616; color: #fff; } html.album .tbl tr.me .res-w, html.album .tbl tr.me .res-l { color: #fff; }
+html.album .tbl tr.me td:not(.mark) { background: #D21919; color: #fff; } html.album .tbl tr.me .res-w, html.album .tbl tr.me .res-l { color: #fff; }
 /* סגל: שלוש בשורה */
 
 /* "עוד": ארבע שורות על כל הרוחב */
 
-html.album .glass-red { background: #C81616; border: 0; box-shadow: none; }
+html.album .glass-red { background: #D21919; border: 0; box-shadow: none; }
 html.album.en .grid3 .t-xl { font-size: 19px; white-space: nowrap; } html.album.en .seg > button { font-size: 12.5px; }
 html.album .pcard .cap .trunc { white-space: normal; line-height: 1.15; }
 html.album.en .tbl tr.me td { font-size: 11.5px; }

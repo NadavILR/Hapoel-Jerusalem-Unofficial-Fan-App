@@ -13,7 +13,7 @@
           <FrameLayout android:id="@+id/z3" android:layout_width="wrap_content" android:layout_height="wrap_content">
             <TextClock android:id="@+id/c_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif" android:textStyle="bold" android:textSize="43dp" android:textColor="#FFFFFF" android:maxLines="1" android:includeFontPadding="false" android:textLocale="en" android:tag="digits" android:format24Hour="HH:mm" android:format12Hour="HH:mm" />
           </FrameLayout>
-          <TextClock android:id="@+id/c_sec" android:layout_width="21dp" android:layout_height="21dp" android:layout_marginStart="8dp" android:fontFamily="sans-serif" android:textStyle="bold" android:textSize="11.76dp" android:textColor="#B31515" android:maxLines="1" android:includeFontPadding="false" android:textLocale="en" android:format24Hour="ss" android:format12Hour="ss" android:gravity="center" android:background="@drawable/wa_sec" android:rotation="4" />
+          <TextClock android:id="@+id/c_sec" android:layout_width="21dp" android:layout_height="21dp" android:layout_marginStart="8dp" android:fontFamily="sans-serif" android:textStyle="bold" android:textSize="11.76dp" android:textColor="#96141E" android:maxLines="1" android:includeFontPadding="false" android:textLocale="en" android:format24Hour="ss" android:format12Hour="ss" android:gravity="center" android:background="@drawable/wa_sec" android:rotation="4" />
         </LinearLayout>
       </FrameLayout>
     </LinearLayout>

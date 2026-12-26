@@ -3,8 +3,8 @@
    ואם המכשיר לא תומך – תמונה. במשחק הבא: בחירה בין גרסה עם ספירה לאחור לגרסה עם מקום למדבקת הספירה של אינסטגרם */
 import { getDesign } from '../core/design.js';
 import { ART } from './story-art.js';
-/* עיצוב "ללא רקע מונפש": רקע #F3F3F5 / #010101, והכרטיס #FCFCFE / #171719 – בלי זכוכית */
-const flat = () => getDesign() === 'flat', FB = dark => dark ? '#010101' : '#F3F3F5', FC = dark => dark ? '#171719' : '#FCFCFE';
+/* עיצוב "ללא רקע מונפש": רקע #E5E5E5 / #010101, והכרטיס #FFFFFF / #171719 – בלי זכוכית */
+const flat = () => getDesign() === 'flat', FB = dark => dark ? '#010101' : '#E5E5E5', FC = dark => dark ? '#171719' : '#FFFFFF';
 import { plug, D, H, jsLoad, fdLong } from '../core/env.js';
 import { ME } from '../data/constants.js';
 import { compLabel, crestSrcs, crestBackup, crestDataOk } from '../data/store.js';
@@ -46,7 +46,7 @@ export async function storyCard(g, L, o = {}) {
   /* זכוכית: הרקע מטושטש, שכבה שקופה, קו מתאר וברק עליון */
   if (o.bgSrc) blurInto(x, o.bgSrc, () => rr(cx0, cy, cw, ch, cr));
   const fl = flat();
-  x.save(); if (!fl) { x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = 80; x.shadowOffsetY = 24; } rr(cx0, cy, cw, ch, cr); if (red) { const q = x.createLinearGradient(cx0, cy, cx0 + cw * .55, cy + ch); q.addColorStop(0, fl ? '#D21919' : 'rgba(210,25,25,.93)'); q.addColorStop(1, fl ? '#D21919' : dark ? 'rgba(150,12,12,.94)' : 'rgba(170,14,14,.91)'); x.fillStyle = q; } else x.fillStyle = fl ? FC(dark) : dark ? 'rgba(40,40,40,.72)' : 'rgba(255,255,255,.76)'; x.fill(); x.restore();
+  x.save(); if (!fl) { x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = 80; x.shadowOffsetY = 24; } rr(cx0, cy, cw, ch, cr); if (red) { const q = x.createLinearGradient(cx0, cy, cx0 + cw * .55, cy + ch); q.addColorStop(0, fl ? '#D21919' : 'rgba(210,25,25,.93)'); q.addColorStop(1, fl ? '#D21919' : dark ? 'rgba(150,20,30,.94)' : 'rgba(150,20,30,.91)'); x.fillStyle = q; } else x.fillStyle = fl ? FC(dark) : dark ? 'rgba(40,40,40,.72)' : 'rgba(255,255,255,.76)'; x.fill(); x.restore();
   if (!fl) { rr(cx0 + 1, cy + 1, cw - 2, ch - 2, cr - 1); x.strokeStyle = red ? 'rgba(255,255,255,.3)' : dark ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.9)'; x.lineWidth = 3; x.stroke(); }
   /* תיבה שקופה בתוך הכרטיס, כמו תיבות הספירה והכפתורים במסך הבית */
   const pane = (X, Y, w, h, r) => { rr(X, Y, w, h, r); x.fillStyle = red ? 'rgba(255,255,255,.13)' : dark ? 'rgba(255,255,255,.08)' : 'rgba(40,40,40,.06)'; x.fill(); if (red) { x.strokeStyle = 'rgba(255,255,255,.24)'; x.lineWidth = 2; x.stroke(); } };

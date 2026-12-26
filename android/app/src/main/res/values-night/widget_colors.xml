@@ -22,8 +22,8 @@
     <color name="ws_a">#33373E</color>
     <color name="ws_b">#17191D</color>
     <color name="ws_pnc">#3A3F47</color>
-    <color name="ws_tx">#F5F6F7</color>
-    <color name="ws_mu">#C9CDD3</color>
+    <color name="ws_tx">#F5F5F5</color>
+    <color name="ws_mu">#D0D0D0</color>
     <color name="ws_rtx">#FF6B63</color>
     <color name="ws_inkc">#0B0C0E</color>
     <color name="ws_slc">#25282E</color>

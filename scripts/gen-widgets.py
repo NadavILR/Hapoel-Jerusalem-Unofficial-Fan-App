@@ -144,7 +144,7 @@ layout('w_classic_row', c_root(inn(
     row(row(c_pair(40), c_text(), w=0, wt=1, h='m', bg='wc_red', p=(11, 0)),
         C.count(21, 9, 'wc_tx', 'wc_mu', cell='wc_glass_s', w=36, gap=4, pad=(0, 13, 11), lgap=6, ms=6, h='m'), msg(C, 12, 'wc_tx', bg='wc_glass', h='m', w=120, ms=6),
         id='n_next', w='m', h='m', p=6),
-    box(live(C, 46, 31, 10, '#FFFFFF', '#E6FFFFFF', 'w_tag_white', tagc='#C01414', w=82, h='m', bg='wc_red', p=(9, 0)), w='m', h='m', p=6),
+    box(live(C, 46, 31, 10, '#FFFFFF', '#E6FFFFFF', 'w_tag_white', tagc='#96141E', w=82, h='m', bg='wc_red', p=(9, 0)), w='m', h='m', p=6),
     none(C, 16, 'wc_tx'))))
 
 def c_titles():
@@ -157,7 +157,7 @@ def c_card(h, small):
     return box(col(row(c_pair(27), col(C.title(11.5, '#FFFFFF', id='n_name'), C.t(9.5, '#E6FFFFFF', id='n_cs'), wt=1, ms=7),
                        col(C.t(9.5, '#FFFFFF', id='n_day', bold=True), C.d(12, '#FFFFFF', id='n_time', mt=3), g='end', ms=5), w='m'), cnt(), msg(C, 11, '#FFFFFF', w='m', mt=6),
                    id='n_next', w='m', h='m', g='center', p=(9, 0)),
-               live(C, 30, 24, 9, '#FFFFFF', '#E6FFFFFF', 'w_tag_white', tagc='#C01414', w=46 if small else 49, q=9, clock=15, h='m', p=(8, 0)),
+               live(C, 30, 24, 9, '#FFFFFF', '#E6FFFFFF', 'w_tag_white', tagc='#96141E', w=46 if small else 49, q=9, clock=15, h='m', p=(8, 0)),
                none(C, 14, '#FFFFFF'), w='m', h=h, bg='wc_red')
 def c_clock(t, s): return row(C.time(t, 'wc_tx', ls='-0.03'), C.sec(s * .52, '#FFFFFF', s, bg='wc_sec', ms=7), g='center', dir='ltr', w='m')
 layout('w_classic_clock', c_root(row(
@@ -173,13 +173,13 @@ F = D('flat', 'classic', 'noto_sans_hebrew', 'noto_sans_hebrew', True)
 layout('w_flat_row', root(F, inn(
     row(F.crest('n_hc', 52), col(F.title(14, '#FFFFFF', id='n_name'), F.count(18, 8.5, '#FFFFFF', '#EBFFFFFF', cell='wf_box', gap=4, pad=(0, 5, 3), lgap=2, stretch=True, mt=3),
         msg(F, 11.5, '#FFFFFF', mt=3), F.t(10, '#FFFFFF', id='n_all', mt=2), g='center', wt=1, w=0, ms=10, me=10), F.crest('n_ac', 52), id='n_next', w='m', h='m', p=(12, 0)),
-    live(F, 50, 33, 10, '#FFFFFF', '#EBFFFFFF', 'w_tag_white', tagc='#C01414', w=82, h='m', p=(11, 0)), none(F, 16, '#FFFFFF')), bg='wf_red_root'))
+    live(F, 50, 33, 10, '#FFFFFF', '#EBFFFFFF', 'w_tag_white', tagc='#96141E', w=82, h='m', p=(11, 0)), none(F, 16, '#FFFFFF')), bg='wf_red_root'))
 def f_card(h, small):
     pair = lambda: row(F.crest('n_hc', 30), F.crest('n_ac', 30, ms=5))
     text = lambda: col(F.title(13, '#FFFFFF', id='n_name'), F.t(10, '#FFFFFF', id='n_cs'), F.t(10, '#FFFFFF', id='n_when'), wt=1, ms=8)
     if small: body = col(row(pair(), text(), w='m'), F.count(17, 8.5, '#FFFFFF', '#EBFFFFFF', cell='wf_box', gap=4, pad=(0, 5, 2), lgap=2, stretch=True, mt=5), msg(F, 11, '#FFFFFF', w='m', mt=5), id='n_next', w='m', h='m', g='center', p=(9, 0))
     else: body = row(pair(), text(), F.count(19, 8.5, '#FFFFFF', '#EBFFFFFF', cell='wf_box', w=33, gap=4, pad=(0, 9, 6), lgap=4, ms=6), msg(F, 11, '#FFFFFF', ms=6), id='n_next', w='m', h='m', p=(10, 0))
-    return box(body, live(F, 30 if small else 46, 24 if small else 31, 9 if small else 10, '#FFFFFF', '#EBFFFFFF', 'w_tag_white', tagc='#C01414', w=46 if small else 82, q=9, clock=15 if small else 14, h='m', p=(8, 0)),
+    return box(body, live(F, 30 if small else 46, 24 if small else 31, 9 if small else 10, '#FFFFFF', '#EBFFFFFF', 'w_tag_white', tagc='#96141E', w=46 if small else 82, q=9, clock=15 if small else 14, h='m', p=(8, 0)),
                none(F, 14, '#FFFFFF'), w='m', h=h, bg='wf_red')
 def f_clock(t, s): return row(F.time(t, 'wf_tx', ls='-0.03'), F.k(s, 'wf_rtx', tag='TextClock', id='c_sec', format24Hour='ss', format12Hour='ss', ms=6), g='bottom', dir='ltr')
 layout('w_flat_clock', root(F, col(
@@ -206,7 +206,7 @@ layout('w_album_row', root(A, fold(), inn(
 def a_titles(w, h, ic):
     cells = [col(stk('z_cr', w, h, 3, 'hpj_crest', pad=1), A.t(8.5, 'wa_tx', 'הפועל', bold=True, mt=3), g='center', wt=1, w=0)]
     for i, (k, lab, v) in enumerate(TITLES, 1):
-        cells.append(col(box(stk(f'k_i{i}', w, h, (-3, 2, 2, -3, 3)[i - 1], 'cw_t_' + k, tint='#B31515', pad=ic),
+        cells.append(col(box(stk(f'k_i{i}', w, h, (-3, 2, 2, -3, 3)[i - 1], 'cw_t_' + k, tint='#96141E', pad=ic),
                              A.d(14, '#FFFFFF', str(v), id=f'k_n{i}', bg='wa_badge', p=(4, 2, 2), minWidth='17dp', g='center', lg='top|end'), w=w + 8, h=h + 3),
                          A.t(8.5, 'wa_tx', lab, id=f'k_l{i}', bold=True), g='center', wt=1, w=0))
     return col(row(*cells[:3], w='m'), row(*cells[3:], w='m', mt=5), g='center', w=150, h='m', p=(4, 0))
@@ -214,7 +214,7 @@ def a_game(cw, ch, small):
     head = row(stk('n_hc', cw, ch, 3, pad=2), stk('n_ac', cw, ch, -3, ms=3, pad=2), col(A.title(14 if small else 15, 'wa_tx', id='n_name'), A.t(9.5, 'wa_tx', id='n_cs'), A.t(9.5, 'wa_tx', id='n_when', bold=True), wt=1, ms=8), w='m')
     return box(col(head, plate(18, 8, 32 if small else 30, -1, mt=5, pad=(9, 5, 3)), msg(A, 12, 'wa_tx', w='m', mt=5), id='n_next', w='m', h='m', g='center'),
                a_live(28 if small else 26, 33, 24 if small else 22, 8.5, 44 if small else 40, 9, 14, 0, h='m', g='center'), none(A, 16, 'wa_tx'), w='m', h='m')
-def a_time(t, s, h): return row(A.time(t, '#FFFFFF'), A.sec(s * .56, '#B31515', s, bg='wa_sec', ms=8, rot=4), g='center', dir='ltr', w='m', h=h, bg='wa_red')
+def a_time(t, s, h): return row(A.time(t, '#FFFFFF'), A.sec(s * .56, '#96141E', s, bg='wa_sec', ms=8, rot=4), g='center', dir='ltr', w='m', h=h, bg='wa_red')
 layout('w_album_clock', root(A, row(a_titles(38, 57, 6), box(w=16, h='m', bg='wa_fold'),
     col(a_time(50, 25, 54), dates(A, 9.5, 'wa_tx', 'wa_tx', 'wa_line', gap=4, mt=6, w='m'), box(a_game(33, 38, False), w='m', wt=1, p=(10, 0, 5)), wt=1, w=0, h='m'), w='m', h='m'), bg='wa_root'))
 layout('w_album_clock_s', root(A, col(row(box(stk('z_cr', 34, 39, 4, 'hpj_crest', pad=1), h='m', bg='wa_red', p=(9, 5, 0)), box(a_time(43, 21, 'm'), wt=1, h='m'), w='m', h=50, g='top'),
@@ -248,10 +248,10 @@ layout('w_studio_clock_s', root(S, col(
     dates(S, 13, 'ws_tx', 'ws_tx', 'ws_line', gap=5, w='m', mt=4), strip(S, 14, 19, 'ws_rtx', 'ws_tx', gap=0, h=22, mt=1, p=(6, 0)), s_game(92, True), w='m', h='m'), bg='ws_root'))
 
 # ------------------------------------------------------------------ colours (day, night) and backgrounds
-COLORS = dict(wc_tx=('#1F1F1F', '#FFFFFF'), wc_mu=('#CC282828', '#D9FFFFFF'), wc_rtx=('#B31212', '#FFFFFF'), wc_gold=('#B31212', '#FFE08A'), wc_gl=('#C7FFFFFF', '#24FFFFFF'), wc_ge=('#F2FFFFFF', '#38FFFFFF'), wc_ln=('#59282828', '#59FFFFFF'),
-    wf_bgc=('#F3F3F5', '#010101'), wf_cd=('#FFFFFF', '#1B1B1E'), wf_tx=('#282828', '#FFFFFF'), wf_mu=('#B8282828', '#C7FFFFFF'), wf_rtx=('#C01414', '#FF6B63'),
-    wa_bgc=('#E6E8EC', '#1C1A1B'), wa_tx=('#282828', '#FFFFFF'), wa_mu=('#B8282828', '#C7FFFFFF'), wa_rtx=('#B31515', '#FF7A72'), wa_fd=('#1F282828', '#59000000'), wa_ln=('#59282828', '#59FFFFFF'),
-    ws_a=('#F1F3F5', '#33373E'), ws_b=('#CDD2D9', '#17191D'), ws_pnc=('#FFFFFF', '#3A3F47'), ws_tx=('#15171A', '#F5F6F7'), ws_mu=('#4A4E55', '#C9CDD3'), ws_rtx=('#C01414', '#FF6B63'), ws_inkc=('#15171A', '#0B0C0E'), ws_slc=('#2C3036', '#25282E'), ws_ln=('#6615171A', '#66FFFFFF'))
+COLORS = dict(wc_tx=('#1F1F1F', '#FFFFFF'), wc_mu=('#CC282828', '#D9FFFFFF'), wc_rtx=('#96141E', '#FFFFFF'), wc_gold=('#96141E', '#FFE08A'), wc_gl=('#C7FFFFFF', '#24FFFFFF'), wc_ge=('#F2FFFFFF', '#38FFFFFF'), wc_ln=('#59282828', '#59FFFFFF'),
+    wf_bgc=('#E5E5E5', '#010101'), wf_cd=('#FFFFFF', '#1B1B1E'), wf_tx=('#282828', '#FFFFFF'), wf_mu=('#B8282828', '#C7FFFFFF'), wf_rtx=('#96141E', '#FF6B63'),
+    wa_bgc=('#E5E5E5', '#1C1A1B'), wa_tx=('#282828', '#FFFFFF'), wa_mu=('#B8282828', '#C7FFFFFF'), wa_rtx=('#96141E', '#FF7A72'), wa_fd=('#1F282828', '#59000000'), wa_ln=('#59282828', '#59FFFFFF'),
+    ws_a=('#F2F2F2', '#33373E'), ws_b=('#D4D4D4', '#17191D'), ws_pnc=('#FFFFFF', '#3A3F47'), ws_tx=('#15171A', '#F5F5F5'), ws_mu=('#4A4E55', '#D0D0D0'), ws_rtx=('#96141E', '#FF6B63'), ws_inkc=('#15171A', '#0B0C0E'), ws_slc=('#2C3036', '#25282E'), ws_ln=('#6615171A', '#66FFFFFF'))
 for i, d in enumerate(('values', 'values-night')):
     write(f'{d}/widget_colors.xml', '<!-- written by scripts/gen-widgets.py: the widgets\' colours; the phone\'s dark mode takes values-night -->\n<resources>\n' + ''.join(f'    <color name="{k}">{v[i]}</color>\n' for k, v in COLORS.items()) + '</resources>')
 def shape(name, fill=None, r=0, stroke=None, grad=None, oval=False, sw=1):
@@ -259,11 +259,11 @@ def shape(name, fill=None, r=0, stroke=None, grad=None, oval=False, sw=1):
     s = f'<stroke android:width="{sw}dp" android:color="{res(stroke, "color")}" />' if stroke else ''
     c = f'<corners android:radius="{r}dp" />' if r else ''
     write(f'drawable/{name}.xml', f'<shape {NS} android:shape="{"oval" if oval else "rectangle"}">{f}{s}{c}</shape>')
-shape('w_disc', '#FFFFFF', oval=True); shape('w_disc_ring', '#FFFFFF', oval=True, stroke='#C01818', sw=2); shape('w_tag_white', '#FFFFFF', r=9)
-shape('wc_clip', '#282828', r=26); shape('wc_edge', r=26, stroke='wc_ge'); shape('wc_red', r=20, grad=('#E02424', '#A80F12', 315), stroke='#4DFFFFFF'); shape('wc_glass', 'wc_gl', r=16, stroke='wc_ge'); shape('wc_glass_s', 'wc_gl', r=11, stroke='wc_ge')
+shape('w_disc', '#FFFFFF', oval=True); shape('w_disc_ring', '#FFFFFF', oval=True, stroke='#96141E', sw=2); shape('w_tag_white', '#FFFFFF', r=9)
+shape('wc_clip', '#282828', r=26); shape('wc_edge', r=26, stroke='wc_ge'); shape('wc_red', r=20, grad=('#E02424', '#96141E', 315), stroke='#4DFFFFFF'); shape('wc_glass', 'wc_gl', r=16, stroke='wc_ge'); shape('wc_glass_s', 'wc_gl', r=11, stroke='wc_ge')
 shape('wc_box', '#29FFFFFF', r=10, stroke='#40FFFFFF'); shape('wc_sec', '#D21919', r=8); shape('wc_line', 'wc_ln')
-shape('wf_red_root', '#D21919', r=26); shape('wf_root', 'wf_bgc', r=26); shape('wf_red', '#D21919', r=18); shape('wf_card', 'wf_cd', r=12); shape('wf_card_s', 'wf_cd', r=9); shape('wf_box', '#A81010', r=9)
-shape('wa_root', 'wa_bgc', r=24); shape('wa_red', '#C81616'); shape('wa_plate', '#C81616', r=5); shape('wa_badge', '#C81616'); shape('wa_sec', '#FFFFFF', r=3); shape('wa_photo', r=2, grad=('#F6E1DF', '#EFC0BC', 315)); shape('wa_line', 'wa_ln')
+shape('wf_red_root', '#D21919', r=26); shape('wf_root', 'wf_bgc', r=26); shape('wf_red', '#D21919', r=18); shape('wf_card', 'wf_cd', r=12); shape('wf_card_s', 'wf_cd', r=9); shape('wf_box', '#96141E', r=9)
+shape('wa_root', 'wa_bgc', r=24); shape('wa_red', '#D21919'); shape('wa_plate', '#D21919', r=5); shape('wa_badge', '#D21919'); shape('wa_sec', '#FFFFFF', r=3); shape('wa_photo', r=2, grad=('#F6E1DF', '#EFC0BC', 315)); shape('wa_line', 'wa_ln')
 write('drawable/wa_fold.xml', f'<shape {NS} android:shape="rectangle"><gradient android:startColor="#00000000" android:centerColor="@color/wa_fd" android:endColor="#00000000" /></shape>')
 write('drawable/wa_sticker.xml', f'<layer-list {NS}>\n  <item><shape android:shape="rectangle"><solid android:color="#2E000000" /><corners android:radius="4dp" /></shape></item>\n  <item android:bottom="2dp" android:left="0.7dp" android:right="0.7dp"><shape android:shape="rectangle"><solid android:color="#FFFFFF" /><corners android:radius="3.5dp" /></shape></item>\n</layer-list>')
 shape('ws_root', r=22, grad=('ws_a', 'ws_b', 270)); shape('ws_red', '#D21919'); shape('ws_white', '#FFFFFF', r=3); shape('ws_pn', 'ws_pnc', r=2); shape('ws_ink', 'ws_inkc'); shape('ws_slab', 'ws_slc'); shape('ws_line', 'ws_ln')
