@@ -154,6 +154,11 @@ const periods = L => {
   const done = i ? i - 1 : L.status !== 'live' ? 0 : st === 'מחצית' ? 2 : (L.q || []).filter(x => x && x.n).length, part = i && m ? Math.min(1, Math.max(0, 1 - (+m[1] * 60 + +m[2]) / (i > 4 ? 300 : 600))) : 0;
   return Array.from({ length: Math.max(4, i, done) }, (_, k) => k < done ? 1 : k === done ? part : 0);
 };
+/* בלייב, במקום תמונת השחקן: אדום בצד של הפועל ושחור בצד של היריבה, וכל סמל מעל אריח התוצאה שלו */
+function Stage({ L, o }) {
+  const cr = n => html`<span class="c"><${Crest} n=${n} s=${112}/></span>`;
+  return html`<div class=${cx('stg-l', !!L.jh !== isEn() ? 'rr' : 'rl')}><${Wide} cls="hl" two=${false} max=${10} s=${t('הפועל לייב')}/><div class="vs">${cr(L.jh ? ME : o)}<b>VS</b>${cr(L.jh ? o : ME)}</div></div>`;
+}
 function Board({ L }) {
   const on = L.status === 'live', side = j => html`<span class=${j ? 'j' : ''}>${j === !!L.jh ? L.hs : L.as}</span>`;
   return html`<div class="cn bd"><div class="lk-sc num">${side(!!L.jh)}
@@ -172,9 +177,9 @@ export function Home() {
   if (!nx && !ls) return html`<${Empty} title=${'עונת ' + SEASON} sub="משחקי העונה עוד לא נטענו לאפליקציה."/>`;
   const c = nx && count(nx.t, now), rank = (i, l, w, ls2, x) => html`<button class="rk" onClick=${() => A.go('stand', x)}><b class="num">${i + 1}</b><span><${Wide} cls="in" tag="em" two=${false} max=${5} s=${t(l)}/><i class="num">${w} נצ׳ · ${ls2} הפ׳</i></span></button>`;
   const S = [
-    nx && html`<section key="nx" class="air-s nx">${face ? html`<${Pl} p=${face} no=${false}/>` : null}
-      ${L ? html`<${Board} L=${L}/>` : html`<div class="cn"><b class="num ltr">${c.v}</b><i>${c.l}</i></div>`}<span class="cr" style=${{ '--pl': (CREST_PAD[nx.o] || [0])[0], '--pr': (CREST_PAD[nx.o] || [0, 0])[1] }}><b>VS</b><${Crest} n=${nx.o} s=${132}/></span>
-      <div class="pn"><p class="k">${L ? html`<span class="live-pill">לייב</span>` : nx.h ? 'הפועל מארחת את' : 'הפועל מתארחת אצל'}</p><${Wide} cls="tn" two=${false} max=${8.5} trim=${TRIM} s=${teamName(nx.o)}/>
+    nx && html`<section key="nx" class="air-s nx">${L ? html`<${Stage} L=${L} o=${nx.o}/>` : face ? html`<${Pl} p=${face} no=${false}/>` : null}
+      ${L ? html`<${Board} L=${L}/>` : html`<div class="cn"><b class="num ltr">${c.v}</b><i>${c.l}</i></div>`}${L ? null : html`<span class="cr" style=${{ '--pl': (CREST_PAD[nx.o] || [0])[0], '--pr': (CREST_PAD[nx.o] || [0, 0])[1] }}><b>VS</b><${Crest} n=${nx.o} s=${132}/></span>`}
+      <div class="pn"><p class="k">${nx.h ? 'הפועל מארחת את' : 'הפועל מתארחת אצל'}</p><${Wide} cls="tn" two=${false} max=${8.5} trim=${TRIM} s=${teamName(nx.o)}/>
         <div class="sp r">${fdLong(nx)}</div><div class="sp">${where(nx)}</div><div class="sp">${compLabel(nx)}</div><${Quarters} L=${L} g=${nx}/><${Acts} g=${nx} L=${L} finalOf=${finalOf}/></div></section>`,
     ls && html`<section key="ls" class="air-s ls"><${Still} g=${ls}/>${ytId(ls) ? html`<button class="play" onClick=${() => setVid(ls)} aria-label="לתקציר המשחק"><${Icon} n="play" s=${34}/></button>` : null}
       <div class="pn"><p class="k">${won(ls) ? 'ניצחון' : 'הפסד'} · ${fmt.wd(ls.t)} ${fmt.dm(ls.t)}</p><${Wide} cls="in num sc" tag="div" max=${14} kids=${{ key: ls.id, v: html`<${Score} r=${ls.r} h=${ls.h}/>` }}/><div class="op"><${Crest} n=${ls.o} s=${46}/><${Wide} cls="in" two=${false} max=${5.6} s=${t(ls.h ? 'מול' : 'אצל') + ' ' + teamName(ls.o)}/></div>
