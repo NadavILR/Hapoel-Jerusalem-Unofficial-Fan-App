@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.180
+
+גרסת בטא (ניסיונית). בעיצוב סטודיו, מסך הבית בזמן משחק לייב עוצב מחדש: במקום תמונת השחקן מופיע "הפועל לייב" עם סמלי שתי הקבוצות, על רקע של לוחות שמתהפכים לאדום (משחור במצב כהה, מלבן ואפור במצב בהיר). מתחתיו לוח תוצאה חדש עם הרבע, השעון והתקדמות המשחק.
+@en: Beta (experimental). In the Studio design, the home screen during a live game has been redesigned: instead of the player photo it shows "Hapoel Live" with both team crests, over slats that flip to red (from black in dark mode, from white and grey in light mode). Below it is a new scoreboard with the quarter, the clock and the game's progress.
+
 ## 2.179
 
 גרסת בטא (ניסיונית). בעיצוב סטודיו, החלק הראשון של מסך הבית נראה טוב עם כל יריבה: הרווח מעל ומתחת לשם הקבוצה אחיד גם בשמות ארוכים, ה-VS יושב במרחק קבוע מהסמל, וסמלים כהים נראים היטב במצב כהה. בכל העיצובים סמלי הקבוצות נטענים מהר יותר.
