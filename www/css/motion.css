@@ -25,10 +25,8 @@ html :is(#nav button, .dots button) { --ps: 1; --pf: none; } #nav button :is(.pi
 /* שחקן על כל המסך (סטודיו): רק הלוח עם השם מגיב */
 .air-s.pr .pn { transition: translate .2s cubic-bezier(.16, 1, .3, 1); } html .air-s.pr { --ps: 1; --pf: none; } .air-s.pr[role=button]:active:not(:has(:is(button, a[href], [role=button]):active)) .pn { translate: -5px 0; transition-duration: .07s; } html.en .air-s.pr[role=button]:active:not(:has(:is(button, a[href], [role=button]):active)) .pn { translate: 5px 0; }
 
-/* מתג: רק המתג מגיב, לא השורה. העיגול נמתח לכיוון שאליו הוא הולך */
-html .li[role=switch], html[class] .li[role=switch] { --ps: 1; --pt: 0 0; --pf: none; }
-.tg::after { transition: transform .34s cubic-bezier(.3, 1.5, .5, 1), width .18s; } .li:active > .tg::after { width: 29px; } .li:active > .tg[aria-checked="true"]::after { transform: translateX(-15px); } html.en .li:active > .tg[aria-checked="true"]::after { transform: translateX(15px); }
-html.flat .tg::after { transition: transform .18s cubic-bezier(.2, 0, 0, 1), width .12s; } html.studio .tg::after { transition: transform .16s cubic-bezier(.7, 0, .15, 1), width .12s; }
+/* מתג: רק המתג מגיב, לא השורה (התנועה של כל עיצוב: controls.css) */
+html .li[role=switch], html[class] .li[role=switch] { --ps: 1; --pt: 0 0; --pf: none; } .tg { transition: scale .2s; } .li:active > .tg { scale: .94; }
 
 /* הסימון שזז בין לשוניות */
 .seg-ind { transition: transform .42s cubic-bezier(.3, 1.25, .4, 1); } .nav-ind { transition: transform .46s cubic-bezier(.3, 1.25, .4, 1); }

@@ -1,0 +1,57 @@
+/* הפקדים של מסך ההגדרות (.set) והמתגים בכל האפליקציה (.tg): לכל עיצוב משפחה משלו.
+   --d הכיוון שאליו נדלק המתג (שמאלה בעברית), --x כמה העיגול זז */
+html { --d: -1; } html.en { --d: 1; }
+.tg { --x: 22px; box-sizing: border-box; transition: background-color .2s, scale .2s; } .tg[aria-checked="true"]::after, html.en .tg[aria-checked="true"]::after { transform: translateX(calc(var(--d) * var(--x))); }
+.set .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.set .pick .chip { justify-content: center; height: 44px; padding: 0 6px; font-size: 14.5px; }
+.set .seg > button { min-height: 44px; font-size: 14.5px; } .set .seg:has(> button:nth-of-type(3)) > button { font-size: 12.5px; padding-inline: 1px; }
+.set .btn { width: 100%; min-height: 48px; }
+.set .ln { color: var(--red-tx); background: rgb(var(--red-rgb) / .1); }
+
+/* ---------- קלאסי: זכוכית מבריקה, והמתג הוא כדורסל שמתגלגל מצד לצד ---------- */
+html:not(.flat, .wd, .air) .tg { width: 56px; height: 32px; background: rgb(var(--tx-rgb) / .16); box-shadow: inset 0 2px 5px rgb(0 0 0 / .2), 0 1px 0 rgb(255 255 255 / .35); }
+html:not(.flat, .wd, .air) .tg[aria-checked="true"] { background: linear-gradient(rgb(0 0 0 / .2), transparent 55%), var(--red); }
+html:not(.flat, .wd, .air) .tg::after { top: 2px; right: 2px; width: 28px; height: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23777' stroke-width='1.7'%3E%3Cpath d='M14 0v28M0 14h28M4.500 3.500c5 6 5 15 0 21M23.500 3.500c-5 6-5 15 0 21'/%3E%3C/svg%3E") center / 100%, radial-gradient(circle at 36% 28%, #fff 40%, #D9D9D9); box-shadow: 0 2px 6px rgb(0 0 0 / .35); transition: transform .5s cubic-bezier(.3, 1.25, .5, 1); } html.en:not(.flat, .wd, .air) .tg::after { right: auto; left: 2px; }
+html:not(.flat, .wd, .air) .tg[aria-checked="true"]::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23C81616' stroke-width='1.7'%3E%3Cpath d='M14 0v28M0 14h28M4.500 3.500c5 6 5 15 0 21M23.500 3.500c-5 6-5 15 0 21'/%3E%3C/svg%3E"), radial-gradient(circle at 36% 28%, #fff 40%, #F0DAD8); transform: translateX(calc(var(--d) * 24px)) rotate(calc(var(--d) * 205deg)); }
+html:not(.flat, .wd, .air) .set .seg { border-radius: 999px; background: rgb(var(--tx-rgb) / .1); border-color: transparent; box-shadow: inset 0 2px 5px rgb(0 0 0 / .14), 0 1px 0 rgb(255 255 255 / .3); }
+html:not(.flat, .wd, .air) .set :is(.seg-ind, .seg > button) { border-radius: 999px; }
+html:not(.flat, .wd, .air) .set :is(.seg-ind, .chip.on, .btn-red) { background: linear-gradient(rgb(255 255 255 / .24), rgb(255 255 255 / 0) 52%), var(--red); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 4px 12px rgb(var(--red-rgb) / .35); }
+html:not(.flat, .wd, .air) .set :is(.chip:not(.on), .ln) { background: linear-gradient(rgb(255 255 255 / .55), rgb(255 255 255 / .2)); border: 1px solid rgb(255 255 255 / .6); box-shadow: 0 2px 6px rgb(0 0 0 / .08); }
+html.dark:not(.flat, .wd, .air) .set :is(.chip:not(.on), .ln) { background: linear-gradient(rgb(255 255 255 / .16), rgb(255 255 255 / .05)); border-color: rgb(255 255 255 / .18); }
+html.dark:not(.flat, .wd, .air) :is(.tg, .set .seg) { box-shadow: inset 0 2px 5px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .1); }
+html:not(.flat, .wd, .air) .set .btn { border-radius: 999px; }
+
+/* ---------- ללא רקע: שטוח. קו דק, בלי צללים, והעיגול גדל כשהוא נדלק ---------- */
+html.flat .tg { width: 52px; height: 32px; background: none; border: 2px solid rgb(var(--tx-rgb) / .5); transition: background-color .18s, border-color .18s, scale .2s; }
+html.flat .tg[aria-checked="true"] { background: var(--red); border-color: var(--red); }
+html.flat .tg::after { top: 2px; right: 2px; width: 24px; height: 24px; box-shadow: none; background: rgb(var(--tx-rgb) / .6); transform: scale(.62); transition: transform .2s cubic-bezier(.2, 0, 0, 1), background-color .18s; } html.flat.en .tg::after { right: auto; left: 2px; }
+html.flat .tg[aria-checked="true"]::after { background: #fff; transform: translateX(calc(var(--d) * 20px)); }
+html.flat .set .seg { padding: 4px; border: 0; border-radius: 12px; background: var(--faint); } html.flat .set .seg-ind { border-radius: 9px; background: var(--card); box-shadow: none; } html.flat.dark .set .seg-ind { background: rgb(255 255 255 / .16); }
+html.flat .set .seg > button[aria-selected="true"] { color: var(--red-tx); } html.flat.dark .set :is(.seg > button[aria-selected="true"], .chip.on) { color: #fff; }
+html.flat .set .chip { border-radius: 12px; } html.flat .set .chip.on { background: rgb(var(--red-rgb) / .1); color: var(--red-tx); border: 2px solid var(--red); } html.flat.dark .set .chip.on { background: rgb(var(--red-rgb) / .28); }
+html.flat .set .btn { border-radius: 12px; box-shadow: none; } html.flat .set .ln { background: var(--faint); }
+
+/* ---------- אלבום: מקום מקווקו בדף, ועליו מדבקה ---------- */
+html.album .tg { width: 60px; height: 34px; border-radius: 6px; background: none; border: 1.5px dashed var(--slot, var(--mu)); transition: background-color .2s, scale .2s; }
+html.album .tg[aria-checked="true"] { background: rgb(var(--red-rgb) / .12); border-color: rgb(var(--red-rgb) / .55); }
+html.album .tg::after { top: 0; right: 0; width: 31px; height: 31px; box-sizing: border-box; border: 3px solid #fff; border-radius: 5px; background: #B9BABD; box-shadow: 0 2px 5px rgb(0 0 0 / .3); transform: rotate(4deg); transition: transform .36s cubic-bezier(.3, 1.5, .5, 1), background-color .15s; } html.album.en .tg::after { right: auto; left: 0; }
+html.album .tg[aria-checked="true"]::after { background: #C81616 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l5 5 9-11'/%3E%3C/svg%3E") center / 17px no-repeat; transform: translateX(calc(var(--d) * 26px)) rotate(-5deg); }
+html.album .set :is(.seg > button, .chip, .btn) { font-family: var(--kf); font-weight: 400; font-size: 16px; } html.album .set .seg:has(> button:nth-of-type(3)) > button { font-size: 13px; }
+html.album .set .seg { padding: 4px; border: 1.5px dashed var(--slot, var(--mu)); border-radius: 8px; background: none; }
+html.album .set .seg-ind { box-sizing: border-box; border: 3px solid #fff; border-radius: 5px; background: #C81616; box-shadow: 0 2px 5px rgb(0 0 0 / .3); rotate: -1deg; }
+html.album .set .pick { gap: 10px; } html.album .set .chip { height: 48px; border-radius: 5px; border: 3px solid #fff; background: #E9EAED; color: #282828; box-shadow: 0 2px 5px rgb(0 0 0 / .22); } html.album .set .chip:nth-child(odd) { rotate: -1deg; } html.album .set .chip:nth-child(even) { rotate: 1deg; }
+html.album .set .chip.on { background: #C81616; color: #fff; }
+html.album .set .btn { min-height: 54px; border: 4px solid #fff; border-radius: 6px; box-shadow: 0 2px 6px rgb(0 0 0 / .28); font-size: 18px; } html.album .set .btn-red { background: #C81616; rotate: -.6deg; } html.album .set .ln { background: #F6D9D7; color: #B31515; rotate: .6deg; }
+html.album .set .unofficial { border-radius: 4px; }
+
+/* ---------- סטודיו: לוחות חדים ומלאים, בגופן של הספרות ---------- */
+html.studio .tg { width: 62px; height: 34px; border-radius: var(--rr); background: rgb(var(--tx-rgb) / .16); transition: background-color .12s, scale .2s; }
+html.studio .tg[aria-checked="true"] { background: #D21919; }
+html.studio .tg::after { top: 3px; right: 3px; width: 28px; height: 28px; border-radius: 2px; box-shadow: none; background: linear-gradient(#8A8F97, #8A8F97) center / 12px 3px no-repeat, #fff; } html.studio.en .tg::after { right: auto; left: 3px; }
+html.studio .tg[aria-checked="true"]::after { background: linear-gradient(#D21919, #D21919) center / 3px 14px no-repeat, #fff; transform: translateX(calc(var(--d) * 28px)); }
+html.studio .set .seg { padding: 4px; border: 0; border-radius: var(--rr); background: var(--soft); } html.studio .set .seg-ind { border-radius: 2px; background: var(--sel); box-shadow: none; }
+html.studio .set .seg > button { font-family: var(--kf); font-size: 23px; font-weight: 500; line-height: 1; letter-spacing: 0; } html.studio .set .seg > button[aria-selected="true"] { color: var(--selt); font-weight: 800; } html.studio .set .seg:has(> button:nth-of-type(3)) > button { font-size: min(19px, 4.9vw); }
+html.studio .set .pick { gap: var(--g); } html.studio .set .chip { height: 50px; font-family: var(--kf); font-size: 23px; background: var(--soft); } html.studio .set .chip.on { background: var(--sel); font-weight: 800; }
+html.studio .set .btn { min-height: 52px; border-radius: var(--rr); font-family: var(--kf); font-size: 24px; font-weight: 700; line-height: 1; } html.studio .set .btn-red { background: #D21919; } html.studio .set .ln { background: var(--soft); color: var(--tx); font-weight: 500; }
+html.studio .set .unofficial { border-radius: var(--rr); }
+@media (prefers-reduced-motion: reduce) { .tg, .tg::after { transition: none !important; } }
