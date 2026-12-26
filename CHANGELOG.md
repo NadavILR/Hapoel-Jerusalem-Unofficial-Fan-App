@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.183
+
+גרסת בטא (ניסיונית). במשחק לייב, כשקבוצה קולעת, התוצאה הישנה נעלמת, במקומה מופיע מספר הנקודות שנוספו (למשל "+3"), ואז נכנסת התוצאה המעודכנת. זה עובד בכל העיצובים ובכל מקום באפליקציה שבו מוצגת תוצאה חיה, עם תנועה שמתאימה לכל עיצוב. בנוסף תוקנו: התוצאה והשעון שלא נראו בפס המשחק החי באלבום מדבקות במצב כהה, וטקסט שעלה על התוצאה בלוח המשחקים בסטודיו באנגלית.
+@en: Beta (experimental). In a live game, when a team scores, the old score disappears, the points added take its place (for example "+3"), and then the updated score comes in. It works in every design and everywhere the app shows a live score, with motion that suits each design. Also fixed: the score and clock that were invisible in the live game bar in Sticker Album in dark mode, and text that overlapped the score on the schedule in Studio in English.
+
 ## 2.182
 
 גרסת בטא (ניסיונית). כרטיס המשחק החי במסך הבית עוצב מחדש בשני עיצובים. בקלאסי: אור אדום ושחור זורם מתחת לזכוכית, ושעון עגול שהטבעת שלו מתמלאת לפי הרבעים. בללא רקע: שורה לכל קבוצה, וכדור שמתגלגל על ציר הזמן ומראה איפה המשחק נמצא. בנוסף, ה-"+2" שקופץ אחרי סל כבר לא מופיע פעמיים.
