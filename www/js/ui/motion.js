@@ -184,15 +184,25 @@ function page(old, nw, main) {
   /* בחזרה הכל כבר נראה פעם אחת, ולכן העמוד חוזר שלם */
   if (busy || pop) return; if (push) { if (gm) match(nw); else watch(nw, 160); if (lb === 1) scene(nw, 0, 90); } else scene(nw, 0, D === 'album' ? 60 : 40);
 }
-/* עמוד משחק: התוצאה נפתחת מהאמצע, ומתחתיה הכרטיסים נכנסים אחד אחרי השני. סמלי הקבוצות מוסתרים כל זמן שהעמוד נפתח, ומתבהרים במקום רק כשהכל עומד */
-const LAND = { classic: 520, flat: 420, album: 440, studio: 470 };
-/* גם תוכן שנטען באמצע הפתיחה (טבלת הרבעים) מחכה: land – הרגע שבו העמוד עומד */
+/* עמוד משחק. קודם המעבר מהעמוד הקודם, ובו סמלי הקבוצות מוסתרים. ברגע שהעמוד עומד (LAND) מתחילה הפתיחה שלו:
+   שני הסמלים נכנסים כל אחד מהצד שלו, התוצאה נפתחת ביניהם, והכרטיסים שמתחת עולים אחד אחרי השני */
+const LAND = { classic: 500, flat: 320, album: 450, studio: 410 };
+/* קלאסי – מתגלגלים כמו כדור ונעצרים. ללא רקע – מחליקים בשקט. אלבום – מדבקות שמודבקות אחת אחרי השנייה. סטודיו – נכנסים חד מהצד */
+const enter = (e, k, i, ms) => D === 'flat' ? an(e, [{ opacity: 0, translate: k * 24 + 'px 0' }, { opacity: 1, translate: '0 0' }], 360, ms)
+  : D === 'studio' ? an(e, [{ opacity: 0, translate: k * 70 + 'px 0' }, { opacity: 1, offset: .25 }, { translate: '0 0' }], 460, ms, OUT)
+  : D === 'album' ? an(e, [{ opacity: 0, scale: '1.55', rotate: k * 16 + 'deg' }, { opacity: 1, offset: .35 }, { scale: '.95', rotate: k * -2 + 'deg', offset: .72 }, { opacity: 1, scale: '1', rotate: '0deg' }], 360, ms + i * 130, 'cubic-bezier(.4, 0, .5, 1)')
+  : an(e, [{ opacity: 0, translate: k * 36 + 'px 0', rotate: k * 120 + 'deg' }, { opacity: 1, offset: .3 }, { translate: k * -5 + 'px 0', rotate: k * -8 + 'deg', offset: .72 }, { opacity: 1, translate: '0 0', rotate: '0deg' }], 560, ms, 'cubic-bezier(.3, 0, .3, 1)');
+/* גם תוכן שנטען באמצע המעבר (טבלת הרבעים) מחכה: land – הרגע שבו העמוד עומד */
 let land = 0;
-const crests = (root, ms = LAND[D]) => all(root, 'img.crest').forEach(e => an(e, [{ opacity: 0 }, { opacity: 1 }], 220, ms, 'linear'));
+const HERO = '.hero-x, .glass-red';
+function crests(root, ms = LAND[D]) {
+  const L = all(root, 'img.crest'), H = L.filter(e => e.closest(HERO)).slice(0, 2), x = H.map(e => { const r = box(e); return r.left + r.width / 2; });
+  L.forEach(e => { const i = H.indexOf(e); if (i >= 0 && H.length === 2) enter(e, Math.sign(x[i] - x[1 - i]) || 1, i, ms); else an(e, [{ opacity: 0 }, { opacity: 1 }], 220, ms, 'linear'); });
+}
 function match(root) {
   const go = plan(root), M = root.querySelector('.al-du .mm, .hero-x .in .gc') || [...root.querySelectorAll('.gm-hd > .num, .gm-hd > .xb')][0], S = [...root.querySelectorAll('.stack > *')].slice(1, 8).filter(e => on(box(e)));
-  if (M) an(M, D === 'flat' || D === 'studio' ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, scale: '.7' }, { opacity: 1, scale: '1' }], 320, 160, OUT);
-  S.forEach((e, i) => row(e, 120 + i * F.st * 1.5, 0, i)); go(180);
+  if (M) an(M, D === 'flat' || D === 'studio' ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, scale: '.5' }, { opacity: 1, scale: '1' }], 320, LAND[D] + (D === 'flat' ? 60 : D === 'studio' ? 110 : 200), OUT);
+  S.forEach((e, i) => row(e, LAND[D] - 60 + i * F.st * 1.5, 0, i)); go(LAND[D]);
 }
 
 /* ---------- חלונות: נפתחים ונסגרים לפי מה שהם ---------- */
@@ -285,7 +295,7 @@ function watchDom(recs) {
       if (D === 'album' && x.matches('.mc-g') && T && t.isConnected) { const n = t.querySelector('.mc-g'); if (n && n !== x) { const r = box(n), l = layer('div', 'mo-cal al', { position: 'fixed', zIndex: 20, left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', pointerEvents: 'none', transformOrigin: 'top' }); l.appendChild(x); drop(an(l, [{ transform: 'perspective(900px) rotateX(0deg)', opacity: 1 }, { opacity: 1, offset: .7 }, { transform: 'perspective(900px) rotateX(75deg) translateY(-20px)', opacity: 0 }], 360, 0, 'ease-in', { fill: 'both' }), l); } }
     });
     m.addedNodes.forEach(x => {
-      if (x.nodeType !== 1 || mine.has(x) || !x.isConnected) return; if (hold > 0 && main && main.contains(x)) crests(x, hold);
+      if (x.nodeType !== 1 || mine.has(x) || !x.isConnected) return; if (hold > 0 && main && main.contains(x)) crests(x, hold + 40);
       if (x.matches('.pts-pop')) { scored(x.parentElement, 0); return; } if (x.matches('.tick')) { tick(x); return; } if (x.matches('#hd .badge')) { ring2(); return; }
       if (x.matches('.pbp-row')) { plays.push(x); return; }
       if (paged || !main || !t.closest('main, .full')) return; if (x.closest('.sk-src')) return;

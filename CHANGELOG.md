@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.177
+
+גרסת בטא (ניסיונית). סמלי הקבוצות הם עכשיו חלק מאנימציית הפתיחה של עמוד המשחק: הם לא מופיעים במעבר מהעמוד הקודם, וברגע שהעמוד עומד הם נכנסים, והתוצאה או הספירה לאחור נפתחת אחריהם. לכל עיצוב כניסה משלו: בקלאסי הסמלים מתגלגלים כמו כדור, בללא רקע הם מחליקים, באלבום מדבקות הם מודבקים ובסטודיו הם נכנסים חד מהצד.
+@en: Beta (experimental). The team crests are now part of the game page's opening animation: they stay out of the transition from the previous page, then come in once the page has settled, followed by the score or the countdown. Each design has its own entrance: in Classic the crests roll in like a ball, in No background they glide, in Sticker Album they are stuck on, and in Studio they cut in from the side.
+
 ## 2.176
 
 גרסת בטא (ניסיונית). האנימציות בכל העיצובים רצות חלק יותר: מעברים בין עמודים, מספרים שסופרים, פס הניווט, טעינה ומשיכה לרענון. עמוד משחק נפתח באנימציה חדשה: סמלי הקבוצות לא מופיעים בזמן שהעמוד נפתח, אלא רק אחרי שהוא נעצר. תוקנה גם תקלה שבה העמוד התרחב לרגע הצידה בזמן מעבר.
