@@ -1,12 +1,16 @@
 /* מצב בדיקה: המשחק הבא כאילו הוא בלייב, משריקת הפתיחה ועד הסיום (כ-6 דקות). הסטטוסים, השעון ומהלך המשחק
-   כתובים בדיוק כמו במקורות האמיתיים (applyLs), כדי שהאפליקציה וההתראות יעברו את אותה הדרך כמו במשחק אמיתי */
+   כתובים בדיוק כמו במקורות האמיתיים (applyLs), כדי שהאפליקציה וההתראות יעברו את אותה הדרך כמו במשחק אמיתי.
+   כל המשחק נקבע מראש (demoRun): אותה התחלה נותנת תמיד את אותו משחק, ובכל רגע מוצג הצעד שמתאים לשעון. כך המשחק ממשיך
+   גם כשהאפליקציה לא על המסך או סגורה (DemoService), והאפליקציה וההתראות מראות תמיד אותו דבר */
 import { ME } from './constants.js';
 import { DB, url365 } from './store.js';
 import { PBQ, topOf } from './live.js';
 
 /* עמודות השורה של שחקן בטבלת הסטטיסטיקה */
 const PTS = 4, REB = 5, AST = 6, STL = 7, BLK = 8, FGM = 9, FGA = 10, TPM = 11, TPA = 12, FTM = 13, FTA = 14, OR = 15, DR = 16, TO = 17, PF = 18, ID = 19;
-const rnd = n => Math.random() * n | 0, any = a => a[rnd(a.length)];
+/* הגרלה עם זרע ששמור במצב המשחק (s) */
+let seed = 0; const rand = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const rnd = n => rand() * n | 0, any = a => a[rnd(a.length)];
 const mmss = s => String(s / 60 | 0).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 const mins = s => (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0');
 const zero = (name, num, starter, id) => { const r = Array(20).fill(0); r[0] = name; r[1] = num; r[2] = starter; r[3] = '0:00'; r[ID] = id || 0; return r; };
@@ -28,12 +32,16 @@ export function mkDemo(n, gsOf, ot = 0) {
   const src = DB.F.filter(f => f.r && gsOf(f.id) && gsOf(f.id).pl).sort((a, b) => b.t - a.t)[0], g0 = src ? gsOf(src.id) : null;
   const pl = g0 && g0.pl[0].length >= 5 && g0.pl[1].length >= 5 ? g0.pl.map((t, k) => t.map((r, i) => zero(!k && (DB.PL.find(x => String(x[0]) === String(r[1])) || [])[1] || r[0], r[1], i < 5 ? 1 : 0, r[ID]))) : null;
   return done({ app: n.id, id: 0, jh: !!n.h, status: 'live', st: stOf(1), clock: '10:00', url: url365(n), demo: 1, ot, qa: [[0, 0]], pbp: [mark(1, '10:00', 'תחילת ' + PBQ(1))],
-    gs: pl ? { pl } : null, sec: pl ? pl.map(t => t.map(() => 0)) : [[], []], on: [[0, 1, 2, 3, 4], [0, 1, 2, 3, 4]], brk: 0, el: 0, left: 5 });
+    gs: pl ? { pl } : null, sec: pl ? pl.map(t => t.map(() => 0)) : [[], []], on: [[0, 1, 2, 3, 4], [0, 1, 2, 3, 4]], brk: 0, el: 0, s: Math.random() * 2 ** 31 | 0 });
 }
 
-/* צעד אחד (כל 4 שניות). מחזיר null כשמצב הבדיקה נגמר, קצת אחרי סיום המשחק */
-export function demoTick(L) {
-  if (L.status === 'end') return L.left > 1 ? { ...L, left: L.left - 1 } : null;
+/* צעד אחד. אחרי סיום המשחק – null */
+export function demoTick(L) { if (L.status === 'end') return null; seed = L.s; const n = tick(L); return { ...n, s: seed }; }
+/* כל המשחק, צעד אחרי צעד, והצעד של רגע מסוים (null – הבדיקה נגמרה, קצת אחרי סיום המשחק) */
+export const STEP = 4000;
+export const demoRun = L => { const a = []; for (; L; L = demoTick(L)) a.push(L); return a; };
+export const demoAt = (d, now = Date.now()) => { const i = Math.max(0, Math.floor((now - d.t0) / STEP)); return i < d.run.length + 4 ? d.run[Math.min(i, d.run.length - 1)] : null; };
+function tick(L) {
   const q = L.qa.length, pbp = L.pbp.slice();
   if (L.brk) {
     if (L.brk > 1) return { ...L, brk: L.brk - 1, at: Date.now() };
@@ -46,16 +54,16 @@ export function demoTick(L) {
   const say = (i, k, text, big) => pbp.unshift({ q, clock, side: i ? 'o' : 'j', text: (pl && k >= 0 ? pl[i][k][0] : i ? 'יריבה' : ME) + ' – ' + text, big: big || 0, sc: big ? [0, 1].map(z => qa.reduce((a, x) => a + x[z], 0)) : null });
   if (pl) on.forEach((a, i) => a.forEach(k => { tm[i][k] += dt; pl[i][k][3] = mins(tm[i][k]); }));
   /* לפני הסל: החטאה וריבאונד, איבוד או עבירה */
-  const x = Math.random(), a = rnd(2);
+  const x = rand(), a = rnd(2);
   if (x < .5) {
-    const k = who(a), three = Math.random() < .4, d = Math.random() < .75; add(a, k, FGA, ...(three ? [TPA] : [])); say(a, k, three ? 'החטאה לשלוש' : 'החטאה ל-2');
+    const k = who(a), three = rand() < .4, d = rand() < .75; add(a, k, FGA, ...(three ? [TPA] : [])); say(a, k, three ? 'החטאה לשלוש' : 'החטאה ל-2');
     const b = d ? 1 - a : a, z = who(b); add(b, z, REB, d ? DR : OR); say(b, z, d ? 'ריבאונד הגנה' : 'ריבאונד התקפה');
   } else if (x < .65) { const k = who(a), z = who(1 - a); add(a, k, TO); add(1 - a, z, STL); say(a, k, 'איבוד'); say(1 - a, z, 'חטיפה'); }
   else if (x < .8) { const k = who(a); add(a, k, PF); say(a, k, 'עבירה'); }
   const gap = () => qa.reduce((v, y) => v + y[0] - y[1], 0), basket = (i, p) => {
     const k = who(i); qa[q - 1][i] += p;
     if (pl) pl[i][k][PTS] += p; add(i, k, ...(p === 1 ? [FTM, FTA] : p === 3 ? [FGM, FGA, TPM, TPA] : [FGM, FGA]));
-    if (p > 1 && Math.random() < .6) add(i, who(i, k), AST);
+    if (p > 1 && rand() < .6) add(i, who(i, k), AST);
     say(i, k, p === 3 ? 'שלשה' : p === 2 ? 'קליעה ל-2' : 'קליעה מהעונשין', 1);
   };
   /* כשהרבע צריך להיגמר בשוויון (לפני הארכה) – הקבוצה שבפיגור מתקרבת ככל שנשאר פחות זמן, והסל האחרון משווה */
@@ -63,15 +71,18 @@ export function demoTick(L) {
   if (last && tie) for (let g = d; g; g = gap()) basket(g > 0 ? 1 : 0, Math.min(3, Math.abs(g)));
   else if (last && !d) basket(rnd(2), any([2, 3]));
   else if (tie && Math.abs(d) > room) basket(d > 0 ? 1 : 0, any([2, 2, 3]));
-  else if (Math.random() < .93) { const i = Math.random() < .53 ? 0 : 1, p = any([2, 2, 2, 3, 3, 1]); if (!last || d + (i ? -p : p)) basket(i, p); }
+  else if (rand() < .93) { const i = rand() < .53 ? 0 : 1, p = any([2, 2, 2, 3, 3, 1]); if (!last || d + (i ? -p : p)) basket(i, p); }
   /* חילוף – אחרי הדקות הראשונות (עד אז כבר הגיעו שמות השחקנים של היריבה) */
-  if (pl && L.el > 6) on.forEach((t, i) => { const b = pl[i].map((r, k) => k).filter(k => !t.includes(k) && k < 10); if (b.length && Math.random() < .4) t[rnd(5)] = any(b); });
+  if (pl && L.el > 6) on.forEach((t, i) => { const b = pl[i].map((r, k) => k).filter(k => !t.includes(k) && k < 10); if (b.length && rand() < .4) t[rnd(5)] = any(b); });
   const o = { ...L, clock, qa, pbp, el, sec: tm, on, gs: pl ? { pl } : null };
   if (sec) return done(o);
   const over = q >= 4 && gap() !== 0;
   pbp.unshift(mark(q, '00:00', over ? 'סיום המשחק' : 'סיום ' + PBQ(q)));
   return done({ ...o, clock: '', status: over ? 'end' : 'live', st: over ? 'סיום' : q === 2 ? 'מחצית' : 'סיום ' + PBQ(q), brk: over ? 0 : q === 2 ? 4 : 3 });
 }
+
+/* שמות השחקנים הגיעו אחרי ההתחלה: אפשר להחליף אותם עד החילוף הראשון, בלי שהמשחק עצמו משתנה */
+export const demoSoon = L => !!L && L.el <= 6;
 
 /* שחקני היריבה האמיתית במקום השחקנים של המשחק שממנו נלקח הסגל */
 export function demoNames(L, sq) {

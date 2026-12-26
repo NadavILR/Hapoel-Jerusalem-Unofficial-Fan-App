@@ -11,6 +11,8 @@ public class LiveAlarmReceiver extends BroadcastReceiver {
     static final String ACTION_REMIND = "il.nadavilr.hapoeljerusalem.REMIND";
     /** The game's notification was swiped away. */
     static final String ACTION_SWIPED = "il.nadavilr.hapoeljerusalem.GAME_SWIPED";
+    /** The test mode's game goes on after the app was closed. */
+    static final String ACTION_TEST = "il.nadavilr.hapoeljerusalem.TEST_GAME";
     static final String ACTION_WATCHDOG = "il.nadavilr.hapoeljerusalem.LIVE_WATCHDOG";
 
     @Override
@@ -22,6 +24,10 @@ public class LiveAlarmReceiver extends BroadcastReceiver {
         }
         if (ACTION_SWIPED.equals(a)) {
             GameAlerts.forget(context, intent.getIntExtra("at", 100), intent.getBooleanExtra("test", false));
+            return;
+        }
+        if (ACTION_TEST.equals(a)) {
+            DemoService.resume(context);
             return;
         }
         if (ACTION_WATCHDOG.equals(a)) {

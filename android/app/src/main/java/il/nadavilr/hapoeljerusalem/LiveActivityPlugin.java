@@ -14,20 +14,13 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  * The live score card from the app's side:
  * - sync({on, games:[{t, c, eg}], jer:{shirt: name}}) – live-score setting, the next games and Hapoel's roster;
  *   if a game is on right now, the card starts immediately;
- * - demo({...}) – test mode (three taps under the home screen) shows the same card with the simulated game;
+ * - demoGame({game}) – test mode (three taps on the home button): plays the simulated game; demo({...}) – the test screen: the card once;
  * - takeOpen() – the game whose card was tapped ({t}: its tip-off), once, so the app opens that game's page.
  */
 @CapacitorPlugin(name = "LiveActivity")
 public class LiveActivityPlugin extends Plugin {
 
     private static long pendingOpen;
-    /** Test mode: the previous simulated score, for the +1 / +2 / +3 badge. */
-    private static int demoHs = -1, demoAs = -1;
-    private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
-    private static Runnable demoClear;
-    /** Test mode: the same detection of quarters as in a real game, and what it has already sent. */
-    private static GameWatch demoWatch;
-    private static final java.util.Set<String> demoSent = new java.util.HashSet<>();
 
     /** From MainActivity: the app was opened from the live score card. */
     static void fromIntent(Intent i) {
@@ -259,12 +252,28 @@ public class LiveActivityPlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** Test mode: the whole simulated game (DemoService.play), or – without one – turns it off. Returns {shown, alerts}. */
+    @PluginMethod
+    public void demoGame(PluginCall call) {
+        Context c = getContext();
+        JSObject r = new JSObject(), g = call.getObject("game");
+        if (g == null) {
+            DemoService.stop(c);
+            r.put("shown", false);
+        } else if (!NotificationManagerCompat.from(c).areNotificationsEnabled()) {
+            r.put("shown", false);
+            r.put("reason", "notifications-off");
+        } else {
+            DemoService.play(c, g);
+            r.put("shown", true);
+            r.put("alerts", GameWatch.on(c, g.optString("c", "")));
+        }
+        call.resolve(r);
+    }
+
     /**
-     * Test mode: demo({t, c, comp, status, clock, play, end, el, home:{name, score, img}, away:{name, score, img}})
-     * shows / updates the card, and sends the game's notifications by the app's settings, exactly as in a real game
-     * ({@code el}: minutes since the simulated tip-off). demo({}) without teams removes it; the notification of a game that ended stays.
-     * Returns {shown, alerts}. Runs on Capacitor's plugin thread, so the crests
-     * can be downloaded here.
+     * The notification test screen: demo({t, comp, status, clock, play, home:{name, score, img}, away:{name, score, img}})
+     * shows the live card once; demo({}) removes it. Runs on Capacitor's plugin thread, so the crests can be downloaded here.
      */
     @PluginMethod
     public void demo(PluginCall call) {
@@ -272,87 +281,35 @@ public class LiveActivityPlugin extends Plugin {
         JSObject r = new JSObject();
         JSObject home = call.getObject("home"), away = call.getObject("away");
         NotificationManagerCompat nm = NotificationManagerCompat.from(c);
+        r.put("shown", false);
         if (home == null || away == null) {
-            demoHs = -1;
-            demoAs = -1;
-            if (demoClear != null) MAIN.removeCallbacks(demoClear);
-            demoClear = null;
-            DemoService.stop(c);
             nm.cancel(LiveScoreService.NOTIF_ID);
-            if (!demoSent.contains("end")) nm.cancel(GameAlerts.TEST_ID);
-            demoWatch = null;
             NotifGroup.refresh(c);
-            NextGameWidget.clearLive(c);
-            r.put("shown", false);
-            call.resolve(r);
-            return;
-        }
-        if (!nm.areNotificationsEnabled()) {
-            r.put("shown", false);
+        } else if (!nm.areNotificationsEnabled()) {
             r.put("reason", "notifications-off");
-            call.resolve(r);
-            return;
-        }
-        LiveGame g = new LiveGame();
-        Long t = call.getLong("t");
-        g.t = t != null ? t : 0L;
-        g.comp = call.getString("comp", "");
-        g.status = call.getString("status", "");
-        g.clock = call.getString("clock", "");
-        g.play = call.getString("play", "");
-        g.homeName = home.optString("name", "");
-        g.awayName = away.optString("name", "");
-        g.hs = home.optInt("score", 0);
-        g.as = away.optInt("score", 0);
-        g.homeImg = home.optString("img", null);
-        g.awayImg = away.optString("img", null);
-        if (demoHs >= 0) {
-            g.popHome = LiveGame.delta(g.hs, demoHs);
-            g.popAway = LiveGame.delta(g.as, demoAs);
-        }
-        demoHs = g.hs;
-        demoAs = g.as;
-        // The home-screen widget shows the simulated game too
-        g.meHome = g.homeName.contains(LiveGame.TEAM);
-        boolean end = Boolean.TRUE.equals(call.getBoolean("end", false));
-        if (end) NextGameWidget.clearLive(c);
-        else NextGameWidget.live(c, g);
-        LiveScoreService.ensureChannel(c);
-        try {
-            android.graphics.Bitmap hc = LiveGame.crestFor(c, g.homeName, g.homeImg), ac = LiveGame.crestFor(c, g.awayName, g.awayImg);
-            android.app.Notification card = LiveGame.card(c, g, hc, ac, end, null);
-            if (demoWatch == null) DemoService.start(c, card);
-            nm.notify(LiveScoreService.NOTIF_ID, card);
-            NotifGroup.refresh(c);
-            r.put("shown", true);
-            if (demoWatch == null) {
-                demoWatch = new GameWatch();
-                demoSent.clear();
-                GameAlerts.forget(c, 100, true); // nothing left from an earlier test
+        } else {
+            LiveGame g = new LiveGame();
+            Long t = call.getLong("t");
+            g.t = t != null ? t : 0L;
+            g.comp = call.getString("comp", "");
+            g.status = call.getString("status", "");
+            g.clock = call.getString("clock", "");
+            g.play = call.getString("play", "");
+            g.homeName = home.optString("name", "");
+            g.awayName = away.optString("name", "");
+            g.hs = home.optInt("score", 0);
+            g.as = away.optInt("score", 0);
+            g.homeImg = home.optString("img", null);
+            g.awayImg = away.optString("img", null);
+            g.meHome = g.homeName.contains(LiveGame.TEAM);
+            LiveScoreService.ensureChannel(c);
+            try {
+                nm.notify(LiveScoreService.NOTIF_ID, LiveGame.card(c, g, LiveGame.crestFor(c, g.homeName, g.homeImg), LiveGame.crestFor(c, g.awayName, g.awayImg), false, null));
+                NotifGroup.refresh(c);
+                r.put("shown", true);
+            } catch (SecurityException e) {
+                r.put("reason", "notifications-off");
             }
-            String comp = call.getString("c", "");
-            r.put("alerts", GameWatch.on(c, comp));
-            if (end) {
-                demoWatch.end(c, g, g.t, comp, demoSent::add, true);
-                DemoService.release(c);
-            } else demoWatch.live(c, g, g.t, g.t + (long) (call.getDouble("el", 0.0) * 60_000L), comp, demoSent::add, true);
-            // Remove the +N badge once it has faded (in case the next simulated update is late)
-            if (demoClear != null) MAIN.removeCallbacks(demoClear);
-            demoClear = null;
-            if (!end && (g.popHome > 0 || g.popAway > 0)) {
-                demoClear = () -> {
-                    g.popHome = 0;
-                    g.popAway = 0;
-                    try {
-                        if (demoHs >= 0) nm.notify(LiveScoreService.NOTIF_ID, LiveGame.card(c, g, hc, ac, false, null));
-                    } catch (SecurityException ignored) {
-                    }
-                };
-                MAIN.postDelayed(demoClear, 3_500L);
-            }
-        } catch (SecurityException e) {
-            r.put("shown", false);
-            r.put("reason", "notifications-off");
         }
         call.resolve(r);
     }

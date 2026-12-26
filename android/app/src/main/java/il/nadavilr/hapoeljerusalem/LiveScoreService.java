@@ -40,6 +40,7 @@ public class LiveScoreService extends Service {
 
     private HandlerThread thread;
     private Handler handler;
+    private Awake awake;
     private long tipOff;
     private boolean wasLive, finalShown, finished;
     /** The live card as last posted (kept when the service is started again). */
@@ -102,6 +103,7 @@ public class LiveScoreService extends Service {
             return START_NOT_STICKY;
         }
         if (handler == null) {
+            awake = new Awake(this, "live");
             thread = new HandlerThread("hpj-live");
             thread.start();
             handler = new Handler(thread.getLooper());
@@ -128,6 +130,7 @@ public class LiveScoreService extends Service {
         NotifGroup.refresh(this);
         if (handler != null) handler.removeCallbacksAndMessages(null);
         if (thread != null) thread.quitSafely();
+        if (awake != null) awake.off();
         handler = null;
         thread = null;
         super.onDestroy();
@@ -143,6 +146,9 @@ public class LiveScoreService extends Service {
 
     private void poll() {
         long wait = LIVE_POLL, now = System.currentTimeMillis();
+        // With the screen off the phone would fall asleep between the checks. Long enough for slow answers and the longest wait
+        Awake a = awake;
+        if (a != null) a.more(3 * MIN);
         En.load(this); // the plays' names, by the app's language
         if (!LiveScheduler.allowed(this)) {
             finish(null);

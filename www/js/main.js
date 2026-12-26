@@ -14,7 +14,7 @@ import { refresh, prime, loadOnce, status } from './data/refresh.js';
 import { gsScan, squadOf } from './data/s365.js';
 import { hlScan } from './data/media.js';
 import { pollLive, savedLive, saveLive } from './data/live.js';
-import { mkDemo, demoTick, demoNames } from './data/demo.js';
+import { mkDemo, demoNames, demoRun, demoAt, demoSoon, STEP } from './data/demo.js';
 import { checkUpdate } from './data/updates.js';
 import { NT, LN, permOf, askPerm, syncReminders, deviceNotify, firedOnce } from './features/notify.js';
 import Home, { carHome } from './pages/home.js';
@@ -100,7 +100,7 @@ function App() {
   }, [pg, arg, game && game.id, player && player[1]]);
   const [toasts, setToasts] = useState([]), [rem, setRem] = useState(() => LS.get('hpj-rem', {})), [notes, setNotes] = useState(() => LS.get('hpj-notes', [])), [pf, setPf] = useState(() => ({ ...PF0, ...LS.get('hpj-pf', {}) }));
   const [perm, setPerm] = useState(NATIVE ? 'default' : typeof Notification !== 'undefined' ? Notification.permission : 'denied');
-  const [live, setLive] = useState(savedLive), liveR = useRef(live), [demo, setDemo] = useState(null), [demoAsk, setDemoAsk] = useState(null), taps = useRef([]);
+  const [live, setLive] = useState(savedLive), liveR = useRef(live), demoR = useRef(null), [demo, setDemo] = useState(() => { const d = savedDemo(); demoR.current = d; return d && demoAt(d); }), [demoAsk, setDemoAsk] = useState(null), taps = useRef([]);
   useEffect(() => LS.set('hpj-notes', notes.slice(0, 30)), [notes]); useEffect(() => LS.set('hpj-pf', pf), [pf]); useEffect(() => LS.set('hpj-rem', rem), [rem]);
   /* הודעה בתוך האפליקציה: נכנסת מלמטה, ואחרי 3.5 שניות יוצאת (אנימציית יציאה) ורק אז יורדת */
   const toast = useCallback(t => { const id = Math.random(); setToasts(x => [...x.slice(-2), { id, t }]); setTimeout(() => setToasts(x => x.map(y => y.id === id ? { ...y, out: 1 } : y)), 3500); setTimeout(() => setToasts(x => x.filter(y => y.id !== id)), 3500 + 280); }, []);
@@ -135,7 +135,8 @@ function App() {
   const togRem = f => { const on = !rem[f.id]; setRem(r => ({ ...r, [f.id]: on })); toast(on ? 'תזכורת שעה לפני המשחק הוגדרה' : 'התזכורת בוטלה'); };
 
   /* ---------- לייב: מ-10 דקות לפני שריקת הפתיחה ועד הסיום ---------- */
-  useEffect(() => { if (!demo) return; const i = setInterval(() => setDemo(d => d && demoTick(d)), 4000); return () => clearInterval(i); }, [!!demo]);
+  /* מצב בדיקה: הצעד שמתאים לשעון, גם אחרי שהאפליקציה לא הייתה על המסך */
+  useEffect(() => { if (!demo) return; const f = () => setDemo(demoR.current && demoAt(demoR.current)), i = setInterval(f, 500); document.addEventListener('visibilitychange', f); return () => { clearInterval(i); document.removeEventListener('visibilitychange', f); }; }, [!!demo]);
   useEffect(() => {
     if (DB.shape) return; let stop = false, tm = null;
     const tick = async () => {
@@ -183,20 +184,23 @@ function App() {
     const take = () => P.takeNotes && P.takeNotes().then(r => { const a = (r && r.notes) || []; if (a.length) setNotes(n => [...a.reverse().map(x => ({ id: x.ts + Math.random(), t: x.t, ts: x.ts, r: 0 })), ...n].slice(0, 30)); }).catch(() => { });
     sync(); take(); const v = () => { if (document.visibilityState === 'visible') { sync(); take(); } }; document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v);
   }, [DB.F, DB.ok, pf]);
-  /* מצב בדיקה גם בכרטיס הלייב הנייטיב */
-  const demoKey = useRef('');
+  /* מצב בדיקה בחלק הנייטיב: המשחק כולו נשלח מראש, והטלפון מציג אותו לפי השעון (DemoService) – גם כשהאפליקציה סגורה */
+  const demoSend = (L0, t0, first) => {
+    const d = demoR.current = { t0, run: demoRun(L0) }, n = DB.F.find(f => f.id === L0.app), P = plug('LiveActivity'); LS.set('hpj-demo', { L0, t0 }); setDemo(demoAt(d));
+    if (!P || !P.demoGame || !n) return;
+    const me = { name: ME }, them = { name: teamNameHe(n.o), img: crestSrcs(n.o)[0] || null };
+    P.demoGame({ game: { t0, every: STEP, t: n.t, c: n.c || '', comp: compLabel(n), home: n.h ? me : them, away: n.h ? them : me, steps: d.run.map(L => { const p = L.pbp[0]; return [L.st, L.clock, p ? (p.clock ? p.clock + ' · ' : '') + p.text : '', L.hs, L.as, +L.el.toFixed(2), L.status === 'end' ? 1 : 0]; }) } })
+      .then(x => { if (!first || !x) return; if (x.shown === false) toast('כדי לראות את התוצאה בלייב במגש ההתראות יש לאשר התראות לאפליקציה בהגדרות המכשיר'); else if (x.alerts === false) toast('התראות המשחק כבויות בהגדרות, ולכן לא יישלחו גם במצב בדיקה'); }).catch(() => { });
+  };
+  const demoWas = useRef(false);
   useEffect(() => {
-    const P = plug('LiveActivity'); if (!P) return;
-    if (!demo) { if (demoKey.current) { demoKey.current = ''; P.demo({}).catch(() => { }); } return; }
-    const n = DB.F.find(f => f.id === demo.app), op = n ? n.o : '', r = demo.r || [0, 0];
-    const me = { name: ME, score: r[0], img: 'https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v8/Competitors/634' }, them = { name: teamNameHe(op), score: r[1], img: crestSrcs(op)[0] || null }, p0 = (demo.pbp || [])[0];
-    const o = { t: n ? n.t : 0, c: n ? n.c || '' : '', end: demo.status === 'end', comp: n ? compLabel(n) : '', play: p0 ? (p0.clock ? p0.clock + ' · ' : '') + p0.text : '', status: demo.st || '', clock: demo.clock || '', home: n && !n.h ? them : me, away: n && !n.h ? me : them }, k = JSON.stringify(o), first = !demoKey.current;
-    if (k === demoKey.current) return; demoKey.current = k;
-    P.demo({ ...o, el: demo.el }).then(x => { if (!first || !x) return; if (x.shown === false) toast('כדי לראות את התוצאה בלייב במגש ההתראות יש לאשר התראות לאפליקציה בהגדרות המכשיר'); else if (x.alerts === false) toast('התראות המשחק כבויות בהגדרות, ולכן לא יישלחו גם במצב בדיקה'); }).catch(() => { });
-  }, [demo]);
+    if (demo) { if (!demoWas.current && demoR.current && demoR.current.L0) demoSend(demoR.current.L0, demoR.current.t0); demoWas.current = true; return; } // האפליקציה נפתחה מחדש באמצע הבדיקה
+    if (!demoWas.current && !LS.get('hpj-demo', null)) return; demoWas.current = false; // גם כשהבדיקה נגמרה בזמן שהאפליקציה הייתה סגורה: הכרטיס יורד
+    demoR.current = null; LS.set('hpj-demo', null); const P = plug('LiveActivity'); if (P && P.demoGame) P.demoGame({}).catch(() => { });
+  }, [!!demo]);
 
   /* במצב בדיקה, כמו במשחק אמיתי: הודעה באפליקציה בתחילת המשחק ובסיומו (באנדרואיד ההתראות עצמן נשלחות מהחלק הנייטיב) */
-  const demoSt = useRef('');
+  const demoSt = useRef(demo ? demo.status : '');
   useEffect(() => {
     const st = demo ? demo.status : '', was = demoSt.current; if (st === was) return; demoSt.current = st;
     const n = demo && DB.F.find(f => f.id === demo.app); if (!n || pf.on === 0 || !pf.quarter || (n.c && pf.comps && !pf.comps[n.c])) return;
@@ -263,11 +267,11 @@ function App() {
   const demoGs = DB.F.filter(f => !f.r && f.t > Date.now() - 4 * H).sort((a, b) => a.t - b.t); // הראשון – המשחק הבא, כמו במסך הבית
   const tapHome = () => {
     const t = Date.now(); taps.current = taps.current.filter(x => t - x < 700).concat(t); if (taps.current.length < 3) return; taps.current = [];
-    if (demo) { setDemo(null); toast('מצב בדיקה כובה'); }
+    if (demo) { demoR.current = null; setDemo(null); toast('מצב בדיקה כובה'); }
     else if (demoGs.length) setDemoAsk({ g: demoGs[0] });
   };
   const startDemo = ot => {
-    const n = demoAsk && DB.F.find(f => f.id === demoAsk.g.id); setDemoAsk(null); if (n) { setDemo(mkDemo(n, gsOf, ot)); toast('מצב בדיקה: משחק מדומה מול ' + n.o); squadOf(n).then(s => setDemo(d => d && d.app === n.id ? demoNames(d, s) : d)).catch(() => { }); }
+    const n = demoAsk && DB.F.find(f => f.id === demoAsk.g.id); setDemoAsk(null); if (n) { const L0 = mkDemo(n, gsOf, ot), t0 = Date.now(); demoSend(L0, t0, true); toast('מצב בדיקה: משחק מדומה מול ' + n.o); squadOf(n).then(s => { const d = demoR.current; if (d && d.t0 === t0 && demoSoon(demoAt(d))) demoSend(demoNames(L0, s), t0); }).catch(() => { }); }
   };
 
   /* ---------- גובה הכותרת (לכפתורי חזרה ולתוצאה הנצמדת) ---------- */
@@ -330,6 +334,8 @@ function MorePage({ go, settings }) {
     <button onClick=${settings} class="more-b more-set glass press"><span class="ic-circle"><${Icon} n="cog" s=${22}/></span><span class="t-l xb">הגדרות</span></button></div>`);
 }
 
+/* בדיקה שהתחילה לפני שהאפליקציה נסגרה ועוד לא נגמרה */
+const savedDemo = () => { try { const x = LS.get('hpj-demo', null); if (!x || !x.L0 || !DB.F.some(f => f.id === x.L0.app)) return null; const d = { L0: x.L0, t0: x.t0, run: demoRun(x.L0) }; if (demoAt(d)) return d; } catch (e) { } return null; };
 /* מצב בדיקה: איזה משחק, ומתי הוא ייגמר. בחירת הסיום מתחילה אותו */
 const DemoRow = ({ f, on, now, ic, tap }) => html`<button ref=${now} class=${cx('li press', on && 'on')} aria-pressed=${on == null ? undefined : String(on)} onClick=${tap}><${Crest} n=${f.o} s=${36}/>
     <span class="grow"><span class="li-t">${(f.h ? 'מול ' : 'אצל ') + f.o}</span><span class="li-s">${fmt.dmy(f.t) + ' · ' + (f.tbd ? 'שעה טרם נקבעה' : fmt.time(f.t))}</span><span class="li-s">${compLabel(f)}</span></span>${ic || null}</button>`;
