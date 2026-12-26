@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.171
+
+גרסת בטא (ניסיונית). כפתורי הסינון בכותרת כבר לא זזים ולא נחתכים כשגוררים אותם, ובכל העיצובים הם מתוחים לכל רוחב הכותרת. בעמוד המשחקים, המעבר בין רשימה ללוח שנה הוא עכשיו כפתור אחד ליד הפעמון. בטבלאות ירד הכיתוב של רצף הניצחונות וההפסדים מתחת לשם הקבוצה (הוא נשאר בעמודת הרצף), וכל השורות בכל הטבלאות באותו גובה.
+@en: Beta (experimental). The filter buttons in the header no longer slide or get cut off when you drag them, and in every design they now stretch across the full width of the header. On the games page, switching between list and calendar is now a single button next to the bell. In the standings, the winning and losing streak text under team names is gone (it stays in the streak column), and every row in every table is the same height.
+
 ## 2.170
 
 גרסת בטא (ניסיונית). שתי תחנות חדשות בציר הזמן של "אודות המועדון": עונת 2024/25, עם המהפך על הפועל תל אביב בחצי הגמר, השלשה של ג'ארד הארפר והגמר שנגמר בלי אלופה, ורכישת המועדון בידי מתן אדלסון ב-2023.
