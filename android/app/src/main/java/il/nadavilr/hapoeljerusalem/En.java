@@ -150,17 +150,21 @@ final class En {
 
     private static final Pattern PLAY = Pattern.compile("^(\\d\\d:\\d\\d · )?(.+) – (.+)$");
 
-    /** The play-by-play line of the live card, which is narrow: "04:15 · J. Harper – 3-pointer made". */
+    /**
+     * The play-by-play line of the live card, which is narrow: "04:15 · J. Harper – 3-pointer made". A long line goes
+     * without the play's time (the game clock is right above it).
+     */
     static String play(String s) {
         String o = out(s);
         if (!on || o == null) return o;
         o = o.replace("Three-pointer", "3-pointer").replace("Defensive", "Def.").replace("Offensive rebound", "Off. rebound");
         Matcher m = PLAY.matcher(o);
-        if (!m.matches() || m.group(3).endsWith("imeout")) return o; // a timeout: the name of a team
-        String who = m.group(2);
+        if (!m.matches()) return o;
+        String who = m.group(2), time = m.group(1) == null ? "" : m.group(1);
         int k = who.indexOf(' ');
-        if (k > 1) who = who.charAt(0) + "." + who.substring(k);
-        return (m.group(1) == null ? "" : m.group(1)) + who + " – " + m.group(3);
+        if (k > 1 && !m.group(3).endsWith("imeout")) who = who.charAt(0) + "." + who.substring(k); // a timeout: a team's name
+        String line = who + " – " + m.group(3);
+        return time.length() + line.length() > 34 ? line : time + line;
     }
 
     private static String swap(String s, Pattern p, Map<String, String> m) {
