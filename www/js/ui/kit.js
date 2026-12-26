@@ -86,4 +86,10 @@ export function HeaderSlot({ children }) {
   useEffect(() => { setEl(document.getElementById('hd-slot')); }, []);
   return el ? portal(html`<div class="hd-filters fx-in">${children}</div>`, el) : null;
 }
+/* כפתור של העמוד עצמו בשורת הכותרת, ליד הפעמון */
+export function HeaderAct({ children }) {
+  const [el, setEl] = useState(null);
+  useEffect(() => { setEl(document.getElementById('hd-act')); }, []);
+  return el ? portal(children, el) : null;
+}
 export const W = (a, b) => a > b ? 'ניצחון' : 'הפסד';

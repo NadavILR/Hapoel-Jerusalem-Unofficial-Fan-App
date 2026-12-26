@@ -138,7 +138,7 @@ html.dark .glass-red { background: linear-gradient(150deg, rgb(var(--red-rgb) / 
 .badge { position: absolute; top: 2px; left: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px var(--bg); }
 
 /* ---------- צ'יפים (סינון) ---------- */
-.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px 18px 12px; margin: 0 -14px; overscroll-behavior-x: contain; scroll-padding: 0 18px;
+.chips { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: 4px 18px 12px; margin: 0 -14px; overscroll-behavior-x: contain; scroll-padding: 0 18px;
   -webkit-mask-image: linear-gradient(to left, transparent, #000 18px, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to left, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
 .chips::-webkit-scrollbar { display: none; }
 .chip { position: relative; flex-shrink: 0; height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 700; white-space: nowrap; background: var(--faint); border: 1px solid transparent; color: var(--tx); display: inline-flex; align-items: center; gap: 6px; transition: background-color .2s var(--ease), color .2s var(--ease), transform .18s var(--ease); }
@@ -180,8 +180,13 @@ html.dark .glass-red { background: linear-gradient(150deg, rgb(var(--red-rgb) / 
 .unofficial { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--red-tx); background: rgb(var(--red-rgb) / .1); border-radius: 999px; padding: 1px 8px; margin-top: 3px; }
 /* סינון שמחובר לכותרת: נכנס בהחלקה כשגוללים למטה ויוצא כשחוזרים למעלה */
 #hd-slot:empty { display: none; }
-.hd-filters { }
-.hd-filters .chips { padding-top: 2px; }
+/* הכפתורים בכותרת מתוחים לכל רוחבה: מהסמל ועד הפעמון. אזור הלחיצה לא גדול מהכפתור, אחרת השורה נגללת בתוך עצמה */
+.hd-filters .chips { gap: 6px; margin: 0; padding: 0 0 10px; -webkit-mask: none; mask: none; }
+.hd-filters .chip { flex: 1 0 auto; justify-content: center; height: 36px; padding: 0 4px; font-size: min(13px, 3.4vw); }
+/* שש אפשרויות (כשיש גם גביע המדינה): שתי שורות של שלוש, במקום לחתוך */ .hd-filters .chips:has(> :nth-child(6)) { flex-wrap: wrap; } .hd-filters .chips:has(> :nth-child(6)) .chip { flex: 1 0 30%; }
+.hd-filters .chip::after { inset: 0; }
+.en .hd-filters .chips { -webkit-mask: none; mask: none; } html.en:not(.studio) .hd-filters .chips:has(> :last-child:nth-child(5)) { gap: 4px; } html.en:not(.studio) .hd-filters .chips:has(> :last-child:nth-child(5)) .chip { padding: 0 3px; font-size: min(12px, 3vw); }
+html.en .hd-filters .seg:has(> button:nth-of-type(3)) > button { padding: 0; font-size: min(12.5px, 3.2vw); letter-spacing: -.01em; }
 .fx-in { animation: fxIn .32s var(--ease) both; }
 @keyframes fxIn { from { opacity: 0; transform: translateY(-8px); } }
 .fx-sub { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s var(--ease), opacity .25s var(--ease); }

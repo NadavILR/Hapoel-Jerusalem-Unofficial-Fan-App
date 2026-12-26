@@ -3,7 +3,7 @@
 import { cover } from '../ui/motion.js';
 import { useEffect, useLayoutEffect, useRef, useMemo } from '../ui/html.js';
 import { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, liveCap, Score, End, Acts, Quarters, where, months, split, name, tap, isEn } from './looks/common.js';
-import { useNow, HeaderSlot, Empty, ExtLink, VideoPop } from '../ui/kit.js';
+import { useNow, Chips, HeaderSlot, Empty, ExtLink, VideoPop } from '../ui/kit.js';
 import { hasHeb, teamName, t } from '../core/i18n.js';
 import { COMPS, CN, LINKS } from '../data/constants.js';
 import { gsOf } from '../data/store.js';
@@ -15,7 +15,7 @@ import { Trophy } from '../ui/trophies.js';
 import { SEASON } from '../core/env.js';
 import { useStand, Full } from './worlds/base.js';
 import { finalOf } from './home.js';
-import { useView, ViewBar, Calendar } from './looks/cal.js';
+import { useView, ViewBtn, Calendar } from './looks/cal.js';
 
 const CH = [['stats', 'סטטיסטיקה'], ['clips', 'תקצירים'], ['news', 'חדשות']];
 /* האות צרה: fitK – המילה הארוכה נכנסת לרוחב w והשם כולו בשתי שורות לכל היותר; fit1 – שורה אחת */
@@ -178,7 +178,7 @@ export function Sched() {
   useEffect(() => { const y = A.returning() && MEM.y; MEM.y = 0; let n = 0; const go = () => { if (done.current) return true; if (y && document.body.scrollHeight > y) { window.scrollTo(0, y); return done.current = true; } if (!jump()) return false; /* השמות והגופן מתייצבים רגע אחרי הפתיחה; מי שכבר גולל נשאר במקומו */ let mv = false; const hit = () => { mv = true; }; ['touchstart', 'wheel', 'keydown'].forEach(k => addEventListener(k, hit, { once: true, passive: true })); setTimeout(() => { if (!mv && document.querySelector('.air-sc')) jump(); ['touchstart', 'wheel', 'keydown'].forEach(k => removeEventListener(k, hit)); }, 200); return done.current = true; }; if (go()) return; const t = setInterval(() => { if (go() || ++n > 20) clearInterval(t); }, 150); return () => clearInterval(t); }, []);
   const was = useRef(fl); useEffect(() => { if (was.current !== fl) { was.current = fl; jump(); } }, [fl]); const wv = useRef(vw); useEffect(() => { if (wv.current !== vw) { wv.current = vw; jump(); } }, [vw]);
   const open = f => { MEM.y = scrollY; A.openGame(f); };
-  return html`<div class="air-sc"><${HeaderSlot}><${ViewBar} items=${[['all', 'הכל'], ...Object.keys(COMPS).filter(k => DB.F.some(f => f.c === k)).map(k => [k, CN[k] || COMPS[k]])]} val=${fl} set=${setFl} view=${vw} setView=${setVw}/><//>
+  return html`<div class="air-sc"><${ViewBtn} view=${vw} setView=${setVw}/><${HeaderSlot}><${Chips} items=${[['all', 'הכל'], ...Object.keys(COMPS).filter(k => DB.F.some(f => f.c === k)).map(k => [k, CN[k] || COMPS[k]])]} val=${fl} set=${setFl} label="מפעל"/><//>
     ${!ls.length ? html`<${Empty} title=${'עונת ' + SEASON} sub="לוח המשחקים עוד לא נטען לאפליקציה."/>` : vw === 'cal' ? html`<${Calendar} ls=${ls} nx=${nx} lv=${f => LV && LV.app === f.id ? LV : null} now=${now} open=${open}/>` : months(ls, monthOf).map(([m, a]) => { const r = a.filter(f => f.r), w = r.filter(won).length; return html`<section key=${m}><h2><span>${m}</span>${r.length ? html`<i class="num">${w} נצ׳ · ${r.length - w} הפ׳</i>` : null}</h2>
       ${a.map(f => html`${f === nx ? html`<div key="now" ref=${nr} class="air-now"><span>עכשיו</span></div>` : null}<${Row} key=${f.id} f=${f} now=${now} big=${f === nx} lv=${LV && LV.app === f.id ? LV : null} open=${() => open(f)}/>`)}</section>`; })}</div>`;
 }

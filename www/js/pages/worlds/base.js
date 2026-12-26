@@ -1,5 +1,5 @@
 /* הבסיס המשותף לעיצובים שיש להם עולם משלהם: נתונים, מסננים, טבלאות וקישורים. כל עיצוב מסדר ומצייר אותם בעצמו (css/worlds.css) */
-import { useView, ViewBar, Calendar } from '../looks/cal.js';
+import { useView, ViewBtn, Calendar } from '../looks/cal.js';
 import { useEffect, useRef, useMemo } from '../../ui/html.js';
 import { useNow, Chips, HeaderSlot, Empty, Src, ExtLink, VideoPop } from '../../ui/kit.js';
 import { hasHeb, teamName } from '../../core/i18n.js';
@@ -58,7 +58,7 @@ export function useSched({ def = 'list', at = .3 } = {}) {
   const items = [['all', 'הכל'], ...Object.keys(COMPS).filter(k => DB.F.some(f => f.c === k)).map(k => [k, CN[k] || COMPS[k]])];
   const lv = f => LV && LV.app === f.id ? LV : null, open = f => { MEM.y = scrollY; A.openGame(f); };
   return { A, now, fl, ls, nx, LV, ref, lv, open, cal: vw === 'cal' && ls.length ? html`<${Calendar} ls=${ls} nx=${nx} lv=${lv} now=${now} open=${open}/>` : null, ms: months(ls, monthOf), rec: a => { const r = a.filter(f => f.r), w = r.filter(won).length; return r.length ? { w, l: r.length - w } : null; },
-    bar: html`<${HeaderSlot}><${ViewBar} items=${items} val=${fl} set=${k => { MEM.fl = k; setFl0(k); }} view=${vw} setView=${setVw}/><//>`, vw, none: ls.length ? null : html`<${Empty} title=${'עונת ' + SEASON} sub="לוח המשחקים עוד לא נטען לאפליקציה."/>` };
+    bar: html`<${ViewBtn} view=${vw} setView=${setVw}/><${HeaderSlot}><${Chips} items=${items} val=${fl} set=${k => { MEM.fl = k; setFl0(k); }} label="מפעל"/><//>`, vw, none: ls.length ? null : html`<${Empty} title=${'עונת ' + SEASON} sub="לוח המשחקים עוד לא נטען לאפליקציה."/>` };
 }
 /* הטבלאות: שורות אחידות לכל המפעלים. G – [[כותרת, שורות]] */
 const grp = t => t.map((r, i) => ({ n: r[0], i: i + 1, w: r[1], l: r[2], d: r[3], s: grpRun(r), tag: r[4] || '' }));

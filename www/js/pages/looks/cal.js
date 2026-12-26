@@ -1,7 +1,7 @@
 /* תצוגת לוח שנה של עמוד המשחקים, משותפת לכל העיצובים. כל עיצוב מצייר אותה בעצמו (css/worlds.css, "לוח שנה") */
 import { useRef, useEffect } from '../../ui/html.js';
 import { html, useState, cx, Icon, Crest, DB, compLabel, won, isPend, fmt, isEn, venueName, tap, End } from './common.js';
-import { Chips } from '../../ui/kit.js';
+import { HeaderAct } from '../../ui/kit.js';
 import { holidays } from '../../data/holidays.js';
 
 const KEY = 'hpj-sview', tt = (he, en) => isEn() ? en : he;
@@ -11,8 +11,8 @@ export function useView(def = 'list') {
   const [v, set] = useState(() => read(def));
   return [v, k => { try { localStorage.setItem(KEY, k); } catch (e) { } set(k); }];
 }
-/* שורת הסינון: המפעלים, ולצידם הבחירה בין רשימה ללוח שנה */
-export const ViewBar = ({ items, val, set, view, setView }) => html`<div class="sv"><${Chips} items=${items} val=${val} set=${set} label="מפעל"/><div class="sv-b" role="group" aria-label="תצוגה">${[['list', 'list', 'רשימה'], ['cal', 'cal', 'לוח שנה']].map(([k, ic, l]) => html`<button key=${k} class=${view === k ? 'on' : ''} aria-pressed=${String(view === k)} aria-label=${l} onClick=${() => view !== k && setView(k)}><${Icon} n=${ic} s=${19}/></button>`)}</div></div>`;
+/* מעבר בין רשימה ללוח שנה: כפתור אחד ליד הפעמון, ועליו האייקון של התצוגה שאליה עוברים */
+export const ViewBtn = ({ view, setView }) => { const to = view === 'cal' ? 'list' : 'cal'; return html`<${HeaderAct}><button class="icon-btn press hd-view" aria-label=${to === 'cal' ? 'לוח שנה' : 'רשימה'} onClick=${() => setView(to)}><${Icon} key=${to} n=${to} s=${22}/></button><//>`; };
 
 const ym = t => { const [, m, y] = fmt.dmy(t).split('.').map(Number); return y * 12 + m - 1; };
 const line = (h, a) => isEn() ? h + '-' + a : a + '-' + h, sc = (r, h) => h ? line(r[0], r[1]) : line(r[1], r[0]);

@@ -68,7 +68,7 @@ export default function Standings({ arg }) {
   const none = k === 'league' ? !DB.LG.length : k === 'euro' ? !DB.EC.length : k === 'wcup' ? (!DB.WC.G.length && !DB.WC.KO) : false;
   const src = { league: 'הטבלה: האתר הרשמי של מנהלת ליגת ווינר סל · הבראקט: 365Scores', euro: 'הטבלאות: האתר הרשמי של היורוקאפ (EuroLeague API) · הבראקט: 365Scores', cup: 'הבראקט: 365Scores', wcup: 'הטבלאות והבראקט: 365Scores' }[k] + ' · שמות הקבוצות, הסמלים והמפעלים: 365Scores';
   return html`<div>
-    <${HeaderSlot}><${Chips} items=${[['league', 'ליגת ווינר סל'], ['euro', 'יורוקאפ'], ['cup', 'גביע המדינה'], ['wcup', 'גביע ווינר סל']]} val=${k} set=${setK} label="מפעל"/><//>
+    <${HeaderSlot}><${Chips} items=${[['league', 'ליגת ווינר'], ['euro', 'יורוקאפ'], ['cup', 'גביע המדינה'], ['wcup', 'גביע ווינר']]} val=${k} set=${setK} label="מפעל"/><//>
     <div key=${k} class="stack stg">
       ${none ? html`<${Empty} title="אין עדיין נתונים" sub=${'הטבלאות של עונת ' + SEASON + ' במפעל הזה עוד לא פורסמו.'}/>`
       : k === 'league' ? html`<${Table} heads=${['מש׳', 'נצ׳', 'הפ׳', PM, 'רצף', 'נק׳']} rows=${DB.LG.map(r => ({ n: r.n, x: run(r.s), cells: [r.g ?? (r.w + r.l), r.w, r.l, sgn(r.d), streakTx(r.s), r.p] }))} mark=${i => i < 6 ? 'g' : i < 10 ? 'p' : 'r'} legend=${[['g'], ['p'], ['r']]}/><${Note}>2 נק׳ לניצחון, נקודה להפסד · מקום 1–6 לפלייאוף, 7–10 לפליי-אין<//>`
