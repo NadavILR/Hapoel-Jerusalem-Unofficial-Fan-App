@@ -100,7 +100,7 @@ function App() {
   }, [pg, arg, game && game.id, player && player[1]]);
   const [toasts, setToasts] = useState([]), [rem, setRem] = useState(() => LS.get('hpj-rem', {})), [notes, setNotes] = useState(() => LS.get('hpj-notes', [])), [pf, setPf] = useState(() => ({ ...PF0, ...LS.get('hpj-pf', {}) }));
   const [perm, setPerm] = useState(NATIVE ? 'default' : typeof Notification !== 'undefined' ? Notification.permission : 'denied');
-  const [live, setLive] = useState(savedLive), liveR = useRef(live), [demo, setDemo] = useState(null), taps = useRef([]);
+  const [live, setLive] = useState(savedLive), liveR = useRef(live), [demo, setDemo] = useState(null), [demoAsk, setDemoAsk] = useState(false), taps = useRef([]);
   useEffect(() => LS.set('hpj-notes', notes.slice(0, 30)), [notes]); useEffect(() => LS.set('hpj-pf', pf), [pf]); useEffect(() => LS.set('hpj-rem', rem), [rem]);
   /* הודעה בתוך האפליקציה: נכנסת מלמטה, ואחרי 3.5 שניות יוצאת (אנימציית יציאה) ורק אז יורדת */
   const toast = useCallback(t => { const id = Math.random(); setToasts(x => [...x.slice(-2), { id, t }]); setTimeout(() => setToasts(x => x.map(y => y.id === id ? { ...y, out: 1 } : y)), 3500); setTimeout(() => setToasts(x => x.filter(y => y.id !== id)), 3500 + 280); }, []);
@@ -248,23 +248,26 @@ function App() {
 
   /* ---------- כפתור "חזור" ---------- */
   const backR = useRef(); backR.current = () => {
-    if (VIDC.close) { VIDC.close(); return true; } if (menu) { setMenu(false); return true; } if (settings) { setSettings(settings === 'notif'); return true; } if (drawer) { setDrawer(false); return true; }
+    if (VIDC.close) { VIDC.close(); return true; } if (demoAsk) { setDemoAsk(false); return true; } if (menu) { setMenu(false); return true; } if (settings) { setSettings(settings === 'notif'); return true; } if (drawer) { setDrawer(false); return true; }
     if (game || player || SUB.includes(pg)) { back(); return true; }
     if (pg !== 'home') { go('home', null, true); return true; } return false;
   };
   useEffect(() => { window.hpjBack = () => backR.current(); }, []);
-  const atRoot = !settings && !drawer && !game && !player && !menu && pg === 'home', skipPop = useRef(false);
+  const atRoot = !demoAsk && !settings && !drawer && !game && !player && !menu && pg === 'home', skipPop = useRef(false);
   useEffect(() => { if (NATIVE) return; const f = () => { if (skipPop.current) { skipPop.current = false; return; } backR.current(); }; addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, []);
   useEffect(() => { if (NATIVE) return; const marked = !!(history.state && history.state.hpj); try { if (!atRoot && !marked) history.pushState({ hpj: 1 }, ''); else if (atRoot && marked) { skipPop.current = true; history.back(); } } catch (e) { } }, [atRoot]);
   /* גלילה נעולה מאחורי מסכים מלאים */
   useEffect(() => { const lock = !!settings || !!upd; document.documentElement.style.overflow = lock ? 'hidden' : ''; }, [settings, upd]);
 
-  /* ---------- מצב בדיקה של משחק לייב: 3 לחיצות על כפתור הבית בפס הניווט, בכל העיצובים ---------- */
+  /* ---------- מצב בדיקה של משחק לייב: 3 לחיצות על כפתור הבית בפס הניווט, בכל העיצובים. לפני ההתחלה בוחרים כמה הארכות יהיו ---------- */
   const nx = DB.F.filter(f => !f.r && f.t > Date.now() - 4 * H).sort((a, b) => a.t - b.t)[0]; // כמו המשחק הבא במסך הבית
   const tapHome = () => {
     const t = Date.now(); taps.current = taps.current.filter(x => t - x < 700).concat(t); if (taps.current.length < 3) return; taps.current = [];
     if (demo) { setDemo(null); toast('מצב בדיקה כובה'); }
-    else if (nx) { const n = nx; setDemo(mkDemo(n, gsOf)); toast('מצב בדיקה: המשחק הבא מוצג כמשחק בלייב'); squadOf(n).then(s => setDemo(d => d && d.app === n.id ? demoNames(d, s) : d)).catch(() => { }); }
+    else if (nx) setDemoAsk(true);
+  };
+  const startDemo = ot => {
+    setDemoAsk(false); const n = nx; if (n) { setDemo(mkDemo(n, gsOf, ot)); toast('מצב בדיקה: המשחק הבא מוצג כמשחק בלייב'); squadOf(n).then(s => setDemo(d => d && d.app === n.id ? demoNames(d, s) : d)).catch(() => { }); }
   };
 
   /* ---------- גובה הכותרת (לכפתורי חזרה ולתוצאה הנצמדת) ---------- */
@@ -312,6 +315,7 @@ function App() {
     ${drawer ? html`<${Drawer} onClose=${() => setDrawer(false)}/>` : null}
     ${settings ? html`<${Settings} onClose=${() => setSettings(false)} subOpen=${settings === 'notif'} setSub=${v => setSettings(v ? 'notif' : true)}/>` : null}
     ${pick ? html`<${StoryPick} g=${pick.g} kicker=${pick.kicker} done=${v => { pick.done(v); setPick(null); }}/>` : null}
+    ${demoAsk && nx ? html`<${DemoPick} g=${nx} start=${startDemo} close=${() => setDemoAsk(false)}/>` : null}
     ${busy != null ? html`<div class="glass-3 r-full t-s b" style=${{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(var(--navh, 72px) + 16px)', zIndex: 60, padding: '10px 18px' }}>מכין סרטון לסטורי… ${Math.round(busy * 100)}%</div>` : null}
     ${upd ? html`<${UpdateGate} u=${upd}/>` : null}
   <//>`;
@@ -324,6 +328,14 @@ function MorePage({ go, settings }) {
     <span class="ic-circle" style=${{ width: 64, height: 64 }}><${Icon} n=${ic} s=${30}/></span>
     <span class="t-l xb">${l}</span><span class="t-s mu">${sub}</span></button>`)}
     <button onClick=${settings} class="more-b more-set glass press"><span class="ic-circle"><${Icon} n="cog" s=${22}/></span><span class="t-l xb">הגדרות</span></button></div>`);
+}
+
+/* מצב בדיקה: מתי המשחק המדומה ייגמר. בחירה מתחילה אותו */
+function DemoPick({ g, start, close }) {
+  return html`<${Sheet} onClose=${close} label="מצב בדיקה"><div class="stack-s" style=${{ paddingBottom: 6 }}>
+    <div><div class="t-l">מצב בדיקה</div><div class="t-s mu">${"משחק מדומה מול " + g.o + ", משריקת הפתיחה. מתי הוא ייגמר?"}</div></div>
+    <div class="grid2 demo-p">${[['אחרי 4 רבעים', 'כ-6 דקות'], ['אחרי הארכה', 'כ-7 דקות'], ['אחרי 2 הארכות', 'כ-8 דקות'], ['אחרי 3 הארכות', 'כ-9 דקות']].map(([l, m], i) => html`<button key=${i} class="btn press" onClick=${() => start(i)}><span>${l}</span><small>${m}</small></button>`)}</div>
+  </div><//>`;
 }
 
 /* בחירת גרסת הסטורי של המשחק הבא, עם תצוגה מקדימה של שתי הגרסאות */

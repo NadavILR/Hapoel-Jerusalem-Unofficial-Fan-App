@@ -640,3 +640,7 @@ html.album .grid3 button.row { align-items: flex-start; padding-top: 7px; } html
 /* "עוד": ארבעה משטחים שממלאים את המסך */
 
 /* אנגלית */
+/* מצב בדיקה: בחירת סיום המשחק המדומה */
+.demo-p .btn { flex-direction: column; gap: 2px; min-height: 64px; padding: 8px; background: var(--faint); }
+.demo-p small { font-size: 12.5px; font-weight: 500; opacity: .75; }
+html.studio .demo-p small { font-size: 16px; }

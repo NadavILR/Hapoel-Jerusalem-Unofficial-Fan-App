@@ -145,6 +145,7 @@ P.push(...[
   ["מעלים צילום מסך או PDF של הכרטיס, והאפליקציה מציגה רק את קוד ה-QR שלו. הקובץ נשמר רק בטלפון שלך. כרטיס למשחק נמחק אחרי שבוע; מנוי נשמר עד שתמחקו אותו.","Upload a screenshot or PDF of the ticket, and the app shows only its QR code. The file is saved only on your phone. A game ticket is deleted after a week; a season ticket is kept until you delete it."],
   ["הטבלאות והבראקט: 365Scores","Standings and bracket: 365Scores"],
   ["הטבלאות והבראקט","Standings and bracket"],
+  ['מצב בדיקה','Test mode'],['משחק מדומה מול','A simulated game against'],['משריקת הפתיחה. מתי הוא ייגמר?','from the tip-off. When should it end?'],['אחרי 4 רבעים','After 4 quarters'],['אחרי הארכה','After overtime'],['אחרי 2 הארכות','After 2 overtimes'],['אחרי 3 הארכות','After 3 overtimes'],
   ['סיום רבע ראשון','End of 1st quarter'],['התחלת רבע ראשון','Start of 1st quarter'],['סיום רבע שני','End of 2nd quarter'],['התחלת רבע שני','Start of 2nd quarter'],['סיום רבע שלישי','End of 3rd quarter'],['התחלת רבע שלישי','Start of 3rd quarter'],['סיום רבע רביעי','End of 4th quarter'],['התחלת רבע רביעי','Start of 4th quarter'],['סיום הארכה','End of overtime'],['התחלת הארכה','Start of overtime'],['סיום אחרי הארכה – ניצחון','Final after overtime – win'],['סיום אחרי הארכה – הפסד','Final after overtime – loss'],['סיום המשחק – ניצחון','Final – win'],['סיום המשחק – הפסד','Final – loss'],['סיום המשחק (לאחר הארכה) - ניצחון','Final (after overtime) – win'],['סיום המשחק (לאחר הארכה) - הפסד','Final (after overtime) – loss'],['סיום המשחק (לאחר הארכה)','Game over (after overtime)'],['סיום המשחק','Game over'],
   ['בורגוס','Burgos'],['וילנה','Vilnius'],['טורטונה','Tortona'],['לובליאנה','Ljubljana'],['מלחה','Malha Arena'],['רוסטוק','Rostock'],['ספורט1','Sport 1'],['ספורט3','Sport 3'],['ספורט4','Sport 4'],['(לא סופי)','(not final)'],
   ["סשה אוברדוביץ׳","Sasa Obradovic"],
@@ -250,6 +251,7 @@ P.push(...EXTRA);
 const GR = { 'א': 'A', 'ב': 'B', 'ג': 'C', 'ד': 'D' };
 const ORD = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10 < 4 ? n % 10 : 0]);
 const R = [
+  [/כ-(\d+) דקות/g, 'About $1 minutes'],
   /* לפני השמות שנלמדו מהאתר, שמתרגמים את "הבתים" לבד */
   [/שלב הבתים/g, 'Group stage'],
   [/ בשעה (\d\d:\d\d)/g, ' at $1'], [/\(במקום ([\d.:]+)\)/g, '(was $1)'],

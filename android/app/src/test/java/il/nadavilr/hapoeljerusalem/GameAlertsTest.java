@@ -163,6 +163,8 @@ public class GameAlertsTest {
     @Test public void theTestModesGame() throws Exception {
         assertTrue(play("regular", true).matches("המשחק התחיל \\| סיום רבע ראשון \\| התחלת רבע שני \\| מחצית \\| התחלת רבע שלישי \\| סיום רבע שלישי \\| התחלת רבע רביעי \\| סיום המשחק – (ניצחון|הפסד)"));
         String ot = play("overtime", true);
+        String three = play("three", true);
+        assertTrue(three, three.matches(".*\\| סיום רבע רביעי \\| התחלת הארכה 1 \\| סיום הארכה 1 \\| התחלת הארכה 2 \\| סיום הארכה 2 \\| התחלת הארכה 3 \\| סיום המשחק \\(לאחר הארכה\\) - (ניצחון|הפסד)"));
         assertTrue(ot, ot.matches(".*התחלת רבע רביעי \\| סיום רבע רביעי \\| התחלת הארכה 1 \\| סיום המשחק \\(לאחר הארכה\\) - (ניצחון|הפסד)"));
     }
 

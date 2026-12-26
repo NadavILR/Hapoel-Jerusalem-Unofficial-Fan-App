@@ -22,11 +22,12 @@ function done(L) {
 const stOf = q => q <= 4 ? 'רבע ' + q : 'הארכה' + (q > 5 ? ' ' + (q - 4) : '');
 const mark = (q, clock, text) => ({ q, clock, side: null, text, big: 0, sc: null });
 
-/* שריקת הפתיחה: 0:0, רבע ראשון, וכל הסטטיסטיקה מאפס. השחקנים – מהמשחק האחרון שיש לו סטטיסטיקה */
-export function mkDemo(n, gsOf) {
+/* שריקת הפתיחה: 0:0, רבע ראשון, וכל הסטטיסטיקה מאפס. השחקנים – מהמשחק האחרון שיש לו סטטיסטיקה.
+   ot – כמה הארכות יהיו: כל רבע רביעי / הארכה שלפני האחרונה נגמרים בשוויון, והאחרונה בהכרעה */
+export function mkDemo(n, gsOf, ot = 0) {
   const src = DB.F.filter(f => f.r && gsOf(f.id) && gsOf(f.id).pl).sort((a, b) => b.t - a.t)[0], g0 = src ? gsOf(src.id) : null;
   const pl = g0 && g0.pl[0].length >= 5 && g0.pl[1].length >= 5 ? g0.pl.map((t, k) => t.map((r, i) => zero(!k && (DB.PL.find(x => String(x[0]) === String(r[1])) || [])[1] || r[0], r[1], i < 5 ? 1 : 0, r[ID]))) : null;
-  return done({ app: n.id, id: 0, jh: !!n.h, status: 'live', st: stOf(1), clock: '10:00', url: url365(n), demo: 1, qa: [[0, 0]], pbp: [mark(1, '10:00', 'תחילת ' + PBQ(1))],
+  return done({ app: n.id, id: 0, jh: !!n.h, status: 'live', st: stOf(1), clock: '10:00', url: url365(n), demo: 1, ot, qa: [[0, 0]], pbp: [mark(1, '10:00', 'תחילת ' + PBQ(1))],
     gs: pl ? { pl } : null, sec: pl ? pl.map(t => t.map(() => 0)) : [[], []], on: [[0, 1, 2, 3, 4], [0, 1, 2, 3, 4]], brk: 0, el: 0, left: 5 });
 }
 
@@ -51,17 +52,23 @@ export function demoTick(L) {
     const b = d ? 1 - a : a, z = who(b); add(b, z, REB, d ? DR : OR); say(b, z, d ? 'ריבאונד הגנה' : 'ריבאונד התקפה');
   } else if (x < .65) { const k = who(a), z = who(1 - a); add(a, k, TO); add(1 - a, z, STL); say(a, k, 'איבוד'); say(1 - a, z, 'חטיפה'); }
   else if (x < .8) { const k = who(a); add(a, k, PF); say(a, k, 'עבירה'); }
-  if (Math.random() < .93) {
-    const i = Math.random() < .53 ? 0 : 1, p = any([2, 2, 2, 3, 3, 1]), k = who(i); qa[q - 1][i] += p;
+  const gap = () => qa.reduce((v, y) => v + y[0] - y[1], 0), basket = (i, p) => {
+    const k = who(i); qa[q - 1][i] += p;
     if (pl) pl[i][k][PTS] += p; add(i, k, ...(p === 1 ? [FTM, FTA] : p === 3 ? [FGM, FGA, TPM, TPA] : [FGM, FGA]));
     if (p > 1 && Math.random() < .6) add(i, who(i, k), AST);
     say(i, k, p === 3 ? 'שלשה' : p === 2 ? 'קליעה ל-2' : 'קליעה מהעונשין', 1);
-  }
+  };
+  /* כשהרבע צריך להיגמר בשוויון (לפני הארכה) – הקבוצה שבפיגור מתקרבת ככל שנשאר פחות זמן, והסל האחרון משווה */
+  const tie = L.ot > 0 && q >= 3 && q < 4 + L.ot, last = !sec && q >= 4, d = gap(), room = 2 + ((q === 3 ? 600 : 0) + sec) / 33 * .9;
+  if (last && tie) for (let g = d; g; g = gap()) basket(g > 0 ? 1 : 0, Math.min(3, Math.abs(g)));
+  else if (last && !d) basket(rnd(2), any([2, 3]));
+  else if (tie && Math.abs(d) > room) basket(d > 0 ? 1 : 0, any([2, 2, 3]));
+  else if (Math.random() < .93) { const i = Math.random() < .53 ? 0 : 1, p = any([2, 2, 2, 3, 3, 1]); if (!last || d + (i ? -p : p)) basket(i, p); }
   /* חילוף – אחרי הדקות הראשונות (עד אז כבר הגיעו שמות השחקנים של היריבה) */
   if (pl && L.el > 6) on.forEach((t, i) => { const b = pl[i].map((r, k) => k).filter(k => !t.includes(k) && k < 10); if (b.length && Math.random() < .4) t[rnd(5)] = any(b); });
   const o = { ...L, clock, qa, pbp, el, sec: tm, on, gs: pl ? { pl } : null };
   if (sec) return done(o);
-  const [h, g] = [0, 1].map(z => qa.reduce((v, y) => v + y[z], 0)), over = q >= 4 && h !== g;
+  const over = q >= 4 && gap() !== 0;
   pbp.unshift(mark(q, '00:00', over ? 'סיום המשחק' : 'סיום ' + PBQ(q)));
   return done({ ...o, clock: '', status: over ? 'end' : 'live', st: over ? 'סיום' : q === 2 ? 'מחצית' : 'סיום ' + PBQ(q), brk: over ? 0 : q === 2 ? 4 : 3 });
 }
