@@ -31,10 +31,10 @@ export const isCd = v => !!v && v.type === Cd;
 export const count = (t, now) => t > now ? { v: html`<${Cd} t=${t}/>`, l: 'יושב סופר את הדקות...' } : { v: '0', l: 'המשחק התחיל' };
 export const liveCap = L => html`<${Fragment}>${L.status === 'live' ? L.st : 'ממתינים לשריקת הפתיחה'}${L.status === 'live' && L.clock ? html` · <span class="ltr num">${L.clock}</span>` : null}<//>`;
 /* התוצאה: המארחת ראשונה. j – המספר של הפועל */
-export const Score = ({ r, h }) => html`<span class="lk-sc num"><span class=${h ? 'j' : ''}>${h ? r[0] : r[1]}</span><i>–</i><span class=${h ? '' : 'j'}>${h ? r[1] : r[0]}</span></span>`;
+export const Score = ({ r, h, live }) => html`<span class="lk-sc num"><span class=${cx(h && 'j', live && 'pts')}>${h ? r[0] : r[1]}</span><i>–</i><span class=${cx(!h && 'j', live && 'pts')}>${h ? r[1] : r[0]}</span></span>`;
 export const Bell = ({ g, s = 19, cls }) => { const A = useApp(), on = !!A.rem[g.id]; return html`<button onClick=${stop(() => A.togRem(g))} aria-label=${on ? 'ביטול תזכורת' : 'תזכורת למשחק'} aria-pressed=${String(on)} class=${cx('lk-bell', cls, on && 'on')}><${Icon} n=${on ? 'bellOn' : 'bell'} s=${s}/></button>`; };
 /* צד התוצאה בשורה של משחק: לייב / תוצאה / ממתין / שעה */
-export const End = ({ g, lv, now = Date.now(), bell = true }) => lv ? html`<span class="lk-end"><${Score} r=${lv.r} h=${g.h}/><span class="live-pill">לייב</span></span>`
+export const End = ({ g, lv, now = Date.now(), bell = true }) => lv ? html`<span class="lk-end"><${Score} r=${lv.r} h=${g.h} live/><span class="live-pill">לייב</span></span>`
   : g.r ? html`<span class="lk-end"><${Score} r=${g.r} h=${g.h}/><em class=${won(g) ? 'w' : 'l'}>${won(g) ? 'ניצחון' : 'הפסד'}</em></span>`
   : isPend(g, now) ? html`<span class="lk-end"><em class="p">ממתין <br/>לתוצאה</em></span>`
   : html`<span class="lk-end"><b class=${cx('num', g.tbd && 'tbd')}>${g.tbd ? 'לא סופי' : fmt.time(g.t)}</b>${bell ? html`<${Bell} g=${g}/>` : null}</span>`;

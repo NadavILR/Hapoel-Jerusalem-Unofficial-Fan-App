@@ -25,7 +25,7 @@ const Duel = ({ g, L, v, l, small, one }) => html`<section class="al-du">${L || 
    ולכל רבע משבצת: ריקה עד שהוא מתחיל, מדבקה שעוד לא הודבקה עד הסוף כשהוא משוחק, ומודבקת כשהוא נגמר */
 function LiveDuel({ g, L }) {
   const el = useSeen(), on = L.status === 'live', P = periods(L), q = (L.q || []).filter(x => x && x.n), cur = on && L.clock ? P.findIndex(v => v < 1) : -1, title = t('הפועל לייב');
-  const team = h => { const me = h === !!L.jh, n = me ? ME : g.o; return html`<div key=${h} class=${cx('al-k', 'fo', me && 'me')}><span class="im"><${Crest} n=${n} s=${96}/></span><span class="lk-sc num"><span class=${me ? 'j' : ''}>${h ? L.hs : L.as}</span></span><b>${n}</b></div>`; };
+  const team = h => { const me = h === !!L.jh, n = me ? ME : g.o; return html`<div key=${h} class=${cx('al-k', 'fo', me && 'me')}><span class="im"><${Crest} n=${n} s=${96}/></span><span class="lk-sc num"><span class=${cx('pts', me && 'j')}>${h ? L.hs : L.as}</span></span><b>${n}</b></div>`; };
   return html`<section class="al-lv" ref=${el}><h2 class="lt" aria-label=${title}>${title.split(' ').map((w, i, a) => html`<span key=${i} aria-hidden="true">${[...w].map((c, k) => html`<i key=${k} style=${{ '--k': k + (i ? a[0].length : 0) }}>${c}</i>`)}</span>`)}</h2>
     <div class="fs">${team(true)}${team(false)}<span class="vs">VS</span></div>
     <div class="al-pg"><h2><span>${on ? L.st : 'ממתינים לשריקת הפתיחה'}</span>${on && L.clock ? html`<b class="num ltr">${L.clock}</b>` : null}</h2>
@@ -39,7 +39,7 @@ export function Home() {
     ${news().length ? html`<section class="al-pg"><h2>חדשות המועדון</h2><${NewsList}/><button class="mr" onClick=${() => G.A.go('news')}>לכל הכתבות</button></section>` : null}</div><//>`;
 }
 /* משחק ששוחק – מדבקה. משחק עתידי – משבצת ריקה שמחכה לה */
-const GameStk = ({ f, open, lv, nx, now = Date.now(), r }) => html`<div ref=${r} class=${cx('al-g', f.r || lv ? 'dn' : 'sl', nx && 'nx')} ...${tap(open)}><i class="num">${fmt.wd(f.t)} · ${fmt.dm(f.t)}</i><${Crest} n=${f.o} s=${46}/><b>${f.o}</b>${lv ? html`<${Score} r=${lv.r} h=${f.h}/><span class="live-pill">לייב</span>` : f.r ? html`<${Score} r=${f.r} h=${f.h}/><em class=${won(f) ? 'w' : 'l'}>${won(f) ? 'ניצחון' : 'הפסד'}</em>` : html`<span class="num">${isPend(f, now) ? 'ממתין לתוצאה' : whenT(f)}</span><em>${f.h ? 'בית' : 'חוץ'}</em>`}</div>`;
+const GameStk = ({ f, open, lv, nx, now = Date.now(), r }) => html`<div ref=${r} class=${cx('al-g', f.r || lv ? 'dn' : 'sl', nx && 'nx')} ...${tap(open)}><i class="num">${fmt.wd(f.t)} · ${fmt.dm(f.t)}</i><${Crest} n=${f.o} s=${46}/><b>${f.o}</b>${lv ? html`<${Score} r=${lv.r} h=${f.h} live/><span class="live-pill">לייב</span>` : f.r ? html`<${Score} r=${f.r} h=${f.h}/><em class=${won(f) ? 'w' : 'l'}>${won(f) ? 'ניצחון' : 'הפסד'}</em>` : html`<span class="num">${isPend(f, now) ? 'ממתין לתוצאה' : whenT(f)}</span><em>${f.h ? 'בית' : 'חוץ'}</em>`}</div>`;
 export function Sched() {
   const S = useSched();
   return html`<div class="al">${S.bar}${S.none || S.cal || S.ms.map(([m, a]) => { const r = S.rec(a); return html`<section key=${m} class="al-pg"><h2>${m}${r ? html`<i class="num">${r.w} נצ׳ · ${r.l} הפ׳</i>` : null}</h2><div class="g3">${a.map(f => html`<${GameStk} key=${f.id} f=${f} nx=${f === S.nx} r=${f === S.nx ? S.ref : null} lv=${S.lv(f)} now=${S.now} open=${() => S.open(f)}/>`)}</div></section>`; })}</div>`;

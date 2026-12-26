@@ -5,19 +5,15 @@ import { Crest, Seg } from './kit.js';
 import { ME } from '../data/constants.js';
 import { PBQ } from '../data/live.js';
 
-/* כשקבוצה קולעת: +1/+2/+3 קופץ מעל התוצאה שלה */
-export function Pts({ v, k }) {
-  const p = useRef({ v, k }), [d, setD] = useState(null);
-  useEffect(() => { const o = p.current; p.current = { v, k }; if (o.k !== k) return; const n = v - o.v; if (n > 0) { setD({ n, id: Date.now() }); const t = setTimeout(() => setD(null), 1800); return () => clearTimeout(t); } }, [v, k]);
-  return html`<span class="rel" style=${{ display: 'inline-block' }}>${v}${d ? html`<span key=${d.id} class="pts-pop ltr">+${d.n}</span>` : null}</span>`;
-}
+/* תוצאה חיה של קבוצה. כשהיא עולה, ui/motion.js מחליף אותה ב-+X ואז בתוצאה החדשה (כל אלמנט עם pts) */
+export const Pts = ({ v }) => html`<span class="pts">${v}</span>`;
 const stLabel = L => L.status === 'live' ? (L.st || 'לייב') : L.status === 'end' ? 'סיום' : 'לפני שריקת הפתיחה';
 /* הסמלים, השמות והתוצאה בלייב – אותו עיצוב בעמוד המשחק ובכרטיס הלייב במסך הבית */
 export function LiveSides({ L, hm, aw, big = 1 }) {
   const cs = big ? 64 : 52, side = n => html`<div class="col" style=${{ alignItems: 'center', gap: 6, textAlign: 'center' }}><${Crest} n=${n} s=${cs}/><div class=${cx('t-s', n === ME ? 'xb' : 'md')} style=${{ lineHeight: 1.25 }}>${n}</div></div>`;
   return html`<div style=${{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)', alignItems: 'center', gap: 8 }}>
     ${side(hm)}
-    <div class="row center sc-big" style=${{ gap: 10, fontSize: big ? 50 : 44 }}><${Pts} v=${L.hs} k=${L.app}/><span style=${{ opacity: .55, fontSize: '.6em' }}>–</span><${Pts} v=${L.as} k=${L.app}/></div>
+    <div class="row center sc-big" style=${{ gap: 10, fontSize: big ? 50 : 44 }}><${Pts} v=${L.hs}/><span style=${{ opacity: .55, fontSize: '.6em' }}>–</span><${Pts} v=${L.as}/></div>
     ${side(aw)}
   </div>`;
 }
@@ -28,8 +24,8 @@ export function LiveQ({ L, hm, aw }) {
   const sum = k => { const v = k === 'h' ? L.hs : L.as; return v != null && v !== '' ? v : q.reduce((t, x) => t + (+x[k] || 0), 0); };
   return html`<div class="on-red r-md" style=${{ marginTop: 12, padding: '8px 10px' }}><div style=${{ display: 'grid', gridTemplateColumns: `28px repeat(${q.length + 1}, minmax(0,1fr))`, gap: 4, textAlign: 'center', alignItems: 'center', fontSize: 12.5 }}>
     <span></span>${q.map(x => html`<span key=${x.n} aria-label=${x.n.replace(/^Q(\d)$/, 'רבע $1').replace(/^OT(\d)$/, 'הארכה $1')}>${x.n}</span>`)}<span>סה״כ</span>
-    <span class="row center"><${Crest} n=${hm} s=${18}/></span>${q.map(x => html`<b key=${x.n} class="num">${x.h}</b>`)}<b class="num xb">${sum('h')}</b>
-    <span class="row center"><${Crest} n=${aw} s=${18}/></span>${q.map(x => html`<b key=${x.n} class="num">${x.a}</b>`)}<b class="num xb">${sum('a')}</b>
+    <span class="row center"><${Crest} n=${hm} s=${18}/></span>${q.map(x => html`<b key=${x.n} class="num">${x.h}</b>`)}<b class="num xb pts">${sum('h')}</b>
+    <span class="row center"><${Crest} n=${aw} s=${18}/></span>${q.map(x => html`<b key=${x.n} class="num">${x.a}</b>`)}<b class="num xb pts">${sum('a')}</b>
   </div></div>`;
 }
 /* התוצאה בלייב (בכרטיס האדום ובעמוד המשחק) */
@@ -45,7 +41,7 @@ export function LiveScore({ L, g, big }) {
 /* פס תוצאה קומפקטי (בתוך סרגל הניווט / מתחת לכותרת) */
 export function MiniScore({ g, L, sc }) {
   const hm = g.h ? ME : g.o, aw = g.h ? g.o : ME, live = L && L.status === 'live', hs = L ? L.hs : sc[0], as = L ? L.as : sc[1], fin = !L && sc && sc[0] !== sc[1];
-  const num = v => html`<span class="num" style=${{ fontSize: 24, fontWeight: fin && v < Math.max(hs, as) ? 500 : 800, lineHeight: 1 }}>${L ? html`<${Pts} v=${v} k=${L.app}/>` : v}</span>`;
+  const num = v => html`<span class="num" style=${{ fontSize: 24, fontWeight: fin && v < Math.max(hs, as) ? 500 : 800, lineHeight: 1 }}>${L ? html`<${Pts} v=${v}/>` : v}</span>`;
   return html`<div class="row" style=${{ gap: 12, width: '100%' }}>
     <div class="row grow" style=${{ gap: 8 }}><${Crest} n=${hm} s=${30}/>${num(hs)}</div>
     <div class="col" style=${{ alignItems: 'center', minWidth: 64 }}>${live ? html`<span class="red xb t-xs row" style=${{ gap: 4 }}><span class="dot" style=${{ width: 6, height: 6 }}></span>${L.st || 'לייב'}</span><span class="b t-s num ltr">${L.clock || ''}</span>` : html`<span class="mu b t-xs">${L ? '' : 'סיום'}</span>`}</div>

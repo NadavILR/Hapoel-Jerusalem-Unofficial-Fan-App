@@ -28,7 +28,7 @@ export const news = () => isEn() ? DB.NEWS.filter(n => !hasHeb(n.t)) : DB.NEWS;
 export const ageOf = b => { const m = /^(\d+)\/(\d+)\/(\d{4})$/.exec(b || ''); return m ? Math.floor((Date.now() - Date.UTC(+m[3], m[2] - 1, +m[1])) / (365.25 * D)) : 0; };
 export const bio = p => [p[2], p[3] && p[3] + ' מ׳', p[4], ageOf(p[5]) ? 'גיל ' + ageOf(p[5]) : ''].filter(Boolean).join(' · ');
 export const whenT = f => f.tbd ? 'לא סופי' : fmt.time(f.t);
-export const LiveSc = ({ L }) => html`<${Score} r=${[L.jh ? L.hs : L.as, L.jh ? L.as : L.hs]} h=${L.jh}/>`;
+export const LiveSc = ({ L }) => html`<${Score} r=${[L.jh ? L.hs : L.as, L.jh ? L.as : L.hs]} h=${L.jh} live/>`;
 
 /* המשחק הבא, הקודם, אלה שאחריו, והלייב */
 export function useGames(ms = 15000) {

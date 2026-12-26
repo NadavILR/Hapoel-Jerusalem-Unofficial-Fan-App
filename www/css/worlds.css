@@ -234,3 +234,5 @@ html.en .al-lv .lt { gap: 9px; } html.en .al-lv .lt i { width: min(8.1vw, 36px);
   .al-lv .st.dn { animation: alPop .5s cubic-bezier(.3, 1.5, .5, 1) both; } .al-lv .st.cu { animation: peel 2.4s ease-in-out infinite; } @keyframes peel { 0%, 100% { transform: rotateX(0); } 50% { transform: rotateX(26deg); } }
   .al-lv.off :is(.lt i, .im::after, .st) { animation-play-state: paused; } .al-lv.off .im::after { animation-play-state: paused; }
 }
+/* הפס החי באלבום לבן גם במצב כהה, ולכן המספרים בו תמיד כהים. בעיגול שבעמוד המשחק הקו יושב באמצע הגובה */
+html.album .dock, html.album .dock .num { color: #282828; } .al-du .lk-sc { align-items: center; }

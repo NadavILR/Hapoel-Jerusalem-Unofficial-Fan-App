@@ -34,11 +34,11 @@ function HomeLive({ L, g, intro, open, share }) {
   return html`<div ref=${el} class=${cx('hl-c col grow', flat ? 'hf' : 'hg')}>
     ${flat ? null : html`<div class="lq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>`}
     <div class=${cx('lv-title', intro && 'live-in')} aria-label="הפועל לייב"><span>הפועל</span><span class=${cx('live-tag', on && 'on')}><span class="lt-clip" aria-hidden="true"></span>לייב</span></div>
-    ${flat ? html`<div class="rw">${T.map(([n, v, me]) => html`<div key=${me} class=${cx('r', me && 'me')}><span class="c"><${Crest} n=${n} s=${46}/></span><span class="n">${n}</span><strong class="num"><${Pts} v=${v} k=${L.app}/></strong></div>`)}<b class="vs">VS</b></div>
+    ${flat ? html`<div class="rw">${T.map(([n, v, me]) => html`<div key=${me} class=${cx('r', me && 'me')}><span class="c"><${Crest} n=${n} s=${46}/></span><span class="n">${n}</span><strong class="num"><${Pts} v=${v}/></strong></div>`)}<b class="vs">VS</b></div>
       <div class="ck"><span>${st}</span>${ck}</div>
       <div class="tr" style=${{ '--at': at * 100 + '%' }} aria-hidden="true">${P.map((v, k) => html`<u key=${k}><s style=${{ width: v * 100 + '%' }}></s></u>`)}<span class="bl"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path d="M2 20H38M20 2V38M7 7.500C14 14 14 26 7 32.500M33 7.500C26 14 26 26 33 32.500"/></svg></span></div>`
     : html`<div class="cr"><span class="c"><${Crest} n=${T[0][0]} s=${62}/></span><b class="vs">VS</b><span class="c"><${Crest} n=${T[1][0]} s=${62}/></span></div>
-      <div class="sc">${[0, 1].map(i => html`<div key=${i} class=${cx('t', 't' + i)}><strong class="num"><${Pts} v=${T[i][1]} k=${L.app}/></strong><span class=${T[i][2] ? 'xb' : ''}>${T[i][0]}</span></div>`)}<div class="di"><${Ring} P=${P}/><span class=${ck ? '' : 'w'}>${st}</span>${ck}</div></div>`}
+      <div class="sc">${[0, 1].map(i => html`<div key=${i} class=${cx('t', 't' + i)}><strong class="num"><${Pts} v=${T[i][1]}/></strong><span class=${T[i][2] ? 'xb' : ''}>${T[i][0]}</span></div>`)}<div class="di"><${Ring} P=${P}/><span class=${ck ? '' : 'w'}>${st}</span>${ck}</div></div>`}
     <div class="qs" style=${{ '--n': P.length }}>${Q}</div>
     <${WithShare} share=${share}><button onClick=${open} class="gc-btn on-red press"><${Icon} n="cal" s=${16}/>לעמוד המשחק</button><//>
   </div>`;

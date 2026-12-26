@@ -261,28 +261,43 @@ addEventListener('click', e => {
 /* כל שינוי ערך של כרטיס או כפתור בלי מגע (מקלדת) נשאר בלי תנועה */
 
 /* ---------- ערך שמשתנה במקום: שניות בשעון, ותוצאה בלייב ---------- */
-const TICK = '.lk-cd .n, .cd .tick', PTS = '.lk-sc > span, .air-gh strong, .rel, .dock .num';
+const TICK = '.lk-cd .n, .cd .tick', PTS = '.pts';
 function tick(el) {
   if (!on(box(el))) return;
   an(el, D === 'album' ? [{ transform: 'perspective(160px) rotateX(-85deg)', transformOrigin: 'top' }, { transform: 'perspective(160px) rotateX(0deg)', transformOrigin: 'top' }] : D === 'studio' ? [{ translate: '0 -34%', clipPath: 'inset(34% 0 0 0)' }, { translate: '0 0', clipPath: 'inset(-10% -10% -10% -10%)' }] : D === 'flat' ? [{ opacity: .35 }, { opacity: 1 }] : [{ opacity: 0, translate: '0 -45%' }, { opacity: 1, translate: '0 0' }], 240, 0, OUT);
 }
-function scored(el, n) {
-  const r = box(el); if (!on(r) || el.closest('.sk-src')) return;
-  an(el, D === 'studio' ? [{ clipPath: 'inset(100% 0 0 0)', translate: '0 60%' }, { clipPath: 'inset(-10% -10% -10% -10%)', translate: '0 0' }] : D === 'album' ? [{ scale: '1.7', rotate: '-10deg' }, { scale: '.95', offset: .7 }, { scale: '1', rotate: '0deg' }] : D === 'flat' ? [{ opacity: .2 }, { opacity: 1 }] : [{ translate: '0 -26px', scale: '1' }, { translate: '0 0', scale: '1.14 .82', offset: .42, easing: 'ease-out' }, { translate: '0 -9px', scale: '1', offset: .68, easing: 'ease-in' }, { translate: '0 0', scale: '1' }], D === 'classic' ? 620 : 380, 0, D === 'classic' ? 'ease-in' : OUT);
-  /* ל-Pts יש ״+״ משלו */
-  if (el.matches('.rel') || el.closest('.dock')) return;
-  const p = layer('span', 'mo-pts ltr', { left: r.left + r.width / 2 + 'px', top: Math.max(4, r.top - 6) + 'px' }); p.textContent = '+' + n; drop(an(p, [{ opacity: 0, translate: '-50% 60%', scale: '.6' }, { opacity: 1, translate: '-50% -10%', scale: '1', offset: .16 }, { opacity: 1, translate: '-50% -20%', offset: .8 }, { opacity: 0, translate: '-50% -70%' }], 1500, 0, 'ease-out', { fill: 'both' }), p);
+/* קבוצה קלעה: התוצאה הישנה נעלמת, במקומה +X, ואז התוצאה המעודכנת. הכול באותו מספר עצמו, כך שהגופן, הצבע והמקום שלו נשמרים */
+const SW = new WeakMap(), SOFT = [{ opacity: 0 }, { opacity: 1 }];
+const IN = { classic: [[{ opacity: 0, translate: '0 -45%' }, { opacity: 1, translate: '0 6%', offset: .6 }, { opacity: 1, translate: '0 0' }], 320], flat: [SOFT, 200], album: [[{ opacity: 0, scale: '1.6', rotate: '-10deg' }, { opacity: 1, scale: '.94', rotate: '0deg', offset: .7 }, { opacity: 1, scale: '1', rotate: '0deg' }], 300], studio: [[{ clipPath: 'inset(100% -10% 0 -10%)', translate: '0 60%' }, { clipPath: 'inset(-10% -10% -10% -10%)', translate: '0 0' }], 300] };
+const GO = { classic: [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 45%' }], flat: [{ opacity: 1 }, { opacity: 0 }], album: [{ opacity: 1, scale: '1', rotate: '0deg' }, { opacity: 0, scale: '.6', rotate: '8deg' }], studio: [{ clipPath: 'inset(-10% -10% -10% -10%)', translate: '0 0' }, { clipPath: 'inset(0 -10% 100% -10%)', translate: '0 -60%' }] };
+function scored(el, n, a, b) {
+  let x = SW.get(n);
+  /* סל נוסף באמצע: ה-+X גדל, ואם התוצאה החדשה כבר מוצגת מתחילים ממנה */
+  if (x) { x.b = b; if (x.on) x.txt = plus(x); n.nodeValue = x.txt; return; }
+  if (!on(box(el)) || el.closest('.sk-src')) return;
+  const calm = still(), d = calm ? 'flat' : D, w = el.offsetWidth; x = { a, b, on: false, txt: String(a) }; SW.set(n, x);
+  const put = t => { x.txt = t; n.nodeValue = t; }, show = () => calm ? null : an(el, IN[d][0], IN[d][1], 0, OUT);
+  const hide = f => { const g = calm ? null : an(el, GO[d], 170, 0, 'ease-in', { fill: 'both' }); setTimeout(() => { f(); if (g) g.cancel(); }, g ? 170 * F.t : 0); };
+  el.style.minWidth = w + 'px'; put(x.txt);
+  hide(() => { x.on = true; put(plus(x)); show(); setTimeout(() => hide(() => { SW.delete(n); el.style.minWidth = ''; n.nodeValue = String(x.b); show(); }), 1000); });
 }
+/* התו הסמוי שומר על הפלוס משמאל למספר גם בעברית */
+const plus = x => '\u200e+' + (x.b - x.a);
 
 /* ---------- הצופה ---------- */
 const NEW = '.stg, .fade-in, .sx-col, .sx-vids, .air-st, .box, .roster-grid, .mc-g, .mc-ps > .mc-p, .g3, .sf, .sl, .stack';
+function score(m) {
+  if (m.type !== 'characterData') return; const n = m.target, p = n.parentElement, x = SW.get(n); if (!p || !p.matches(PTS) || own.has(n) || (x && n.nodeValue === x.txt)) return;
+  const v = n.nodeValue.trim(), a = x ? x.a : /^\d+$/.test(m.oldValue) ? +m.oldValue : NaN, b = /^\d+$/.test(v) ? +v : NaN; if (b > a && b - a < 40) scored(p, n, a, b); else if (x) { SW.delete(n); }
+}
 function watchDom(recs) {
-  if (still() || document.hidden) return; feel(); const main = document.querySelector('#root main'); let paged = false; const T = TAB && performance.now() - TAB.at < 400 ? TAB : null, plays = [];
+  /* התוצאה בלייב מתחלפת גם כשהאנימציות כבויות, רק בלי תנועה */
+  if (document.hidden) return; feel(); recs.forEach(score); if (still()) return; const main = document.querySelector('#root main'); let paged = false; const T = TAB && performance.now() - TAB.at < 400 ? TAB : null, plays = [];
   const hold = land - performance.now();
   for (const m of recs) {
     if (m.type === 'characterData') {
       const n = m.target, p = n.parentElement; if (!p || own.has(n)) continue; if (p.matches(TICK)) { tick(p); continue; }
-      const h = p.matches(PTS) && p, a = parseInt(m.oldValue, 10), b = parseInt(n.nodeValue, 10); if (h && b > a && b - a < 12 && /^\d+$/.test(n.nodeValue.trim())) scored(h, b - a); if (p.matches('#hd .badge') && b > a) ring2(); continue;
+      const a = parseInt(m.oldValue, 10), b = parseInt(n.nodeValue, 10); if (p.matches('#hd .badge') && b > a) ring2(); continue;
     }
     const t = m.target; if (t.nodeType !== 1 || t.classList.contains('sk-bars')) continue;
     if (t === main) { const o = [...m.removedNodes].find(x => x.dataset && x.dataset.k), w = [...m.addedNodes].find(x => x.dataset && x.dataset.k) || main.querySelector(':scope > [data-k]'); if (o && w && !paged) { paged = true; page(o, w, main); } continue; }
@@ -297,7 +312,7 @@ function watchDom(recs) {
     });
     m.addedNodes.forEach(x => {
       if (x.nodeType !== 1 || mine.has(x) || !x.isConnected) return; if (hold > 0 && main && main.contains(x)) crests(x, hold + 40);
-      if (x.matches('.pts-pop')) { scored(x.parentElement, 0); return; } if (x.matches('.tick')) { tick(x); return; } if (x.matches('#hd .badge')) { ring2(); return; }
+      if (x.matches('.tick')) { tick(x); return; } if (x.matches('#hd .badge')) { ring2(); return; }
       if (x.matches('.pbp-row')) { plays.push(x); return; }
       if (paged || !main || !t.closest('main, .full')) return; if (x.closest('.sk-src')) return;
       if (x.matches('.tix')) { an(x, [{ clipPath: 'inset(0 0 100% 0)', translate: '0 -40px' }, { clipPath: 'inset(0 0 0 0)', translate: '0 0' }], 760, 0, D === 'studio' ? 'steps(9, end)' : 'cubic-bezier(.3, 0, .2, 1)'); return; }

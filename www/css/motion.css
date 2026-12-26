@@ -1,8 +1,6 @@
 /* תנועה (js/ui/motion.js). כאן: מה שתלוי במצב ולא באירוע – לחיצה, מתגים, רענון, לייב והודעות – ולכל עיצוב האופי שלו.
    הכניסות, המעברים והיציאות מופעלים מהמנוע, ולכן אנימציות הכניסה הישנות כבויות */
 .pg-in, .stg > *, .fade-in, .pop-in, .nc, .sheet, .scrim, .full, .vid, .gate, .al-k.pop { animation: none; }
-.mo-pts { position: fixed; z-index: 45; pointer-events: none; font-size: 14px; font-weight: 800; line-height: 1.5; padding: 0 9px; border-radius: 999px; background: var(--red); color: #fff; box-shadow: 0 0 0 2px #fff; }
-html.studio .mo-pts { border-radius: 2px; font-family: var(--kf); font-size: 19px; line-height: 1.25; } html.album .mo-pts { border-radius: 4px; }
 .mo-leaf { background: var(--bg); } html.album .mo-out.mo-leaf { box-shadow: 0 0 30px rgb(0 0 0 / .35); }
 .vid .fr { background: #000; }
 main.mo-out { transition: none; display: flex; flex-direction: column; } .mo-cal { background: var(--card); }
@@ -63,4 +61,4 @@ html.flat .toast { animation: fade .2s linear both; } html.album .toast { animat
 /* חבילת המדבקות: נושמת עד שפותחים אותה, והמדבקות נשלפות ממנה אחת אחרי השנייה */
 .al-k.pop { animation: moDeal .62s cubic-bezier(.25, 1.35, .45, 1) both; } .al-k.pop:nth-child(2) { animation-delay: .13s; } .al-k.pop:nth-child(3) { animation-delay: .26s; } @keyframes moDeal { from { opacity: 0; transform: translateY(-70px) rotateY(180deg) scale(.6); } 45% { opacity: 1; } }
 
-@media (prefers-reduced-motion: reduce) { .mo-out, .mo-gh, .mo-pts { display: none; } }
+@media (prefers-reduced-motion: reduce) { .mo-out, .mo-gh { display: none; } }

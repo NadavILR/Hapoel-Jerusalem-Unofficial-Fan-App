@@ -136,3 +136,5 @@ html.studio .stg-l :is(.hl, .vs > b) { text-shadow: 0 0 2px rgb(0 0 0 / .85), 0 
 html.studio:not(.dark) .stg-l .crest { filter: drop-shadow(0 0 .8px rgb(16 17 20 / .75)) drop-shadow(0 5px 12px rgb(16 17 20 / .22)); }
 /* בלי אנימציות: חצי אדום בצד של הפועל */
 @media (prefers-reduced-motion: reduce) { html.studio .slt i.h::after { transform: none; } }
+/* שורת המשחק הגדולה: המפעל יורד שורה ולא עולה על התוצאה */
+html.studio .air-g.big .m i { white-space: normal; }

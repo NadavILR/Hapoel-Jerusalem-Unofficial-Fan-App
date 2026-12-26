@@ -315,8 +315,7 @@ html.dark .crest-l { background: #fff; color: var(--ink); }
 .glass-red .live-pill::before { background: var(--red); }
 @keyframes blink { 50% { opacity: .25; } }
 .sc-big { font-size: 46px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-.pts-pop { position: absolute; top: -6px; left: 50%; font-size: 13px; font-weight: 800; background: #fff; color: var(--red); border-radius: 999px; padding: 1px 8px; animation: ptsPop 1.8s var(--ease) both; pointer-events: none; }
-@keyframes ptsPop { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.7); } 15% { opacity: 1; transform: translate(-50%, -6px) scale(1.08); } 80% { opacity: 1; transform: translate(-50%, -8px); } 100% { opacity: 0; transform: translate(-50%, -14px); } }
+span.pts { display: inline-block; } .pts { text-align: center; white-space: nowrap; }
 .live-in { animation: liveIn .7s var(--spring) both; }
 @keyframes liveIn { from { opacity: 0; transform: scale(.8); } }
 

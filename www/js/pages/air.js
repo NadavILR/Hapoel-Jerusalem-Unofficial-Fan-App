@@ -159,7 +159,7 @@ function Stage({ L, o }) {
     <${Wide} cls="hl" two=${false} max=${10} s=${t('הפועל לייב')}/><div class="vs">${cr(L.jh ? ME : o)}<b>VS</b>${cr(L.jh ? o : ME)}</div></div>`;
 }
 function Board({ L }) {
-  const on = L.status === 'live', side = j => html`<span class=${j ? 'j' : ''}>${j === !!L.jh ? L.hs : L.as}</span>`;
+  const on = L.status === 'live', side = j => html`<span class=${j ? 'j' : ''}><span class="pts">${j === !!L.jh ? L.hs : L.as}</span></span>`;
   return html`<div class="cn bd"><div class="lk-sc num">${side(!!L.jh)}
     <div class="tm"><i class=${on && L.clock ? '' : 'w'}>${on ? L.st : 'ממתינים לשריקת הפתיחה'}</i>${on && L.clock ? html`<b class="ltr">${L.clock}</b>` : null}<u aria-hidden="true">${periods(L).map((v, k) => html`<em key=${k}><s style=${{ width: v * 100 + '%' }}></s></em>`)}</u></div>
     ${side(!L.jh)}</div></div>`;
@@ -245,7 +245,7 @@ export const PlayerHero = ({ p }) => { const s = useMemo(() => season('all'), [p
 /* ---------- עמוד משחק ---------- */
 export function GameHero({ g, L }) {
   const now = useNow(15000), hm = g.h ? ME : g.o, aw = g.h ? g.o : ME, s = L ? [L.hs, L.as] : g.r ? (g.h ? g.r : [g.r[1], g.r[0]]) : null, c = count(g.t, now);
-  return html`<section class="air-gh">${[hm, aw].map((n, i) => html`<div key=${i} class=${cx('tm', n === ME && 'me', s && s[i] < s[1 - i] && 'lo')}><${Crest} n=${n} s=${58}/><b style=${{ fontSize: fitK(n, s ? 160 : 230, 54) }}>${n}</b>${s ? html`<strong class="num">${s[i]}</strong>` : null}</div>`)}
+  return html`<section class="air-gh">${[hm, aw].map((n, i) => html`<div key=${i} class=${cx('tm', n === ME && 'me', s && s[i] < s[1 - i] && 'lo')}><${Crest} n=${n} s=${58}/><b style=${{ fontSize: fitK(n, s ? 160 : 230, 54) }}>${n}</b>${s ? html`<strong class=${cx('num', L && 'pts')}>${s[i]}</strong>` : null}</div>`)}
     <div class="in">${L ? html`<p><span class="live-pill">לייב</span> ${liveCap(L)}</p>` : !g.r && !isPend(g, now) ? html`<div class="gc"><i>${c.l}</i>${c.v}</div>` : null}<p><b>${fdLong(g)}</b></p><p>${where(g)}</p><${Quarters} L=${L} g=${g}/><${Acts} g=${g} L=${L} kind=${g.r ? 'prev' : 'next'} finalOf=${finalOf} go=${false}/></div></section>`;
 }
 export const AirStats = ({ s }) => html`<section class="air-ss"><b class="num ltr">${isEn() ? s.w : s.l}<i>–</i>${isEn() ? s.l : s.w}</b><p>ניצחונות והפסדים · <span class="ltr num">${s.pct}%</span></p></section>`;
