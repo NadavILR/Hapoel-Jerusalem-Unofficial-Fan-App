@@ -48,9 +48,9 @@ export default function Settings({ onClose, subOpen, setSub }) {
         <${Toggle} on=${pf.hour} set=${v => sp('hour', +v)} label="תזכורת שעה לפני המשחק"/>
         <${Toggle} on=${pf.quarter} set=${v => sp('quarter', +v)} label="כל תחילת/סיום רבע וסיום המשחק"/>
         ${NATIVE ? html`<${Fragment}>
+          <${Toggle} on=${pf.live !== 0} set=${v => sp('live', v ? 1 : 0)} label="כרטיס התוצאה בלייב" sub="במגש ההתראות ובמסך הנעילה"/>
           <${Toggle} on=${pf.bg === 1 && pf.live !== 0} disabled=${pf.live === 0} set=${v => { sp('bg', v ? 1 : 0); const P = plug('LiveActivity'); if (v && P && P.background) P.background({ ask: true }).catch(() => { }); }} label="להמשיך לעקוב ברקע גם כשהאפליקציה סגורה"/>
-          <${Note}>${pf.live === 0 ? 'זמין כשכרטיס התוצאה בלייב מופעל.' : 'כרטיס התוצאה ממשיך להתעדכן גם כשהאפליקציה סגורה לגמרי. אנדרואיד ישאל אם לאפשר פעולה בלי חיסכון בסוללה – כדאי לאשר.'}<//>
-          <div class="nt-c"><${Toggle} on=${pf.live !== 0} set=${v => sp('live', v ? 1 : 0)} label="כרטיס התוצאה בלייב" sub="במגש ההתראות ובמסך הנעילה"/></div><//>` : null}
+          <${Note}>${pf.live === 0 ? 'זמין כשכרטיס התוצאה בלייב מופעל.' : 'כרטיס התוצאה ממשיך להתעדכן גם כשהאפליקציה סגורה לגמרי. אנדרואיד ישאל אם לאפשר פעולה בלי חיסכון בסוללה – כדאי לאשר.'}<//><//>` : null}
       </section></div>
   </div><//>`;
   return html`<${Fragment}><${FullPage} title="הגדרות" onClose=${onClose}><div class="stack set">
