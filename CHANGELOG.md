@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.186
+
+גרסת בטא (ניסיונית). כל ההתראות של משחק הן עכשיו התראה אחת שמתעדכנת: תחילת המשחק, תחילה וסיום של כל רבע וסיום המשחק מחליפים זה את זה, ובהתראה הפתוחה מופיע גם מהלך המשחק עם התוצאה בסוף כל רבע. בהתראות על לוח המשחקים, שמות הקבוצות והמועד מופיעים בשורות נפרדות. שמות הקבוצות בכל האפליקציה ובהתראות תואמים ל-365Scores, בעברית ובאנגלית.
+@en: Beta (experimental). All of a game's notifications are now one that keeps updating: the tip-off, the start and end of every quarter and the final score replace one another, and the expanded notification also lists the score at the end of every quarter. In schedule notifications the teams and the date are on separate lines. Team names across the app and in notifications match 365Scores, in Hebrew and in English.
+
 ## 2.185
 
 גרסת בטא (ניסיונית). צבעי המועדון בכל העיצובים, בווידג'טים המעוצבים ובסטורי: בורדו לטקסט אדום על רקע בהיר ולצד הכהה של כרטיסים, ואפור לרקעים, לכפתורים משניים ולקווים. באלבום מדבקות האדום הוא עכשיו בדיוק האדום של המועדון, ובללא רקע הכרטיסים לבנים ובולטים יותר על הרקע האפור.
