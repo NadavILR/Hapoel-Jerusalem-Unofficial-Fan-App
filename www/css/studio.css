@@ -128,9 +128,11 @@ html.studio .stg-l .c { position: relative; z-index: 1; } html.studio .stg-l .cr
   @keyframes slat { 0%, 18% { transform: scaleX(0); } 36%, 64% { transform: scaleX(1); } 82%, 100% { transform: scaleX(0); } }
   html.studio .stg-l .c { animation: stgIn .55s cubic-bezier(.16, 1, .3, 1) .12s both; --x: -60px; } html.studio .stg-l .c:first-child { --x: 60px; } html.studio.en .stg-l .c { --x: 60px; } html.studio.en .stg-l .c:first-child { --x: -60px; } @keyframes stgIn { from { opacity: 0; transform: translateX(var(--x)); } }
 }
-/* מצב בהיר: לבן/אפור לאדום, והכיתוב כהה כדי שייקרא על שניהם */
-html.studio:not(.dark) .stg-l { background: #D3D7DF; color: #101114; } html.studio:not(.dark) .slt i { background: #fff; } html.studio:not(.dark) .slt i:nth-child(even) { background: #E6E9EF; }
-html.studio:not(.dark) .slt i::after { background: #DB2020; } html.studio:not(.dark) .slt i:nth-child(even)::after { background: #EC3430; } html.studio:not(.dark) .stg-l .hl { color: #101114; }
+/* מצב בהיר: לבן/אפור לאדום */
+html.studio:not(.dark) .stg-l { background: #D3D7DF; } html.studio:not(.dark) .slt i { background: #fff; } html.studio:not(.dark) .slt i:nth-child(even) { background: #E6E9EF; }
+html.studio:not(.dark) .slt i::after { background: #DB2020; } html.studio:not(.dark) .slt i:nth-child(even)::after { background: #EC3430; }
+/* בשני המצבים: כיתוב לבן עם הילה שחורה מטושטשת, כמו ניאון */
+html.studio .stg-l :is(.hl, .vs > b) { text-shadow: 0 0 2px rgb(0 0 0 / .85), 0 0 7px rgb(0 0 0 / .75), 0 0 16px rgb(0 0 0 / .6), 0 0 32px rgb(0 0 0 / .4); }
 html.studio:not(.dark) .stg-l .crest { filter: drop-shadow(0 0 .8px rgb(16 17 20 / .75)) drop-shadow(0 5px 12px rgb(16 17 20 / .22)); }
 /* בלי אנימציות: חצי אדום בצד של הפועל */
 @media (prefers-reduced-motion: reduce) { html.studio .slt i.h::after { transform: none; } }
