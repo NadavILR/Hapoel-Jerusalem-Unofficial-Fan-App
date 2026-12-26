@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.181
+
+גרסת בטא (ניסיונית). בעיצוב אלבום מדבקות, מסך הבית בזמן משחק לייב עוצב מחדש כעמוד באלבום שמתמלא תוך כדי המשחק: הכותרת "הפועל לייב" בנויה ממדבקות של אותיות, הקבוצות הן מדבקות מבריקות עם התוצאה עליהן, ולכל רבע יש משבצת שמקבלת מדבקה עם תוצאת הרבע.
+@en: Beta (experimental). In the Sticker Album design, the home screen during a live game has been redesigned as an album page that fills up as the game goes on: the "Hapoel Live" title is made of letter stickers, the teams are shiny stickers with the score on them, and every quarter has a slot that gets a sticker with the quarter's score.
+
 ## 2.180
 
 גרסת בטא (ניסיונית). בעיצוב סטודיו, מסך הבית בזמן משחק לייב עוצב מחדש: במקום תמונת השחקן מופיע "הפועל לייב" עם סמלי שתי הקבוצות, על רקע של לוחות שמתהפכים לאדום (משחור במצב כהה, מלבן ואפור במצב בהיר). מתחתיו לוח תוצאה חדש עם הרבע, השעון והתקדמות המשחק.
