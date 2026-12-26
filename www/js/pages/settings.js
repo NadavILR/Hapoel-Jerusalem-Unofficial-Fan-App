@@ -42,18 +42,19 @@ export default function Settings({ onClose, subOpen, setSub }) {
       <${Toggle} on=${on} set=${toggle} label="הצגת התראות" sub=${on ? 'יופיעו גם במגש ההתראות של המכשיר' : A.perm === 'denied' ? 'חסומות בהגדרות המכשיר' : 'הפעילו כדי לקבל תזכורות ועדכוני תוצאות'}/>
       ${!on && A.perm === 'denied' && NATIVE ? html`<div class="pad-x" style=${{ paddingBottom: 14 }}><button onClick=${() => { const P = plug('LiveActivity'); P && P.openNotifSettings ? P.openNotifSettings().catch(() => { }) : A.toast('אפשר לאשר התראות בהגדרות המכשיר › אפליקציות'); }} class="btn btn-red press" style=${{ width: '100%' }}>לפתיחת הגדרות ההתראות במכשיר</button></div>` : null}
     </section>
-    <div class=${'stack nt-o' + (on ? '' : ' dis')} inert=${on ? undefined : ''}><section class="glass r-lg" style=${{ overflow: 'hidden' }}>
-        <${Toggle} on=${pf.hour} set=${v => sp('hour', +v)} label="תזכורת שעה לפני שריקת הפתיחה"/>
-        <${Toggle} on=${pf.quarter} set=${v => sp('quarter', +v)} label="עדכוני תוצאה בהתחלה ובסיום של כל רבע ובסיום המשחק"/>
+    <div class=${'stack nt-o' + (on ? '' : ' dis')} inert=${on ? undefined : ''}>
+      <section class="glass r-lg pad stack-s"><h2 class="sec-t" style=${{ margin: 0 }}>מפעלים לקבלת התראות</h2>
+        <div class="ckb" role="group" aria-label="מפעלים לקבלת התראות">${Object.entries(COMPS).map(([k, l]) => html`<button key=${k} class="press" role="checkbox" aria-checked=${String(!!pf.comps[k])} onClick=${() => sp('comps', { ...pf.comps, [k]: +!pf.comps[k] })}><i><${Icon} n="check" s=${16} w=${3.2}/></i><span>${l}</span></button>`)}</div></section>
+      <section class="glass r-lg" style=${{ overflow: 'hidden' }}>
+        <${Toggle} on=${pf.hour} set=${v => sp('hour', +v)} label="תזכורת שעה לפני המשחק"/>
+        <${Toggle} on=${pf.quarter} set=${v => sp('quarter', +v)} label="כל תחילת/סיום רבע וסיום המשחק"/>
         ${NATIVE ? html`<${Fragment}>
-          <${Toggle} on=${pf.live !== 0} set=${v => sp('live', v ? 1 : 0)} label="כרטיס התוצאה בלייב" sub="במגש ההתראות ובמסך הנעילה"/>
-          ${pf.live !== 0 ? html`<div class="pad-x" style=${{ paddingBottom: 12 }}><div class="t-s md" style=${{ marginBottom: 6 }}>איך להציג את התוצאה בלייב</div><${NbPick} pf=${pf} setPf=${A.setPf}/><div class="t-xs mu" style=${{ marginTop: 6 }}>${nbMode(pf) === 'c' ? 'כרטיס התוצאה של האפליקציה, עם סמלי הקבוצות.' : 'ב-Now Bar ובשורת הסטטוס (אנדרואיד 16 ומעלה, כש"עדכונים חיים" מופעלים לאפליקציה). במכשיר אחר – כרטיס התוצאה של האפליקציה.'}</div></div>
-            <${Toggle} on=${pf.bg === 1} set=${v => { sp('bg', v ? 1 : 0); const P = plug('LiveActivity'); if (v && P && P.background) P.background({ ask: true }).catch(() => { }); }} label="להמשיך לעקוב ברקע גם כשהאפליקציה סגורה"/>
-            <${Note}>כרטיס התוצאה ממשיך להתעדכן גם כשהאפליקציה סגורה לגמרי. אנדרואיד ישאל אם לאפשר פעולה בלי חיסכון בסוללה – כדאי לאשר.<//>` : null}<//>` : null}
-        <${Toggle} on=${pf.sales} set=${v => sp('sales', +v)} label="פתיחת מכירת כרטיסים ומבצעים בחנות"/>
-    </section>
-    <section class="glass r-lg" style=${{ overflow: 'hidden' }}><div class="sec-t pad-x" style=${{ paddingTop: 14, paddingBottom: 2 }}>לפי מפעל</div>
-      ${Object.entries(COMPS).map(([k, l]) => html`<${Toggle} key=${k} on=${pf.comps[k]} set=${v => sp('comps', { ...pf.comps, [k]: +v })} label=${l}/>`)}</section></div>
+          <${Toggle} on=${pf.bg === 1 && pf.live !== 0} disabled=${pf.live === 0} set=${v => { sp('bg', v ? 1 : 0); const P = plug('LiveActivity'); if (v && P && P.background) P.background({ ask: true }).catch(() => { }); }} label="להמשיך לעקוב ברקע גם כשהאפליקציה סגורה"/>
+          <${Note}>${pf.live === 0 ? 'זמין כשכרטיס התוצאה בלייב מופעל.' : 'כרטיס התוצאה ממשיך להתעדכן גם כשהאפליקציה סגורה לגמרי. אנדרואיד ישאל אם לאפשר פעולה בלי חיסכון בסוללה – כדאי לאשר.'}<//>
+          <div class="nt-c"><${Toggle} on=${pf.live !== 0} set=${v => sp('live', v ? 1 : 0)} label="כרטיס התוצאה בלייב" sub="במגש ההתראות ובמסך הנעילה"/></div>
+          ${pf.live !== 0 ? html`<div class="pad-x" style=${{ paddingBottom: 12 }}><div class="t-s md" style=${{ marginBottom: 6 }}>איך להציג את התוצאה בלייב</div><${NbPick} pf=${pf} setPf=${A.setPf}/><div class="t-xs mu" style=${{ marginTop: 6 }}>${nbMode(pf) === 'c' ? 'כרטיס התוצאה של האפליקציה, עם סמלי הקבוצות.' : 'ב-Now Bar ובשורת הסטטוס (אנדרואיד 16 ומעלה, כש"עדכונים חיים" מופעלים לאפליקציה). במכשיר אחר – כרטיס התוצאה של האפליקציה.'}</div></div>` : null}<//>` : null}
+        <div class="nt-c"><${Toggle} on=${pf.sales} set=${v => sp('sales', +v)} label="פתיחת מכירת כרטיסים ומבצעים בחנות"/></div>
+      </section></div>
   </div><//>`;
   return html`<${Fragment}><${FullPage} title="הגדרות" onClose=${onClose}><div class="stack set">
     <section class="glass r-lg pad stack-s"><h2 class="sec-t" style=${{ margin: 0 }}>שפה</h2>
