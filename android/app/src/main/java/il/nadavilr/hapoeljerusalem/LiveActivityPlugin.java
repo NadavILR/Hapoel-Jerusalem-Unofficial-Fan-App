@@ -25,6 +25,9 @@ public class LiveActivityPlugin extends Plugin {
     private static int demoHs = -1, demoAs = -1;
     private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
     private static Runnable demoClear;
+    /** Test mode: the same detection of quarters as in a real game, and what it has already sent. */
+    private static GameWatch demoWatch;
+    private static final java.util.Set<String> demoSent = new java.util.HashSet<>();
 
     /** From MainActivity: the app was opened from the live score card. */
     static void fromIntent(Intent i) {
@@ -249,8 +252,10 @@ public class LiveActivityPlugin extends Plugin {
     }
 
     /**
-     * Test mode: demo({t, comp, status, clock, play, home:{name, score, img}, away:{name, score, img}})
-     * shows / updates the card; demo({}) without teams removes it. Returns {shown}. Runs on Capacitor's plugin thread, so the crests
+     * Test mode: demo({t, c, comp, status, clock, play, end, el, home:{name, score, img}, away:{name, score, img}})
+     * shows / updates the card, and sends the game's notifications by the app's settings, exactly as in a real game
+     * ({@code el}: minutes since the simulated tip-off). demo({}) without teams removes it; the notification of a game that ended stays.
+     * Returns {shown, alerts}. Runs on Capacitor's plugin thread, so the crests
      * can be downloaded here.
      */
     @PluginMethod
@@ -264,7 +269,10 @@ public class LiveActivityPlugin extends Plugin {
             demoAs = -1;
             if (demoClear != null) MAIN.removeCallbacks(demoClear);
             demoClear = null;
+            DemoService.stop(c);
             nm.cancel(LiveScoreService.NOTIF_ID);
+            if (!demoSent.contains("end")) nm.cancel(GameAlerts.TEST_ID);
+            demoWatch = null;
             NotifGroup.refresh(c);
             NextGameWidget.clearLive(c);
             r.put("shown", false);
@@ -298,17 +306,31 @@ public class LiveActivityPlugin extends Plugin {
         demoAs = g.as;
         // The home-screen widget shows the simulated game too
         g.meHome = g.homeName.contains(LiveGame.TEAM);
-        NextGameWidget.live(c, g);
+        boolean end = Boolean.TRUE.equals(call.getBoolean("end", false));
+        if (end) NextGameWidget.clearLive(c);
+        else NextGameWidget.live(c, g);
         LiveScoreService.ensureChannel(c);
         try {
             android.graphics.Bitmap hc = LiveGame.crestFor(c, g.homeName, g.homeImg), ac = LiveGame.crestFor(c, g.awayName, g.awayImg);
-            nm.notify(LiveScoreService.NOTIF_ID, LiveGame.card(c, g, hc, ac, false, null));
+            android.app.Notification card = LiveGame.card(c, g, hc, ac, end, null);
+            if (demoWatch == null) DemoService.start(c, card);
+            nm.notify(LiveScoreService.NOTIF_ID, card);
             NotifGroup.refresh(c);
             r.put("shown", true);
+            if (demoWatch == null) {
+                demoWatch = new GameWatch();
+                demoSent.clear();
+            }
+            String comp = call.getString("c", "");
+            r.put("alerts", GameWatch.on(c, comp));
+            if (end) {
+                demoWatch.end(c, g, g.t, comp, demoSent::add, true);
+                DemoService.release(c);
+            } else demoWatch.live(c, g, g.t, g.t + (long) (call.getDouble("el", 0.0) * 60_000L), comp, demoSent::add, true);
             // Remove the +N badge once it has faded (in case the next simulated update is late)
             if (demoClear != null) MAIN.removeCallbacks(demoClear);
             demoClear = null;
-            if (g.popHome > 0 || g.popAway > 0) {
+            if (!end && (g.popHome > 0 || g.popAway > 0)) {
                 demoClear = () -> {
                     g.popHome = 0;
                     g.popAway = 0;

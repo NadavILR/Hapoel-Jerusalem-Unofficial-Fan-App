@@ -13,7 +13,8 @@ import { DB, markResult, liveGsCache, egCode, compLabel, crestSrcs, jerseyMap, c
 import { refresh, prime, loadOnce, status } from './data/refresh.js';
 import { gsScan, squadOf } from './data/s365.js';
 import { hlScan } from './data/media.js';
-import { pollLive, savedLive, saveLive, mkDemo, demoTick, demoNames } from './data/live.js';
+import { pollLive, savedLive, saveLive } from './data/live.js';
+import { mkDemo, demoTick, demoNames } from './data/demo.js';
 import { checkUpdate } from './data/updates.js';
 import { NT, LN, permOf, askPerm, scheduleReminder, cancelReminder, deviceNotify, firedOnce } from './features/notify.js';
 import Home, { carHome } from './pages/home.js';
@@ -190,9 +191,17 @@ function App() {
     if (!demo) { if (demoKey.current) { demoKey.current = ''; P.demo({}).catch(() => { }); } return; }
     const n = DB.F.find(f => f.id === demo.app), op = n ? n.o : '', r = demo.r || [0, 0];
     const me = { name: ME, score: r[0], img: 'https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v8/Competitors/634' }, them = { name: teamNameHe(op), score: r[1], img: crestSrcs(op)[0] || null }, p0 = (demo.pbp || [])[0];
-    const o = { t: n ? n.t : 0, comp: n ? compLabel(n) : '', play: p0 ? (p0.clock ? p0.clock + ' · ' : '') + p0.text : '', status: demo.st || '', clock: demo.clock || '', home: n && !n.h ? them : me, away: n && !n.h ? me : them }, k = JSON.stringify(o), first = !demoKey.current;
+    const o = { t: n ? n.t : 0, c: n ? n.c || '' : '', end: demo.status === 'end', comp: n ? compLabel(n) : '', play: p0 ? (p0.clock ? p0.clock + ' · ' : '') + p0.text : '', status: demo.st || '', clock: demo.clock || '', home: n && !n.h ? them : me, away: n && !n.h ? me : them }, k = JSON.stringify(o), first = !demoKey.current;
     if (k === demoKey.current) return; demoKey.current = k;
-    P.demo(o).then(x => { if (first && x && x.shown === false) toast('כדי לראות את התוצאה בלייב במגש ההתראות יש לאשר התראות לאפליקציה בהגדרות המכשיר'); }).catch(() => { });
+    P.demo({ ...o, el: demo.el }).then(x => { if (!first || !x) return; if (x.shown === false) toast('כדי לראות את התוצאה בלייב במגש ההתראות יש לאשר התראות לאפליקציה בהגדרות המכשיר'); else if (x.alerts === false) toast('התראות המשחק כבויות בהגדרות, ולכן לא יישלחו גם במצב בדיקה'); }).catch(() => { });
+  }, [demo]);
+
+  /* במצב בדיקה, כמו במשחק אמיתי: הודעה באפליקציה בתחילת המשחק ובסיומו (באנדרואיד ההתראות עצמן נשלחות מהחלק הנייטיב) */
+  const demoSt = useRef('');
+  useEffect(() => {
+    const st = demo ? demo.status : '', was = demoSt.current; if (st === was) return; demoSt.current = st;
+    const n = demo && DB.F.find(f => f.id === demo.app); if (!n || pf.on === 0 || !pf.quarter || (n.c && pf.comps && !pf.comps[n.c])) return;
+    const m = st === 'end' ? NT.fin(n, demo.r, demo.qa.length > 4) : NT.start(n); toast(NT.line(m)); if (!(pf.live !== 0 && plug('LiveActivity'))) deviceNotify(NT.line(m), m);
   }, [demo]);
 
   /* ---------- ניווט ---------- */

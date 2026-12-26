@@ -133,4 +133,44 @@ public class GameAlertsTest {
         GameAlerts.quarter(c, at(20, 18), 1, T, false);
         assertEquals("סיום רבע ראשון\nהפועל ירושלים 20 - 18 מכבי אשדוד", said(GameAlerts.ID));
     }
+
+    /** A whole game as the app's test mode plays it, through the detection a real game goes through. */
+    private String play(String kind, boolean test) throws Exception {
+        java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+        try (java.io.InputStream in = getClass().getResourceAsStream("/demo-game.json")) {
+            byte[] b = new byte[8192];
+            for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
+        }
+        org.json.JSONArray a = new JSONObject(o.toString("UTF-8")).getJSONArray(kind);
+        GameWatch w = new GameWatch();
+        java.util.Set<String> sent = new java.util.HashSet<>();
+        StringBuilder titles = new StringBuilder();
+        String was = "";
+        for (int i = 0; i < a.length(); i++) {
+            org.json.JSONArray x = a.getJSONArray(i);
+            LiveGame l = at(x.getInt(3), x.getInt(4));
+            l.status = x.getString(0);
+            l.clock = x.getString(1);
+            l.play = x.getString(2);
+            if (x.getInt(6) == 1) w.end(c, l, T, "league", sent::add, test);
+            else w.live(c, l, T, T + (long) (x.getDouble(5) * 60000), "league", sent::add, test);
+            String t = said(test ? GameAlerts.TEST_ID : GameAlerts.ID).split("\n")[0];
+            if (!t.equals(was)) titles.append(titles.length() > 0 ? " | " : "").append(was = t);
+        }
+        return titles.toString();
+    }
+
+    @Test public void theTestModesGame() throws Exception {
+        assertTrue(play("regular", true).matches("המשחק התחיל \\| סיום רבע ראשון \\| התחלת רבע שני \\| מחצית \\| התחלת רבע שלישי \\| סיום רבע שלישי \\| התחלת רבע רביעי \\| סיום המשחק – (ניצחון|הפסד)"));
+        String ot = play("overtime", true);
+        assertTrue(ot, ot.matches(".*התחלת רבע רביעי \\| סיום רבע רביעי \\| התחלת הארכה 1 \\| סיום המשחק \\(לאחר הארכה\\) - (ניצחון|הפסד)"));
+    }
+
+    /** The settings hold in the test mode too, as in a real game. */
+    @Test public void settingsHold() {
+        assertTrue(GameWatch.on(c, "league"));
+        LiveScheduler.saveSettings(c, false, null);
+        assertTrue(!GameWatch.on(c, "league"));
+        LiveScheduler.saveSettings(c, true, null);
+    }
 }

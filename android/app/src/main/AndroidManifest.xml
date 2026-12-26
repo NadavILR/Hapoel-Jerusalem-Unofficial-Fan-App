@@ -30,6 +30,15 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Live score of the basketball game in progress, shown as an ongoing notification until the final buzzer" />
         </service>
+        <!-- The test mode's simulated game -->
+        <service
+            android:name=".DemoService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the app's simulated game running while the user checks its live score notifications" />
+        </service>
         <!-- Home-screen widget: the next game with a countdown, and the live score during a game -->
         <receiver android:name=".NextGameWidget" android:exported="true" android:label="המשחק הבא · הפועל ירושלים">
             <intent-filter>

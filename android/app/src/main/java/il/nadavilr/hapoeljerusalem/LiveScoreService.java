@@ -259,7 +259,7 @@ public class LiveScoreService extends Service {
             if (state == LivePlay.LIVE) {
                 wasLive = true;
                 show(x);
-                alerts(x);
+                watch.live(this, x, tipOff, System.currentTimeMillis(), LiveScheduler.game(this, tipOff).optString("c", ""), k -> LiveScheduler.alertOnce(this, tipOff, k), false);
             } else {
                 wait = now > tipOff - 5 * MIN ? NEAR_POLL : PRE_POLL; // not started yet
             }
@@ -361,7 +361,7 @@ public class LiveScoreService extends Service {
     private void finish(LiveGame x) {
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
         if (x != null && LiveScheduler.allowed(this)) {
-            finalAlert(x);
+            watch.end(this, x, tipOff, LiveScheduler.game(this, tipOff).optString("c", ""), k -> LiveScheduler.alertOnce(this, tipOff, k), false);
             notify(NOTIF_ID, LiveGame.card(this, x, LiveGame.crestFor(this, x.homeName, x.homeImg), LiveGame.crestFor(this, x.awayName, x.awayImg), true, null));
             finalShown = true;
         }
@@ -376,93 +376,7 @@ public class LiveScoreService extends Service {
     // ---------- in-game notifications: tip-off, end of each quarter, final ----------
 
     static final String GAME_CHANNEL = "hpj-game";
-    private int lastQuarter;
-
-    /** Quarter in progress from 365scores' status ("רבע 3" → 3, overtime → 5+), 0 during a break. */
-    private static int quarter(String status) {
-        if (status == null) return 0;
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("רבע\\s*(\\d)").matcher(status);
-        if (m.find()) return Integer.parseInt(m.group(1));
-        m = java.util.regex.Pattern.compile("(?i)^Q(\\d)").matcher(status.trim());
-        if (m.find()) return Integer.parseInt(m.group(1));
-        if (status.contains("הארכה") || status.toUpperCase(java.util.Locale.ROOT).startsWith("OT")) {
-            m = java.util.regex.Pattern.compile("(\\d)").matcher(status);
-            return 4 + (m.find() ? Integer.parseInt(m.group(1)) : 1);
-        }
-        return 0;
-    }
-
-    private boolean alertsOn() {
-        return LiveScheduler.allowed(this) && LiveScheduler.quarterAlerts(this)
-            && LiveScheduler.compOn(this, LiveScheduler.game(this, tipOff).optString("c", ""));
-    }
-
-    private int maxQuarter;
-    private boolean sawBreak;
-
-    private void alerts(LiveGame x) {
-        if (x == null || !alertsOn()) return;
-        String st = x.status == null ? "" : x.status;
-        // "המשחק התחיל" only around the tip-off – in the 1st quarter, up to 45 minutes after the scheduled time (a late
-        // start included): opening the app in the middle of the game shows the live card, not that the game started
-        int q0 = quarter(st);
-        if (q0 <= 1 && System.currentTimeMillis() < tipOff + 45 * MIN) {
-            if (LiveScheduler.alertOnce(this, tipOff, "start")) GameAlerts.start(this, x, tipOff, false);
-        } else LiveScheduler.alertOnce(this, tipOff, "start"); // late: marked as sent, never sent
-        // A break is announced only when the status says so ("סיום רבע 1", "מחצית", "End of …"); any other status the
-        // app does not know (e.g. "פסק זמן" from 365scores during a timeout) changes nothing – it once announced the
-        // end of the 1st quarter a minute into the game
-        boolean brk = st.contains("סיום") || st.contains("סוף") || st.contains("מחצית") || st.contains("הפסקה") || st.matches("(?i).*\\b(end|half|break)\\b.*");
-        int q = quarter(st);
-        // The play-by-play line says it too: "סיום Q2" (the quarter just ended) / "תחילת Q3" (the quarter just began)
-        String play = x.play == null ? "" : x.play;
-        int playEnd = playQuarter(END_PLAY, play), playStart = playQuarter(START_PLAY, play);
-        String clock = x.clock == null ? "" : x.clock;
-        // the game clock came back and runs: it shows (it is empty at a break) and differs from the previous check
-        boolean clockRuns = !clock.isEmpty() && !"00:00".equals(clock) && !clock.equals(prevClock);
-        prevClock = clock;
-        if (q == 0 && !brk && playEnd == 0 && playStart == 0) return;
-        // THE END of a quarter: as soon as the status or the play-by-play says "סיום Q#"
-        int ended = brk ? (q > 0 ? q : st.contains("מחצית") || st.toLowerCase(java.util.Locale.ROOT).contains("half") ? 2 : 0) : 0;
-        if (ended == 0 && playEnd > 0) ended = playEnd;
-        // only when neither said so (a missed check): the quarter number moved on, so the earlier one is over
-        if (ended == 0 && !brk && lastQuarter > 0 && q > lastQuarter) ended = lastQuarter;
-        // a quarter takes at least 10 minutes: never an end of quarter N before N×10 minutes from the scheduled tip-off
-        if (ended > 0 && System.currentTimeMillis() < tipOff + ended * 10L * MIN) ended = 0;
-        // After the 4th quarter / an overtime only when the score is tied (another overtime follows); otherwise the
-        // game is over and the final notification says it
-        boolean announce = ended > 0 && (ended < 4 || x.hs == x.as || q > ended);
-        if (announce && LiveScheduler.alertOnce(this, tipOff, "q" + ended)) GameAlerts.quarter(this, x, ended, tipOff, false);
-        // THE START of a quarter / an overtime (2nd and on – the 1st is the tip-off notification), apart from the end:
-        // when the play-by-play says "תחילת Q#", or the quarter is on and the game clock is back and running. Only when
-        // the previous quarter (or the break after it) was seen in this game, and never earlier than (N-1)×10 minutes
-        // from tip-off
-        int startQ = playStart >= 2 && (q == 0 || playStart >= q) ? playStart : (q >= 2 && !brk && clockRuns ? q : 0);
-        if (startQ >= 2 && startQ > ended && (lastQuarter > 0 || sawBreak) && System.currentTimeMillis() >= tipOff + (startQ - 1) * 10L * MIN
-            && LiveScheduler.alertOnce(this, tipOff, "s" + startQ)) GameAlerts.quarterStart(this, x, startQ, tipOff, false);
-        if (brk) sawBreak = true;
-        if (q > 0 && !brk) {
-            lastQuarter = q;
-            maxQuarter = Math.max(maxQuarter, q);
-        }
-    }
-
-    private String prevClock = "";
-    private static final java.util.regex.Pattern END_PLAY = java.util.regex.Pattern.compile("סיום\\s*(Q|OT|רבע|הארכה)\\s*(\\d)?"),
-        START_PLAY = java.util.regex.Pattern.compile("תחילת\\s*(Q|OT|רבע|הארכה)\\s*(\\d)?");
-
-    /** The quarter named in a play line ("05:00 · סיום Q2" → 2, "תחילת OT1" → 5), 0 when the line names none. */
-    private static int playQuarter(java.util.regex.Pattern p, String play) {
-        java.util.regex.Matcher m = p.matcher(play);
-        if (!m.find()) return 0;
-        int n = m.group(2) == null ? 1 : Integer.parseInt(m.group(2));
-        return "Q".equals(m.group(1)) || "רבע".equals(m.group(1)) ? n : 4 + n;
-    }
-
-    private void finalAlert(LiveGame x) {
-        if (!alertsOn() || !LiveScheduler.alertOnce(this, tipOff, "end")) return;
-        GameAlerts.fin(this, x, maxQuarter >= 5, tipOff, false);
-    }
+    private final GameWatch watch = new GameWatch();
 
     static final String SCHED_CHANNEL = "hpj-sched";
 
