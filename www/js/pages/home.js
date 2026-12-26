@@ -9,6 +9,7 @@ import { DB, compLabel, won, gsOfG } from '../data/store.js';
 import { H, D, SEASON, fdLong, dtf } from '../core/env.js';
 import { ytId, hlUrl, loadLeaders, savedLeaders, LCAT } from '../data/media.js';
 import { status } from '../data/refresh.js';
+import { split } from './looks/common.js';
 import { shareStory } from '../features/story.js';
 import { pastLs, pastEl, gsLs } from '../data/live.js';
 
@@ -101,10 +102,10 @@ const Leaders = memo(function Leaders({ v }) {
   const face = a => { const p = DB.PL.find(x => x[7] === a.id); return p && p[6] ? html`<${Photo} u=${p[6]} k=${p[9]} cls="abs-fill"/>` : html`<img src=${'https://imagecache.365scores.com/image/upload/f_png,w_160,h_200,c_limit,q_auto:eco,d_Athletes:default.png/v' + a.iv + '/Athletes/' + a.id} alt="" loading="lazy" referrerPolicy="no-referrer" class="ph abs-fill"/>`; };
   return html`<section class="glass r-lg pad" style=${{ paddingBottom: 8 }}><div class="row between" style=${{ marginBottom: 10 }}><h2 class="sec-t" style=${{ margin: 0 }}>מובילי הפועל</h2><span class="t-xs mu">ממוצע למשחק · 365Scores</span></div>
     ${d.comps.length > 1 ? html`<${Seg} items=${d.comps.map(x => [x.id, x.name])} val=${c.id} set=${setCi} cls="" label="מפעל"/>` : null}
-    <div key=${c.id} class="grid3 fade-in" style=${{ marginTop: 12 }}>${LCAT.map(([tid, l]) => { const rr = c.cat[tid] || [], a = rr[0]; return html`<div key=${tid} style=${{ minWidth: 0, textAlign: 'center' }}>
+    <div key=${c.id} class="grid3 ldr fade-in" style=${{ marginTop: 12 }}>${LCAT.map(([tid, l]) => { const rr = c.cat[tid] || [], a = rr[0]; return html`<div key=${tid} style=${{ minWidth: 0, textAlign: 'center' }}>
       <div class="t-xs mu b" style=${{ marginBottom: 6 }}>${l}</div>
       ${a ? html`<button onClick=${() => open(a)} class="pcard press" style=${{ width: '100%' }}>${face(a)}<div class="cap"><div class="num" style=${{ fontSize: 24, fontWeight: 800, lineHeight: 1 }}>${a.v}</div><div class="t-xs b trunc">${a.n}</div></div></button>` : html`<div class="mu t-s" style=${{ padding: 20 }}>—</div>`}
-      ${rr.slice(1).map((x, i) => html`<button key=${x.id} onClick=${() => open(x)} class="row between t-xs" style=${{ width: '100%', gap: 4, minHeight: 30 }}><span class="trunc"><span class="mu">${i + 2}.</span> ${x.n}</span><b class="num">${x.v}</b></button>`)}
+      ${rr.slice(1).map((x, i) => html`<button key=${x.id} onClick=${() => open(x)} class="row between t-xs" style=${{ width: '100%', gap: 4, minHeight: 30 }}><span class="trunc"><span class="mu">${i + 2}.</span> ${split(x.n)[1] || x.n}</span><b class="num">${x.v}</b></button>`)}
     </div>`; })}</div><button onClick=${() => A.go('stats')} class="li press red b t-s sx-go">לכל הסטטיסטיקה</button></section>`;
 });
 function News() {

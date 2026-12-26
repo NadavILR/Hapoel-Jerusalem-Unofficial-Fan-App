@@ -30,7 +30,7 @@ const P = [
   ['משחק בית', 'Home game'], ['משחק חוץ', 'Away game'], ['חוץ', 'Away'], ['מול', 'vs'], ['נגד', 'vs'], ['ניצחון', 'Win'], ['הפסד', 'Loss'], ['ניצחה ב', 'Won by '],
   ['ליגת ווינר סל', 'Winner League'], ['גביע ווינר סל', 'Winner Cup'], ['גביע ווינר', 'Winner Cup'], ['גביע המדינה', 'State Cup'], ['ידידות מועדונים', 'Club Friendly'], ['יורוקאפ', 'EuroCup'], ['הסופרקאפ הישראלי', 'Israeli Super Cup'], ['משחקי הכנה', 'Friendlies'], ['מפעל', 'Competition'], ['כל המפעלים', 'All competitions'], ['לפי מפעל', 'By competition'],
   ['פלייאוף ליגת ווינר סל', 'Winner League playoffs'], ['פלייאוף היורוקאפ', 'EuroCup playoffs'], ['העפילה לפלייאוף', 'Made the playoffs'], ['פלייאוף', 'Playoffs'], ['פליי-אין', 'Play-in'], ['פליי', 'Play'],
-  ['רבע גמר', 'Quarter-final'], ['חצי גמר', 'Semi-final'], ['שמינית גמר', 'Round of 16'], ['גמר', 'Final'], ['שלב הנוקאאוט', 'Knockout stage'], ['עולות לשלב הבא', 'Advance to next stage'], ['בית תחתון', 'Lower group'],
+  ['רבע גמר', 'Quarter-final'], ['חצי גמר', 'Semi-final'], ['שמינית גמר', 'Round of 16'], ['שלב הבתים', 'Group stage'], ['גמר', 'Final'], ['שלב הנוקאאוט', 'Knockout stage'], ['עולות לשלב הבא', 'Advance to next stage'], ['בית תחתון', 'Lower group'],
   ['הבראקט של עונת', 'Bracket, season'], ['הבראקט', 'Bracket'], ['בראקט', 'Bracket'], ['הטבלאות של עונת', 'Standings, season'], ['עונת', 'Season'], ['עונה', 'Season'],
   ['רבע ראשון', '1st quarter'], ['רבע שני', '2nd quarter'], ['רבע שלישי', '3rd quarter'], ['רבע רביעי', '4th quarter'], ['רבע', 'Quarter'], ['מחצית', 'Halftime'], ['הארכה', 'Overtime'], ['סיום', 'Final'], ['תחילת', 'Start of'],
   ['תוצאה לפי רבעים', 'Score by quarter'], ['התוצאה בלייב', 'Live score'], ['תוצאות', 'Results'], ['תוצאה', 'Score'], ['ממתין לתוצאה', 'Awaiting result'], ['ממתין', 'Waiting'],
@@ -256,6 +256,8 @@ P.push(...EXTRA);
 const GR = { 'א': 'A', 'ב': 'B', 'ג': 'C', 'ד': 'D' };
 const ORD = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10 < 4 ? n % 10 : 0]);
 const R = [
+  /* לפני השמות שנלמדו מהאתר, שמתרגמים את "הבתים" לבד */
+  [/שלב הבתים/g, 'Group stage'],
   [/^נ(\d+)$/, '$1W'], [/^ה(\d+)$/, '$1L'],
   [/אין משחק עכשיו \(מופעל 10 דקות לפני שריקת הפתיחה\)/g, 'No game now (turns on 10 minutes before tip-off)'], [/הסמלים, התוצאה, הרבע, השעון ומהלך המשחק \(נעלם אחרי 20 שניות\)/g, 'Logos, score, quarter, clock and play by play (disappears after 20 seconds)'],
   [/סיום Q(\d)/g, 'End of Q$1'], [/תחילת Q(\d)/g, 'Start of Q$1'],

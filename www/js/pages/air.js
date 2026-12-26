@@ -171,7 +171,11 @@ const Name = ({ p }) => html`<${Wide} cls="fnm" two=${false} max=${16} s=${split
 const Nums = ({ a }) => html`<div class="air-nm">${a.map(([l, v]) => html`<div key=${l}><b class="num ltr">${v}</b><i>${l}</i></div>`)}</div>`;
 
 /* ---------- משחקים: כל העונה על ציר אחד, נפתח על "עכשיו" ---------- */
-const Row = ({ f, open, now, lv, big, mid }) => html`<div class=${cx('air-g', f.h ? 'h' : 'a', big && 'big', f.r && 'done')} ...${tap(open)}><span class="d"><b class="num">${fmt.day(f.t)}</b><i>${fmt.wd(f.t)}</i></span><${Crest} n=${f.o} s=${big ? 56 : mid ? 40 : 34}/><span class="m"><b style=${{ fontSize: mid ? fit1(f.o, Math.min(158, innerWidth - 244), 38) : big && !isEn() ? fit1(f.o, Math.min(150, innerWidth - 250), 46) : fitK(f.o, big ? 120 : 140, big ? 46 : 31) }}>${f.o}</b><i>${f.h ? 'בית' : 'חוץ'} · ${compLabel(f)}</i></span><${End} g=${f} lv=${lv} now=${now}/></div>`;
+/* שתי שורות קבועות: בית או חוץ והמפעל, ומתחת השלב והמחזור. כך כל השורות באותו גובה */
+const meta = f => { const l = compLabel(f), m = l.match(/^(.*?)(?: – |, )(.*)$/); return html`<i>${f.h ? 'בית' : 'חוץ'} · ${m ? m[1] : l}</i>${m ? html`<i class="m2">${m[2]}</i>` : null}`; };
+/* שם ארוך מדי לשורה אחת קריאה יורד לשתי שורות ולא מתכווץ */
+const rowFit = n => Math.max(19, parseInt(fit1(n, Math.min(150, innerWidth - 252), 31))) + 'px';
+const Row = ({ f, open, now, lv, big, mid }) => html`<div class=${cx('air-g', f.h ? 'h' : 'a', big && 'big', f.r && 'done')} ...${tap(open)}><span class="d"><b class="num">${fmt.day(f.t)}</b><i>${fmt.wd(f.t)}</i></span><${Crest} n=${f.o} s=${big ? 56 : mid ? 40 : 34}/><span class="m"><b style=${{ fontSize: mid ? fit1(f.o, Math.min(158, innerWidth - 244), 38) : big && !isEn() ? fit1(f.o, Math.min(150, innerWidth - 250), 46) : big ? fitK(f.o, 120, 46) : rowFit(f.o) }}>${f.o}</b>${meta(f)}</span><${End} g=${f} lv=${lv} now=${now}/></div>`;
 const MEM = { fl: 'all', y: 0, k: 'league', p: 0, sf: false };
 export function Sched() {
   const A = useApp(), now = useNow(30000), [fl, setFl0] = useState(MEM.fl), [vw, setVw] = useView(), nr = useRef(null), setFl = k => { MEM.fl = k; setFl0(k); }, done = useRef(false);
