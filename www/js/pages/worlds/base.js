@@ -9,10 +9,10 @@ import { season, played, f1 } from '../../data/season.js';
 import { SEASON } from '../../core/env.js';
 import { finalOf } from '../home.js';
 import { Bracket, mine, grpRun, streakTx, pctTx, eqRows, useFit } from '../standings.js';
-import { useStar } from '../air.js';
+import { useStar, useSeen, periods } from '../air.js';
 import { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, isCd, liveCap, Score, Bell, End, Acts, Quarters, where, months, split, tap, stop, isEn, venueName, posGroups } from '../looks/common.js';
 
-export { useEffect, useRef, useMemo, useNow, Chips, HeaderSlot, Empty, Src, ExtLink, VideoPop, COMPS, CN, LINKS, ytId, season, played, f1, SEASON, finalOf, useStar };
+export { useEffect, useRef, useMemo, useNow, Chips, HeaderSlot, Empty, Src, ExtLink, VideoPop, COMPS, CN, LINKS, ytId, season, played, f1, SEASON, finalOf, useStar, useSeen, periods };
 export { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, isCd, liveCap, Score, Bell, End, Acts, Quarters, where, months, split, tap, stop, isEn, venueName, posGroups };
 
 /* שם כמו ב-365Scores, בשפת האפליקציה. צריך אותו במקום שבו מפצלים או מודדים את הטקסט */

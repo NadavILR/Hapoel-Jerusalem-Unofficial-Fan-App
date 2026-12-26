@@ -1,5 +1,6 @@
 /* "אלבום מדבקות": חבילה חדשה בכל יום. המדבקות שנפתחות נשמרות במכשיר ומודבקות בעמוד המדבקות (Stickers), שנפתח מ"עוד" */
-import { html, cx, useApp, useState, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, Bell, where, split, tap, isPend, useGames, Gate, places, news, NewsList, useSched, useStand, Full, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, store, whenT, f1, useEffect, HeaderSlot, Chips, posGroups, isEn } from './base.js';
+import { html, cx, useApp, useState, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, Bell, where, split, tap, isPend, useGames, Gate, places, news, NewsList, useSched, useStand, Full, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, store, whenT, f1, useEffect, HeaderSlot, Chips, posGroups, isEn, useSeen, periods } from './base.js';
+import { t } from '../../core/i18n.js';
 import { Seg } from '../../ui/kit.js';
 
 const KEY = 'hpj-stickers', day = () => fmt.dmy(Date.now());
@@ -20,9 +21,20 @@ function Pack() {
     <button class="pr" onClick=${() => A.go('stick')}><span><u style=${{ width: K.n / K.S.length * 100 + '%' }}></u></span><b><span class="num">${K.n}</span> מתוך <span class="num">${K.S.length}</span> באלבום</b></button></section>`;
 }
 const Duel = ({ g, L, v, l, small, one }) => html`<section class="al-du">${L || !one ? html`<p class="k">${L ? html`<span class="live-pill">לייב</span> ` : null}${one ? null : compLabel(g)}</p>` : null}<div class="tw">${[g.h ? ME : g.o, g.h ? g.o : ME].map(n => html`<div key=${n} class="al-k big"><span class="im"><${Crest} n=${n} s=${84}/></span><b>${n}</b></div>`)}<span class=${cx('mm', small && 's')}><b class="num ltr">${v}</b><i>${l}</i></span></div><p class="i"><b>${fdLong(g)}</b><br/>${where(g)}</p><${Quarters} L=${L} g=${g}/><${Acts} g=${g} L=${L} kind=${g.r ? 'prev' : 'next'} finalOf=${finalOf} go=${!one}/></section>`;
+/* משחק חי במסך הבית: עמוד באלבום שמתמלא. הכותרת ממדבקות של אותיות, הקבוצות הן מדבקות פויל עם התוצאה,
+   ולכל רבע משבצת: ריקה עד שהוא מתחיל, מדבקה שעוד לא הודבקה עד הסוף כשהוא משוחק, ומודבקת כשהוא נגמר */
+function LiveDuel({ g, L }) {
+  const el = useSeen(), on = L.status === 'live', P = periods(L), q = (L.q || []).filter(x => x && x.n), cur = on && L.clock ? P.findIndex(v => v < 1) : -1, title = t('הפועל לייב');
+  const team = h => { const me = h === !!L.jh, n = me ? ME : g.o; return html`<div key=${h} class=${cx('al-k', 'fo', me && 'me')}><span class="im"><${Crest} n=${n} s=${96}/></span><span class="lk-sc num"><span class=${me ? 'j' : ''}>${h ? L.hs : L.as}</span></span><b>${n}</b></div>`; };
+  return html`<section class="al-lv" ref=${el}><h2 class="lt" aria-label=${title}>${title.split(' ').map((w, i, a) => html`<span key=${i} aria-hidden="true">${[...w].map((c, k) => html`<i key=${k} style=${{ '--k': k + (i ? a[0].length : 0) }}>${c}</i>`)}</span>`)}</h2>
+    <div class="fs">${team(true)}${team(false)}<span class="vs">VS</span></div>
+    <div class="al-pg"><h2><span>${on ? L.st : 'ממתינים לשריקת הפתיחה'}</span>${on && L.clock ? html`<b class="num ltr">${L.clock}</b>` : null}</h2>
+      <div class="qs" style=${{ '--n': P.length }}>${P.map((v, k) => { const x = q[k], n = k < 4 ? 'Q' + (k + 1) : 'OT' + (k - 3), s = v === 1 && x ? 'dn' : k === cur ? 'cu' : ''; return html`<div key=${k} class="q"><i class="num">${n}</i>${s ? html`<span key=${s} class=${cx('st num', s)}><em>${n}</em><b class=${L.jh ? 'j' : ''}>${x ? x.h : 0}</b><u>–</u><b class=${L.jh ? '' : 'j'}>${x ? x.a : 0}</b></span>` : null}</div>`; })}</div></div>
+    <p class="i"><b>${fdLong(g)}</b><br/>${where(g)}<br/>${compLabel(g)}</p><${Acts} g=${g} L=${L} kind=${g.r ? 'prev' : 'next'} finalOf=${finalOf} go=${true}/></section>`;
+}
 export function Home() {
   const G = useGames(), P = places(), l = G.ls;
-  return html`<${Gate} g=${G}><div class="al">${G.nx ? html`<${Duel} g=${G.nx} L=${G.L} v=${G.v} l=${G.l} small=${G.small}/>` : null}<${Pack}/>
+  return html`<${Gate} g=${G}><div class="al">${G.nx && G.L ? html`<${LiveDuel} g=${G.nx} L=${G.L}/>` : G.nx ? html`<${Duel} g=${G.nx} L=${G.L} v=${G.v} l=${G.l} small=${G.small}/>` : null}<${Pack}/>
     <section class="al-pg"><h2>העונה עד כה</h2><div class="tw">${l ? html`<${GameStk} f=${l} open=${() => G.A.openGame(l)}/>` : null}${P.map(p => html`<button key=${p.k} class="al-k rk" onClick=${() => G.A.go('stand', p.k)}><i>${p.n}</i><strong class="num">${p.i}</strong><b class="num">${p.w} נצ׳ · ${p.l} הפ׳</b></button>`)}${G.up[1] ? html`<${GameStk} f=${G.up[1]} open=${() => G.A.openGame(G.up[1])}/>` : null}</div></section>
     ${news().length ? html`<section class="al-pg"><h2>חדשות המועדון</h2><${NewsList}/><button class="mr" onClick=${() => G.A.go('news')}>לכל הכתבות</button></section>` : null}</div><//>`;
 }

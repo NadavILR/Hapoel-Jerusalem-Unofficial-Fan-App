@@ -149,19 +149,24 @@ function usePager(ref, ready, back) {
   }, [ready]);
 }
 /* לוח התוצאה בלייב: אריח לכל קבוצה (הפועל באדום), ובאמצע הרבע, השעון ופס לכל רבע שמתמלא עם הזמן */
-const periods = L => {
+export const periods = L => {
   const st = String(L.st || ''), q = /^רבע (\d)/.exec(st), o = /^הארכה ?(\d)?/.exec(st), i = q ? +q[1] : o ? 4 + +(o[1] || 1) : 0, m = /^(\d+):(\d+)/.exec(L.clock || '');
   const done = i ? i - 1 : L.status !== 'live' ? 0 : st === 'מחצית' ? 2 : (L.q || []).filter(x => x && x.n).length, part = i && m ? Math.min(1, Math.max(0, 1 - (+m[1] * 60 + +m[2]) / (i > 4 ? 300 : 600))) : 0;
   return Array.from({ length: Math.max(4, i, done) }, (_, k) => k < done ? 1 : k === done ? part : 0);
 };
 /* בלייב, במקום תמונת השחקן: לוחות אלכסוניים שמתהפכים בגל משחור לאדום, מהצד של הפועל; כל סמל מעל אריח התוצאה שלו. נעצר כשהחלק לא על המסך */
 const SLATS = 16;
-function Stage({ L, o }) {
-  const el = useRef(null), right = !!L.jh !== isEn();
+/* מסמן את האלמנט ב-off כשהוא לא על המסך, כדי שהאנימציה שלו תעצור */
+export function useSeen() {
+  const el = useRef(null);
   useEffect(() => {
     if (!el.current || !window.IntersectionObserver) return;
     const io = new IntersectionObserver(([e]) => e.target.classList.toggle('off', !e.isIntersecting)); io.observe(el.current); return () => io.disconnect();
   }, []);
+  return el;
+}
+function Stage({ L, o }) {
+  const el = useSeen(), right = !!L.jh !== isEn();
   const cr = n => html`<span class="c"><${Crest} n=${n} s=${112}/></span>`;
   return html`<div class="stg-l" ref=${el}><div class="slt" aria-hidden="true">${Array.from({ length: SLATS }, (_, i) => { const k = right ? SLATS - 1 - i : i; return html`<i key=${i} class=${k < SLATS / 2 ? 'h' : ''} style=${{ '--k': k }}></i>`; })}</div>
     <${Wide} cls="hl" two=${false} max=${10} s=${t('הפועל לייב')}/><div class="vs">${cr(L.jh ? ME : o)}<b>VS</b>${cr(L.jh ? o : ME)}</div></div>`;
