@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.191
+
+גרסת בטא (ניסיונית). התוצאה בלייב שמופיעה מעל פס הניווט בכל עמודי האפליקציה קיבלה את אותו עיצוב כמו בעמוד המשחק, לכל עיצוב הפס שלו: אריחים בסטודיו, מדבקות באלבום מדבקות, קפסולת זכוכית בקלאסי, וכרטיס עם כדורסל מתגלגל בללא רקע.
+@en: Beta (experimental). The live score above the navigation bar, shown on every page of the app, now has the same look as on the game page, with each design's own strip: tiles in Studio, stickers in Sticker Album, a glass capsule in Classic, and a card with a rolling basketball in No background.
+
 ## 2.190
 
 גרסת בטא (ניסיונית). התוצאה שיוצאת מהכותרת כשגוללים בעמוד המשחק עוצבה מחדש, ולכל עיצוב יש עכשיו פס תוצאה משלו: אריחים בסטודיו, מדבקות באלבום מדבקות, קפסולת זכוכית בקלאסי, וכרטיס עם כדורסל שמתקדם עם המשחק בללא רקע. בסטודיו תוקן הפס שהוצג שבור, והוסר הרקע המיותר מאחוריו.
