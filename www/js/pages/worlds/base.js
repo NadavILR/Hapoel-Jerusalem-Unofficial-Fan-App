@@ -8,7 +8,7 @@ import { ytId } from '../../data/media.js';
 import { season, played, f1 } from '../../data/season.js';
 import { SEASON } from '../../core/env.js';
 import { finalOf } from '../home.js';
-import { Bracket, mine, run, grpRun, streakTx, pctTx, eqRows, useFit } from '../standings.js';
+import { Bracket, mine, grpRun, streakTx, pctTx, eqRows, useFit } from '../standings.js';
 import { useStar } from '../air.js';
 import { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, isCd, liveCap, Score, Bell, End, Acts, Quarters, where, months, split, tap, stop, isEn, venueName, posGroups } from '../looks/common.js';
 
@@ -62,7 +62,6 @@ export function useSched({ def = 'list', at = .3 } = {}) {
 }
 /* הטבלאות: שורות אחידות לכל המפעלים. G – [[כותרת, שורות]] */
 const grp = t => t.map((r, i) => ({ n: r[0], i: i + 1, w: r[1], l: r[2], d: r[3], s: grpRun(r), tag: r[4] || '' }));
-export { run };
 export const pct = r => r.w + r.l ? r.w / (r.w + r.l) : 0;
 /* שם קבוצה בטבלה תמיד בשורה אחת: אם אין לו מקום הכתב קטן */
 const fitNames = () => document.querySelectorAll('.ft .fn b').forEach(e => { e.style.fontSize = ''; const w = e.getBoundingClientRect().width, own = e.parentElement.clientWidth - 6; if (w > own + .5) e.style.fontSize = Math.max(9.5, parseFloat(getComputedStyle(e).fontSize) * own / w * .985) + 'px'; });
@@ -73,7 +72,7 @@ const LEG = { league: [['g', 'פלייאוף'], ['p', 'פליי-אין'], ['r', 
 export const Full = ({ S, x }) => html`${S.G.map(([t, R]) => { const L = R.some(r => r.p != null), H = ['מש׳', 'נצ׳', 'הפ׳', html`<span class="ltr">+/-</span>`, 'רצף', L ? 'נק׳' : '% נצ׳'];
   return html`<section key=${t} class="ft-s">${t ? html`<h2>${t}</h2>` : null}<div class=${cx('ft', !L && 'g')} role="table"><div class="fr fh" role="row"><span role="columnheader">#</span><span></span><span role="columnheader" class="fn">קבוצה</span>${H.map((h, i) => html`<span key=${i} role="columnheader">${h}</span>`)}</div>
     ${R.map((r, i) => { const e = r.w == null, c = [e ? '—' : r.w + r.l, r.w ?? '—', r.l ?? '—', r.d == null ? '—' : html`<span class="ltr">${plus(r.d)}</span>`, streakTx(r.s), L ? r.p : e ? '—' : pctTx(r.w, r.l)], mk = MARK[S.k] && MARK[S.k](r, i);
-      return html`<div key=${r.n} class=${cx('fr', r.n === ME && 'me')} role="row" style=${{ '--p': Math.round(pct(r) * 100) + '%' }}><span class="fi num" role="cell">${r.i}</span><span class="fc"><${Crest} n=${r.n} s=${24}/></span><span class="fn" role="cell"><b>${r.n}</b>${run(r.s) ? html`<i>${run(r.s)}</i>` : null}${r.tag ? html`<i class="ft-q">${r.tag}</i>` : null}</span>${c.map((v, j) => html`<span key=${j} class=${cx('num', 'k' + j)} role="cell">${v}</span>`)}${x ? x(r) : null}${mk ? html`<span class=${'fm mk-' + mk}></span>` : null}</div>`; })}</div></section>`; })}${S.G.length && LEG[S.k] ? html`<div class="legend ft-l">${LEG[S.k].map(([c, l]) => html`<span key=${c}><i class=${'mk-' + c}></i>${l}</span>`)}</div>` : null}`;
+      return html`<div key=${r.n} class=${cx('fr', r.n === ME && 'me')} role="row" style=${{ '--p': Math.round(pct(r) * 100) + '%' }}><span class="fi num" role="cell">${r.i}</span><span class="fc"><${Crest} n=${r.n} s=${24}/></span><span class="fn" role="cell"><b>${r.n}</b>${r.tag ? html`<i class="ft-q">${r.tag}</i>` : null}</span>${c.map((v, j) => html`<span key=${j} class=${cx('num', 'k' + j)} role="cell">${v}</span>`)}${x ? x(r) : null}${mk ? html`<span class=${'fm mk-' + mk}></span>` : null}</div>`; })}</div></section>`; })}${S.G.length && LEG[S.k] ? html`<div class="legend ft-l">${LEG[S.k].map(([c, l]) => html`<span key=${c}><i class=${'mk-' + c}></i>${l}</span>`)}</div>` : null}`;
 export function useStand(arg) {
   const [k0, setK0] = useState(arg || MEM.k), ks = ['league', 'euro', 'cup', 'wcup'], k = ks.includes(k0) ? k0 : ks[0];
   const set = v => { MEM.k = v; setK0(v); window.scrollTo(0, 0); };

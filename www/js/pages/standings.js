@@ -8,8 +8,6 @@ import { SEASON, fdShort } from '../core/env.js';
 
 const MK = { g: ['mk-g', 'פלייאוף'], p: ['mk-p', 'פליי-אין'], r: ['mk-r', 'בית תחתון'] };
 const sgn = v => v == null || isNaN(v) ? '—' : html`<span class="ltr">${(v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v)}</span>`;
-/* הרצף במילים מתחת לשם הקבוצה, רק משני משחקים ומעלה. משחק בודד מופיע רק בעמודת הרצף */
-export const run = s => s > 1 ? s + ' ניצחונות ברצף' : s < -1 ? -s + ' הפסדים ברצף' : '';
 /* שורת בית: [שם, נצחונות, הפסדים, הפרש, תיוג, רצף]. קבוצה שלא הפסידה (או לא ניצחה) – הרצף הוא כל המשחקים שלה */
 export const grpRun = r => r[5] || (r[1] && !r[2] ? r[1] : r[2] && !r[1] ? -r[2] : 0);
 export const streakTx = v => !v ? '—' : html`<span class=${v > 0 ? 'res-w b' : 'res-l b'}>${(v > 0 ? 'נ' : 'ה') + Math.abs(v)}</span>`;
@@ -32,12 +30,12 @@ function Table({ title, heads, rows, mark, legend }) {
       <thead><tr><th class="mark"></th><th class="pos">#</th><th class="tn">קבוצה</th>${heads.map((h, i) => html`<th key=${i}>${h}</th>`)}</tr></thead>
       <tbody>${rows.map((r, i) => { const m = mark && mark(i, r); return html`<tr key=${r.n} class=${r.n === ME ? 'me' : ''}>
         <td class=${cx('mark', m && MK[m][0])}></td><td class="pos num b">${i + 1}</td>
-        <td class="tn"><span class="row" style=${{ gap: 8 }}><${Crest} n=${r.n} s=${22}/><span class="col"><span class="nowrap">${r.n}</span>${r.x ? html`<span class="t-xs mu nowrap" style=${{ fontWeight: 400 }}>${r.x}</span>` : null}${r.tag ? html`<span class="t-xxs mu">${r.tag}</span>` : null}</span></span></td>
+        <td class="tn"><span class="row" style=${{ gap: 8 }}><${Crest} n=${r.n} s=${22}/><span class="col"><span class="nowrap">${r.n}</span>${r.tag ? html`<span class="t-xxs mu">${r.tag}</span>` : null}</span></span></td>
         ${r.cells.map((v, j) => html`<td key=${j} class=${j === r.cells.length - 1 ? 'xb' : ''}>${v}</td>`)}</tr>`; })}</tbody></table></div></div>
     ${legend ? html`<div class="legend glass-2 r-full" style=${{ display: 'inline-flex', padding: '4px 12px' }}>${legend.map(([c, l]) => html`<span key=${c}><i class=${MK[c][0]}></i>${l || MK[c][1]}</span>`)}</div>` : null}
   </section>`;
 }
-const groupRows = t => t.map(r => ({ n: r[0], x: run(grpRun(r)), tag: r[4] || '', cells: [r[1] == null ? '—' : r[1] + r[2], r[1] ?? '—', r[2] ?? '—', sgn(r[3]), streakTx(grpRun(r)), r[1] == null ? '—' : pctTx(r[1], r[2])] }));
+const groupRows = t => t.map(r => ({ n: r[0], tag: r[4] || '', cells: [r[1] == null ? '—' : r[1] + r[2], r[1] ?? '—', r[2] ?? '—', sgn(r[3]), streakTx(grpRun(r)), r[1] == null ? '—' : pctTx(r[1], r[2])] }));
 const Note = ({ children }) => html`<div class="t-xs mu glass-2 r-md" style=${{ padding: '6px 12px', display: 'inline-block' }}>${children}</div>`;
 
 /* ---------- בראקט ---------- */
@@ -71,7 +69,7 @@ export default function Standings({ arg }) {
     <${HeaderSlot}><${Chips} items=${[['league', 'ליגת ווינר'], ['euro', 'יורוקאפ'], ['cup', 'גביע המדינה'], ['wcup', 'גביע ווינר']]} val=${k} set=${setK} label="מפעל"/><//>
     <div key=${k} class="stack stg">
       ${none ? html`<${Empty} title="אין עדיין נתונים" sub=${'הטבלאות של עונת ' + SEASON + ' במפעל הזה עוד לא פורסמו.'}/>`
-      : k === 'league' ? html`<${Table} heads=${['מש׳', 'נצ׳', 'הפ׳', PM, 'רצף', 'נק׳']} rows=${DB.LG.map(r => ({ n: r.n, x: run(r.s), cells: [r.g ?? (r.w + r.l), r.w, r.l, sgn(r.d), streakTx(r.s), r.p] }))} mark=${i => i < 6 ? 'g' : i < 10 ? 'p' : 'r'} legend=${[['g'], ['p'], ['r']]}/><${Note}>2 נק׳ לניצחון, נקודה להפסד · מקום 1–6 לפלייאוף, 7–10 לפליי-אין<//>`
+      : k === 'league' ? html`<${Table} heads=${['מש׳', 'נצ׳', 'הפ׳', PM, 'רצף', 'נק׳']} rows=${DB.LG.map(r => ({ n: r.n, cells: [r.g ?? (r.w + r.l), r.w, r.l, sgn(r.d), streakTx(r.s), r.p] }))} mark=${i => i < 6 ? 'g' : i < 10 ? 'p' : 'r'} legend=${[['g'], ['p'], ['r']]}/><${Note}>2 נק׳ לניצחון, נקודה להפסד · מקום 1–6 לפלייאוף, 7–10 לפליי-אין<//>`
       : k === 'euro' ? html`${mine(DB.EC).map(([n, t]) => html`<${Table} key=${n} title=${n} heads=${['מש׳', 'נצ׳', 'הפ׳', PM, 'רצף', '% נצ׳']} rows=${groupRows(t)} mark=${i => i < 4 ? 'g' : ''}/>`)}<div class="legend glass-2 r-full" style=${{ display: 'inline-flex', padding: '4px 12px' }}><span><i class="mk-g"></i>עולות לשלב הבא</span></div>`
       : k === 'wcup' ? html`${mine(DB.WC.G).map(([n, t]) => html`<${Table} key=${n} title=${n} heads=${['מש׳', 'נצ׳', 'הפ׳', PM, 'רצף', '% נצ׳']} rows=${groupRows(t)} mark=${(i, r) => /רבע/.test(r.tag) ? 'g' : /פליי/.test(r.tag) ? 'p' : ''}/>`)}<div class="legend glass-2 r-full" style=${{ display: 'inline-flex', padding: '4px 12px' }}><span><i class="mk-g"></i>רבע גמר</span><span><i class="mk-p"></i>פליי-אין</span></div>`
       : null}
