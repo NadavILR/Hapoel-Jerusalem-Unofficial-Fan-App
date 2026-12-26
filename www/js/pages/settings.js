@@ -49,7 +49,7 @@ export default function Settings({ onClose, subOpen, setSub }) {
         <${Toggle} on=${pf.quarter} set=${v => sp('quarter', +v)} label="כל תחילת/סיום רבע וסיום המשחק"/>
         ${NATIVE ? html`<${Fragment}>
           <${Toggle} on=${pf.live !== 0} set=${v => sp('live', v ? 1 : 0)} label="תוצאה חיה במסך ההתראות"/>
-          <${Toggle} on=${pf.bg === 1 && pf.live !== 0} disabled=${pf.live === 0} set=${v => { sp('bg', v ? 1 : 0); const P = plug('LiveActivity'); if (v && P && P.background) P.background({ ask: true }).catch(() => { }); }} label="להמשיך לעקוב ברקע גם כשהאפליקציה סגורה"/>
+          <${Toggle} on=${pf.bg === 1 && pf.live !== 0} disabled=${pf.live === 0} set=${v => { sp('bg', v ? 1 : 0); const P = plug('LiveActivity'); if (v && P && P.background) P.background({ ask: true }).catch(() => { }); }} label="פעילות האפליקציה ברקע"/>
           <${Note}>${pf.live === 0 ? 'זמין כשהתוצאה החיה מופעלת.' : 'התוצאה החיה ממשיכה להתעדכן גם כשהאפליקציה סגורה לגמרי. אנדרואיד ישאל אם לאפשר פעולה בלי חיסכון בסוללה – כדאי לאשר.'}<//><//>` : null}
       </section></div>
   </div><//>`;

@@ -134,7 +134,7 @@ P.push(...[
   ["אפשר לאשר התראות בהגדרות המכשיר › אפליקציות","You can allow notifications in device settings › Apps"],
   ["לפתיחת הגדרות ההתראות במכשיר","Open the device notification settings"],
   ["תוצאה חיה במסך ההתראות","Live score in the notification tray"],
-  ["להמשיך לעקוב ברקע גם כשהאפליקציה סגורה","Keep following in the background even when the app is closed"],
+  ["פעילות האפליקציה ברקע","App background activity"],
   ["התוצאה החיה ממשיכה להתעדכן גם כשהאפליקציה סגורה לגמרי. אנדרואיד ישאל אם לאפשר פעולה בלי חיסכון בסוללה – כדאי לאשר.","The live score keeps updating even when the app is fully closed. Android will ask whether to allow running without battery saving – it is worth allowing."],
   ["לא הצלחנו לקרוא את ה-PDF. נסו צילום מסך של הכרטיס","We could not read the PDF. Try a screenshot of the ticket"],
   ["המכשיר לא מאפשר לשמור קבצים באפליקציה.","The device does not allow saving files in the app."],
