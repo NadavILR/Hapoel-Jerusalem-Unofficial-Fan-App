@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.173
+
+גרסת בטא (ניסיונית). בכל העיצובים, עמודים שלא צריכים גלילה מתוחים עכשיו מהכותרת עד פס הניווט: עמוד המשחק, תקצירים, לוח משחקים עם מעט משחקים, הבראקט של גביע המדינה ולוח השנה. בקלאסי ובללא רקע, תוצאה תלת-ספרתית בעמוד המשחק כבר לא עולה על סמל היריבה.
+@en: Beta (experimental). In every design, pages that need no scrolling now stretch from the header to the navigation bar: the game page, highlights, schedules with few games, the State Cup bracket and the calendar. In Classic and No background, a three-digit score on the game page no longer overlaps the opponent's crest.
+
 ## 2.172
 
 גרסת בטא (ניסיונית). בעיצובים קלאסי וללא רקע נוסף לעמוד "עוד" כפתור שפותח את ההגדרות, כמו באלבום מדבקות ובסטודיו.
