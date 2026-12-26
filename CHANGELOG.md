@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.190
+
+גרסת בטא (ניסיונית). התוצאה שיוצאת מהכותרת כשגוללים בעמוד המשחק עוצבה מחדש, ולכל עיצוב יש עכשיו פס תוצאה משלו: אריחים בסטודיו, מדבקות באלבום מדבקות, קפסולת זכוכית בקלאסי, וכרטיס עם כדורסל שמתקדם עם המשחק בללא רקע. בסטודיו תוקן הפס שהוצג שבור, והוסר הרקע המיותר מאחוריו.
+@en: Beta (experimental). The score that slides out of the header when you scroll the game page has been redesigned, and every design now has its own score strip: tiles in Studio, stickers in Sticker Album, a glass capsule in Classic, and a card with a basketball that moves along with the game in No background. In Studio, the broken strip is fixed and the extra background behind it is gone.
+
 ## 2.189
 
 גרסת בטא (ניסיונית). במצב הבדיקה של משחק לייב (3 לחיצות על כפתור הבית) אפשר עכשיו לבחור איזה משחק לבדוק מתוך כל המשחקים שעוד לא שוחקו, ולא רק את המשחק הקרוב. מסך הבית וההתראות מציגים את המשחק שנבחר עד סוף הבדיקה.
