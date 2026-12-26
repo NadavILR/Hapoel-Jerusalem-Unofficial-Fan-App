@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.176
+
+גרסת בטא (ניסיונית). האנימציות בכל העיצובים רצות חלק יותר: מעברים בין עמודים, מספרים שסופרים, פס הניווט, טעינה ומשיכה לרענון. עמוד משחק נפתח באנימציה חדשה: סמלי הקבוצות לא מופיעים בזמן שהעמוד נפתח, אלא רק אחרי שהוא נעצר. תוקנה גם תקלה שבה העמוד התרחב לרגע הצידה בזמן מעבר.
+@en: Beta (experimental). Animations run more smoothly in every design: page transitions, counting numbers, the navigation bar, loading and pull to refresh. The game page opens with a new animation: the team crests stay hidden while the page opens and appear only once it has settled. Also fixed: the page no longer widens sideways for a moment during a transition.
+
 ## 2.175
 
 גרסת בטא (ניסיונית). תצוגת לוח השנה בעמוד המשחקים נכנסת תמיד במסך אחד, בלי גלילה למעלה ולמטה, בכל העיצובים ובכל החודשים. המרווח בין הכותרת לשם החודש שווה למרווח בין המשחק הנבחר לפס הניווט, וכל השורות בחודש באותו גובה. באנגלית, משחקי הכנה מופיעים עכשיו כ-Club Friendly.
