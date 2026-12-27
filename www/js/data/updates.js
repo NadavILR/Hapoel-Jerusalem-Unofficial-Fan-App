@@ -13,17 +13,16 @@ export const setChannel = v => { LS.set('hpj-beta', v); const U = plug('Updater'
 const ready = (() => { const U = plug('Updater'); if (!U || !U.getBeta) return Promise.resolve();
   return Promise.race([U.getBeta().then(r => { if (r && r.known) LS.set('hpj-beta', r.on ? 1 : 0); else if (channel()) U.setBeta({ on: true }).catch(() => { }); }).catch(() => { }), new Promise(r => setTimeout(r, 1500))]); })();
 export const channelReady = () => ready;
-/* הערות הגרסה מטקסט ה-release: שורות "- " / "* " (גם בתוך ההערה המוסתרת של @app); שורת "en: …" – הגרסה האנגלית.
-   גרסה בלי שום רשימה (פסקה רגילה) – הפסקה עצמה */
-const notesOf = t => {
-  const src = String(t || ''), lines = src.split('\n'), clean = x => x.replace(/`|\*\*/g, '').trim();
-  const en = lines.map(l => /^\s*en:\s+(.+)/.exec(l)).filter(Boolean).map(m => clean(m[1]));
-  let he = lines.map(l => /^\s*[-*]\s+(.+)/.exec(l)).filter(Boolean).map(m => clean(m[1]));
-  /* עם @app: שורת האפליקציה בהערה המוסתרת ("- ") קודמת לרשימה המלאה ("* ") */
-  const hid = /<!--([\s\S]*?)-->/.exec(src);
-  if (hid) { const h = hid[1].split('\n').map(l => /^\s*-\s+(.+)/.exec(l)).filter(Boolean).map(m => clean(m[1])); if (h.length) he = h; }
-  if (!he.length) he = src.replace(/<!--[\s\S]*?-->/g, '').split('\n').map(l => l.trim()).filter(l => l && !/^(#|---|להתקנה)/.test(l)).map(clean);
-  return { he: he.filter(x => !/^להתקנה/.test(x)).slice(0, 60), en: en.slice(0, 60) };
+/* הערות הגרסה מטקסט ה-release: כל הרשימה, שורות "- " / "* ", תחת הכותרות שלה ("### …" הופכת ל-{ h }). האנגלית בהערה מוסתרת:
+   "en: …" לשורה, "en# …" לכותרת. גרסה בלי שום רשימה (פסקה רגילה) – הפסקה עצמה */
+const clean = x => x.replace(/`|\*\*/g, '').trim();
+const pick = (lines, item, head) => { const o = []; for (const l of lines) { const h = head.exec(l), m = !h && item.exec(l); if (h) o.push({ h: clean(h[1]) }); else if (m && !/^להתקנה/.test(m[1])) o.push(clean(m[1])); }
+  return o.filter((x, i) => !x.h || (o[i + 1] && !o[i + 1].h)); };
+export const notesOf = t => {
+  const src = String(t || ''), en = pick(src.split('\n'), /^\s*en:\s+(.+)/, /^\s*en#\s+(.+)/), txt = src.replace(/<!--[\s\S]*?-->/g, '').split('\n');
+  let he = pick(txt, /^\s*[-*]\s+(.+)/, /^###\s+(.+)/);
+  if (!he.length) he = txt.map(l => l.trim()).filter(l => l && !/^(#|---|להתקנה)/.test(l)).map(clean);
+  return { he, en };
 };
 const unHtml = t => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 async function fromApi() {
@@ -48,7 +47,7 @@ async function fromAtom() {
   const re = ch ? /\/releases\/tag\/(v\d+\.\d+(?:\.\d+)?(?:-beta)?)["<]/g : /\/releases\/tag\/(v\d+\.\d+(?:\.\d+)?)["<]/g;
   for (const m of t.matchAll(re)) { const v = relVer(m[1]); if (!best || vcmp(v, best.v) > 0) best = { v, tag: m[1] }; }
   if (!best) return null; let notes = [];
-  try { const e = t.split('<entry>').find(x => x.includes('/releases/tag/' + best.tag + '"')), c = e && /<content[^>]*>([\s\S]*?)<\/content>/.exec(e); if (c) notes = [...unHtml(c[1]).matchAll(/<li>([\s\S]*?)<\/li>/g)].map(m => unHtml(m[1].replace(/<[^>]+>/g, '')).trim()).filter(x => x && !/^להתקנה/.test(x)).slice(0, 60); } catch (_) { }
+  try { const e = t.split('<entry>').find(x => x.includes('/releases/tag/' + best.tag + '"')), c = e && /<content[^>]*>([\s\S]*?)<\/content>/.exec(e); if (c) notes = notesOf([...unHtml(c[1]).matchAll(/<(li|h3)[^>]*>([\s\S]*?)<\/\1>/g)].map(m => (m[1] === 'h3' ? '### ' : '- ') + unHtml(m[2].replace(/<[^>]+>/g, '')).trim()).join('\n')).he; } catch (_) { }
   return { v: best.v, url: DL + best.tag + '/hapoel-jerusalem-v' + best.v + '.apk', notes, pre: /-(beta|alpha)$/.test(best.tag), alpha: /-alpha$/.test(best.tag) };
 }
 export async function latestRelease() { try { const r = await fromApi(); if (r) return r; } catch (e) { } return fromAtom(); }

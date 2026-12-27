@@ -446,6 +446,9 @@ html.studio .tk-t { --n: 8px; padding: 0 14px 16px; gap: 12px; } html.studio .tk
 /* מסך העדכון: הכל מיושר לראש המסך, "מה חדש" בגובה הטקסט שלו, והמסך כולו נגלל כשצריך; הכפתור בתחתית */
 .gate { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; justify-content: flex-start; overflow-y: auto; padding: calc(var(--sat) + 28px) 20px 0; }
 /* כפתור העדכון נעול בתחתית המסך; כש"מה חדש" מגיע אליו, טשטוש עדין מעל הכפתור מפריד ביניהם */
+/* "מה חדש" במסך העדכון: כל הרשימה, תחת הכותרות שלה */
+.gate-n { width: 100%; text-align: start; } .gate-n .sec-t { margin: 0 0 4px; } .gate-n h3 { margin: 16px 0 2px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15.5px; font-weight: 700; line-height: 1.3; color: var(--red-tx, var(--red)); } .gate-n .sec-t + h3 { margin-top: 6px; padding-top: 0; border-top: 0; }
+.gate-n p { position: relative; margin: 0; padding: 5px 0; padding-inline-start: 15px; font-size: 14.5px; line-height: 1.45; } .gate-n p::before { content: ""; position: absolute; inset-inline-start: 0; top: calc(5px + .725em - 3px); width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
 .gate-foot { position: sticky; bottom: 0; margin-top: auto; padding-top: 18px; padding-bottom: calc(var(--sab) + 24px); isolation: isolate; }
 .gate-foot::before { content: ""; position: absolute; left: -20px; right: -20px; top: -24px; bottom: 0; z-index: -1; pointer-events: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); background: linear-gradient(to bottom, rgb(var(--bg-rgb) / 0), rgb(var(--bg-rgb) / .55) 45%, rgb(var(--bg-rgb) / .8)); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32px); mask-image: linear-gradient(to bottom, transparent, #000 32px); }
 .prog { height: 8px; border-radius: 9px; background: var(--faint); overflow: hidden; }
@@ -504,6 +507,7 @@ html.flat .glass, html.flat .glass-2, html.flat .glass-3, html.flat .btn-glass {
 html.flat .glass-red { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(var(--red-rgb)); border-color: transparent; box-shadow: none; }
 html.flat .car .gc, html.flat .car .gc.glass-red { box-shadow: none; }
 html.flat .vid, html.flat .gate-foot::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.flat .gate-foot::before { background: linear-gradient(to bottom, rgb(var(--bg-rgb) / 0), rgb(var(--bg-rgb)) 42px); }
 html.flat .bar { background: rgb(var(--card-rgb) / .72); border-color: transparent; box-shadow: none; -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); }
 
 /* ---------- אנגלית (LTR): היפוך כל מה שמוצמד פיזית לימין / לשמאל ---------- */

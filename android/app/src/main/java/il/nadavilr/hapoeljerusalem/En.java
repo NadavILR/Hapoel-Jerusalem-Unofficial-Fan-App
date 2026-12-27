@@ -70,7 +70,11 @@ final class En {
             {"עדכוני משחק", "Game updates"}, {"שריקת הפתיחה, התחלה וסיום של כל רבע, וסיום המשחק", "Tip-off, the start and end of every quarter, and the final score"},
             {"לוח המשחקים", "Schedule"}, {"משחק חדש בלוח המשחקים, או שינוי במועד של משחק", "A new game on the schedule, or a change in a game's date or time"},
             // around the notifications
-            {"שיתוף לסטורי", "Share to story"}, {"חזרה", "Back"}, {"סגירה", "Close"}};
+            {"שיתוף לסטורי", "Share to story"},
+            // the widgets
+            {"אין משחקים קרובים", "No upcoming games"}, {"לחצו לתוצאה", "Tap for the score"}, {"ימים", "Days"}, {"שעות", "Hours"}, {"דקות", "Min"}, {"שניות", "Sec"},
+            {"אליפויות", "Leagues"}, {"גביע יול\"ב", "ULEB Cup"}, {"יום שבת", "Saturday"}, {"יום א'", "Sun"}, {"יום ב'", "Mon"}, {"יום ג'", "Tue"}, {"יום ד'", "Wed"},
+            {"יום ה'", "Thu"}, {"יום ו'", "Fri"}, {"יום ש'", "Sat"}, {"חזרה", "Back"}, {"סגירה", "Close"}};
         for (String[] x : w) WORDS.put(x[0], x[1]);
         WORDS_RE = any(WORDS);
     }
@@ -94,11 +98,14 @@ final class En {
     static void save(Context c, String lang, JSONObject n) {
         if (lang == null) return;
         boolean changed = !lang.equals(prefs(c).getString("lang", "he"));
+        if (n != null && "en".equals(lang) && !n.toString().equals(prefs(c).getString("names", ""))) changed = true;
         SharedPreferences.Editor e = prefs(c).edit().putString("lang", lang);
         if (n != null) e.putString("names", n.toString());
         e.commit();
         load(c);
-        if (changed) LiveScoreService.renameChannels(c);
+        if (!changed) return;
+        LiveScoreService.renameChannels(c);
+        NextGameWidget.refresh(c); // the widgets that follow the app are in its language too
     }
 
     /** Reads the language. Called before any notification is built (the app itself may not be running). */

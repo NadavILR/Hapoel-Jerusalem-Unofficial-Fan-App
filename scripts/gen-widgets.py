@@ -9,7 +9,9 @@ an id. A RemoteViews layout may hold only the framework's simple views (FrameLay
 TextClock, Chronometer). A home screen never loads an app's fonts (it inflates these layouts in a restricted context), so
 every fixed text is an ImageView whose tag says how to draw it (font, size, lines, alignment, text): WidgetArt draws it in
 the app, in the design's font, and the tint gives its colour by day and by night. Only what ticks by itself (the clock and
-the countdown) is live text, in a font every phone has. Paddings are symmetrical (left = right) and margins use start / end.
+the countdown) is live text, in a font every phone has. Studio has a second set of layouts (w_studio_*_o) with no live text
+at all: the digits are images redrawn every minute (tag "dig|size|text"), and the seconds are a wheel of the sixty numbers
+that the system's AnalogClock turns behind a window (tag "wheel|size"). See WidgetArt.own(). Paddings are symmetrical (left = right) and margins use start / end.
 """
 import os, re
 RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../android/app/src/main/res/')
@@ -61,7 +63,7 @@ def tick(size, color, tag, font, sx=None, **a):
 
 class D:
     """A design: its fonts and colours."""
-    def __init__(s, key, num, big, body, bigbold): s.key, s.num, s.big, s.body, s.bb = key, 'hpj_num_' + num, big, body, bigbold; s.live = dict(font='sans-serif-condensed', sx=0.86) if key == 'studio' else dict(font='sans-serif')
+    def __init__(s, key, num, big, body, bigbold, own=False): s.own = own; s.key, s.num, s.big, s.body, s.bb = key, 'hpj_num_' + num, big, body, bigbold; s.live = dict(font='sans-serif-condensed', sx=0.86) if key == 'studio' else dict(font='sans-serif')
     def title(s, size, color, text=None, **a): return txt(size, color, text, font=s.big, bold=s.bb, **a)
     def t(s, size, color, text=None, bold=False, **a):
         f = s.body
@@ -70,22 +72,28 @@ class D:
     def d(s, size, color, text=None, **a): return txt(size, color, text, font=s.num, **a)
     def k(s, size, color, tag='TextView', **a): return tick(size, color, tag, **s.live, **a)
     # in a box of its own: a row that centres its views moves one whose top and bottom margins differ (the trimmed digits)
-    def time(s, size, color, **a): return box(s.k(size, color, tag='TextClock', id='c_time', format24Hour='HH:mm', format12Hour='HH:mm', **a))
+    def dig(s, size, color, text='00', **a): return E('ImageView', how=f'dig|{size:g}|{text}', scaleType='center', tint=color, importantForAccessibility='no', **a)
+    def wheel(s, id, size, **a):
+        none = '@drawable/w_none'
+        return box(E('AnalogClock', id=id + 'w', w=4, h=4, lg='center', dial=none, hand_hour=none, hand_minute=none, hand_second=none, hand_secondTint='#FFFFFF', importantForAccessibility='no'),
+                   id=id, how=f'wheel|{size:g}', w=round(size), h=round(size), dir='ltr', **a)
+    def time(s, size, color, **a): return box(s.dig(size, color, '00:00', id='c_time')) if s.own else box(s.k(size, color, tag='TextClock', id='c_time', format24Hour='HH:mm', format12Hour='HH:mm', **a))
     def sec(s, size, color, side, **a): return s.k(size, color, tag='TextClock', id='c_sec', format24Hour='ss', format12Hour='ss', g='center', w=side, h=side, **a)
 
-    def count(s, digit, label, dc, lc, cell=None, last=None, w=34, gap=4, pad=(0, 5, 4), sep=None, lgap=3, ldc=None, llc=None, stretch=False, **a):
+    def count(s, digit, label, dc, lc, cell=None, last=None, w=34, gap=4, pad=(0, 5, 4), sep=None, lgap=3, ldc=None, llc=None, stretch=False, first=None, ids=False, **a):
         """days : hours : minutes : seconds, left to right; minutes and seconds are one ticking MM:SS, each cropped to two digits"""
         out = []
         for i, lab in enumerate(('ימים', 'שעות', 'דקות', 'שניות')):
             c, l = (ldc or dc, llc or lc) if i == 3 else (dc, lc)
-            if i < 2: num = s.k(digit, c, text='00', id=('n_dd', 'n_hh')[i])
+            if s.own: num = s.dig(digit, c, id=('n_dd', 'n_hh', 'n_mm')[i]) if i < 3 else s.wheel('n_ss', digit)
+            elif i < 2: num = s.k(digit, c, text='00', id=('n_dd', 'n_hh')[i])
             else:
                 e = ('start', 'end')[i - 2]
                 num = box(s.k(digit, c, tag='Chronometer', id=('n_mm', 'n_ss')[i - 2], w=190, lg=e, g=e, textAlignment='viewStart' if i == 2 else 'viewEnd',
                               dir='ltr', textDirection='ltr', singleLine='true'), id=('n_mmc', 'n_ssc')[i - 2], w=round(digit * 1.1), dir='ltr')
             kids = (num, s.t(label, l, lab, mt=lgap, bold=s.key != 'studio'))
             size = dict(wt=1) if stretch else dict(w=w)
-            out.append(col(*kids, g='center', bg=(last or cell) if i == 3 else cell, p=pad, ms=gap if i and not sep else 0, **size))
+            out.append(col(*kids, g='center', **({'id': f'n_c{i + 1}'} if ids else {}), bg=(last or cell) if i == 3 else first if first and not i else cell, p=pad, ms=gap if i and not sep else 0, **size))
             if sep and i < 3: out.append(col(s.k(digit, sep, text=':'), s.t(label, lc, 'ימים', vis='invisible', w=1, mt=lgap, bold=s.key != 'studio'), g='center', p=pad, w=gap))
         a['ms'], a['me'] = a.get('me', 0), a.get('ms', 0)  # a view's margins follow its own direction (left to right here)
         return row(*out, id='n_count', dir='ltr', g='center', **({'w': 'm'} if stretch else {}), **a)
@@ -189,7 +197,7 @@ def a_titles(w, h, ic, num, label, rh, hide=False, **a):
 def a_game(small):
     text = lambda t: col(A.title(t, 'wa_tx', id='n_name'), A.t(9.5, 'wa_tx', id='n_cs'), A.t(9.5, 'wa_tx', id='n_when', bold=True), wt=1, ms=8)
     if small: body = col(row(stk('n_hc', 33, 38, 3, pad=2), stk('n_ac', 33, 38, -3, ms=3, pad=2), text(14), w='m'), plate(18, 8, 32, -1, mt=5, pad=(9, 5, 3)), msg(A, 12, 'wa_tx', w='m', mt=5), id='n_next', w='m', h='m', g='center')
-    else: body = row(stk('n_hc', 40, 47, 3, pad=2), stk('n_ac', 40, 47, -3, ms=4, pad=2), text(15), plate(20, 8.5, 28, -1, pad=(8, 8, 5)), msg(A, 12, 'wa_tx'), id='n_next', w='m', h='m')
+    else: body = row(stk('n_hc', 40, 47, 3, pad=2), stk('n_ac', 40, 47, -3, ms=4, pad=2), text(15), plate(20, 8.5, 28, -1, pad=(8, 8, 5), ms=6), msg(A, 12, 'wa_tx'), id='n_next', w='m', h='m')
     return box(body, live(0), none(A, 16, 'wa_tx'), w='m', h='m')
 def a_head(t, s, a, b, crest, p): return row(crest, col(A.title(a, '#FFFFFF', 'יום רביעי', id='c_day'), A.t(b, '#FFFFFF', '18.11.2026', id='c_greg'), A.t(b, '#FFFFFF', 'ח\' בכסלו ה\'תשפ"ז', id='c_heb'), wt=1, ms=9 if crest else 0),
     row(A.time(t, '#FFFFFF'), A.sec(s * .56, '#96141E', s, bg='wa_sec', ms=7, rot=4), g='center', dir='ltr'), w='m', wt=1, h=0, bg='wa_red', p=(p, 0))
@@ -199,39 +207,46 @@ layout('w_album_clock_s', root(A, col(a_head(38, 19, 13, 9, None, 11),
     a_titles(25, 29, 3, 11, 7.5, 33, hide=True, mt=4, p=(4, 0)), box(a_game(True), w='m', h=98, p=(9, 0, 5), id='n_box'), w='m', h='m'), bg='wa_root'))
 
 # ------------------------------------------------------------------ studio: a grey studio wall, sharp slabs, condensed type, big digits
-S = D('studio', 'studio', 'hpj_studio_bold', 'hpj_studio', False)
-layout('w_studio_row', root(S, inn(
+# P: from the widget's edge; everything on the wall and on the dark band under it is a slab with the app's own corner (4)
+P, G = 10, 7
+def s_row(S): return root(S, inn(
     row(col(S.t(14, '#FFFFFF', id='n_wd', bold=True), S.d(33, '#FFFFFF', id='n_dm', mt=3), S.d(18, '#FFFFFF', id='n_time', mt=6), w=68, h='m', bg='ws_red', g='center', p=(4, 0)),
         S.crest('n_ac_opp', 50, bg='ws_white', pad=5, ms=8), col(S.title(23, 'ws_tx', id='n_name', lines=2), S.t(13, 'ws_mu', id='n_cs', mt=2), wt=1, ms=8),
-        S.count(37, 12.5, 'ws_tx', 'ws_mu', cell='ws_pn', last='ws_red', ldc='#FFFFFF', llc='#FFFFFF', w=34, gap=3, pad=(0, 12, 8), lgap=6, ms=6, me=9), msg(S, 17, 'ws_tx', bg='ws_pn', p=(12, 14, 14), ms=6, me=9),
+        S.count(33 if S.own else 35, 12.5, 'ws_tx', 'ws_mu', cell='ws_pn', last='ws_red_s', ldc='#FFFFFF', llc='#FFFFFF', w=34, gap=3, pad=(0, 12, 8), lgap=6, ms=6, me=9), msg(S, 17, 'ws_tx', bg='ws_pn', p=(12, 14, 14), ms=6, me=9),
         id='n_next', w='m', h='m'),
-    live((8, 8)), none(S, 26, 'ws_tx')), bg='ws_root'))
-def s_game(h, small, **a):
-    head = lambda: (S.crest('n_ac_opp', 40 if not small else 36, bg='ws_white', pad=4), col(S.title(20 if not small else 19, '#FFFFFF', id='n_name'), S.t(12.5, '#FFFFFF', id='n_cs'), S.t(12.5, '#FFFFFF', id='n_when'), wt=1, ms=8))
-    cnt = lambda **a: S.count(28 if not small else 24, 11.5, '#FFFFFF', '#FFFFFF', cell='ws_slab', last='ws_red', gap=3, lgap=4, **a)
-    if small: body = col(row(*head(), w='m'), cnt(stretch=True, mt=4, pad=(0, 4, 2)), msg(S, 16, '#FFFFFF', w='m', mt=6), id='n_next', w='m', h='m', g='center', p=(8, 0), bg='ws_ink')
-    else: body = row(*head(), cnt(w=36, pad=(0, 10, 7), ms=7), msg(S, 14, '#FFFFFF', ms=6), id='n_next', w='m', h='m', p=(9, 0), bg='ws_ink')
-    return box(body, live((8, 6)), none(S, 22, '#FFFFFF', bg='ws_ink'), w='m', h=h, id='n_box', **a)
-def s_clock(t, s): return row(S.time(t, 'ws_tx'), S.k(s * .72, '#FFFFFF', tag='TextClock', id='c_sec', format24Hour='ss', format12Hour='ss', g='center', w=s * .92, h=s, bg='ws_red', ms=6), g='bottom', dir='ltr')
-def s_dates(a, b, ms): return col(S.title(a, 'ws_tx', 'יום רביעי', id='c_day'), S.t(b, 'ws_mu', '18.11.2026', id='c_greg', mt=2), S.t(b, 'ws_mu', 'ח\' בכסלו ה\'תשפ"ז', id='c_heb', mt=1), wt=1, ms=ms)
-layout('w_studio_clock', root(S, col(
-    row(box(img('hpj_crest', w=54, h=54, lg='center'), w=70, h='m', bg='ws_red'), s_dates(23, 14, 10), box(s_clock(84, 31), p=(11, 0)), w='m', wt=1, h=0, mb=7),
-    strip(S, 17, 21, 'ws_rtx', 'ws_tx', 41, label=11.5, sub='ws_mu', cell='ws_pn', gap=4, p=(8, 0)), s_game(70, False, mt=4), w='m', h='m'), bg='ws_root'))
-layout('w_studio_clock_s', root(S, col(
-    row(s_dates(18, 12, 0), s_clock(58, 24), w='m', wt=1, h=0, p=(10, 0)),
-    strip(S, 14, 17, 'ws_rtx', 'ws_tx', 25, label=10, sub='ws_mu', cell='ws_pn', gap=3, hide=True, p=(8, 0)), s_game(94, True, mt=4), w='m', h='m'), bg='ws_root'))
+    live((8, 8)), none(S, 26, 'ws_tx')), bg='ws_root')
+def s_game(S, h, small, pad, **a):
+    head = lambda: (S.crest('n_ac_opp', 50 if not small else 36, bg='ws_white', pad=5 if not small else 4),
+        col(S.title(21 if not small else 19, '#FFFFFF', id='n_name'), S.t(12.5, '#D9FFFFFF', id='n_cs', mt=1), S.t(12.5, '#D9FFFFFF', id='n_when', mt=1 if not small else 0), wt=1, ms=8))
+    cnt = lambda **a: S.count(27 if not small else 21 if S.own else 20, 11.5 if not small else 11, '#FFFFFF', '#D9FFFFFF', cell='ws_slab', ids=not small, first='ws_slab_l', last='ws_red_r' if small else 'ws_red_s', ldc='#FFFFFF', llc='#FFFFFF', gap=4, lgap=5 if not small else 3, **a)
+    if small: body = col(row(*head(), w='m'), cnt(stretch=True, mt=5, pad=(0, 5, 2)), msg(S, 15, '#FFFFFF', w='m', mt=5, bg='ws_slab', p=(8, 3)), id='n_next', w='m', h='m', g='center')
+    else: body = row(*head(), cnt(w=37, pad=(0, 8, 5), ms=8), msg(S, 14, '#FFFFFF', ms=8, bg='ws_slab', p=(14, 9)), id='n_next', w='m', h='m')
+    return box(body, live(None), none(S, 22, '#FFFFFF'), w='m', h=h, id='n_box', bg='ws_ink', p=pad, **a)
+def s_clock(S, t, s):
+    sec = box(S.wheel('c_sec', s * .72, lg='center'), id='c_secb', w=s, h=s, bg='ws_red_s', ms=7) if S.own else \
+        S.k(s * .72, '#FFFFFF', tag='TextClock', id='c_sec', format24Hour='ss', format12Hour='ss', g='center', w=s, h=s, bg='ws_red_s', ms=7)
+    return row(S.time(t, 'ws_tx'), sec, g='bottom', dir='ltr')
+def s_dates(S, a, b, ms): return col(S.title(a, 'ws_tx', 'יום רביעי', id='c_day'), S.t(b, 'ws_mu', '18.11.2026', id='c_greg', mt=2), S.t(b, 'ws_mu', 'ח\' בכסלו ה\'תשפ"ז', id='c_heb', mt=1), wt=1, ms=ms)
+for S, o in ((D('studio', 'studio', 'hpj_studio_bold', 'hpj_studio', False), ''), (D('studio', 'studio', 'hpj_studio_bold', 'hpj_studio', False, own=True), '_o')):
+    layout('w_studio_row' + o, s_row(S))
+    layout('w_studio_clock' + o, root(S, col(
+        col(row(box(img('hpj_crest', w=48, h=48, lg='center'), w=60, h='m', id='c_crest', bg='ws_red_tr'), s_dates(S, 21, 13, 9), box(s_clock(S, 76 if S.own else 73, 29), ms=8), w='m', wt=1, h=0),
+            strip(S, 17, 21, 'ws_rtx', 'ws_tx', 42, label=11.5, sub='ws_mu', cell='ws_pn', gap=5, mt=G), w='m', wt=1, h=0, p=(P, P, 9)), s_game(S, 71, False, (P, 9, P)), w='m', h='m'), bg='ws_root'))
+    layout('w_studio_clock_s' + o, root(S, col(
+        col(row(s_dates(S, 18, 12, 0), s_clock(S, 52 if S.own else 50, 23), w='m', wt=1, h=0),
+            strip(S, 13.5, 16, 'ws_rtx', 'ws_tx', 23, label=9.5, sub='ws_mu', cell='ws_pn', gap=4, hide=True, mt=4), w='m', wt=1, h=0, p=(9, 8, 6)), s_game(S, 104, True, (9, 7, 8)), w='m', h='m'), bg='ws_root'))
 
 # ------------------------------------------------------------------ colours (day, night) and backgrounds
 COLORS = dict(wc_tx=('#1F1F1F', '#FFFFFF'), wc_mu=('#CC282828', '#D9FFFFFF'), wc_rtx=('#96141E', '#FFFFFF'), wc_gold=('#96141E', '#FFE08A'), wc_gl=('#C7FFFFFF', '#24FFFFFF'), wc_ge=('#F2FFFFFF', '#38FFFFFF'), wc_ln=('#59282828', '#59FFFFFF'),
     wf_bgc=('#E5E5E5', '#010101'), wf_cd=('#FFFFFF', '#1B1B1E'), wf_tx=('#282828', '#FFFFFF'), wf_mu=('#B8282828', '#C7FFFFFF'), wf_rtx=('#96141E', '#FF6B63'),
     wa_bgc=('#E5E5E5', '#1C1A1B'), wa_tx=('#282828', '#FFFFFF'), wa_mu=('#B8282828', '#C7FFFFFF'), wa_rtx=('#96141E', '#FF7A72'), wa_fd=('#1F282828', '#59000000'), wa_ln=('#59282828', '#59FFFFFF'),
-    ws_a=('#F2F2F2', '#33373E'), ws_b=('#D4D4D4', '#17191D'), ws_pnc=('#FFFFFF', '#3A3F47'), ws_tx=('#15171A', '#F5F5F5'), ws_mu=('#4A4E55', '#D0D0D0'), ws_rtx=('#96141E', '#FF6B63'), ws_inkc=('#15171A', '#0B0C0E'), ws_slc=('#2C3036', '#25282E'), ws_ln=('#6615171A', '#66FFFFFF'))
+    ws_a=('#F2F2F2', '#33373E'), ws_b=('#D4D4D4', '#17191D'), ws_pnc=('#FFFFFF', '#3A3F47'), ws_tx=('#15171A', '#F5F5F5'), ws_mu=('#4A4E55', '#D0D0D0'), ws_rtx=('#96141E', '#FF6B63'), ws_inkc=('#15171A', '#0B0C0E'), ws_slc=('#2C3036', '#25282E'))
 for i, d in enumerate(('values', 'values-night')):
     write(f'{d}/widget_colors.xml', '<!-- written by scripts/gen-widgets.py: the widgets\' colours; the phone\'s dark mode takes values-night -->\n<resources>\n' + ''.join(f'    <color name="{k}">{v[i]}</color>\n' for k, v in COLORS.items()) + '</resources>')
-def shape(name, fill=None, r=0, stroke=None, grad=None, oval=False, sw=1):
+def shape(name, fill=None, r=0, stroke=None, grad=None, oval=False, sw=1, bl=0, br=0, tl=0, tr=0):
     f = f'<gradient android:angle="{grad[2]}" android:startColor="{res(grad[0], "color")}" android:endColor="{res(grad[1], "color")}" />' if grad else f'<solid android:color="{res(fill, "color")}" />' if fill else ''
     s = f'<stroke android:width="{sw}dp" android:color="{res(stroke, "color")}" />' if stroke else ''
-    c = f'<corners android:radius="{r}dp" />' if r else ''
+    c = f'<corners android:radius="{r}dp"' + (f' android:bottomLeftRadius="{bl}dp"' if bl else '') + (f' android:bottomRightRadius="{br}dp"' if br else '') + (f' android:topLeftRadius="{tl}dp"' if tl else '') + (f' android:topRightRadius="{tr}dp"' if tr else '') + ' />' if r else ''
     write(f'drawable/{name}.xml', f'<shape {NS} android:shape="{"oval" if oval else "rectangle"}">{f}{s}{c}</shape>')
 shape('w_disc', '#FFFFFF', oval=True); shape('w_disc_ring', '#FFFFFF', oval=True, stroke='#96141E', sw=2)
 shape('wc_clip', '#282828', r=26); shape('wc_edge', r=26, stroke='wc_ge'); shape('wc_red', r=20, grad=('#E02424', '#96141E', 315), stroke='#4DFFFFFF'); shape('wc_glass', 'wc_gl', r=16, stroke='wc_ge'); shape('wc_glass_s', 'wc_gl', r=11, stroke='wc_ge')
@@ -240,4 +255,7 @@ shape('wf_red_root', '#D21919', r=26); shape('wf_root', 'wf_bgc', r=26); shape('
 shape('wa_root', 'wa_bgc', r=24); shape('wa_red', '#D21919'); shape('wa_plate', '#D21919', r=5); shape('wa_badge', '#D21919'); shape('wa_sec', '#FFFFFF', r=3); shape('wa_photo', r=2, grad=('#F6E1DF', '#EFC0BC', 315)); shape('wa_line', 'wa_ln')
 write('drawable/wa_fold.xml', f'<shape {NS} android:shape="rectangle"><gradient android:startColor="#00000000" android:centerColor="@color/wa_fd" android:endColor="#00000000" /></shape>')
 write('drawable/wa_sticker.xml', f'<layer-list {NS}>\n  <item><shape android:shape="rectangle"><solid android:color="#2E000000" /><corners android:radius="4dp" /></shape></item>\n  <item android:bottom="2dp" android:left="0.7dp" android:right="0.7dp"><shape android:shape="rectangle"><solid android:color="#FFFFFF" /><corners android:radius="3.5dp" /></shape></item>\n</layer-list>')
-shape('ws_root', r=22, grad=('ws_a', 'ws_b', 270)); shape('ws_red', '#D21919'); shape('ws_white', '#FFFFFF', r=3); shape('ws_pn', 'ws_pnc', r=2); shape('ws_ink', 'ws_inkc'); shape('ws_slab', 'ws_slc'); shape('ws_line', 'ws_ln')
+shape('ws_root', r=22, grad=('ws_a', 'ws_b', 270)); shape('w_none', '#00000000'); shape('ws_red', '#D21919'); shape('ws_red_s', '#D21919', r=4); shape('ws_white', '#FFFFFF', r=4); shape('ws_pn', 'ws_pnc', r=4); shape('ws_ink', 'ws_inkc'); shape('ws_slab', 'ws_slc', r=4)
+# slabs that lie in the widget's own round corners follow them; WidgetArt picks the side by the language
+shape('ws_slab_l', 'ws_slc', r=4, bl=14); shape('ws_red_r', '#D21919', r=4, br=14); shape('ws_red_tr', '#D21919', r=4, tr=14); shape('ws_red_tl', '#D21919', r=4, tl=14)
+shape('ws_white_r', '#FFFFFF', r=4, br=14); shape('ws_white_l', '#FFFFFF', r=4, bl=14)

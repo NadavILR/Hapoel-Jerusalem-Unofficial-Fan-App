@@ -32,6 +32,12 @@ final class LiveStrip {
     private final NextGameWidget.Model d;
     private final Bitmap[] cr;
     private final boolean night;
+    /** Studio's digits in the phone's font, as the live clock above them (WidgetArt.own). */
+    private boolean sys;
+    /** In English the home team is on the left, and the quarters start there. */
+    private final boolean en = En.on();
+    /** Studio in the clock widget: the lower outer corners follow the widget's own (px; 0: as in the app). */
+    private float corner, scale = 1;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final float[] parts;
     private Canvas cv;
@@ -46,15 +52,19 @@ final class LiveStrip {
     }
 
     /** The strip in a w × h (px) image, in the middle of it. {@code night} matters to studio alone: the others look the same. */
-    static Bitmap draw(Context c, int design, NextGameWidget.Model d, Bitmap[] cr, int w, int h, boolean night) {
+    static Bitmap draw(Context c, int design, NextGameWidget.Model d, Bitmap[] cr, int w, int h, boolean night, boolean sys, float corner) {
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        new LiveStrip(c, d, cr, night).paint(design, new Canvas(b), w, h);
+        LiveStrip s = new LiveStrip(c, d, cr, night);
+        s.sys = sys;
+        s.corner = corner;
+        s.paint(design, new Canvas(b), w, h);
         return b;
     }
 
     /** The height the strip takes in a place of this size: all of it, or less when the place is narrow. */
-    static int height(Context c, int design, NextGameWidget.Model d, int w, int h) {
+    static int height(Context c, int design, NextGameWidget.Model d, int w, int h, boolean sys) {
         LiveStrip s = new LiveStrip(c, d, new Bitmap[2], false);
+        s.sys = sys;
         s.paint(design, new Canvas(), w, h);
         return (int) Math.ceil(s.used);
     }
@@ -71,7 +81,7 @@ final class LiveStrip {
 
     /** What a screen reader says. */
     static String say(NextGameWidget.Model d) {
-        return RLM + d.home + " " + d.hs + ", " + d.away + " " + d.as + ", " + d.status + (d.clock.isEmpty() ? "" : " " + d.clock);
+        return En.out(RLM + d.home + " " + d.hs + ", " + d.away + " " + d.as + ", " + d.status) + (d.clock.isEmpty() ? "" : " " + d.clock);
     }
 
     // ---------- how much of the game has passed ----------
@@ -105,6 +115,7 @@ final class LiveStrip {
         used = hh * u;
         cv.translate(0, (h - hh * u) / 2);
         cv.scale(u, u);
+        scale = u;
         return ww;
     }
 
@@ -117,11 +128,11 @@ final class LiveStrip {
         mid = Math.max(mid, Math.min((W - 2 * g) * 0.31f, W - 2 * g - 2 * side));
         side = (W - mid - 2 * g) / 2;
         for (int i = 0; i < 2; i++) {
-            boolean host = i == 0, me = host == d.meHome;
-            RectF r = host ? new RectF(W - side, 0, W, 54) : new RectF(0, 0, side, 54);
-            round(r, 3, me ? RED : tile);
-            crest(i, host ? r.right - pad - cs / 2 : r.left + pad + cs / 2, 27, cs, night);
-            number(score(i), num, size, host ? (r.left + r.right - in + 4) / 2 : (r.left + in - 4 + r.right) / 2, 27, me ? WHITE : tx);
+            boolean host = i == 0, right = host != en, me = host == d.meHome;
+            RectF r = right ? new RectF(W - side, 0, W, 54) : new RectF(0, 0, side, 54);
+            slab(r, 3, Math.max(3, corner / scale), right, me ? RED : tile);
+            crest(i, right ? r.right - pad - cs / 2 : r.left + pad + cs / 2, 27, cs, night);
+            number(score(i), num, size, right ? (r.left + r.right - in + 4) / 2 : (r.left + in - 4 + r.right) / 2, 27, me ? WHITE : tx);
         }
         RectF m = new RectF(side + g, 0, side + g + mid, 54);
         round(m, 3, tile);
@@ -137,10 +148,10 @@ final class LiveStrip {
         side = (rr - l - mid + 14) / 2;
         float cy = 31;
         for (int i = 0; i < 2; i++) {
-            boolean host = i == 0, me = host == d.meHome;
-            RectF r = host ? new RectF(rr - side, cy - 26, rr, cy + 26) : new RectF(l, cy - 26, l + side, cy + 26);
+            boolean host = i == 0, right = host != en, me = host == d.meHome;
+            RectF r = right ? new RectF(rr - side, cy - 26, rr, cy + 26) : new RectF(l, cy - 26, l + side, cy + 26);
             cv.save();
-            cv.rotate(host ? -1.5f : 1.5f, r.centerX(), cy);
+            cv.rotate(right ? -1.5f : 1.5f, r.centerX(), cy);
             p.setShadowLayer(5, 0, 2, 0x52000000);
             round(r, 6, WHITE);
             p.clearShadowLayer();
@@ -150,14 +161,14 @@ final class LiveStrip {
             cv.save();
             cv.clipPath(clip);
             float im = Math.max(42, Math.min(r.height() * 1.35f, r.width() * .46f));
-            RectF foil = host ? new RectF(r.right - im, r.top, r.right, r.bottom) : new RectF(r.left, r.top, r.left + im, r.bottom);
+            RectF foil = right ? new RectF(r.right - im, r.top, r.right, r.bottom) : new RectF(r.left, r.top, r.left + im, r.bottom);
             rays(foil, me);
-            RectF n = host ? new RectF(r.left, r.top, foil.left, r.bottom) : new RectF(foil.right, r.top, r.right, r.bottom);
+            RectF n = right ? new RectF(r.left, r.top, foil.left, r.bottom) : new RectF(foil.right, r.top, r.right, r.bottom);
             fill(n, me ? RED : BLACK);
             cv.restore();
             crest(i, foil.centerX(), cy, 36, false);
             // the clock's sticker covers 7 px of the number's side
-            number(score(i), num, 31, host ? (n.left + 4 + n.right) / 2 : (n.left + n.right - 4) / 2, cy, WHITE);
+            number(score(i), num, 31, right ? (n.left + 4 + n.right) / 2 : (n.left + n.right - 4) / 2, cy, WHITE);
             cv.restore();
         }
         RectF m = new RectF(W / 2 - mid / 2, cy - 28, W / 2 + mid / 2, cy + 28);
@@ -202,8 +213,8 @@ final class LiveStrip {
         ring(new RectF(.5f, .5f, W - .5f, 53.5f), 26.5f, 1);
         p.setShader(null);
         for (int i = 0; i < 2; i++) {
-            boolean host = i == 0;
-            float x = host ? W - 4 - 23 : 4 + 23, in = host ? x - 23 : x + 23, out = host ? W / 2 + mid / 2 : W / 2 - mid / 2;
+            boolean host = i == 0, right = host != en;
+            float x = right ? W - 4 - 23 : 4 + 23, in = right ? x - 23 : x + 23, out = right ? W / 2 + mid / 2 : W / 2 - mid / 2;
             p.setShader(new RadialGradient(x - 7, 27 - 11.5f, 38, new int[] {0x6BFFFFFF, 0x24FFFFFF}, new float[] {0, .7f}, Shader.TileMode.CLAMP));
             cv.drawCircle(x, 27, 23, p);
             p.setShader(null);
@@ -232,14 +243,14 @@ final class LiveStrip {
         float W = place(w, h, 2 * side + mid, 58);
         side = (W - mid) / 2;
         for (int i = 0; i < 2; i++) {
-            boolean host = i == 0, me = host == d.meHome;
-            RectF r = host ? new RectF(W - side, 0, W, 42) : new RectF(0, 0, side, 42);
+            boolean host = i == 0, right = host != en, me = host == d.meHome;
+            RectF r = right ? new RectF(W - side, 0, W, 42) : new RectF(0, 0, side, 42);
             round(r, 11, me ? WHITE : BURGUNDY);
-            crest(i, host ? r.right - 8 - 16 : r.left + 8 + 16, 21, 32, true);
-            number(score(i), num, 29, host ? (r.left + r.right - 40) / 2 : (r.left + 40 + r.right) / 2, 21, me ? RED : WHITE);
+            crest(i, right ? r.right - 8 - 16 : r.left + 8 + 16, 21, 32, true);
+            number(score(i), num, 29, right ? (r.left + r.right - 40) / 2 : (r.left + 40 + r.right) / 2, 21, me ? RED : WHITE);
         }
         text(W / 2, 21, txt, 12.5f, 16, num, 19, WHITE, WHITE, 3);
-        float l = 9, r = W - 9, y = 50, x = r - passed() * (r - l);
+        float l = 9, r = W - 9, y = 50, x = en ? l + passed() * (r - l) : r - passed() * (r - l);
         bars(l, r, y, 4, BURGUNDY, WHITE);
         round(new RectF(x - 8, y - 8, x + 8, y + 8), 8, WHITE);
         cv.save();
@@ -259,11 +270,20 @@ final class LiveStrip {
 
     // ---------- pieces ----------
 
+    private String status() { return En.out(RLM + d.status); }
+
     private String score(int i) { return String.valueOf(i == 0 ? d.hs : d.as); }
 
     private void font(int f, float size) {
-        p.setTypeface(ResourcesCompat.getFont(c, f));
-        p.setTextSize(size);
+        boolean x = sys && f == R.font.hpj_num_studio;
+        p.setTypeface(x ? phone(true) : ResourcesCompat.getFont(c, f));
+        p.setTextScaleX(x ? 0.86f : 1);
+        p.setTextSize(x ? size * 0.95f : size);
+    }
+
+    /** The font of the live clock and countdown (gen-widgets.py). */
+    static android.graphics.Typeface phone(boolean bold) {
+        return android.graphics.Typeface.create("sans-serif-condensed", bold ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
     }
 
     private float width(String s, int f, float size) {
@@ -278,19 +298,19 @@ final class LiveStrip {
 
     /** The width of the quarter and the clock; at a break – of the words alone, which are bigger. */
     private float middle(int txt, float small, float big, int num, float clock, int... alone) {
-        return d.clock.isEmpty() ? width(RLM + d.status, alone.length > 0 ? alone[0] : txt, big) : Math.max(width(RLM + d.status, txt, small), width("00:00", num, clock));
+        return d.clock.isEmpty() ? width(status(), alone.length > 0 ? alone[0] : txt, big) : Math.max(width(status(), txt, small), width("00:00", num, clock));
     }
 
     private void text(float x, float y, int txt, float small, float big, int num, float clock, int sub, int main, float gap, int... alone) {
         if (d.clock.isEmpty()) {
-            label(RLM + d.status, alone.length > 0 ? alone[0] : txt, big, x, y, main);
+            label(status(), alone.length > 0 ? alone[0] : txt, big, x, y, main);
             return;
         }
         Rect ink = new Rect();
         font(num, clock);
         p.getTextBounds("0", 0, 1, ink);
         float ch = ink.height(), th = small * .72f, top = y - (th + gap + 1 + ch) / 2;
-        label(RLM + d.status, txt, small, x, top + th / 2, sub);
+        label(status(), txt, small, x, top + th / 2, sub);
         number(d.clock, num, clock, x, top + th + gap + 1 + ch / 2, main);
     }
 
@@ -298,7 +318,7 @@ final class LiveStrip {
     private void label(String s, int f, float size, float x, float y, int color) {
         font(f, size);
         Rect ink = new Rect();
-        p.getTextBounds("ם", 0, 1, ink);
+        p.getTextBounds(en ? "H" : "ם", 0, 1, ink);
         put(s, x, y - (ink.top + ink.bottom) / 2f, color);
     }
 
@@ -325,19 +345,20 @@ final class LiveStrip {
         cv.drawBitmap(b, null, new RectF(x - w, y - h, x + w, y + h), p);
     }
 
-    /** The quarters, the first on the right. */
+    /** The quarters, the first on the right (in English: on the left). */
     private void bars(float l, float r, float y, float h, int off, int on) {
         int n = parts.length;
         float w = (r - l - 3 * (n - 1)) / n;
         for (int i = 0; i < n; i++) {
-            RectF b = new RectF(r - i * (w + 3) - w, y - h / 2, r - i * (w + 3), y + h / 2);
+            float x = en ? l + i * (w + 3) : r - i * (w + 3) - w;
+            RectF b = new RectF(x, y - h / 2, x + w, y + h / 2);
             round(b, h / 2, off);
             if (parts[i] <= 0) continue;
             Path clip = new Path();
             clip.addRoundRect(b, h / 2, h / 2, Path.Direction.CW);
             cv.save();
             cv.clipPath(clip);
-            b.left = b.right - w * parts[i];
+            if (en) b.right = b.left + w * parts[i]; else b.left = b.right - w * parts[i];
             fill(b, on);
             cv.restore();
         }
@@ -346,6 +367,14 @@ final class LiveStrip {
     private void round(RectF r, float q, int color) {
         p.setColor(color);
         cv.drawRoundRect(r, q, q, p);
+    }
+
+    /** A tile whose lower outer corner is rounder. */
+    private void slab(RectF r, float q, float out, boolean right, int color) {
+        p.setColor(color);
+        Path t = new Path();
+        t.addRoundRect(r, new float[] {q, q, q, q, right ? out : q, right ? out : q, right ? q : out, right ? q : out}, Path.Direction.CW);
+        cv.drawPath(t, p);
     }
 
     private void fill(RectF r, int color) {

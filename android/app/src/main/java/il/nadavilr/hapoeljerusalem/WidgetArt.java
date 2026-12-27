@@ -24,7 +24,7 @@ import java.util.TimeZone;
  * for one base size; here they are filled with the game, scaled to the widget's real size, and any text that would not
  * fit (a long team name) is made smaller – nothing is ever cut. A home screen never loads an app's fonts (it inflates a
  * widget in a restricted context), so the texts are drawn here in the design's fonts and sent as images; only the clock
- * and the countdown, which tick by themselves, are live text, in the phone's own font. Day and night colours follow the phone (values-night).
+ * and the countdown, which tick by themselves, are live text, in the phone's own font. Studio's digits are its own even there, when the phone lets the app redraw the widget every minute (own()). Day and night colours follow the phone (values-night).
  */
 final class WidgetArt {
 
@@ -44,7 +44,10 @@ final class WidgetArt {
         {R.layout.w_album_row, R.layout.w_album_clock, R.layout.w_album_clock_s},
         {R.layout.w_studio_row, R.layout.w_studio_clock, R.layout.w_studio_clock_s}};
 
-    private static final long HOUR = 3_600_000L, DAY = 24 * HOUR;
+    /** Studio with its own digits everywhere, the clock and the countdown included (own()). */
+    private static final int[] OWN = {R.layout.w_studio_row_o, R.layout.w_studio_clock_o, R.layout.w_studio_clock_s_o};
+
+    private static final long MIN = 60_000L, HOUR = 3_600_000L, DAY = 24 * HOUR;
     private static final TimeZone IL = TimeZone.getTimeZone("Asia/Jerusalem");
     private static final String[] DAY_LETTER = {"א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"};
     private static final String RLM = "\u200F";
@@ -61,11 +64,26 @@ final class WidgetArt {
     private static final int[] NAMES = {R.id.k_l1, R.id.k_l2, R.id.k_l3, R.id.k_l4, R.id.k_l5};
     private NextGameWidget.Model strip;
     private Bitmap[] crests;
+    private final boolean own, studio, en;
+    /** The digits that are images, and the wheels of seconds: their size now (px). */
+    private final java.util.Map<Integer, Float> sizes = new java.util.LinkedHashMap<>();
 
     WidgetArt(Context c, int kind) {
         this.c = c;
         this.kind = kind;
-        v = new RemoteViews(c.getPackageName(), LAYOUTS[design(c)][kind]);
+        own = own(c);
+        studio = design(c) == 3;
+        en = En.load(c);
+        v = new RemoteViews(c.getPackageName(), own ? OWN[kind] : LAYOUTS[design(c)][kind]);
+        // in English the whole widget is mirrored (every value below is set in both languages: a redraw is applied onto the last one)
+        v.setInt(R.id.n_root, "setLayoutDirection", en ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
+        if (studio && kind == CLOCK) {
+            // the slabs that lie in the widget's own round corners follow them
+            v.setInt(R.id.c_crest, "setBackgroundResource", en ? R.drawable.ws_red_tl : R.drawable.ws_red_tr);
+            v.setInt(R.id.n_ac_opp, "setBackgroundResource", en ? R.drawable.ws_white_l : R.drawable.ws_white_r);
+            v.setInt(R.id.n_c1, "setBackgroundResource", en ? R.drawable.ws_slab : R.drawable.ws_slab_l);
+            v.setInt(R.id.n_c4, "setBackgroundResource", en ? R.drawable.ws_red_r : R.drawable.ws_red_s);
+        }
     }
 
     // ---------- the design chosen in the app ----------
@@ -86,6 +104,22 @@ final class WidgetArt {
         prefs(c).edit().putString("design", d).apply();
         return true;
     }
+
+    /**
+     * Can studio show the clock and the countdown in its own digits? A home screen has no font of the app, so these are
+     * images that the app redraws at every turn of a minute (WidgetTick) – only where Android promises to run it on time:
+     * exact alarms, and no battery restriction (which the app asks for on its first run). Otherwise the clock would stand
+     * still, so it stays the system's live text, and then all the other digits take that font too, to look the same.
+     */
+    static boolean own(Context c) {
+        if (design(c) != 3) return false;
+        android.os.PowerManager p = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
+        android.app.AlarmManager a = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        return p != null && a != null && p.isIgnoringBatteryOptimizations(c.getPackageName()) && a.canScheduleExactAlarms();
+    }
+
+    /** The minute that has begun (an alarm may come a moment early). */
+    static long minute(long now) { return (now + 500) / MIN * MIN; }
 
     // ---------- the widget for one size ----------
 
@@ -139,6 +173,14 @@ final class WidgetArt {
         text(R.id.n_when, wd + " · " + dm + " · " + hm);
         text(R.id.n_all, (comp.isEmpty() ? "" : comp + " · ") + wd + " " + dm + " · " + hm);
         if (!count) return;
+        if (own) {
+            // the seconds wheel shows 59 to 0 along each minute of the phone's clock; the rest is right for that whole minute
+            long l = Math.max(0, (d.t + MIN - 1) / MIN * MIN - minute(System.currentTimeMillis()) - 1);
+            texts.put(R.id.n_dd, String.format(Locale.US, "%02d", l / DAY));
+            texts.put(R.id.n_hh, String.format(Locale.US, "%02d", l % DAY / HOUR));
+            texts.put(R.id.n_mm, String.format(Locale.US, "%02d", l % HOUR / MIN));
+            return;
+        }
         // days and hours are set here (redrawn when the hour turns); minutes and seconds: one ticking "MM:SS" in both
         // places, each cropped to its own two digits
         long left = Math.max(0, d.t - System.currentTimeMillis()), base = SystemClock.elapsedRealtime() + left % HOUR;
@@ -149,6 +191,9 @@ final class WidgetArt {
             v.setChronometerCountDown(id, true);
         }
     }
+
+    /** Digits that are an image of their own ("dig|" in the layout). */
+    void texts(int id, String s) { texts.put(id, s); }
 
     void show(int id, boolean on) { v.setViewVisibility(id, on ? View.VISIBLE : View.GONE); }
 
@@ -163,7 +208,7 @@ final class WidgetArt {
 
     private void crest(int id, Bitmap b, String name) {
         if (b != null) v.setImageViewBitmap(id, b); else v.setImageViewResource(id, android.R.color.transparent);
-        v.setContentDescription(id, name);
+        v.setContentDescription(id, En.out(name));
     }
 
     /** "ליגת ווינר, מחזור 7" → {"ליגת ווינר", "מחזור 7"}; "יורוקאפ – בית א', מחזור 10" → {"יורוקאפ", "מחזור 10"}. */
@@ -195,6 +240,8 @@ final class WidgetArt {
             clock(r);
             count(r);
             shrink(r);
+            wheel(r, R.id.c_sec, R.id.c_secw, false);
+            wheel(r, R.id.n_ss, R.id.n_ssw, true);
             if (strip != null) live(r.findViewById(R.id.n_live));
         } catch (Exception e) {
             android.util.Log.w("HPJ", "widget fit", e); // as written, at its base size
@@ -206,7 +253,7 @@ final class WidgetArt {
         View x = r.findViewById(R.id.n_live), box = r.findViewById(R.id.n_box);
         int w = x.getWidth() - x.getPaddingLeft() - x.getPaddingRight(), h = x.getHeight() - x.getPaddingTop() - x.getPaddingBottom();
         if (w <= 0 || h <= 0) return false;
-        int left = h - LiveStrip.height(c, design(c), strip, w, h);
+        int left = h - LiveStrip.height(c, design(c), strip, w, h, studio && !own);
         if (left < 2) return false;
         // the row with the clock takes the rest by itself
         v.setViewLayoutHeight(R.id.n_box, box.getHeight() - left, PX);
@@ -225,9 +272,11 @@ final class WidgetArt {
     /** The live score strip, by day and by night (the phone takes the one it needs, also when its mode changes later). */
     private void live(View x) {
         int w = x.getWidth() - x.getPaddingLeft() - x.getPaddingRight(), h = x.getHeight() - x.getPaddingTop() - x.getPaddingBottom(), ds = design(c);
+        boolean sys = studio && !own && kind != ROW; // beside a clock in the phone's font
+        float corner = studio && kind != ROW ? 14 * density() : 0;
         if (w <= 0 || h <= 0) return;
-        Bitmap day = LiveStrip.draw(c, ds, strip, crests, w, h, false);
-        if (ds == 3) v.setIcon(R.id.n_live, "setImageIcon", android.graphics.drawable.Icon.createWithBitmap(day), android.graphics.drawable.Icon.createWithBitmap(LiveStrip.draw(c, ds, strip, crests, w, h, true)));
+        Bitmap day = LiveStrip.draw(c, ds, strip, crests, w, h, false, sys, corner);
+        if (ds == 3) v.setIcon(R.id.n_live, "setImageIcon", android.graphics.drawable.Icon.createWithBitmap(day), android.graphics.drawable.Icon.createWithBitmap(LiveStrip.draw(c, ds, strip, crests, w, h, true, sys, corner)));
         else v.setImageViewBitmap(R.id.n_live, day);
         v.setContentDescription(R.id.n_live, LiveStrip.say(strip));
     }
@@ -261,14 +310,24 @@ final class WidgetArt {
                 // a hairline stays at least one pixel
                 if (p.width > 0) v.setViewLayoutWidth(id, Math.max(1, p.width * k), PX);
                 if (p.height > 0) v.setViewLayoutHeight(id, Math.max(1, p.height * k), PX);
-                if (p.getMarginStart() != 0) v.setViewLayoutMargin(id, RemoteViews.MARGIN_START, p.getMarginStart() * k, PX);
-                if (p.getMarginEnd() != 0) v.setViewLayoutMargin(id, RemoteViews.MARGIN_END, p.getMarginEnd() * k, PX);
+                if (id == R.id.n_count) {
+                    // its margins follow its own direction, always left to right: they change sides with the widget
+                    v.setViewLayoutMargin(id, RemoteViews.MARGIN_START, (en ? p.getMarginEnd() : p.getMarginStart()) * k, PX);
+                    v.setViewLayoutMargin(id, RemoteViews.MARGIN_END, (en ? p.getMarginStart() : p.getMarginEnd()) * k, PX);
+                } else if (p.getMarginStart() != 0) v.setViewLayoutMargin(id, RemoteViews.MARGIN_START, p.getMarginStart() * k, PX);
+                if (id != R.id.n_count && p.getMarginEnd() != 0) v.setViewLayoutMargin(id, RemoteViews.MARGIN_END, p.getMarginEnd() * k, PX);
                 if (p.topMargin != 0) v.setViewLayoutMargin(id, RemoteViews.MARGIN_TOP, p.topMargin * k, PX);
                 if (p.bottomMargin != 0) v.setViewLayoutMargin(id, RemoteViews.MARGIN_BOTTOM, p.bottomMargin * k, PX);
             }
             if ((x.getPaddingLeft() | x.getPaddingTop() | x.getPaddingRight() | x.getPaddingBottom()) != 0)
                 v.setViewPadding(id, Math.round(x.getPaddingLeft() * k), Math.round(x.getPaddingTop() * k), Math.round(x.getPaddingRight() * k), Math.round(x.getPaddingBottom() * k));
             if (x instanceof TextView) digits((TextView) x, ((TextView) x).getTextSize() * k);
+            String how = x.getTag() instanceof String ? (String) x.getTag() : "";
+            if (how.startsWith("dig|")) {
+                String[] part = how.split("\\|", 3);
+                if (!texts.containsKey(id)) texts.put(id, part[2]);
+                dig(id, Float.parseFloat(part[1]) * density() * k);
+            } else if (how.startsWith("wheel|")) sizes.put(id, Float.parseFloat(how.substring(6)) * density() * k);
             Text t = Text.of(x);
             if (t != null) {
                 String s = texts.containsKey(id) ? texts.get(id) : t.text;
@@ -302,13 +361,66 @@ final class WidgetArt {
         }
     }
 
+    // ---------- studio's own digits ----------
+
+    private android.graphics.Paint paint(float size) {
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        p.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(c, R.font.hpj_num_studio));
+        p.setTextSize(size);
+        p.setColor(android.graphics.Color.WHITE); // the layout's tint colours it
+        return p;
+    }
+
+    /** Digits as an image exactly as high as they are. */
+    private void dig(int id, float size) {
+        sizes.put(id, size);
+        android.graphics.Paint p = paint(size);
+        android.graphics.Rect ink = new android.graphics.Rect();
+        p.getTextBounds("0", 0, 1, ink);
+        String s = texts.get(id);
+        Bitmap b = Bitmap.createBitmap(c.getResources().getDisplayMetrics(), (int) Math.ceil(p.measureText(s)), ink.height() + 2, Bitmap.Config.ARGB_8888);
+        new android.graphics.Canvas(b).drawText(s, 0, 1 - ink.top, p);
+        v.setImageViewBitmap(id, b);
+        v.setContentDescription(id, s);
+    }
+
+    /**
+     * The seconds: the sixty numbers stand round a big wheel, which is the second hand of an AnalogClock – so the system
+     * itself turns it, a number a second, always by the phone's clock. A window as big as one number shows only the one at
+     * the wheel's right side, where it stands straight. {@code down}: 59 to 0, for the countdown.
+     */
+    private void wheel(View root, int win, int clock, boolean down) {
+        if (!own || !sizes.containsKey(win) || root.findViewById(win) == null || down && root.findViewById(R.id.n_count).getVisibility() != View.VISIBLE) return;
+        android.graphics.Paint p = paint(sizes.get(win));
+        android.graphics.Rect ink = new android.graphics.Rect();
+        p.getTextBounds("0", 0, 1, ink);
+        p.setTextAlign(android.graphics.Paint.Align.CENTER);
+        float two = p.measureText("00"), r = (ink.height() * 1.15f + 6) * 30 / (float) Math.PI; // the next number is out of the window
+        int d = 2 * (int) Math.ceil(r + two / 2 + 2);
+        Bitmap b = Bitmap.createBitmap(c.getResources().getDisplayMetrics(), d, d, Bitmap.Config.ALPHA_8);
+        android.graphics.Canvas cv = new android.graphics.Canvas(b);
+        for (int s = 0; s < 60; s++) {
+            cv.save();
+            cv.rotate(-6 * s, d / 2f, d / 2f);
+            cv.drawText(String.format(Locale.US, "%02d", down ? 59 - s : s), d / 2f + r, d / 2f - (ink.top + ink.bottom) / 2f, p);
+            cv.restore();
+        }
+        v.setIcon(clock, "setSecondHand", android.graphics.drawable.Icon.createWithBitmap(b));
+        v.setViewLayoutWidth(win, (float) Math.ceil(two) + 2, PX);
+        v.setViewLayoutHeight(win, ink.height() + 2, PX);
+        v.setViewLayoutWidth(clock, d, PX);
+        v.setViewLayoutHeight(clock, d, PX);
+        v.setViewLayoutMargin(clock, RemoteViews.MARGIN_RIGHT, r, PX); // centred, less this: the wheel's right side is in the middle
+    }
+
     /** The clock is made smaller until it and the seconds beside it have all the room they need. */
     private void clock(View root) {
         View s = root.findViewById(R.id.c_sec), x = root.findViewById(R.id.c_time);
-        if (!(x instanceof TextView) || !(s instanceof TextView)) return;
-        TextView t = (TextView) x;
+        if (x == null || s == null) return;
+        if (own) s = (View) s.getParent(); // the wheel's window is in the red slab
+        android.graphics.Paint t = own ? paint(sizes.get(R.id.c_time)) : ((TextView) x).getPaint();
         float size = t.getTextSize(), was = size;
-        View row = (View) t.getParent().getParent(); // the clock is in a box of its own
+        View row = (View) x.getParent().getParent(); // the clock is in a box of its own
         ViewGroup.MarginLayoutParams p = (ViewGroup.MarginLayoutParams) s.getLayoutParams();
         // the widest the row may be: up to the first parent whose width does not follow its content
         View wide = row;
@@ -323,10 +435,11 @@ final class WidgetArt {
             ViewGroup g = (ViewGroup) row.getParent();
             for (int i = 0; i < g.getChildCount(); i++) if (g.getChildAt(i) != row) others += need(g.getChildAt(i));
         }
-        float sec = Math.max(p.width, ((TextView) s).getPaint().measureText("00")) + p.getMarginStart() + p.getMarginEnd();
+        float sec = Math.max(p.width, own ? 0 : ((TextView) s).getPaint().measureText("00")) + p.getMarginStart() + p.getMarginEnd();
         float room = wide.getWidth() - pad - others - sec;
-        while (size > was * 0.4f && t.getPaint().measureText("00:00") * 1.02f > room) t.setTextSize(PX, size *= 0.98f);
-        if (size < was) digits(t, size);
+        while (size > was * 0.4f && t.measureText("00:00") * 1.02f > room) t.setTextSize(size *= 0.98f);
+        if (size < was && own) dig(R.id.c_time, size);
+        else if (size < was) digits((TextView) x, size);
     }
 
     /** The room a view needs for its content, its margins included. */
@@ -344,11 +457,15 @@ final class WidgetArt {
     /** The four numbers of the countdown keep a little room at both sides of their boxes – all four at one size. */
     private void count(View root) {
         int[] ids = {R.id.n_dd, R.id.n_hh, R.id.n_mm, R.id.n_ss};
-        TextView d = root.findViewById(ids[0]);
+        View d = root.findViewById(ids[0]);
         if (d == null || root.findViewById(R.id.n_count).getVisibility() != View.VISIBLE) return;
-        float room = ((View) d.getParent()).getWidth() * 0.88f, two = d.getPaint().measureText("00");
+        float room = ((View) d.getParent()).getWidth() * 0.88f, two = own ? paint(sizes.get(ids[0])).measureText("00") : ((TextView) d).getPaint().measureText("00");
         if (room <= 0 || two <= room) return;
         for (int id : ids) {
+            if (own) {
+                if (id == R.id.n_ss) sizes.put(id, sizes.get(id) * room / two); else dig(id, sizes.get(id) * room / two);
+                continue;
+            }
             TextView t = root.findViewById(id);
             digits(t, t.getTextSize() * room / two);
         }
@@ -381,6 +498,7 @@ final class WidgetArt {
         {"hpj_num_classic", R.font.hpj_num_classic}, {"hpj_num_album", R.font.hpj_num_album}, {"hpj_num_studio", R.font.hpj_num_studio}};
 
     private TextView view(Text t, String s, float size) {
+        s = En.out(s);
         TextView x = new TextView(c);
         for (Object[] f : FONTS) if (f[0].equals(t.font)) x.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(c, (Integer) f[1]));
         x.setIncludeFontPadding(false);
@@ -393,7 +511,19 @@ final class WidgetArt {
             x.setLineSpacing(0, 0.86f);
             x.setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED);
         }
-        x.setText(s);
+        x.setText(studio && !own ? phoneDigits(s, !t.font.equals("hpj_studio")) : s);
+        return x;
+    }
+
+    /** The digits of a text in the same font as the live clock beside it. */
+    private static CharSequence phoneDigits(String s, boolean bold) {
+        android.text.SpannableString x = new android.text.SpannableString(s);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\d+(?:[.:]\\d+)*").matcher(s);
+        while (m.find()) {
+            x.setSpan(new android.text.style.TypefaceSpan(LiveStrip.phone(bold)), m.start(), m.end(), 0);
+            x.setSpan(new android.text.style.ScaleXSpan(0.86f), m.start(), m.end(), 0);
+            x.setSpan(new android.text.style.RelativeSizeSpan(bold ? 0.95f : 0.92f), m.start(), m.end(), 0);
+        }
         return x;
     }
 
@@ -437,7 +567,7 @@ final class WidgetArt {
 
     private static boolean fits(TextView t, int room) {
         String s = t.getText().toString();
-        if (t.getMaxLines() == 1) return Math.ceil(t.getPaint().measureText(s)) <= room;
+        if (t.getMaxLines() == 1) return Math.ceil(Layout.getDesiredWidth(t.getText(), t.getPaint())) <= room;
         for (String word : s.split("[ \n]")) if (t.getPaint().measureText(word) > room) return false; // no word is broken in two
         Layout l = android.text.StaticLayout.Builder.obtain(s, 0, s.length(), t.getPaint(), room).build();
         return l.getLineCount() <= t.getMaxLines();

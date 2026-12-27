@@ -28,7 +28,7 @@ export default function UpdateGate({ u }) {
       <h1 class="t-xl" style=${{ margin: 0 }}>עדכון חדש זמין</h1>
       <div class="row center" style=${{ gap: 10 }}><span class="glass-2 r-md num mu b" style=${{ padding: '6px 12px' }}>${VERSION_LABEL()}</span><${Icon} n="fwd" s=${18} cls="mu"/><span class="btn-red r-md num b" style=${{ padding: '6px 12px' }}>${verLabel(u.v, u.alpha ? 'alpha' : u.pre ? 'beta' : '')}</span></div>
       <div class="t-s mu">כדי להמשיך להשתמש באפליקציה צריך לעדכן</div>
-      ${notes.length ? html`<div class="glass r-lg pad" style=${{ width: '100%', textAlign: isEn() ? 'left' : 'right' }}><div class="sec-t" style=${{ marginBottom: 6 }}>מה חדש</div>${notes.map((n, i) => html`<div key=${i} class="row t-s" style=${{ alignItems: 'flex-start', gap: 8, padding: '4px 0' }}><span class="dot" style=${{ width: 6, height: 6, marginTop: 8 }}></span><span>${n}</span></div>`)}</div>` : null}
+      ${notes.length ? html`<div class="glass r-lg pad gate-n"><h2 class="sec-t">מה חדש</h2>${notes.map((n, i) => n.h ? html`<h3 key=${i}>${n.h}</h3>` : html`<p key=${i}>${n}</p>`)}</div>` : null}
     </div>
     <div class="wrap gate-foot" style=${{ maxWidth: 460, width: '100%' }}>
       ${st === 'perm' ? html`<div class="t-xs mu" style=${{ textAlign: 'center', marginBottom: 10 }}>אשרו בהגדרות שנפתחו "התרת התקנה ממקור זה", חזרו לכאן ולחצו שוב "עדכון עכשיו"</div>` : null}

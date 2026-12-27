@@ -579,6 +579,20 @@ public class ClockWidget extends AppWidgetProvider {
 
     private static final String[] HMONTHS = {"תשרי", "חשוון", "כסלו", "טבת", "שבט", "אדר א'", "אדר", "ניסן", "אייר", "סיוון", "תמוז", "אב", "אלול"};
 
+    private static final String[] EMONTHS = {"Tishrei", "Cheshvan", "Kislev", "Tevet", "Shevat", "Adar I", "Adar", "Nisan", "Iyar", "Sivan", "Tammuz", "Av", "Elul"};
+
+    /** The same in English: "18 Tevet 5787". */
+    static String hebrewDateEn(long t) {
+        try {
+            android.icu.util.HebrewCalendar h = new android.icu.util.HebrewCalendar(android.icu.util.TimeZone.getTimeZone("Asia/Jerusalem"));
+            h.setTimeInMillis(t);
+            int mo = h.get(android.icu.util.Calendar.MONTH), y = h.get(android.icu.util.Calendar.YEAR);
+            return h.get(android.icu.util.Calendar.DAY_OF_MONTH) + " " + (mo == 6 && ((7 * y + 1) % 19) < 7 ? "Adar II" : EMONTHS[mo]) + " " + y;
+        } catch (Throwable e) {
+            return "";
+        }
+    }
+
     static String hebrewDate(long t) {
         try {
             android.icu.util.HebrewCalendar h = new android.icu.util.HebrewCalendar(android.icu.util.TimeZone.getTimeZone("Asia/Jerusalem"));

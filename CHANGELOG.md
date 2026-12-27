@@ -4,68 +4,116 @@
 הגרסה החדשה ביותר למעלה.
 
 ## 3.0
-@app: גרסה 3.0: ארבעה עיצובים לבחירה ובהם שניים חדשים (סטודיו ואלבום מדבקות), האפליקציה גם באנגלית, מסך לייב חדש, לוח שנה, סטטיסטיקה, תקצירים, חדשות, אודות המועדון, כרטיסים ומנוי כמו כרטיס אמיתי, ווידג'טים לפי עיצוב, התראה אחת מתעדכנת לכל משחק והתאמה לטאבלטים
-@en: Version 3.0: four designs to choose from, two of them new (Studio and Sticker Album), the app in English too, a new live screen, a calendar, stats, highlights, news, a club history page, tickets and season tickets that look like real ones, widgets that follow the app's design, one updating notification per game, and tablet support
 
 ### עיצוב
+@en# Design
 - ארבעה עיצובים לבחירה בהגדרות, ביום ובלילה: שניים חדשים, "סטודיו" ו"אלבום מדבקות", ושניים מוכרים, "קלאסי - העיצוב המקורי" ו"קלאסי - ללא רקע". סטודיו הוא ברירת המחדל למי שלא בחר עיצוב.
+@en: Four designs to choose from in the settings, by day and by night: two new ones, "Studio" and "Sticker Album", and two familiar ones, "Classic - Original Design" and "Classic - No Background". Studio is the default for anyone who hasn't chosen a design.
 - סטודיו: שחקני הקבוצה על קיר סטודיו, ספרות גדולות, ומסך בית שעוברים בו בין חלקים בהחלקה.
+@en: Studio: the players against a studio wall, big digits, and a home screen you swipe through section by section.
 - אלבום מדבקות: כל משחק הוא מדבקה, ויש חבילה יומית של שלוש מדבקות ועמוד לאוסף של השחקנים והיריבות.
+@en: Sticker Album: every game is a sticker, with a daily pack of three stickers and a page for your collection of players and opponents.
 - הכותרות, הכפתורים, המתגים, הסינון, הבראקטים, מרכז ההתראות והסטורי לשיתוף מותאמים לכל עיצוב.
+@en: The headers, buttons, switches, filters, brackets, notification center and share story match each design.
 - צבעי המועדון בכל האפליקציה: אדום, לבן, שחור, בורדו ואפור.
+@en: The club's colors across the app: red, white, black, burgundy and grey.
 - אנימציות חדשות וחלקות יותר, עם אופי משלו לכל עיצוב. מי שהפעיל "הפחתת תנועה" במכשיר לא יראה אותן.
+@en: New, smoother animations with a character of their own in each design. If "Reduce motion" is on in your device, they are not shown.
 - שלד טעינה בפתיחת האפליקציה ובמשיכה לרענון, שתואם לעמוד ולעיצוב.
+@en: A loading skeleton when the app opens and when you pull to refresh, matching the page and the design.
 - כל עמוד מתוח מהכותרת עד פס הניווט ונגלל רק כשיש בו יותר תוכן, והמרווחים אוחדו בכל העיצובים.
+@en: Every page fills the screen from the header to the navigation bar and scrolls only when it has more content, and the spacing is consistent in every design.
 
 ### אנגלית
+@en# English
 - אפשר להחליף בהגדרות בין עברית לאנגלית. כל האפליקציה מתורגמת ומסודרת משמאל לימין, כולל עמודי המשחק, מהלך המשחק וההתראות.
+@en: Switch between Hebrew and English in the settings. The whole app is translated and laid out left to right, including the game pages, play-by-play and notifications.
 - לוח המשחקים, האולמות, החדשות ושמות השחקנים נלקחים מהגרסה האנגלית של האתר הרשמי.
+@en: The schedule, arenas, news and player names come from the English version of the official site.
 
 ### משחק לייב
+@en# Live games
 - מסך בית חדש בזמן משחק, "הפועל לייב", אחר בכל עיצוב, עם הרבע, השעון והתוצאה לפי רבעים.
+@en: A new home screen during a game, "Hapoel Live", different in each design, with the quarter, the clock and the score by quarters.
 - כשקבוצה קולעת, התוצאה מתחלפת במספר הנקודות שנוספו (למשל "+3") ואז נכנסת התוצאה המעודכנת.
+@en: When a team scores, the score gives way to the points added (such as "+3"), and then the new score comes in.
 - פס תוצאה חדש מעל פס הניווט בכל העמודים, ופס תואם שיוצא מהכותרת כשגוללים בעמוד המשחק.
+@en: A new score strip above the navigation bar on every page, and a matching one that comes out of the header as you scroll the game page.
 
 ### עמודים חדשים ב"עוד"
+@en# New pages under "More"
 - סטטיסטיקה: העונה במספרים, אחוזי קליעה, דירוג כל השחקנים ושיאי העונה.
+@en: Stats: the season in numbers, shooting percentages, rankings of all the players and season highs.
 - תקצירים: כל תקצירי העונה במקום אחד.
+@en: Highlights: all the season's highlights in one place.
 - חדשות: כל הכתבות מהמועדון.
+@en: News: all the club's articles.
 - אודות המועדון: כל התארים, וציר זמן מ-1943 ועד היום עם התארים והסמלים לאורך השנים.
+@en: About the Club: all the titles, and a timeline from 1943 to today with the titles and crests over the years.
 - כפתור להגדרות בעמוד "עוד" בכל העיצובים.
+@en: A settings button on the "More" page in every design.
 
 ### מסך הבית, משחקים וטבלאות
+@en# Home, games and standings
 - בעמוד המשחקים אפשר לעבור בין רשימה ללוח שנה, עם התוצאות והשעות, חגים, צומות וימים לאומיים, וכפתור שמחזיר למשחק הקרוב.
+@en: The games page switches between a list and a calendar, with scores and times, holidays, fasts and national days, and a button that takes you back to the next game.
 - הספירה לאחור מציגה ימים, שעות, דקות ושניות, עם הכיתוב "יושב סופר את הדקות...".
+@en: The countdown shows days, hours, minutes and seconds.
 - כרטיס מאזן כולל של ליגת ווינר והיורוקאפ במסך הבית.
+@en: A card with the combined Winner League and EuroCup record on the home screen.
 - הטבלה של הפועל מופיעה ראשונה, כל שורות הטבלאות באותו גובה, ושמות הקבוצות בשורה אחת.
+@en: Hapoel's table comes first, all table rows are the same height, and team names stay on one line.
 - כל המפעלים והבראקטים מוצגים גם לפני שנקבעו הצמדים.
+@en: All competitions and brackets are shown even before the matchups are set.
 - חץ חזרה בכותרת של כל עמוד פנימי, וכפתורי הסינון הם חלק מהכותרת ומתוחים לכל רוחבה.
+@en: A back arrow in the header of every inner page, and filter buttons that are part of the header and span its full width.
 - שמות הקבוצות תואמים ל-365Scores, בעברית ובאנגלית.
+@en: Team names match 365Scores, in Hebrew and in English.
 - סמלים רשמיים וחדים יותר לקבוצות היורוקאפ ולרוב קבוצות ליגת ווינר. לסמלים שצריכים זאת יש גרסה נפרדת לרקע בהיר ולרקע כהה.
+@en: Official, sharper crests for the EuroCup teams and most Winner League teams. Crests that need it have separate versions for light and dark backgrounds.
 
 ### הכרטיסים שלי
+@en# My Tickets
 - כרטיסים ומנויים נראים כמו כרטיס אמיתי: המשחק, התאריך, השעה והמקום באולם נקראים מהקובץ בתוך הטלפון, עם הברקוד למטה. פרט שלא נקרא אפשר להשלים בעריכה.
+@en: Tickets and season tickets look like real ones: the game, date, time and seat are read from the file on your phone, with the barcode below. Anything that wasn't read can be filled in by editing.
 - כפתורי "כרטיסים" ו"מנוי" בראש העמוד, מעבר בין כרטיסים בהחלקה לצדדים, ועריכה ומחיקה על הכרטיס עצמו.
+@en: "Tickets" and "Season Ticket" buttons at the top, swiping sideways between tickets, and edit and delete on the ticket itself.
 - כרטיס למשחק נשמר עד יום אחרי המשחק.
+@en: A game ticket is kept until the day after the game.
 
 ### התראות והגדרות
+@en# Notifications and settings
 - כל ההתראות של משחק הן התראה אחת שמתעדכנת: תזכורת שעה לפני, תחילת המשחק, תחילה וסיום של כל רבע וסיום המשחק, עם התוצאה בסוף כל רבע.
+@en: All of a game's notifications are now one that updates: a reminder an hour before, tip-off, the start and end of every quarter and the final score, with the score at the end of each quarter.
 - התראה חדשה כשמשחק נוסף ללוח המשחקים או כשהמועד שלו משתנה.
+@en: A new notification when a game is added to the schedule or its date or time changes.
 - מסך ההגדרות סודר מחדש, וכל הגדרות ההתראות בתפריט נפרד עם בחירת מפעלים.
+@en: The settings are reorganized, with all notification settings in a menu of their own where you choose the competitions.
 - הוסרו ה-Now Bar וההתראות על פתיחת מכירת כרטיסים ומבצעים בחנות. ההתראה החיה הרגילה נשארה.
+@en: The Now Bar and the notifications about ticket sales and store offers were removed. The regular live notification stays.
 - המעקב אחרי משחק ברקע יציב יותר, גם כשהמסך כבוי.
+@en: Following a game in the background is more reliable, even with the screen off.
 
 ### ווידג'טים
+@en# Widgets
 - שני ווידג'טים חדשים, "המשחק הבא" ו"שעון", שהמראה שלהם מתחלף לפי העיצוב שנבחר באפליקציה. הווידג'טים המקוריים נשארו כווידג'טים נפרדים.
+@en: Two new widgets, "Next Game" and "Clock", that take the look of the design chosen in the app. The original widgets remain as separate ones.
 - כשמגיעות כמה תוצאות ברצף במשחק לייב, הווידג'ט מציג מיד את האחרונה.
+@en: When several scores arrive in a row during a live game, the widget shows the latest right away.
 
 ### טאבלטים
+@en# Tablets
 - כל העמודים בכל העיצובים נפרסים על כל רוחב המסך, לרוחב ולאורך.
+@en: Every page in every design uses the full width of the screen, in landscape and in portrait.
 
 ### תיקונים ויציבות
+@en# Fixes and stability
 - בלי קליטה מוצגים הנתונים האחרונים שנקלטו, ולא נתונים ישנים שהותקנו עם האפליקציה. גם כשמקור נתונים לא עונה, הנתונים לא חוזרים אחורה.
+@en: Without a connection, the app shows the last data it received and not old data that was installed with it. When a data source doesn't respond, the data no longer goes back in time.
 - תוקנה הסטטיסטיקה שלא נטענה בחלק מהמשחקים שהסתיימו. סטטיסטיקה שנטענה נשמרת ומוצגת גם בלי קליטה.
+@en: Fixed stats that didn't load for some finished games. Stats that were loaded are saved and shown without a connection too.
 - הורדת עדכונים מתוך האפליקציה נבנתה מחדש: הורדה שנקטעה ממשיכה מאותה נקודה, ואם ההתקנה נכשלת מוצגת הסיבה.
+@en: In-app update downloads were rebuilt: an interrupted download continues from where it stopped, and if the installation fails the reason is shown.
 
 ## 2.197
 

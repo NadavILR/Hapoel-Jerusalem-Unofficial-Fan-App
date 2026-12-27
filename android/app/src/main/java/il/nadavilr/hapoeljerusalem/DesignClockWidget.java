@@ -62,6 +62,7 @@ public class DesignClockWidget extends AppWidgetProvider {
         } finally {
             // always the next redraw – a redraw that failed once must never leave the countdown running past zero
             try { schedule(c, now, d); } catch (Exception ignored) { }
+            WidgetTick.schedule(c);
         }
     }
 
@@ -77,8 +78,9 @@ public class DesignClockWidget extends AppWidgetProvider {
         cal.setTimeInMillis(now);
         a.text(R.id.c_day, "יום " + ClockWidget.DAYS[cal.get(Calendar.DAY_OF_WEEK) - 1]);
         a.num(R.id.c_greg, String.format(Locale.ROOT, "%d.%d.%d", cal.get(Calendar.DAY_OF_MONTH), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.YEAR)));
-        String heb = ClockWidget.hebrewDate(now >= ClockWidget.sunset(now) ? now + DAY : now); // the Hebrew day begins at sunset
-        a.text(R.id.c_heb, heb);
+        long day = now >= ClockWidget.sunset(now) ? now + DAY : now; // the Hebrew day begins at sunset
+        a.text(R.id.c_heb, En.on() ? ClockWidget.hebrewDateEn(day) : ClockWidget.hebrewDate(day));
+        if (WidgetArt.own(c)) a.texts(R.id.c_time, new java.text.SimpleDateFormat("HH:mm", Locale.US).format(new java.util.Date(WidgetArt.minute(now))));
         a.game(d, cr);
         a.fit(size[0], size[1]);
         return a.v;

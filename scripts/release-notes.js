@@ -26,12 +26,11 @@ if (arg === '--list') {
   for (const v of Object.keys(sections)) console.log(tagOf(v) + '\t' + v);
 } else {
   const v = arg || fs.readFileSync(path.join(__dirname, '..', 'VERSION'), 'utf8').trim();
-  /* "@app: …" in a version's section: the app's update screen shows only that line, and GitHub shows the full list.
-     The app reads the "- " lines of the release text, so the full list is written with "* " (the same list on GitHub)
-     and the app's line sits in an HTML comment (hidden on GitHub) – this works in versions already installed too */
-  const lines = sections[v] || [], enLine = lines.map(l => /^@en:\s*(.+)$/.exec(l)).find(Boolean), appLine = lines.map(l => /^@app:\s*(.+)$/.exec(l)).find(Boolean);
-  const body = (appLine ? lines.filter(l => !/^@(app|en):/.test(l)).map(l => l.replace(/^(\s*)- /, '$1* ')).join('\n').trim() + '\n\n<!--\n- ' + appLine[1].trim() + (enLine ? '\nen: ' + enLine[1].trim() : '') + '\n-->'
-    : lines.filter(l => !/^@en:/.test(l)).join('\n').trim() + (enLine ? '\n\n<!--\nen: ' + enLine[1].trim() + '\n-->' : '')).trim();
+  /* The app's update screen shows the whole list, under its headings (www/js/data/updates.js). It reads the "- " lines,
+     and the English ones from an HTML comment (hidden on GitHub): "@en: …" for each line, "@en# …" for each heading.
+     Versions already installed read the same lines. "@app: …" was a one-line summary for that screen; no longer shown */
+  const lines = sections[v] || [], en = lines.map(l => /^@en([:#])\s*(.+)$/.exec(l)).filter(Boolean).map(m => 'en' + m[1] + ' ' + m[2].trim());
+  const he = lines.filter(l => !/^@(app|en)[:#]/.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim(), body = he && he + (en.length ? '\n\n<!--\n' + en.join('\n') + '\n-->' : '');
   if (!body) { console.error('No notes for ' + v + ' in CHANGELOG.md'); process.exit(1); }
   console.log('## מה חדש בגרסה ' + v + '\n\n' + body + '\n\n---\n' +
     'להתקנה: מורידים מהטלפון את `hapoel-jerusalem-v' + v + '.apk` ופותחים אותו (מתקינים מעל הגרסה הקיימת). ' +

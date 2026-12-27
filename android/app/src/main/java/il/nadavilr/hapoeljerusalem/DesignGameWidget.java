@@ -64,6 +64,7 @@ public class DesignGameWidget extends AppWidgetProvider {
             }
         }
         try { schedule(c, d); } catch (Exception ignored) { }
+        WidgetTick.schedule(c);
     }
 
     /** The widget at one size (dp), in the design that is on in the app. */

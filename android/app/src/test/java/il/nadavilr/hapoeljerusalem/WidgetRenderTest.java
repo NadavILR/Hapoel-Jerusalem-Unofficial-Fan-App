@@ -42,6 +42,8 @@ public abstract class WidgetRenderTest {
     private final List<String> problems = new ArrayList<>();
     private Context c;
     private File out;
+    /** The app is in English: the widgets are too, and mirrored. */
+    protected boolean english;
 
     private static final String[][] TEAMS = {{"מכבי אשדוד", "ליגת ווינר, מחזור 7"}, {"צדביטה אולימפיה בלגרד", "יורוקאפ – בית א', מחזור 10"},
         {"עירוני נס ציונה", "גביע ווינר – חצי גמר"}};
@@ -59,6 +61,62 @@ public abstract class WidgetRenderTest {
     public static class Album extends WidgetRenderTest { @Test public void album() throws Exception { design("album"); } }
     public static class Studio extends WidgetRenderTest { @Test public void studio() throws Exception { design("studio"); } }
 
+    public static class ClassicEn extends WidgetRenderTest { @Test public void classicEn() throws Exception { english = true; design("classic"); } }
+    public static class FlatEn extends WidgetRenderTest { @Test public void flatEn() throws Exception { english = true; design("flat"); } }
+    public static class AlbumEn extends WidgetRenderTest { @Test public void albumEn() throws Exception { english = true; design("album"); } }
+    public static class StudioEn extends WidgetRenderTest { @Test public void studioEn() throws Exception { english = true; design("studio"); } }
+    public static class StudioOwnEn extends StudioOwn { @Override public void studioOwn() throws Exception { english = true; super.studioOwn(); } @Override public void memory() { } @Override public void everyMinute() { } }
+
+    /** Studio's own digits, where the phone lets the app redraw every minute. */
+    public static class StudioOwn extends WidgetRenderTest {
+        @Test public void studioOwn() throws Exception {
+            android.content.Context a = RuntimeEnvironment.getApplication();
+            org.robolectric.Shadows.shadowOf((android.os.PowerManager) a.getSystemService(Context.POWER_SERVICE)).setIgnoringBatteryOptimizations(a.getPackageName(), true);
+            org.robolectric.shadows.ShadowAlarmManager.setCanScheduleExactAlarms(true);
+            design("studio");
+        }
+
+        /** The digits are images: the next turn of a minute must be set, and only while they are in use. */
+        @Test public void everyMinute() throws Exception {
+            android.content.Context a = RuntimeEnvironment.getApplication();
+            org.robolectric.shadows.ShadowPowerManager p = org.robolectric.Shadows.shadowOf((android.os.PowerManager) a.getSystemService(Context.POWER_SERVICE));
+            org.robolectric.shadows.ShadowAlarmManager al = org.robolectric.Shadows.shadowOf((android.app.AlarmManager) a.getSystemService(Context.ALARM_SERVICE));
+            org.robolectric.shadows.ShadowAlarmManager.setCanScheduleExactAlarms(true);
+            WidgetArt.setDesign(a, "studio");
+            org.robolectric.Shadows.shadowOf(android.appwidget.AppWidgetManager.getInstance(a)).createWidget(DesignClockWidget.class, R.layout.w_studio_clock);
+            for (String x : new String[] {"studio", "restricted", "album", "studio"}) {
+                p.setIgnoringBatteryOptimizations(a.getPackageName(), !x.equals("restricted"));
+                WidgetArt.setDesign(a, x.equals("album") ? "album" : "studio");
+                WidgetTick.schedule(a);
+                long at = 0;
+                for (org.robolectric.shadows.ShadowAlarmManager.ScheduledAlarm s : al.getScheduledAlarms())
+                    if (org.robolectric.Shadows.shadowOf(s.operation).getRequestCode() == 7305) at = s.triggerAtTime;
+                long in = at - System.currentTimeMillis();
+                assertTrue(x + " " + at, x.equals("studio") ? at % 60_000 == 0 && in > 0 && in <= 60_500 : at == 0);
+            }
+        }
+
+        /** The images of a widget (both ways of holding the phone) must stay well under Android's limit, 1.5 screens. */
+        @Test @Config(qualifiers = "w360dp-h780dp-xxhdpi") public void memory() throws Exception {
+            android.content.Context a = RuntimeEnvironment.getApplication();
+            org.robolectric.Shadows.shadowOf((android.os.PowerManager) a.getSystemService(Context.POWER_SERVICE)).setIgnoringBatteryOptimizations(a.getPackageName(), true);
+            org.robolectric.shadows.ShadowAlarmManager.setCanScheduleExactAlarms(true);
+            WidgetArt.setDesign(a, "studio");
+            assertTrue(WidgetArt.own(a));
+            NextGameWidget.Model d = new NextGameWidget.Model();
+            d.t = System.currentTimeMillis() + 50 * 3_600_000L;
+            d.home = "הפועל ירושלים";
+            d.away = "מכבי אשדוד";
+            d.meHome = true;
+            for (float[][] z : new float[][][] {{{362, 195}, {640, 170}}, {{440, 240}, {800, 180}}}) {
+                android.widget.RemoteViews v = new android.widget.RemoteViews(DesignClockWidget.clock(a, System.currentTimeMillis(), d, new Bitmap[2], z[1]), DesignClockWidget.clock(a, System.currentTimeMillis(), d, new Bitmap[2], z[0]));
+                int m = (Integer) android.widget.RemoteViews.class.getMethod("estimateMemoryUsage").invoke(v), max = 1080 * 2340 * 4 * 3 / 2;
+                System.out.println("MEM " + z[0][0] + " " + m / 1e6 + " of " + max / 1e6);
+                assertTrue(m + " of " + max, m < max * 2 / 3);
+            }
+        }
+    }
+
     /** Every state, team, side and size of one design, by day; and one of each by night. */
     void design(String design) throws Exception {
         c = RuntimeEnvironment.getApplication();
@@ -71,10 +129,14 @@ public abstract class WidgetRenderTest {
             try (FileOutputStream o = new FileOutputStream(f)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
         }
         WidgetArt.setDesign(c, design);
+        String set = design + (WidgetArt.own(c) ? "-own" : "") + (english ? "-en" : "");
+        if (english) c.getSharedPreferences("hpj-live", Context.MODE_PRIVATE).edit().putString("lang", "en").putString("names",
+            "{\"מכבי אשדוד\":\"Maccabi Ashdod\",\"צדביטה אולימפיה בלגרד\":\"Cedevita Olimpija Belgrade\",\"עירוני נס ציונה\":\"Ironi Ness Ziona\"}").commit();
+        En.load(c);
         for (int night = 0; night < 2; night++) {
             if (night == 1) RuntimeEnvironment.setQualifiers("+night");
             for (int ti = 0; ti < (night == 1 ? 1 : TEAMS.length); ti++) for (int home = night; home < 2; home++) {
-                String tag = design + (night == 1 ? "-night" : "") + "-t" + ti + (home == 1 ? "h" : "a");
+                String tag = set + (night == 1 ? "-night" : "") + "-t" + ti + (home == 1 ? "h" : "a");
                 both(tag + "-count", model(TEAMS[ti], home == 1, false, null), night == 1 || ti < 2 && home == 1);
                 if (ti == 0 && home == 1) both(tag + "-none", null, night == 0);
                 if (home == 1) both(tag + "-started", model(TEAMS[ti], true, true, null), ti == 0 && night == 0);
@@ -140,6 +202,11 @@ public abstract class WidgetRenderTest {
 
     /** A TextClock shows the time only once it is in a window: a time with wide digits, to check its room. */
     static void clocks(View v) {
+        if (v instanceof android.widget.AnalogClock) try { // it reads the time once it is in a window
+            java.lang.reflect.Method m = android.widget.AnalogClock.class.getDeclaredMethod("onTimeChanged");
+            m.setAccessible(true);
+            m.invoke(v);
+        } catch (Exception e) { throw new IllegalStateException(e); }
         if (v instanceof android.widget.TextClock) ((TextView) v).setText(v.getId() == R.id.c_sec || v.getId() == R.id.k_sec ? "48" : "20:48");
         if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) clocks(((ViewGroup) v).getChildAt(i));
     }
@@ -178,6 +245,7 @@ public abstract class WidgetRenderTest {
             // a text drawn as an image: all of it in its view, and its view inside every parent
             android.graphics.drawable.Drawable d = ((android.widget.ImageView) v).getDrawable();
             String what = name + " " + c.getResources().getResourceEntryName(v.getId()) + " \"" + v.getContentDescription() + "\"";
+            if (english && String.valueOf(v.getContentDescription()).matches("(?s).*[\\u0590-\\u05FF].*")) problems.add(what + ": Hebrew in English");
             if (d == null) { problems.add(what + ": not drawn"); return; }
             int w = v.getWidth() - v.getPaddingLeft() - v.getPaddingRight(), h = v.getHeight() - v.getPaddingTop() - v.getPaddingBottom();
             if (d.getIntrinsicWidth() > w + 1 || d.getIntrinsicHeight() > h + 1) problems.add(what + ": " + d.getIntrinsicWidth() + "x" + d.getIntrinsicHeight() + " px in " + w + "x" + h);
