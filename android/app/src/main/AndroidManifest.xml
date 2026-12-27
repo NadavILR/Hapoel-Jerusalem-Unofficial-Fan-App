@@ -65,7 +65,7 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/hpj_design_clock_widget_info" />
         </receiver>
-        <!-- Studio's clock and countdown in its own digits: redrawn every minute, and when the phone's time changes -->
+        <!-- The clock and countdown of studio and of the sticker album, in their own digits: redrawn every minute, and when the phone's time changes -->
         <receiver android:name=".WidgetTick" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.TIME_SET" />

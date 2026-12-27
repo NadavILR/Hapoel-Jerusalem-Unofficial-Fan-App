@@ -24,7 +24,7 @@ import java.util.TimeZone;
  * for one base size; here they are filled with the game, scaled to the widget's real size, and any text that would not
  * fit (a long team name) is made smaller – nothing is ever cut. A home screen never loads an app's fonts (it inflates a
  * widget in a restricted context), so the texts are drawn here in the design's fonts and sent as images; only the clock
- * and the countdown, which tick by themselves, are live text, in the phone's own font. Studio's digits are its own even there, when the phone lets the app redraw the widget every minute (own()). Day and night colours follow the phone (values-night).
+ * and the countdown, which tick by themselves, are live text, in the phone's own font. The digits of studio and of the sticker album are their own even there, when the phone lets the app redraw the widget every minute (own()). Day and night colours follow the phone (values-night).
  */
 final class WidgetArt {
 
@@ -44,8 +44,10 @@ final class WidgetArt {
         {R.layout.w_album_row, R.layout.w_album_clock, R.layout.w_album_clock_s},
         {R.layout.w_studio_row, R.layout.w_studio_clock, R.layout.w_studio_clock_s}};
 
-    /** Studio with its own digits everywhere, the clock and the countdown included (own()). */
-    private static final int[] OWN = {R.layout.w_studio_row_o, R.layout.w_studio_clock_o, R.layout.w_studio_clock_s_o};
+    /** The designs with their own digits everywhere, the clock and the countdown included (own()). */
+    private static final int[][] OWN = {null, null,
+        {R.layout.w_album_row_o, R.layout.w_album_clock_o, R.layout.w_album_clock_s_o},
+        {R.layout.w_studio_row_o, R.layout.w_studio_clock_o, R.layout.w_studio_clock_s_o}};
 
     private static final long MIN = 60_000L, HOUR = 3_600_000L, DAY = 24 * HOUR;
     private static final TimeZone IL = TimeZone.getTimeZone("Asia/Jerusalem");
@@ -74,7 +76,7 @@ final class WidgetArt {
         own = own(c);
         studio = design(c) == 3;
         en = En.load(c);
-        v = new RemoteViews(c.getPackageName(), own ? OWN[kind] : LAYOUTS[design(c)][kind]);
+        v = new RemoteViews(c.getPackageName(), (own ? OWN : LAYOUTS)[design(c)][kind]);
         // in English the whole widget is mirrored (every value below is set in both languages: a redraw is applied onto the last one)
         v.setInt(R.id.n_root, "setLayoutDirection", en ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
         if (studio && kind == CLOCK) {
@@ -106,13 +108,13 @@ final class WidgetArt {
     }
 
     /**
-     * Can studio show the clock and the countdown in its own digits? A home screen has no font of the app, so these are
+     * Can the design (studio, sticker album) show the clock and the countdown in its own digits? A home screen has no font of the app, so these are
      * images that the app redraws at every turn of a minute (WidgetTick) – only where Android promises to run it on time:
      * exact alarms, and no battery restriction (which the app asks for on its first run). Otherwise the clock would stand
-     * still, so it stays the system's live text, and then all the other digits take that font too, to look the same.
+     * still, so it stays the system's live text (and in studio all the other digits then take that font too, to look the same).
      */
     static boolean own(Context c) {
-        if (design(c) != 3) return false;
+        if (OWN[design(c)] == null) return false;
         android.os.PowerManager p = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
         android.app.AlarmManager a = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         return p != null && a != null && p.isIgnoringBatteryOptimizations(c.getPackageName()) && a.canScheduleExactAlarms();
@@ -361,11 +363,11 @@ final class WidgetArt {
         }
     }
 
-    // ---------- studio's own digits ----------
+    // ---------- the design's own digits ----------
 
     private android.graphics.Paint paint(float size) {
         android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        p.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(c, R.font.hpj_num_studio));
+        p.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(c, studio ? R.font.hpj_num_studio : R.font.hpj_num_album));
         p.setTextSize(size);
         p.setColor(android.graphics.Color.WHITE); // the layout's tint colours it
         return p;
@@ -417,7 +419,7 @@ final class WidgetArt {
     private void clock(View root) {
         View s = root.findViewById(R.id.c_sec), x = root.findViewById(R.id.c_time);
         if (x == null || s == null) return;
-        if (own) s = (View) s.getParent(); // the wheel's window is in the red slab
+        if (own) s = (View) s.getParent(); // the wheel's window is in a slab / a sticker
         android.graphics.Paint t = own ? paint(sizes.get(R.id.c_time)) : ((TextView) x).getPaint();
         float size = t.getTextSize(), was = size;
         View row = (View) x.getParent().getParent(); // the clock is in a box of its own

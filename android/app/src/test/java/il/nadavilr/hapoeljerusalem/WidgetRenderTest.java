@@ -67,6 +67,16 @@ public abstract class WidgetRenderTest {
     public static class StudioEn extends WidgetRenderTest { @Test public void studioEn() throws Exception { english = true; design("studio"); } }
     public static class StudioOwnEn extends StudioOwn { @Override public void studioOwn() throws Exception { english = true; super.studioOwn(); } @Override public void memory() { } @Override public void everyMinute() { } }
 
+    public static class AlbumOwn extends WidgetRenderTest { @Test public void albumOwn() throws Exception { ownDigits(); design("album"); } }
+    public static class AlbumOwnEn extends WidgetRenderTest { @Test public void albumOwnEn() throws Exception { english = true; ownDigits(); design("album"); } }
+
+    /** The phone lets the app redraw every minute: the design's own digits in the clock and the countdown. */
+    static void ownDigits() {
+        android.content.Context a = RuntimeEnvironment.getApplication();
+        org.robolectric.Shadows.shadowOf((android.os.PowerManager) a.getSystemService(Context.POWER_SERVICE)).setIgnoringBatteryOptimizations(a.getPackageName(), true);
+        org.robolectric.shadows.ShadowAlarmManager.setCanScheduleExactAlarms(true);
+    }
+
     /** Studio's own digits, where the phone lets the app redraw every minute. */
     public static class StudioOwn extends WidgetRenderTest {
         @Test public void studioOwn() throws Exception {
@@ -84,15 +94,15 @@ public abstract class WidgetRenderTest {
             org.robolectric.shadows.ShadowAlarmManager.setCanScheduleExactAlarms(true);
             WidgetArt.setDesign(a, "studio");
             org.robolectric.Shadows.shadowOf(android.appwidget.AppWidgetManager.getInstance(a)).createWidget(DesignClockWidget.class, R.layout.w_studio_clock);
-            for (String x : new String[] {"studio", "restricted", "album", "studio"}) {
+            for (String x : new String[] {"studio", "restricted", "flat", "album", "classic", "studio"}) {
                 p.setIgnoringBatteryOptimizations(a.getPackageName(), !x.equals("restricted"));
-                WidgetArt.setDesign(a, x.equals("album") ? "album" : "studio");
+                WidgetArt.setDesign(a, x.equals("restricted") ? "studio" : x);
                 WidgetTick.schedule(a);
                 long at = 0;
                 for (org.robolectric.shadows.ShadowAlarmManager.ScheduledAlarm s : al.getScheduledAlarms())
                     if (org.robolectric.Shadows.shadowOf(s.operation).getRequestCode() == 7305) at = s.triggerAtTime;
                 long in = at - System.currentTimeMillis();
-                assertTrue(x + " " + at, x.equals("studio") ? at % 60_000 == 0 && in > 0 && in <= 60_500 : at == 0);
+                assertTrue(x + " " + at, x.equals("studio") || x.equals("album") ? at % 60_000 == 0 && in > 0 && in <= 60_500 : at == 0);
             }
         }
 

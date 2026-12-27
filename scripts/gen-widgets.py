@@ -9,7 +9,7 @@ an id. A RemoteViews layout may hold only the framework's simple views (FrameLay
 TextClock, Chronometer). A home screen never loads an app's fonts (it inflates these layouts in a restricted context), so
 every fixed text is an ImageView whose tag says how to draw it (font, size, lines, alignment, text): WidgetArt draws it in
 the app, in the design's font, and the tint gives its colour by day and by night. Only what ticks by itself (the clock and
-the countdown) is live text, in a font every phone has. Studio has a second set of layouts (w_studio_*_o) with no live text
+the countdown) is live text, in a font every phone has. Studio and the sticker album have a second set of layouts (w_*_o) with no live text
 at all: the digits are images redrawn every minute (tag "dig|size|text"), and the seconds are a wheel of the sixty numbers
 that the system's AnalogClock turns behind a window (tag "wheel|size"). See WidgetArt.own(). Paddings are symmetrical (left = right) and margins use start / end.
 """
@@ -73,19 +73,22 @@ class D:
     def k(s, size, color, tag='TextView', **a): return tick(size, color, tag, **s.live, **a)
     # in a box of its own: a row that centres its views moves one whose top and bottom margins differ (the trimmed digits)
     def dig(s, size, color, text='00', **a): return E('ImageView', how=f'dig|{size:g}|{text}', scaleType='center', tint=color, importantForAccessibility='no', **a)
-    def wheel(s, id, size, **a):
+    def wheel(s, id, size, color='#FFFFFF', **a):
         none = '@drawable/w_none'
-        return box(E('AnalogClock', id=id + 'w', w=4, h=4, lg='center', dial=none, hand_hour=none, hand_minute=none, hand_second=none, hand_secondTint='#FFFFFF', importantForAccessibility='no'),
+        return box(E('AnalogClock', id=id + 'w', w=4, h=4, lg='center', dial=none, hand_hour=none, hand_minute=none, hand_second=none, hand_secondTint=color, importantForAccessibility='no'),
                    id=id, how=f'wheel|{size:g}', w=round(size), h=round(size), dir='ltr', **a)
     def time(s, size, color, **a): return box(s.dig(size, color, '00:00', id='c_time')) if s.own else box(s.k(size, color, tag='TextClock', id='c_time', format24Hour='HH:mm', format12Hour='HH:mm', **a))
-    def sec(s, size, color, side, **a): return s.k(size, color, tag='TextClock', id='c_sec', format24Hour='ss', format12Hour='ss', g='center', w=side, h=side, **a)
+    def sec(s, size, color, side, ms=0, **a):
+        if s.own: return box(s.wheel('c_sec', size, color, lg='center'), id='c_secb', w=side, h=side, ms=ms, **a)
+        a['ms'] = ms
+        return s.k(size, color, tag='TextClock', id='c_sec', format24Hour='ss', format12Hour='ss', g='center', w=side, h=side, **a)
 
     def count(s, digit, label, dc, lc, cell=None, last=None, w=34, gap=4, pad=(0, 5, 4), sep=None, lgap=3, ldc=None, llc=None, stretch=False, first=None, ids=False, **a):
         """days : hours : minutes : seconds, left to right; minutes and seconds are one ticking MM:SS, each cropped to two digits"""
         out = []
         for i, lab in enumerate(('ימים', 'שעות', 'דקות', 'שניות')):
             c, l = (ldc or dc, llc or lc) if i == 3 else (dc, lc)
-            if s.own: num = s.dig(digit, c, id=('n_dd', 'n_hh', 'n_mm')[i]) if i < 3 else s.wheel('n_ss', digit)
+            if s.own: num = s.dig(digit, c, id=('n_dd', 'n_hh', 'n_mm')[i]) if i < 3 else s.wheel('n_ss', digit, c)
             elif i < 2: num = s.k(digit, c, text='00', id=('n_dd', 'n_hh')[i])
             else:
                 e = ('start', 'end')[i - 2]
@@ -94,7 +97,7 @@ class D:
             kids = (num, s.t(label, l, lab, mt=lgap, bold=s.key != 'studio'))
             size = dict(wt=1) if stretch else dict(w=w)
             out.append(col(*kids, g='center', **({'id': f'n_c{i + 1}'} if ids else {}), bg=(last or cell) if i == 3 else first if first and not i else cell, p=pad, ms=gap if i and not sep else 0, **size))
-            if sep and i < 3: out.append(col(s.k(digit, sep, text=':'), s.t(label, lc, 'ימים', vis='invisible', w=1, mt=lgap, bold=s.key != 'studio'), g='center', p=pad, w=gap))
+            if sep and i < 3: out.append(col(s.dig(digit, sep, ':') if s.own else s.k(digit, sep, text=':'), s.t(label, lc, 'ימים', vis='invisible', w=1, mt=lgap, bold=s.key != 'studio'), g='center', p=pad, w=gap))
         a['ms'], a['me'] = a.get('me', 0), a.get('ms', 0)  # a view's margins follow its own direction (left to right here)
         return row(*out, id='n_count', dir='ltr', g='center', **({'w': 'm'} if stretch else {}), **a)
 
@@ -178,33 +181,33 @@ layout('w_flat_clock_s', root(F, col(
     strip(F, 13, 12, 'wf_rtx', 'wf_tx', 25, label=7.5, sub='wf_mu', cell='wf_card_s', gap=4, hide=True), box(f_card('m', True), w='m', h=94, mt=5, id='n_box'), w='m', h='m', p=(9, 3, 9)), bg='wf_root'))
 
 # ------------------------------------------------------------------ sticker album: paper pages with a fold, tilted stickers, a red countdown plate
-A = D('album', 'album', 'hpj_album', 'noto_sans_hebrew', False)
-def fold(): return box(w=26, h='m', lg='center_horizontal', bg='wa_fold')
-def stk(id, w, h, r, src=None, tint=None, pad=5, **a): return box(img(src, id=id, w='m', h='m', bg='wa_photo', p=pad, tint=tint), w=w, h=h, bg='wa_sticker', p=(3.5, 3, 5), rot=r, **a)
-def plate(d, l, w, r, pad=(8, 6, 4), **a):
-    return row(A.count(d, l, '#FFFFFF', '#FFFFFF', w=w, gap=7, pad=(0, 0, 0), sep='#FFFFFF', lgap=3), bg='wa_plate', p=pad, rot=r, id='n_plate', g='center', **a)
-layout('w_album_row', root(A, fold(), inn(
-    row(stk('n_hc', 60, 68, 3), col(A.title(16, 'wa_tx', id='n_name'), plate(20, 8.5, 29, -1, mt=2, mb=3), msg(A, 12, 'wa_tx', mt=3, mb=3), A.t(10, 'wa_tx', id='n_all', bold=True), g='center', wt=1, w=0, ms=8, me=8), stk('n_ac', 60, 68, -3), id='n_next', w='m', h='m', p=(12, 0)),
-    live((9, 6)), none(A, 18, 'wa_tx')), bg='wa_root'))
-def a_titles(w, h, ic, num, label, rh, hide=False, **a):
-    """the five titles, each a sticker with its number on the corner, across the page"""
-    cells = []
-    for i, (k, lab, v) in enumerate(TITLES, 1):
-        cells.append(col(box(stk(f'k_i{i}', w, h, (-3, 2, -2, 3, -3)[i - 1], 'cw_t_' + k, tint='#96141E', pad=ic),
-                             A.d(num, '#FFFFFF', str(v), id=f'k_n{i}', bg='wa_badge', p=(4.5, 2, 2), g='center', lg='top|end'), w=w + 12, h=h + 2),
-                         A.t(label, 'wa_tx', lab, id=f'k_l{i}', bold=True, mt=1, vis='gone' if hide else None), g='center', wt=1, w=0, h='m'))
-    return row(*cells, w='m', h=rh, id='l_titles', **a)
-def a_game(small):
-    text = lambda t: col(A.title(t, 'wa_tx', id='n_name'), A.t(9.5, 'wa_tx', id='n_cs'), A.t(9.5, 'wa_tx', id='n_when', bold=True), wt=1, ms=8)
-    if small: body = col(row(stk('n_hc', 33, 38, 3, pad=2), stk('n_ac', 33, 38, -3, ms=3, pad=2), text(14), w='m'), plate(18, 8, 32, -1, mt=5, pad=(9, 5, 3)), msg(A, 12, 'wa_tx', w='m', mt=5), id='n_next', w='m', h='m', g='center')
-    else: body = row(stk('n_hc', 40, 47, 3, pad=2), stk('n_ac', 40, 47, -3, ms=4, pad=2), text(15), plate(20, 8.5, 28, -1, pad=(8, 8, 5), ms=6), msg(A, 12, 'wa_tx'), id='n_next', w='m', h='m')
-    return box(body, live(0), none(A, 16, 'wa_tx'), w='m', h='m')
-def a_head(t, s, a, b, crest, p): return row(crest, col(A.title(a, '#FFFFFF', 'יום רביעי', id='c_day'), A.t(b, '#FFFFFF', '18.11.2026', id='c_greg'), A.t(b, '#FFFFFF', 'ח\' בכסלו ה\'תשפ"ז', id='c_heb'), wt=1, ms=9 if crest else 0),
-    row(A.time(t, '#FFFFFF'), A.sec(s * .56, '#96141E', s, bg='wa_sec', ms=7, rot=4), g='center', dir='ltr'), w='m', wt=1, h=0, bg='wa_red', p=(p, 0))
-layout('w_album_clock', root(A, fold(), col(a_head(52, 26, 17, 10.5, stk('z_cr', 40, 46, 4, 'hpj_crest', pad=1), 14),
-    a_titles(32, 37, 4, 13, 8.5, 52, mt=5, p=(6, 0)), box(a_game(False), w='m', h=72, p=(12, 2, 6), id='n_box'), w='m', h='m'), bg='wa_root'))
-layout('w_album_clock_s', root(A, col(a_head(38, 19, 13, 9, None, 11),
-    a_titles(25, 29, 3, 11, 7.5, 33, hide=True, mt=4, p=(4, 0)), box(a_game(True), w='m', h=98, p=(9, 0, 5), id='n_box'), w='m', h='m'), bg='wa_root'))
+for A, o in ((D('album', 'album', 'hpj_album', 'noto_sans_hebrew', False), ''), (D('album', 'album', 'hpj_album', 'noto_sans_hebrew', False, own=True), '_o')):
+    def fold(): return box(w=26, h='m', lg='center_horizontal', bg='wa_fold')
+    def stk(id, w, h, r, src=None, tint=None, pad=5, **a): return box(img(src, id=id, w='m', h='m', bg='wa_photo', p=pad, tint=tint), w=w, h=h, bg='wa_sticker', p=(3.5, 3, 5), rot=r, **a)
+    def plate(d, l, w, r, pad=(8, 6, 4), **a):
+        return row(A.count(d, l, '#FFFFFF', '#FFFFFF', w=w, gap=9.5 if A.own else 7, pad=(0, 0, 0), sep='#FFFFFF', lgap=3), bg='wa_plate', p=pad, rot=r, id='n_plate', g='center', **a)
+    layout('w_album_row' + o, root(A, fold(), inn(
+        row(stk('n_hc', 60, 68, 3), col(A.title(16, 'wa_tx', id='n_name'), plate(20, 8.5, 29, -1, mt=2, mb=3), msg(A, 12, 'wa_tx', mt=3, mb=3), A.t(10, 'wa_tx', id='n_all', bold=True), g='center', wt=1, w=0, ms=8, me=8), stk('n_ac', 60, 68, -3), id='n_next', w='m', h='m', p=(12, 0)),
+        live((9, 6)), none(A, 18, 'wa_tx')), bg='wa_root'))
+    def a_titles(w, h, ic, num, label, rh, hide=False, **a):
+        """the five titles, each a sticker with its number on the corner, across the page"""
+        cells = []
+        for i, (k, lab, v) in enumerate(TITLES, 1):
+            cells.append(col(box(stk(f'k_i{i}', w, h, (-3, 2, -2, 3, -3)[i - 1], 'cw_t_' + k, tint='#96141E', pad=ic),
+                                 A.d(num, '#FFFFFF', str(v), id=f'k_n{i}', bg='wa_badge', p=(4.5, 2, 2), g='center', lg='top|end'), w=w + 12, h=h + 2),
+                             A.t(label, 'wa_tx', lab, id=f'k_l{i}', bold=True, mt=1, vis='gone' if hide else None), g='center', wt=1, w=0, h='m'))
+        return row(*cells, w='m', h=rh, id='l_titles', **a)
+    def a_game(small):
+        text = lambda t: col(A.title(t, 'wa_tx', id='n_name'), A.t(9.5, 'wa_tx', id='n_cs'), A.t(9.5, 'wa_tx', id='n_when', bold=True), wt=1, ms=8)
+        if small: body = col(row(stk('n_hc', 33, 38, 3, pad=2), stk('n_ac', 33, 38, -3, ms=3, pad=2), text(14), w='m'), plate(18, 8, 32, -1, mt=5, pad=(9, 5, 3)), msg(A, 12, 'wa_tx', w='m', mt=5), id='n_next', w='m', h='m', g='center')
+        else: body = row(stk('n_hc', 40, 47, 3, pad=2), stk('n_ac', 40, 47, -3, ms=4, pad=2), text(15), plate(20, 8.5, 28, -1, pad=(8, 8, 5), ms=6), msg(A, 12, 'wa_tx'), id='n_next', w='m', h='m')
+        return box(body, live(0), none(A, 16, 'wa_tx'), w='m', h='m')
+    def a_head(t, s, a, b, crest, p): return row(crest, col(A.title(a, '#FFFFFF', 'יום רביעי', id='c_day'), A.t(b, '#FFFFFF', '18.11.2026', id='c_greg'), A.t(b, '#FFFFFF', 'ח\' בכסלו ה\'תשפ"ז', id='c_heb'), wt=1, ms=9 if crest else 0),
+        row(A.time(t, '#FFFFFF'), A.sec(s * .56, '#96141E', s, bg='wa_sec', ms=7, rot=4), g='center', dir='ltr'), w='m', wt=1, h=0, bg='wa_red', p=(p, 0))
+    layout('w_album_clock' + o, root(A, fold(), col(a_head(52, 26, 17, 10.5, stk('z_cr', 40, 46, 4, 'hpj_crest', pad=1), 14),
+        a_titles(32, 37, 4, 13, 8.5, 52, mt=5, p=(6, 0)), box(a_game(False), w='m', h=72, p=(12, 2, 6), id='n_box'), w='m', h='m'), bg='wa_root'))
+    layout('w_album_clock_s' + o, root(A, col(a_head(38, 19, 13, 9, None, 11),
+        a_titles(25, 29, 3, 11, 7.5, 33, hide=True, mt=4, p=(4, 0)), box(a_game(True), w='m', h=98, p=(9, 0, 5), id='n_box'), w='m', h='m'), bg='wa_root'))
 
 # ------------------------------------------------------------------ studio: a grey studio wall, sharp slabs, condensed type, big digits
 # P: from the widget's edge; everything on the wall and on the dark band under it is a slab with the app's own corner (4)

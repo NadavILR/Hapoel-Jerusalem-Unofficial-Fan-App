@@ -9,7 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 
 /**
- * Studio's widgets, whose clock and countdown are images in the design's own digits (WidgetArt.own): redrawn at every turn
+ * The widgets of studio and of the sticker album, whose clock and countdown are images in the design's own digits (WidgetArt.own): redrawn at every turn
  * of a minute. The alarm never wakes the phone – with the screen off nobody sees the clock, and Android runs it the moment
  * the screen is on again. Also when the phone's time or time zone is changed.
  */
@@ -36,7 +36,7 @@ public class WidgetTick extends BroadcastReceiver {
         return m != null && m.getAppWidgetIds(new ComponentName(c, DesignClockWidget.class)).length + m.getAppWidgetIds(new ComponentName(c, DesignGameWidget.class)).length > 0;
     }
 
-    /** The next turn of a minute; none when the design is not studio, or there is no such widget. */
+    /** The next turn of a minute; none in the other designs, or when there is no such widget. */
     static void schedule(Context c) {
         try {
             AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
