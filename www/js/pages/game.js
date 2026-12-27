@@ -68,7 +68,7 @@ export default function Game({ g: g0, Hero }) {
   const tab = tabs.some(t => t[0] === tab0) ? tab0 : tabs[0][0];
   return html`<div>
     ${live || sc ? html`<${Dock} cardR=${cardR} g=${g} L=${live} sc=${sc}/>` : null}
-    <div class="stack">
+    <div class="stack sd2">
       <div ref=${cardR} class=${Hero ? 'hero-x' : 'glass-red r-lg pad'}>${Hero ? html`<${Hero} g=${g} L=${live}/>` : html`
         <div class="t-xs" style=${{ marginBottom: 12 }}>${fdLong(g)}</div>
         ${live ? html`<${LiveScore} L=${live} g=${g} big=${1}/>` : html`<div class=${cx('row gm-hd', sc && 'sc', sc && !gs && !wait && 'big')} style=${{ justifyContent: 'space-around', textAlign: 'center' }}>

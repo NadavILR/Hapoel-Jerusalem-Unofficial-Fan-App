@@ -2,7 +2,7 @@
 import { demoFirst } from '../../data/store.js';
 import { useView, ViewBtn, Calendar } from '../looks/cal.js';
 import { useEffect, useRef, useMemo } from '../../ui/html.js';
-import { useNow, Chips, HeaderSlot, Empty, Src, ExtLink, VideoPop, useSeen } from '../../ui/kit.js';
+import { useNow, Chips, HeaderSlot, Empty, Src, ExtLink, VideoPop, useSeen, useLand } from '../../ui/kit.js';
 import { hasHeb, teamName } from '../../core/i18n.js';
 import { COMPS, CN, LINKS } from '../../data/constants.js';
 import { ytId } from '../../data/media.js';
@@ -92,7 +92,7 @@ export function useLinks() {
 }
 /* מספר התראות שלא נקראו, על הכפתור של "עוד" */
 export const Dot = () => { const A = useApp(), n = A.notes.filter(x => !x.r).length; return n ? html`<em class="w-dot num">${n}</em>` : null; };
-export const NewsList = ({ n = 4, cls, skip = 0 }) => html`<div class=${cx('w-news', cls)}>${news().slice(skip, skip + n).map(x => html`<a key=${x.u || x.t} href=${x.u} target="_blank" rel="noopener noreferrer">${x.t}</a>`)}</div>`;
+export const NewsList = ({ n = useLand() ? 7 : 4, cls, skip = 0 }) => html`<div class=${cx('w-news', cls)}>${news().slice(skip, skip + n).map(x => html`<a key=${x.u || x.t} href=${x.u} target="_blank" rel="noopener noreferrer">${x.t}</a>`)}</div>`;
 export function NewsImg({ i = 0 }) { const n = news()[i] || {}, [bad, setBad] = useState(false); return !n.i || bad ? null : html`<img class="w-nimg" src=${n.i} alt="" referrerPolicy="no-referrer" onError=${() => setBad(true)}/>`; }
 /* ערכים שנשמרים במכשיר */
 export const store = { get: (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };

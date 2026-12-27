@@ -67,7 +67,7 @@ export default function Standings({ arg }) {
   const src = { league: 'הטבלה: האתר הרשמי של מנהלת ליגת ווינר סל · הבראקט: 365Scores', euro: 'הטבלאות: האתר הרשמי של היורוקאפ (EuroLeague API) · הבראקט: 365Scores', cup: 'הבראקט: 365Scores', wcup: 'הטבלאות והבראקט: 365Scores' }[k] + ' · שמות הקבוצות, הסמלים והמפעלים: 365Scores';
   return html`<div>
     <${HeaderSlot}><${Chips} items=${[['league', 'ליגת ווינר'], ['euro', 'יורוקאפ'], ['cup', 'גביע המדינה'], ['wcup', 'גביע ווינר']]} val=${k} set=${setK} label="מפעל"/><//>
-    <div key=${k} class="stack stg">
+    <div key=${k} class="stack stg tbs">
       ${none ? html`<${Empty} title="אין עדיין נתונים" sub=${'הטבלאות של עונת ' + SEASON + ' במפעל הזה עוד לא פורסמו.'}/>`
       : k === 'league' ? html`<${Table} heads=${['מש׳', 'נצ׳', 'הפ׳', PM, 'רצף', 'נק׳']} rows=${DB.LG.map(r => ({ n: r.n, cells: [r.g ?? (r.w + r.l), r.w, r.l, sgn(r.d), streakTx(r.s), r.p] }))} mark=${i => i < 6 ? 'g' : i < 10 ? 'p' : 'r'} legend=${[['g'], ['p'], ['r']]}/><${Note}>2 נק׳ לניצחון, נקודה להפסד · מקום 1–6 לפלייאוף, 7–10 לפליי-אין<//>`
       : k === 'euro' ? html`${mine(DB.EC).map(([n, t]) => html`<${Table} key=${n} title=${n} heads=${['מש׳', 'נצ׳', 'הפ׳', PM, 'רצף', '% נצ׳']} rows=${groupRows(t)} mark=${i => i < 4 ? 'g' : ''}/>`)}<div class="legend glass-2 r-full" style=${{ display: 'inline-flex', padding: '4px 12px' }}><span><i class="mk-g"></i>עולות לשלב הבא</span></div>`

@@ -55,7 +55,7 @@ export function Player({ p, Hero }) {
   const last = played[0], best = played.reduce((m, x) => !m || x[1][4] > m[1][4] ? x : m, null);
   const facts = [...(last ? [['המשחק האחרון', gl(last[0]), line(last[1])]] : []), ...(best && best !== last && played.length > 2 ? [['המשחק הכי חזק', gl(best[0]), line(best[1])]] : [])];
   return html`<div>
-    <div class="stack stg">
+    <div class="stack stg sd2">
       ${Hero ? html`<${Hero} p=${p}/>` : html`<div class="glass-red r-lg row pl-hd">
         <div class="rel shrink0 im"><${Photo} u=${p[6]} k=${p[9]} fallback=${p[0]} cls="abs-fill"/></div>
         <div class="col pad" style=${{ justifyContent: 'center' }}><b class="num">${p[0]}</b><div class="t-l b">${p[2]}</div></div></div>

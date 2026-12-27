@@ -1,5 +1,6 @@
 /* מעטפת האפליקציה: כותרת, סרגל ניווט, תפריט "עוד", לייב, התראות, תזכורות, עדכונים וחיבור לחלק הנייטיב */
 import { html, useState, useEffect, useRef, useCallback, useLayoutEffect, Fragment, cx, portal } from './ui/html.js';
+import './core/wide.js';
 import { Icon } from './ui/icons.js';
 import { Skeletal } from './ui/skeleton.js';
 import { AppCtx, useDB, Crest, VIDC, Sheet, Skel } from './ui/kit.js';

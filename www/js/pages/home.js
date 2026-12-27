@@ -2,7 +2,7 @@
 import { isEn, hasHeb, venueName } from '../core/i18n.js';
 import { html, useState, useEffect, useRef, useLayoutEffect, memo, portal, cx } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
-import { useApp, useNow, Crest, Seg, Empty, ExtLink, VideoPop, usePhoto, Photo, useSeen } from '../ui/kit.js';
+import { useApp, useNow, Crest, Seg, Empty, ExtLink, VideoPop, usePhoto, Photo, useSeen, useLand } from '../ui/kit.js';
 import { LiveScore, Pts, LiveQ, LiveSides, periods } from '../ui/score.js';
 import { ME, LINKS, CLUB_NEWS } from '../data/constants.js';
 import { DB, compLabel, won, gsOfG, demoFirst } from '../data/store.js';
@@ -118,11 +118,11 @@ const Leaders = memo(function Leaders({ v }) {
     </div>`; })}</div><button onClick=${() => A.go('stats')} class="li press red b t-s sx-go">לכל הסטטיסטיקה</button></section>`;
 });
 function News() {
-  const A = useApp();
+  const A = useApp(), k = useLand() ? 8 : 4;
   /* באנגלית: רק כתבות שיש להן כותרת באנגלית (באנדרואיד נטענות מהארכיון האנגלי) */
   const NW = isEn() ? DB.NEWS.filter(n => !hasHeb(n.t)) : DB.NEWS;
   if (!NW.length) return null;
-  const L = NW.slice(0, 4), more = NW.length - 4, dd = d => { const m = /^\d{4}-(\d\d)-(\d\d)/.exec(d || ''); return m ? (+m[2]) + '.' + (+m[1]) : ''; };
+  const L = NW.slice(0, k), more = NW.length - k, dd = d => { const m = /^\d{4}-(\d\d)-(\d\d)/.exec(d || ''); return m ? (+m[2]) + '.' + (+m[1]) : ''; };
   return html`<section class="glass r-lg" style=${{ overflow: 'hidden' }}><div class="row between pad-x" style=${{ paddingTop: 14, height: 38, boxSizing: "border-box", marginBottom: 1 }}><h2 class="sec-t" style=${{ margin: 0 }}>חדשות המועדון</h2><${ExtLink} href=${CLUB_NEWS} cls="link t-xs tap" style=${{ margin: '-10px 0' }}>לכל הכתבות<//></div>
     ${L.map(n => html`<a key=${n.u || n.t} href=${n.u || undefined} target="_blank" rel="noopener noreferrer" class="li press">${n.i ? html`<${NewsImg} src=${n.i}/>` : null}<div class="grow"><div class="t-s b clamp3" style=${{ lineHeight: 1.4 }}>${n.t}</div>${n.d || n.h ? html`<div class="t-xs mu num" style=${{ marginTop: 3 }}>${[dd(n.d), n.h].filter(Boolean).join(' · ')}</div>` : null}</div></a>`)}
     ${more > 0 ? html`<button onClick=${() => A.go('news')} class="li press red b t-s" style=${{ width: '100%', justifyContent: 'center' }}>${'עוד כתבות (' + more + ')'}</button>` : null}</section>`;
@@ -144,9 +144,9 @@ export default function Home() {
       ${me ? html`<button onClick=${() => A.go('stand', 'league')} class="glass r-lg pad-s press" style=${{ textAlign: 'center' }}><div class="t-xs mu">ליגת ווינר סל</div><div class="t-xs mu num">${me.w} נצ׳ · ${me.l} הפ׳ · ${me.p} נק׳</div><div class="t-xl num" style=${{ marginTop: 2 }}>${`מקום ${rk + 1}`}</div></button>` : null}
       ${me && em ? html`<div class="glass r-lg pad-s" style=${{ textAlign: 'center' }}><div class="t-xs mu">סה״כ</div><div class="t-xs mu num">${me.w + em[1]} נצ׳ · ${me.l + em[2]} הפ׳</div><div class="t-xl num" style=${{ marginTop: 2 }}>${Math.round((me.w + em[1]) / Math.max(1, me.w + em[1] + me.l + em[2]) * 100)}%</div></div>` : null}
       ${em ? html`<button onClick=${() => A.go('stand', 'euro')} class="glass r-lg pad-s press" style=${{ textAlign: 'center' }}><div class="t-xs mu">יורוקאפ · ${eg[0]}</div><div class="t-xs mu num">${em[1]} נצ׳ · ${em[2]} הפ׳</div><div class="t-xl num" style=${{ marginTop: 2 }}>${`מקום ${er + 1}`}</div></button>` : null}</div>` : null;
-  return html`<div class="stack stg">
+  return html`<div class="stack stg hm2"><div class="stack hm-l">
     <${Carousel} key=${nx ? nx.id : 'x'} start=${back >= 0 ? back : main} home=${main} kinds=${kinds} reset=${CAR.n} items=${cards.map(([k, g]) => html`<${GameCard} key=${k} kind=${k} g=${g} now=${now} L=${k === 'next' ? L : null}/>`)}/>
-    ${ranks}
+    ${ranks}</div>
     <div class="grid-md2 stack"><${Leaders} v=${status.at}/><${News}/></div>
   </div>`;
 }

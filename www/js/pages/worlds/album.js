@@ -34,7 +34,7 @@ function LiveDuel({ g, L }) {
 }
 export function Home() {
   const G = useGames(), P = places(), l = G.ls;
-  return html`<${Gate} g=${G}><div class="al">${G.nx && G.L ? html`<${LiveDuel} g=${G.nx} L=${G.L}/>` : G.nx ? html`<${Duel} g=${G.nx} L=${G.L} v=${G.v} l=${G.l} small=${G.small}/>` : null}<${Pack}/>
+  return html`<${Gate} g=${G}><div class="al al-h">${G.nx && G.L ? html`<${LiveDuel} g=${G.nx} L=${G.L}/>` : G.nx ? html`<${Duel} g=${G.nx} L=${G.L} v=${G.v} l=${G.l} small=${G.small}/>` : null}<${Pack}/>
     <section class="al-pg"><h2>העונה עד כה</h2><div class="tw">${l ? html`<${GameStk} f=${l} open=${() => G.A.openGame(l)}/>` : null}${P.map(p => html`<button key=${p.k} class="al-k rk" onClick=${() => G.A.go('stand', p.k)}><i>${p.n}</i><strong class="num">${p.i}</strong><b class="num">${p.w} נצ׳ · ${p.l} הפ׳</b></button>`)}${G.up[1] ? html`<${GameStk} f=${G.up[1]} open=${() => G.A.openGame(G.up[1])}/>` : null}</div></section>
     ${news().length ? html`<section class="al-pg"><h2>חדשות המועדון</h2><${NewsList}/><button class="mr" onClick=${() => G.A.go('news')}>לכל הכתבות</button></section>` : null}</div><//>`;
 }
@@ -47,7 +47,7 @@ export function Sched() {
 export function Stand({ arg }) {
   const S = useStand(arg);
   /* הכפתורים מחוץ לתוכן שמתחלף: רק הטבלאות נכנסות מחדש, והכותרת נשארת במקום */
-  return html`<${React.Fragment}>${S.bar}<div class="al" key=${S.k}>${(R => R.length > 4 ? html`<div class="al-pg al-t"><div class="pod">${[1, 0, 2].map(i => R[i]).map(r => html`<div key=${r.n} class=${cx('al-k', 'p' + r.i, r.n === ME && 'me')}><span class="im"><${Crest} n=${r.n} s=${r.i === 1 ? 70 : 50}/></span><b>${r.n}</b><i class="num">${r.i}</i></div>`)}</div></div>` : null)(S.G[0] ? S.G[0][1] : [])}<${Full} S=${S}/>${S.foot}</div><//>`;
+  return html`<${React.Fragment}>${S.bar}<div class="al tbs" key=${S.k}>${(R => R.length > 4 ? html`<div class="al-pg al-t"><div class="pod">${[1, 0, 2].map(i => R[i]).map(r => html`<div key=${r.n} class=${cx('al-k', 'p' + r.i, r.n === ME && 'me')}><span class="im"><${Crest} n=${r.n} s=${r.i === 1 ? 70 : 50}/></span><b>${r.n}</b><i class="num">${r.i}</i></div>`)}</div></div>` : null)(S.G[0] ? S.G[0][1] : [])}<${Full} S=${S}/>${S.foot}</div><//>`;
 }
 /* הסגל: שחקנים (עם סינון לפי עמדה) וצוות. המדבקות בעמוד משלהן */
 const SQ = { v: 'pl', ps: 'all' };

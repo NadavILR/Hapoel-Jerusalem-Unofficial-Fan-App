@@ -1,4 +1,5 @@
 /* רכיבים משותפים */
+import { isLand } from '../core/wide.js';
 import { isEn } from '../core/i18n.js';
 import { html, useState, useEffect, useLayoutEffect, useRef, useContext, createContext, portal, cx, memo } from './html.js';
 import { Icon } from './icons.js';
@@ -15,6 +16,8 @@ export const useNow = (ms = 1000) => { const [n, s] = useState(Date.now()); useE
 /* מצב כהה, מתעדכן מיד כשהטלפון מחליף מצב */
 const MQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
 export const useDark = () => { const [d, s] = useState(!!(MQ && MQ.matches)); useEffect(() => { if (!MQ) return; const f = () => s(MQ.matches); f(); MQ.addEventListener('change', f); return () => MQ.removeEventListener('change', f); }, []); return d; };
+/* טאבלט לרוחב: יש מקום ליותר שורות */
+export const useLand = () => { const [d, s] = useState(isLand()); useEffect(() => { const f = () => s(isLand()); f(); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []); return d; };
 /* סמל קבוצה: מהאפליקציה → 365scores → עותק שמור → אות ראשונה.
    הגרסה (לרקע בהיר / כהה) לפי מצב הטלפון, אלא אם מה שמתחת לסמל קבוע: אז ה-CSS שלו אומר ‎--crest-on: dark / light (app.css) */
 export const Crest = memo(function Crest({ n, s = 40 }) {

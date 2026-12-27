@@ -1,6 +1,7 @@
 /* עיצוב "סטודיו": בלי כרטיסים. מסך הבית הוא רצף שוטים על כל המסך, כל המשחקים על ציר אחד, והסגל הוא הצגת שחקנים.
    הבסיס ב-css/air.css והמראה ב-css/studio.css */
 import { CREST_PAD } from '../data/crest-map.js';
+import { isLand } from '../core/wide.js';
 import { cover } from '../ui/motion.js';
 import { useEffect, useLayoutEffect, useRef, useMemo } from '../ui/html.js';
 import { html, useState, cx, useApp, Icon, Crest, Photo, usePhoto, ME, DB, compLabel, won, isPend, D, fmt, fdLong, two, left, count, liveCap, Score, End, Acts, Quarters, where, months, split, name, tap, isEn } from './looks/common.js';
@@ -76,7 +77,7 @@ function Wide({ s, two = true, max = 32, tag = 'h2', cls = '', kids, trim }) {
   const ref = useRef(null), L = kids ? null : lines(String(s || ''), two);
   useLayoutEffect(() => {
     const e = ref.current; if (!e) return; let W0 = 0;
-    const f = () => { const W = e.clientWidth, a = [...e.querySelectorAll('.wl')]; if (!W) return; W0 = W; const cap = innerHeight * max / 100 / a.length / .74; a.forEach(x => { const k = [document.documentElement.className.replace(/\b(scrolled|pull\S*|refreshing|ld-on)\b/g, '').trim(), tag, cls, W, cap, x.textContent].join('|'); if (FIT.has(k)) { [x.style.fontSize, x.style.lineHeight, x.style.marginBottom] = FIT.get(k); return; } x.style.fontSize = '100px'; const r = document.createRange(); r.selectNodeContents(x); const w = r.getBoundingClientRect().width; x.style.fontSize = Math.floor(Math.min(cap, 100 * W / Math.max(1, w)) * 10) / 10 + 'px'; if (trim) trimTo(x, trim); if (ready()) FIT.set(k, [x.style.fontSize, x.style.lineHeight, x.style.marginBottom]); }); };
+    const f = () => { const W = e.clientWidth, a = [...e.querySelectorAll('.wl')]; if (!W) return; W0 = W; const cap = innerHeight * (Array.isArray(max) ? max[isLand() ? 1 : 0] : max) / 100 / a.length / .74; a.forEach(x => { const k = [document.documentElement.className.replace(/\b(scrolled|pull\S*|refreshing|ld-on)\b/g, '').trim(), tag, cls, W, cap, x.textContent].join('|'); if (FIT.has(k)) { [x.style.fontSize, x.style.lineHeight, x.style.marginBottom] = FIT.get(k); return; } x.style.fontSize = '100px'; const r = document.createRange(); r.selectNodeContents(x); const w = r.getBoundingClientRect().width; x.style.fontSize = Math.floor(Math.min(cap, 100 * W / Math.max(1, w)) * 10) / 10 + 'px'; if (trim) trimTo(x, trim); if (ready()) FIT.set(k, [x.style.fontSize, x.style.lineHeight, x.style.marginBottom]); }); };
     f(); try { if (!ready()) document.fonts.ready.then(f); } catch (x) { } addEventListener('resize', f); let ro = null; try { ro = new ResizeObserver(() => { if (e.clientWidth !== W0) f(); }); ro.observe(e); } catch (x) { }
     return () => { removeEventListener('resize', f); ro && ro.disconnect(); };
   }, [s, kids && kids.key, isEn()]);
@@ -188,11 +189,11 @@ export function Home() {
     nx && html`<section key="nx" class="air-s nx">${L ? html`<${Stage} L=${L} o=${nx.o}/>` : face ? html`<${Pl} p=${face} no=${false}/>` : null}
       ${L ? null : html`<div class="cn"><b class="num ltr">${c.v}</b><i>${c.l}</i></div>`}${L ? null : html`<span class="cr" style=${{ '--pl': (CREST_PAD[nx.o] || [0])[0], '--pr': (CREST_PAD[nx.o] || [0, 0])[1] }}><b>VS</b><${Crest} n=${nx.o} s=${132}/></span>`}
       ${L ? html`<${LiveInfo} g=${nx}/>` : null}
-      <div class="pn"><p class="k">${L ? nx.h ? 'הפועל ירושלים מארחת את' : 'הפועל ירושלים מתארחת אצל' : nx.h ? 'הפועל מארחת את' : 'הפועל מתארחת אצל'}</p><${Wide} cls="tn" two=${false} max=${8.5} trim=${TRIM} s=${teamName(nx.o)}/>
+      <div class="pn"><p class="k">${L ? nx.h ? 'הפועל ירושלים מארחת את' : 'הפועל ירושלים מתארחת אצל' : nx.h ? 'הפועל מארחת את' : 'הפועל מתארחת אצל'}</p><${Wide} cls="tn" two=${false} max=${[8.5, 17]} trim=${TRIM} s=${teamName(nx.o)}/>
         ${/* בלייב: מי נגד מי, התוצאה והזמן, הרבעים. התאריך, השעה והמפעל – בפס שמעל */ L ? html`<${Board} L=${L}/><${Quarters} L=${L} g=${nx}/>`
       : html`<div class="sp r">${fdLong(nx)}</div><div class="sp">${where(nx)}</div><div class="sp">${compLabel(nx)}</div>`}<${Acts} g=${nx} L=${L} finalOf=${finalOf}/></div></section>`,
     ls && html`<section key="ls" class="air-s ls"><${Still} g=${ls}/>${ytId(ls) ? html`<button class="play" onClick=${() => setVid(ls)} aria-label="לתקציר המשחק"><${Icon} n="play" s=${34}/></button>` : null}
-      <div class="pn"><p class="k">${won(ls) ? 'ניצחון' : 'הפסד'} · ${fmt.wd(ls.t)} ${fmt.dm(ls.t)}</p><${Wide} cls="in num sc" tag="div" max=${14} kids=${{ key: ls.id, v: html`<${Score} r=${ls.r} h=${ls.h}/>` }}/><div class="op"><${Crest} n=${ls.o} s=${46}/><${Wide} cls="in" two=${false} max=${5.6} s=${t(ls.h ? 'מול' : 'אצל') + ' ' + teamName(ls.o)}/></div>
+      <div class="pn"><p class="k">${won(ls) ? 'ניצחון' : 'הפסד'} · ${fmt.wd(ls.t)} ${fmt.dm(ls.t)}</p><${Wide} cls="in num sc" tag="div" max=${[14, 25]} kids=${{ key: ls.id, v: html`<${Score} r=${ls.r} h=${ls.h}/>` }}/><div class="op"><${Crest} n=${ls.o} s=${46}/><${Wide} cls="in" two=${false} max=${[5.6, 9]} s=${t(ls.h ? 'מול' : 'אצל') + ' ' + teamName(ls.o)}/></div>
         ${star && star.own ? html`<ul>${star.rows.slice(0, 3).map(({ w, p }) => html`<li key=${p[7]} ...${tap(() => A.openPlayer(p))}><b>${p[1]}</b><span class="num">${w[4]} נק׳ · ${w[5]} ריב׳ · ${w[6]} אס׳</span></li>`)}</ul>` : html`<div class="sp">${compLabel(ls)}</div>`}
         ${pd && pd.t > ls.t ? html`<div class="sp">${pd.o}: ממתין לתוצאה</div>` : null}<${Acts} g=${ls} kind="prev" finalOf=${finalOf}/></div></section>`,
     star && html`<section key="st" class="air-s pr" ...${tap(() => A.openPlayer(star.rows[0].p))}><${Pl} p=${star.rows[0].p}/>
@@ -200,12 +201,12 @@ export function Home() {
     (lg || ec) && html`<section key="rk" class="air-s rks"><${Team}/>${lg ? rank(li, 'ליגת ווינר', lg.w, lg.l, 'league') : null}${ec ? rank(ei, 'יורוקאפ', ec[1], ec[2], 'euro') : null}
       ${last.length > 2 ? html`<div class="fm"><p>הפרש הנקודות במשחקים האחרונים</p><div>${last.map(f => { const d = f.r[0] - f.r[1]; return html`<span key=${f.id} class=${d > 0 ? 'w' : 'l'}><b class="num ltr">${d > 0 ? '+' : '−'}${Math.abs(d)}</b><i style=${{ height: 8 + Math.abs(d) / mx * 78 + 'px' }}></i><${Crest} n=${f.o} s=${22}/></span>`; })}</div></div>` : null}</section>`,
     NW.length > 0 && html`<section key="nw" class="air-s nw"><${Img} u=${NW[0].i}/><div class="pn"><p class="k">חדשות המועדון</p><a href=${NW[0].u} target="_blank" rel="noopener noreferrer"><h2>${NW[0].t}</h2></a>
-      <ul>${NW.slice(1, 4).map(n => html`<li key=${n.u || n.t}><a href=${n.u} target="_blank" rel="noopener noreferrer">${n.t}</a></li>`)}</ul><button class="mr" onClick=${() => A.go('news')}>לכל החדשות</button></div></section>`,
-    up.length > 1 && html`<section key="up" class="air-s up"><${Wide} cls="in" max=${10} two=${false} s=${t('בהמשך')}/><div>${up.slice(1, 6).map(f => html`<${Row} key=${f.id} f=${f} now=${now} mid open=${() => A.openGame(f)}/>`)}</div><button class="mr" onClick=${() => A.go('sched')}>לכל המשחקים</button></section>`].filter(Boolean);
+      <ul>${NW.slice(1, 9).map((n, i) => html`<li key=${n.u || n.t} class=${i > 2 ? 'w-only' : undefined}><a href=${n.u} target="_blank" rel="noopener noreferrer">${n.t}</a></li>`)}</ul><button class="mr" onClick=${() => A.go('news')}>לכל החדשות</button></div></section>`,
+    up.length > 1 && html`<section key="up" class="air-s up"><${Wide} cls="in" max=${10} two=${false} s=${t('בהמשך')}/><div>${up.slice(1, 9).map((f, i) => html`<${Row} key=${f.id} f=${f} now=${now} mid cls=${i > 4 ? 'w-only' : ''} open=${() => A.openGame(f)}/>`)}</div><button class="mr" onClick=${() => A.go('sched')}>לכל המשחקים</button></section>`].filter(Boolean);
   return html`<div class="air-home" ref=${box}>${S}<${Ticks} n=${S.length}/>${vid ? html`<${VideoPop} id=${ytId(vid)} title=${vid.h ? ME + ' – ' + vid.o : vid.o + ' – ' + ME} onClose=${() => setVid(null)}/>` : null}</div>`;
 }
 /* השם המלא בשורה אחת, ברוחב של שורת הסטטיסטיקה שמתחתיו */
-const Name = ({ p }) => html`<${Wide} cls="fnm" two=${false} max=${16} s=${split(p[1]).filter(Boolean).join(' ')}/>`;
+const Name = ({ p }) => html`<${Wide} cls="fnm" two=${false} max=${[16, 24]} s=${split(p[1]).filter(Boolean).join(' ')}/>`;
 const Nums = ({ a }) => html`<div class="air-nm">${a.map(([l, v]) => html`<div key=${l}><b class="num ltr">${v}</b><i>${l}</i></div>`)}</div>`;
 
 /* ---------- משחקים: כל העונה על ציר אחד, נפתח על "עכשיו" ---------- */
@@ -213,7 +214,7 @@ const Nums = ({ a }) => html`<div class="air-nm">${a.map(([l, v]) => html`<div k
 const meta = f => { const l = compLabel(f), m = l.match(/^(.*?)(?: – |, )(.*)$/); return html`<i>${f.h ? 'בית' : 'חוץ'} · ${m ? m[1] : l}</i>${m ? html`<i class="m2">${m[2]}</i>` : null}`; };
 /* שם ארוך מדי לשורה אחת קריאה יורד לשתי שורות ולא מתכווץ */
 const rowFit = n => Math.max(19, parseInt(fit1(n, Math.min(150, innerWidth - 252), 31))) + 'px';
-const Row = ({ f, open, now, lv, big, mid }) => html`<div class=${cx('air-g', f.h ? 'h' : 'a', big && 'big', f.r && 'done')} ...${tap(open)}><span class="d"><b class="num">${fmt.day(f.t)}</b><i>${fmt.wd(f.t)}</i></span><${Crest} n=${f.o} s=${big ? 56 : mid ? 40 : 34}/><span class="m"><b style=${{ fontSize: mid ? fit1(f.o, Math.min(158, innerWidth - 244), 38) : big && !isEn() ? fit1(f.o, Math.min(150, innerWidth - 250), 46) : big ? fitK(f.o, 120, 46) : rowFit(f.o) }}>${f.o}</b>${meta(f)}</span><${End} g=${f} lv=${lv} now=${now}/></div>`;
+const Row = ({ f, open, now, lv, big, mid, cls }) => html`<div class=${cx('air-g', cls, f.h ? 'h' : 'a', big && 'big', f.r && 'done')} ...${tap(open)}><span class="d"><b class="num">${fmt.day(f.t)}</b><i>${fmt.wd(f.t)}</i></span><${Crest} n=${f.o} s=${big ? 56 : mid ? 40 : 34}/><span class="m"><b style=${{ fontSize: mid ? fit1(f.o, Math.min(158, innerWidth - 244), 38) : big && !isEn() ? fit1(f.o, Math.min(150, innerWidth - 250), 46) : big ? fitK(f.o, 120, 46) : rowFit(f.o) }}>${f.o}</b>${meta(f)}</span><${End} g=${f} lv=${lv} now=${now}/></div>`;
 const MEM = { fl: 'all', y: 0, k: 'league', p: 0, sf: false };
 export function Sched() {
   const A = useApp(), now = useNow(30000), [fl, setFl0] = useState(MEM.fl), [vw, setVw] = useView(), nr = useRef(null), setFl = k => { MEM.fl = k; setFl0(k); }, done = useRef(false);
@@ -231,7 +232,7 @@ export function Sched() {
 export function Stand({ arg }) {
   const S = useStand(arg);
   /* הכפתורים מחוץ לתוכן שמתחלף: רק הטבלאות נכנסות מחדש, והכותרת נשארת במקום */
-  return html`<${React.Fragment}>${S.bar}<div class="air-st" key=${S.k}><${Full} S=${S}/>${S.foot}</div><//>`;
+  return html`<${React.Fragment}>${S.bar}<div class=${cx('air-st', 'tbs')} key=${S.k}><${Full} S=${S}/>${S.foot}</div><//>`;
 }
 
 /* ---------- סגל: הצגת שחקנים, אחד בכל מסך ---------- */

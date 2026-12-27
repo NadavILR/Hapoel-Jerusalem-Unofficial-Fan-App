@@ -1,0 +1,172 @@
+/* ==========================================================================
+   טאבלטים ומסכים רחבים. נטען אחרון, ולא נוגע בטלפונים.
+   html.tab  מסך של 700 נקודות ומעלה, לאורך ולרוחב. html.land  טאבלט לרוחב (js/core/wide.js)
+   הכלל: הכותרת, הסינון ופס הניווט ברוחב המסך; התוכן מסתדר בטורים במקום להימתח
+   ========================================================================== */
+/* חלקים שיש להם מקום רק במסך רחב */
+html:not(.tab) .w-only { display: none !important; }
+
+/* ---------- השלד ---------- */
+html.tab .wrap { max-width: 1920px; } html.tab :is(#nav .nav-in, .air-tb, .al-nav, .dock, .tk-add > div) { max-width: 1920px; }
+html.tab #nav .nav-b { font-size: 13px; } html.tab .sheet .in { max-width: 720px; }
+html.tab { --vh: calc(100dvh - var(--navh, 72px) - var(--hdh, 64px)); }
+/* לרוחב הגובה יקר: הסמל והכיתוב בפס הניווט זה לצד זה */
+html.land #nav .nav-b { flex-direction: row; justify-content: center; gap: 4px; padding: 7px 0 6px; font-size: 14.5px; } html.land .nav-ind { top: 7px; justify-content: center; } html.land .nav-ind::before { width: min(200px, 78%); }
+html.land #nav .nav-b .pill { width: 34px; }
+html.land .air-tb { height: 54px; } html.land .air-tb button { flex-direction: row; gap: 9px; } html.land .air-tb em { position: static; }
+html.land .al-nav button { flex-direction: row; gap: 8px; }
+
+/* ---------- סטודיו: מסך הבית ---------- */
+html.tab .air-tk { inset-inline-end: 5px; }
+/* לאורך: אותו מבנה כמו בטלפון, בגודל של המסך */
+html.tab.studio .air-s:is(.nx, .pr) .pn { padding: 20px 26px 24px; } html.tab.studio .air-s.nx .cn:is(:has(.lk-cd), :has(.lk-sc)) { padding: 20px 26px 0; }
+html.tab.studio .air-s .cn .lk-cd { font-size: min(13vw, 112px); --g: 8px; gap: 8px; } html.tab.studio .lk-cd .u { padding: 14px 0 11px; } html.tab.studio .lk-cd small { font-size: 15px; }
+html.tab.studio .air-s.nx .cn:has(.lk-cd) > i { font-size: 20px; } html.tab.studio .air-s .k { font-size: 18px; } html.tab.studio .air-s .sp { font-size: 18px; } html.tab.studio .air-s .sp.r { font-size: 21px; }
+html.tab.studio .air-s.nx .cr { --cs: 190px; gap: 16px; top: 28px; inset-inline-end: 28px; } html.tab.studio .air-s.nx .cr .crest { width: 190px !important; height: 190px !important; } html.tab.studio .air-s.nx .cr img.crest { width: auto !important; max-width: 215px; } html.tab.studio .air-s .cr > b { font-size: 58px; }
+html.tab.studio .air-s.nx .air-pl.cu .ph { height: calc(100% - 330px); } html.tab.studio .air-s.pr .air-pl.cu .ph { height: calc(100% - 250px); }
+html.tab.studio .air-s .lk-acts button { height: 60px; } html.tab.studio .air-s .lk-acts :is(.go, .tx) { font-size: 31px; } html.tab.studio .air-s li { font-size: 18px; padding: 10px 0; }
+html.tab.studio .air-nm b, html.tab.studio.en .air-nm b { font-size: 76px; } html.tab.studio .air-nm i { font-size: 17px; }
+html.tab.studio .air-s.nw h2 { font-size: 62px; } html.tab.studio .rks .rk > b { font-size: min(21vh, 250px); } html.tab.studio .rks .rk i { font-size: 32px; } html.tab.studio .air-s .fm > div { height: 190px; } html.tab.studio .air-s .fm .crest { width: 38px !important; height: 38px !important; } html.tab.studio .air-s .fm span b { font-size: 27px; } html.tab.studio .air-s .fm p { font-size: 17px; }
+html.tab.studio .cn.bd .lk-sc > * { height: 124px; } html.tab.studio .cn.bd .lk-sc > span { font-size: 118px; } html.tab.studio .air-s .cn.bd .tm b { font-size: 54px; } html.tab.studio .cn.bd .tm i { font-size: 17px; } html.tab.studio .stg-l .c > .crest { width: min(230px, 100cqh) !important; height: min(230px, 100cqh) !important; } html.tab.studio .stg-l .vs > b { font-size: 76px; } html.tab.studio .lv-in { height: 48px; } html.tab.studio .lv-in > div { font-size: 20px; }
+html.tab.studio .air-s.up .air-g { max-height: none; } html.tab.studio .air-s.up .air-g .m b { font-size: 36px !important; } html.tab.studio .air-s.up .air-g .m i { font-size: 16px; } html.tab.studio .air-s.up .air-g .crest { width: 66px !important; height: 66px !important; } html.tab.studio .air-s.up .air-g { gap: 18px; padding-inline-end: 20px; } html.tab.studio .air-s.up .air-g .d { flex-basis: 84px; } html.tab.studio .air-s.up .air-g .d b { font-size: 62px; }
+/* לרוחב: התמונה בצד אחד וכל המידע בצד השני, שניהם מהכותרת עד פס הניווט */
+html.land.studio .air-s:is(.nx, .ls, .pr, .nw, .rks) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 0; min-height: 0; }
+html.land.studio .air-s:is(.nx, .pr) .air-pl, html.land.studio .air-s.nx .air-pl:not(.cu) { inset: 0; inset-inline-start: 50%; z-index: 0; }
+html.land.studio .air-s.nx { grid-template-rows: auto minmax(0, 1fr); } html.land.studio .air-s.nx .cn:has(.lk-cd) { grid-column: 1; grid-row: 1; padding: 26px 30px 0; } html.land.studio .air-s.nx > .pn { grid-column: 1; grid-row: 2; padding: 22px 30px 24px; display: flex; flex-direction: column; }
+html.land.studio .air-s.nx > .pn > .lk-acts, html.land.studio .air-s.ls > .pn > .lk-acts { margin-top: auto; }
+html.land.studio .air-s .cn .lk-cd { font-size: min(7.4vw, 15vh, 128px); }
+html.land.studio .air-s.nx .cr { z-index: 1; } html.land.studio .air-s.nx .air-pl.cu .ph, html.land.studio .air-s.pr .air-pl.cu .ph, html.land.studio .air-sq .air-pl.cu .ph { top: auto; bottom: 0; height: 96%; } html.land.studio .air-s.nx .air-pl.cu .ph { left: 60%; } html.land.studio.en .air-s.nx .air-pl.cu .ph { left: 40%; }
+/* הסמל מול השחקן, בפינה שלידו */
+html.land.studio .air-s.nx .cr { --cs: min(200px, 24vh); } html.land.studio .air-s.nx .cr .crest { width: var(--cs) !important; height: var(--cs) !important; } html.land.studio .air-s.nx .cr img.crest { width: auto !important; max-width: calc(var(--cs) * 1.13); }
+/* לייב */
+html.land.studio .air-s.nx .stg-l { grid-column: 2; grid-row: 1 / 3; } html.land.studio .air-s.nx .lv-in { grid-column: 1; grid-row: 1; }
+/* המשחק האחרון, הכתבה */
+html.land.studio .air-s.ls > .air-im, html.land.studio .air-s.nw > .air-im { position: relative; inset: auto; grid-column: 2; grid-row: 1; width: auto; height: 100%; margin: 0; overflow: hidden; } html.land.studio .air-s.ls > .air-im img { position: absolute; inset: 0; object-position: 34% 50%; }
+html.land.studio .air-s.ls .play { top: 50%; left: 25%; width: 92px; height: 92px; margin: -46px 0 0 -46px; } html.land.studio.en .air-s.ls .play { left: 75%; }
+html.land.studio .air-s:is(.ls, .nw) > .pn { grid-column: 1; grid-row: 1; padding: 26px 30px 24px; border-radius: 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; } html.land.studio .air-s.ls ul { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; } html.land.studio .air-s.nw ul { flex: 1; min-height: 0; overflow: hidden; } html.land.studio .air-s.nw h2 { font-size: min(62px, 8.4vh); } html.land.studio .air-s.nw .mr { flex: none; min-height: 60px; font-size: 31px; }
+/* שחקן המשחק, והסגל */
+html.land.studio .air-s.pr > .pn { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; justify-content: center; padding: 26px 30px; } html.land.studio .air-nm b, html.land.studio.en .air-nm b { font-size: min(112px, 15vh); } html.land.studio .air-nm { margin-top: 30px !important; padding-top: 30px !important; } html.land.studio .air-pl .no { font-size: min(74vh, 34vw); }
+/* המיקומים */
+html.land.studio .air-s.rks { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: minmax(0, 1fr) auto; gap: var(--g); padding: 12px 12px 12px 0; } html.land.studio.en .air-s.rks { padding: 12px 0 12px 12px; } html.land.studio .rks .tph { grid-column: 3; grid-row: 1 / 3; margin: -12px 0; } html.land.studio .rks .rk { justify-content: space-between; grid-row: 1; } html.land.studio .rks .rk > b { font-size: min(34vh, 17vw); } html.land.studio .air-s .fm { grid-column: 1 / 3; grid-row: 2; } html.land.studio .rks .rk:only-of-type { grid-column: 1 / 3; } html.land.studio .air-s .fm > div { height: min(190px, 25vh); }
+/* בהמשך */
+html.land.studio .air-s.up { padding: 18px 16px 12px; } html.land.studio .air-s.up > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); } html.land.studio .air-s.up .wd { width: 40%; }
+
+/* ---------- סטודיו: שאר העמודים ---------- */
+/* משחקים: טורים, והמשחק הבא לכל הרוחב */
+html.tab .air-sc > section:not(.mc) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; padding-inline: 6px; } html.tab .air-sc > section:not(.mc) > :is(h2, .air-now, .big) { grid-column: 1 / -1; } html.tab.studio .air-sc .air-g:not(.big) { margin-inline: 3px; } html.tab.studio .air-sc :is(.air-now, .big) { margin-inline: 3px; } html.tab.studio .air-sc .air-g:not(.big) { min-height: 88px; } html.tab.studio .air-sc .air-g:not(.big) .m b { font-size: 31px !important; } html.tab.studio .air-sc .air-g .m i { font-size: 14px; } html.tab.studio .air-g.big .m b { font-size: 46px !important; } html.tab.studio .air-g.big .m i { font-size: 17px; } html.tab.studio .air-g.big .crest { width: 96px !important; height: 96px !important; } html.tab.studio .air-g.big { gap: 22px; padding-inline-end: 22px; } html.tab.studio .air-sc h2 { padding-inline: 10px; }
+@media (min-width: 1400px) { html.land .air-sc > section:not(.mc) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* סגל: כל המספרים בשורה אחת */
+html.tab.studio .hd-filters .rl { flex-wrap: nowrap; } html.tab.studio .hd-filters .rl button { flex: 1 1 0; height: 42px; } html.tab.studio :is(.hd-filters, .sx) .chip { font-size: 24px; }
+html.land.studio .air-sq .air-s .pn { padding-inline: 40px; } html.land.studio .air-s.sf > div { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--g); } html.land.studio .air-s.sf h2 { grid-column: 1 / -1; }
+/* עוד */
+html.tab.studio .air-gd .ch b { font-size: 60px; } html.tab.studio .air-gd .ch i { font-size: 17px; min-height: 0; } html.tab.studio .air-gd .ot button { min-height: 78px; font-size: 17px; }
+html.land.studio .air-gd .ch { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); } html.land.studio .air-gd .ch .stats { grid-column: auto; justify-content: flex-end; } html.land.studio .air-gd .stats .im, html.land.studio.en .air-gd .stats .im { inset: 0 0 90px; justify-content: center; } html.land.studio .air-gd .ch .stats > :not(.im) { width: auto; align-self: stretch; } html.land.studio .air-gd .im strong { font-size: min(26vh, 12vw); }
+html.land.studio .air-gd .ot { grid-template-columns: 2.2fr repeat(6, minmax(0, 1fr)); } html.land.studio .air-gd .ot .abt { grid-column: auto; }
+
+/* ---------- טבלאות: שתיים זו לצד זו; טבלה יחידה ליד הבראקט ---------- */
+html.land .tbs { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 14px; } html.land .tbs > * { margin: 0 !important; grid-column: 1 / -1; min-width: 0; } html.land .tbs > :is(.ft-s, section.stack-s:not(.brs)) { grid-column: auto; }
+html.land.studio .tbs { padding-inline: 12px; gap: 6px 12px; } html.land.studio .tbs > .w-br { padding-inline: 0; }
+html.land .tbs:not(:has(> .ft-s ~ .ft-s, > section.stack-s:not(.brs) ~ section.stack-s:not(.brs))):has(> .ft-s, > section.stack-s:not(.brs)) > :is(.w-br, .brs) { grid-column: 2; grid-row: 1 / 4; } html.land .tbs:not(:has(> .ft-s ~ .ft-s, > section.stack-s:not(.brs) ~ section.stack-s:not(.brs))):has(> .ft-s, > section.stack-s:not(.brs)) > :is(.legend, .glass-2.r-md, .al-pg) { grid-column: 1; }
+
+/* ---------- סטטיסטיקה, תקצירים, חדשות ---------- */
+html.tab .sx-col { display: block; columns: 2; column-gap: var(--gp); } html.tab .sx-col > * { break-inside: avoid; margin-bottom: var(--gp); } html.tab .sx-col > :last-child { column-span: all; margin: 0; }
+html.tab.studio .sx-col { margin-inline: -2px; } html.tab.studio .sx-col > :is(.air-ss, .sx-b) { margin-inline: 0; }
+@media (min-width: 1400px) { html.land .sx-col { columns: 3; } }
+html.tab :is(.sx-vids, .sx-arts) { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.tab.studio :is(.sx-vids, .sx-arts) > :first-child { grid-column: 1 / -1; } html.land :is(.sx-vids, .sx-arts), html.land.studio :is(.sx-vids, .sx-arts) { grid-template-columns: repeat(4, minmax(0, 1fr)); } html.land :is(.sx-vids, .sx-arts) > :first-child, html.land.studio :is(.sx-vids, .sx-arts) > :first-child { grid-column: span 2; grid-row: span 2; }
+html.tab.studio .sx-a:not(.lead) { flex-direction: column; } html.tab.studio .sx-a:not(.lead) .ph { flex: none; aspect-ratio: 16 / 9; }
+
+/* ---------- אודות המועדון ---------- */
+html.land .ab { display: grid; grid-template-columns: minmax(320px, 1fr) 2.1fr; gap: 0 20px; align-items: start; } html.land .ab-t { position: sticky; top: calc(var(--hdh, 64px) + 12px); } html.land .ab-h { margin-top: 0; } html.land .ab > .t-xs { grid-column: 1 / -1; }
+
+/* ---------- משחק ושחקן: הפתיח קבוע בצד, הנתונים נגללים לידו ---------- */
+html.land .sd2 { display: grid !important; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: repeat(9, auto) 1fr; column-gap: 14px; align-items: start; } html.land .sd2 > :first-child { grid-row: 1 / 11; position: sticky; top: calc(var(--hdh, 64px) + 12px); } html.land .sd2 > :not(:first-child) { grid-column: 2; min-width: 0; } html.land .sd2 > :nth-child(2) { margin-top: 0; }
+
+/* ---------- הגדרות ---------- */
+html.tab .full .set { columns: 2; column-gap: 14px; } html.tab .full .set > * { break-inside: avoid; margin: 0 0 var(--gp) !important; } html.tab .full .wrap { padding-inline: 14px; }
+
+/* ---------- קלאסי וללא רקע ---------- */
+html.land .hm2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; align-items: start; } html.land .hm2 > * { margin-top: 0; } html.land .hm2 > .grid-md2 { display: block; } html.land .hm2 > .grid-md2 > * + * { margin-top: 12px; }
+html.land .hm-l { position: sticky; top: calc(var(--hdh, 64px) + 12px); height: calc(var(--vh) - 26px); display: flex; flex-direction: column; } html.land .hm-l > :first-child { flex: 1; min-height: 0; display: flex; flex-direction: column; } html.land .hm-l .car { flex: 1; min-height: 0; }
+@media (min-width: 1400px) { html.land .hm2 { grid-template-columns: minmax(0, 1.05fr) minmax(0, 2fr); } html.land .hm2 > .grid-md2 { display: grid; } html.land .hm2 > .grid-md2 > * + * { margin-top: 0; } }
+html.tab:not(.wd, .air) .roster-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } html.land .roster-grid.roster-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } @media (min-width: 1400px) { html.land .roster-grid.roster-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+html.tab .tm-ph { height: auto; } html.tab .more-grid { max-width: none; } html.land .more-grid.x8 { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)) 60px; }
+html.tab #hd[data-pg="sched"] ~ main .stack-s.stg:has(> .cv) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } html.tab #hd[data-pg="sched"] ~ main .stack-s.stg:has(> .cv) > * { margin: 0; } html.tab #hd[data-pg="sched"] ~ main .stack-s.stg > .month { grid-column: 1 / -1; margin-top: 6px; }
+@media (min-width: 1400px) { html.land #hd[data-pg="sched"] ~ main .stack-s.stg:has(> .cv) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ---------- אלבום מדבקות ---------- */
+html.land .al-h { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; align-items: start; } html.land .al-h > * { margin: 0 !important; min-width: 0; } html.land .al-h > :first-child { grid-column: 1; grid-row: 1 / 5; position: sticky; top: calc(var(--hdh, 64px) + 12px); height: calc(var(--vh) - 12px); display: flex; flex-direction: column; } html.land .al-h > :not(:first-child) { grid-column: 2; }
+html.land .al-h > .al-du > .tw { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; } html.land .al-h > .al-du .al-k.big { display: flex; flex-direction: column; min-height: 0; } html.land .al-h > .al-du .al-k.big .im { flex: 1; min-height: 0; aspect-ratio: auto; }
+@media (min-width: 1400px) { html.land .al-h { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); } html.land .al-h > .al-pk { grid-column: 2 / 4; } html.land .al-h > .al-pk ~ .al-pg ~ .al-pg { grid-column: 3; } }
+html.tab .al-gd { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; } html.tab .al-gd > button { border-top: 1px solid rgb(var(--tx-rgb) / .12); } html.tab .al-gd > button:nth-of-type(-n+2) { border-top: 0; } html.tab .al-gd > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+html.tab .al-gd b { font-size: 21px !important; }
+html.land .al .g3 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+
+/* ---------- ליטוש לרוחב ---------- */
+/* הבית בסטודיו: המידע מתפרס לגובה כל הלוח, בלי חלל ריק באמצע */
+html.land.studio .air-s.nx > .pn > .k { margin-top: auto; } html.land.studio .air-s .k { font-size: 21px; } html.land.studio .air-s .sp { font-size: 21px; margin-top: 5px; } html.land.studio .air-s .sp.r { margin-top: 20px; font-size: 26px; } html.land.studio .air-s.nx .cn:has(.lk-cd) > i { font-size: 23px; margin-bottom: 12px; } html.land.studio .lk-cd small { font-size: 17px; }
+html.land.studio .air-s.ls li { flex: 1; align-items: center; font-size: 23px; } html.land.studio .air-s.ls .op .crest { width: min(84px, 10vh) !important; height: min(84px, 10vh) !important; } html.land.studio .air-s.nw li { font-size: 21px; padding: 13px 0; } html.land.studio .air-nm i { font-size: 20px; } html.land.studio .rks .rk i { font-size: 38px; }
+/* לוח השנה: המשחק הנבחר בטור משלו ליד הלוח, וכל הגובה לימים */
+html.land .mc.mc { display: grid !important; grid-template-columns: minmax(0, 1fr) clamp(250px, 22vw, 360px); grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 14px; } html.land .mc.mc > :is(.mc-h, .mc-w, .mc-g) { grid-column: 1; } html.land .mc.mc > .mc-ps { grid-column: 2; grid-row: 1 / 4; padding: 0; min-height: 0; } html.land .mc.mc > .mc-l { grid-column: 2; grid-row: 4; justify-content: center; } html.land .mc.mc > .mc-g { grid-row: 3 / 5; }
+html.land .mc.mc .mc-p { flex-direction: column; justify-content: center; align-items: center; gap: 22px; padding: 20px 16px; text-align: center; } html.land .mc.mc .mc-p .tx { flex: none; width: 100%; } html.land .mc.mc .mc-p > .crest { width: min(190px, 24vh) !important; height: min(190px, 24vh) !important; } html.land .mc.mc .mc-p .tx b { font-size: 30px; line-height: 1.05; } html.land.studio .mc.mc .mc-p .tx b { font-size: 42px; } html.land .mc.mc .mc-p .tx i { font-size: 16px; line-height: 1.5; } html.land .mc.mc .mc-p .lk-end { align-items: center; } html.land .mc.mc .mc-p :is(.lk-end > b, .lk-sc) { font-size: 38px; }
+html.tab .mc.mc .mc-m .im > .crest { max-width: 72px; max-height: 72px; } html.tab .mc.mc .mc-m em { font-size: clamp(11px, 13cqw, 19px); } html.tab.air .mc.mc .mc-m em { font-size: clamp(14px, 17cqw, 28px); } html.tab .mc-w i { font-size: 15px; }
+/* טבלאות: הפודיום נמוך, כדי שהטבלה תיראה בלי גלילה */
+html.tab .al-t .pod .im { aspect-ratio: auto; height: 150px; } html.tab .al-t .pod .p1 .im { height: 185px; } html.tab .al-t .pod .im .crest { width: 96px !important; height: 96px !important; }
+/* משחק ושחקן */
+html.land .sd2 > :first-child { min-height: calc(var(--vh) - 26px); box-sizing: border-box; } html.land .sd2 > .hero-x { display: flex; flex-direction: column; } html.land .sd2 > .hero-x > * { flex: 1; } html.land.studio .sd2 > .hero-x > .air-gh { grid-template-rows: 1fr auto; margin-inline: 0; padding: 0; } html.land.studio .sd2 { padding-inline: 0; margin-inline: -2px; } html.land.studio .sd2 > * { margin-inline: 0 !important; }
+html.land .sd2 .gm-hd :is(.crest, img) { width: min(170px, 22vh) !important; height: min(170px, 22vh) !important; } html.land .sd2 .gm-hd > .col { width: auto !important; flex: 1 1 0; min-width: 0; } html.land .sd2 .gm-hd .t-s { font-size: 21px; line-height: 1.2; }
+html.land.studio .air-gh .tm .crest, html.land.studio .air-gh:has(.gc) .tm .crest { width: min(170px, 20vh) !important; height: min(170px, 20vh) !important; } html.land.studio .air-gh:has(.gc) .tm { justify-content: center; } html.land.studio .air-gh .tm > b { font-size: 40px !important; } html.land.studio .air-gh .tm strong { font-size: min(170px, 19vh); } html.land.studio .air-gh .gc .lk-cd { font-size: min(6vw, 100px); } html.land.studio .air-gh .in p { font-size: 18px; }
+html.land.album .sd2 .al-k.huge { width: min(82%, 420px); } html.land .sd2 > .pl-hd { flex-direction: column; align-items: stretch; } html.land .sd2 > .pl-hd > .im { width: 100% !important; flex: 1; min-height: 300px; height: auto !important; }
+html.land.studio .sd2 > .hero-x .air-s.one, html.land.studio .sd2 > .air-s.one { display: flex; height: calc(var(--vh) - 26px); } html.land.studio .air-s.one .air-pl { inset: 0; } html.land.studio .air-s.one .air-pl.cu .ph { height: calc(100% - 210px); top: 30px; bottom: auto; } html.land.studio .air-s.one > .pn { flex: none; } html.land.studio .air-s.one .air-nm { margin-top: 12px !important; padding-top: 14px !important; } html.land.studio .air-s.one .air-nm b { font-size: 76px; }
+/* אודות: התארים בטור לכל הגובה */
+html.land .ab-t { height: calc(var(--vh) - 26px); box-sizing: border-box; display: flex; flex-direction: column; padding: 22px; } html.land .ab-t ul { flex: 1; min-height: 0; grid-template-columns: 1fr; grid-auto-rows: minmax(0, 1fr); gap: 0; } html.land .ab-t li { display: grid; grid-template-columns: 120px auto 1fr; align-items: center; gap: 18px; text-align: start; } html.land .ab-t li + li { border-top: 1px solid rgb(var(--tx-rgb) / .14); } html.land:not(.studio) .ab-t li + li { border-color: rgb(255 255 255 / .3); } html.land .ab-t .tr { align-self: center; border: 0; padding: 0; } html.land .ab-t .trophy { height: min(92px, 11vh); width: auto; } html.land .ab-t li > b { margin: 0; font-size: min(74px, 9vh); } html.land .ab-t .nm { margin: 0; font-size: 21px; }
+html.land .ab-tl .bx { padding: 14px 20px 16px; } html.land .ab-tl p { font-size: 17px; line-height: 1.5; max-width: 78ch; } html.land .ab-tl h3 { font-size: 21px; }
+/* קלאסי וללא רקע: כרטיס המשחק, המובילים והחדשות לכל הגובה */
+html.land .hm-l .gc > .col { justify-content: space-evenly; } html.land .hm-l .gc .crest { width: min(128px, 16vh) !important; height: min(128px, 16vh) !important; } html.land .hm-l .gc-name { font-size: clamp(25px, 2.1vw, 34px); } html.land .hm-l .gc .t-s { font-size: 17px; } html.land .hm-l .gc-btn { min-height: 52px; font-size: 17px; }
+@media (min-width: 1400px) { html.land .hm2 > .grid-md2 { min-height: calc(var(--vh) - 26px); align-items: stretch; } html.land .hm2 > .grid-md2 > section { display: flex; flex-direction: column; } html.land .hm2 .ldr { flex: 1; } html.land .hm2 .ldr > div { display: flex; flex-direction: column; } html.land .hm2 .ldr .pcard { aspect-ratio: auto; flex: 1; min-height: 240px; } html.land .hm2 .ldr button.row { flex: none; min-height: 40px !important; font-size: 15px; } }
+html.tab .tm-ph img { height: min(38vh, 420px) !important; object-fit: cover; object-position: 50% 42%; }
+html.land .al-h > .al-pg .w-news a { font-size: 18px; padding: 15px 0; } @media (min-width: 1400px) { html.land .al-h { min-height: calc(var(--vh) - 12px); grid-template-rows: auto 1fr; } html.land .al-h > :first-child { grid-row: 1 / 3; } html.land .al-h > .al-pg { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; } html.land .al-h > .al-pg > .tw { flex: 1; } html.land .al-h > .al-pg > .w-news { flex: 1; } }
+/* האלבום בטאבלט: עמודים רחבים */
+html.tab .al .g3 { grid-template-columns: repeat(6, minmax(0, 1fr)); } html.land .al .g3 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+/* הבראקט נמתח לכל הרוחב שיש לו */
+html.tab .brk .stage, html.tab.studio .brk .stage { flex: 1 1 0 !important; min-width: 180px; }
+/* כרטיס המשחק הבא: הסמלים והשמות באמצע הגובה הפנוי */
+html.land .hm-l .gc > .col > .row.between { flex: 1; } html.land .hm-l .gc .crest { flex: none; }
+/* לפני המשחק: הנתונים ממלאים את הטור מהכותרת עד פס הניווט */
+html.land .sd2:has(> .glass:nth-child(2) + .t-xs:nth-child(3):last-child) { grid-template-rows: 1fr auto; min-height: calc(var(--vh) - 26px); } html.land .sd2:has(> .glass:nth-child(2) + .t-xs:nth-child(3):last-child) > :first-child { grid-row: 1 / 3; } html.land .sd2:has(> .glass:nth-child(2) + .t-xs:nth-child(3):last-child) > .glass { align-self: stretch; display: flex; flex-direction: column; } html.land .sd2 > .glass:nth-child(2):has(+ .t-xs:last-child) > .li:not(.t-xs) { flex: 1; padding-inline: 26px; font-size: 22px; } html.land .sd2 > .glass:nth-child(2):has(+ .t-xs:last-child) .li-s { font-size: 18px; } html.land .sd2 > .glass:nth-child(2):has(+ .t-xs:last-child) .fmb { width: 46px !important; height: 46px !important; font-size: 20px !important; }
+/* סגל האלבום: המדבקות גדלות עד פס הניווט */
+html.land.album .al-sq > .roster-grid { min-height: calc(var(--vh) - 24px); grid-auto-rows: minmax(250px, 1fr); } html.land.album .al-sq .al-pl { height: 100%; box-sizing: border-box; } html.land.album .al-sq .al-pl .im { flex: 1; aspect-ratio: auto; min-height: 0; }
+/* עוד, קלאסי וללא רקע */
+html.tab .more-b:not(.more-set) .ic-circle { width: 92px !important; height: 92px !important; } html.tab .more-b:not(.more-set) .ic-circle svg { width: 44px; height: 44px; } html.tab .more-b .t-l { font-size: 25px; } html.tab .more-b .t-s { font-size: 17px; }
+/* מספרי השחקן בסטודיו: גודל לפי רוחב הלוח, כדי שלא ייגעו זה בזה בטאבלט קטן */
+html.land.studio .air-nm b { font-size: min(5.2vw, 88px); }
+/* לאורך: ההגדרות בטור אחד לכל הרוחב */
+html.tab:not(.land) .full .set { columns: 1; }
+html.tab:not(.land).studio .air-gh .tm .crest { width: min(210px, 17vh) !important; height: min(210px, 17vh) !important; } html.tab:not(.land).studio .air-gh .tm > b { font-size: 38px !important; }
+/* משחק חי בסטודיו לרוחב: התוצאה והרבעים ממלאים את הגובה */
+html.land.studio .air-s.nx .cn.bd .lk-sc > * { height: min(190px, 21vh); } html.land.studio .air-s.nx .cn.bd .lk-sc > span { font-size: min(170px, 19vh); } html.land.studio .air-s.nx .cn.bd .lk-sc { margin-top: 18px; }
+/* אלבום בלייב לרוחב: הקלפים גדלים או קטנים כך שהכול נכנס מהכותרת עד פס הניווט */
+html.land .al-h > .al-lv > .fs { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); } html.land .al-lv > .fs .fo { display: flex; flex-direction: column; min-height: 0; } html.land .al-lv > .fs .fo .im { flex: 1; min-height: 0; aspect-ratio: auto; }
+html.land .al-h > .al-lv { height: calc(var(--vh) - 22px); }
+/* רצועת הלייב מעל פס הניווט: לכל הרוחב */
+html.tab.studio .dock .hs { max-width: 1908px; } html.tab.album .dock .hs { max-width: 1892px; }
+/* עמוד משחק חי בקלאסי ובללא רקע: אותו מבנה, בגודל שממלא את הכרטיס */
+html.land .sd2 > .glass-red > .t-xs:first-child:has(+ div:not(.gm-hd)) { margin-bottom: 0 !important; font-size: 17px; } html.land .sd2 > .glass-red > .t-xs:first-child + div:not(.gm-hd) { zoom: 1.4; } @media (min-width: 1400px) { html.land .sd2 > .glass-red > .t-xs:first-child + div:not(.gm-hd) { zoom: 1.85; } }
+/* טאבלט לרוחב נמוך: הכול נכנס לגובה */
+@media (max-height: 820px) { html.land.studio .air-gh:not(:has(.gc)) .tm .crest { width: 13vh !important; height: 13vh !important; } html.land.studio .air-gh:not(:has(.gc)) .tm strong { font-size: 14vh; } html.land.studio .air-gh .tm > b { font-size: 32px !important; } html.land .al-t .pod .im { height: 92px; } html.land .al-t .pod .p1 .im { height: 112px; } html.land .al-t .pod .im .crest { width: 66px !important; height: 66px !important; } }
+/* קלאסי וללא רקע לאורך: כרטיס המשחק והמובילים גדלים עד פס הניווט */
+html.tab:not(.land) .hm2 { display: flex; flex-direction: column; min-height: calc(var(--vh) - 26px); } html.tab:not(.land) .hm2 > .hm-l { flex: 1; display: flex; flex-direction: column; } html.tab:not(.land) .hm-l > :first-child { flex: 1; display: flex; flex-direction: column; } html.tab:not(.land) .hm-l .car { flex: 1; }
+html.tab:not(.land) .hm-l .gc > .col { justify-content: space-evenly; } html.tab:not(.land) .hm-l .gc .crest { width: min(150px, 13vh) !important; height: min(150px, 13vh) !important; flex: none; } html.tab:not(.land) .hm-l .gc-name { font-size: 36px; } html.tab:not(.land) .hm-l .gc .t-s { font-size: 19px; } html.tab:not(.land) .hm-l .gc-btn { min-height: 54px; font-size: 18px; } html.tab:not(.land) .hm2 .ldr .pcard { aspect-ratio: 3 / 5; }
+html.tab:not(.land) .sd2 .gm-hd :is(.crest, img) { width: 130px !important; height: 130px !important; } html.tab:not(.land) .sd2 .gm-hd > .col { width: auto !important; flex: 1 1 0; } html.tab:not(.land) .sd2 .gm-hd .t-s { font-size: 20px; } html.tab:not(.land) .sd2 .gm-sc { font-size: 64px !important; }
+html.land.studio .air-nm.air-nm b { font-size: min(4.6vw, 88px); }
+html.tab:not(.land) .hm-l .gc > .col > .row.between { flex: 1; }
+/* הכרטיסים שלי לרוחב: כרטיס שוכב. הפרטים בצד אחד, הברקוד בצד השני, והתלישה ביניהם */
+html.land .tk .tk-b { flex-direction: row; } html.land .tk .tk-t { flex: 1.25 1 0; min-width: 0; justify-content: space-evenly; padding: 26px 34px; } html.land .tk .tk-c { flex: 1 1 0; min-width: 0; justify-content: center; padding: 26px 34px; }
+html.land:not(.en) .tk .tk-t { border-radius: 0 var(--r) var(--r) 0; } html.land:not(.en) .tk .tk-c { border-radius: var(--r) 0 0 var(--r); } html.land.en .tk .tk-t { border-radius: var(--r) 0 0 var(--r); } html.land.en .tk .tk-c { border-radius: 0 var(--r) var(--r) 0; }
+html.land .tk :is(.tk-t, .tk-c) { -webkit-mask: radial-gradient(circle var(--n) at var(--x) 0, #0000 97%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle var(--n) at var(--x) 100%, #0000 97%, #000) 0 100% / 100% 51% no-repeat; mask: radial-gradient(circle var(--n) at var(--x) 0, #0000 97%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle var(--n) at var(--x) 100%, #0000 97%, #000) 0 100% / 100% 51% no-repeat; }
+html.land .tk .tk-t { --x: 0; } html.land .tk .tk-c { --x: 100%; } html.land.en .tk .tk-t { --x: 100%; } html.land.en .tk .tk-c { --x: 0; }
+html.land .tk .tk-c::before { top: 18px; bottom: 18px; left: auto; right: -1px; width: 0; border-top: 0; border-inline-start: 0; border-right: 2px dashed rgb(21 23 26 / .3); } html.land.en .tk .tk-c::before { right: auto; left: -1px; }
+html.tab .tk { --ns: 42px; } html.tab .tk-h img { width: 52px; height: 52px; } html.tab .tk-h b { font-size: 29px; } html.tab .tk-h span, html.tab .tk small { font-size: 16px; } html.tab .tk-m b { font-size: 28px; } html.tab .tk-m .crest { width: min(130px, 14vh) !important; height: min(130px, 14vh) !important; } html.tab .tk-d b { font-size: 32px; } html.tab .tk-l { font-size: 18px; }
+html.tab .tk-q > svg, html.tab .tk-q > .tk-code:not(.w) { max-width: 420px; max-height: 420px; }
+html.tab.album .tk .tk-b { transform: rotate(-.4deg); }
+/* אלבום לרוחב: החבילה נמוכה יותר, כך שהעונה והחדשות נכנסות מעל פס הניווט */
+@media (min-width: 1400px) { html.land .al-h > .al-pk { zoom: .8; } html.land .al-h > .al-pg { padding-block: 12px; } html.land .al-h > .al-pg .w-news a { padding: 11px 0; } html.land .al-h > .al-pg .al-g { padding-block: 6px; } }
