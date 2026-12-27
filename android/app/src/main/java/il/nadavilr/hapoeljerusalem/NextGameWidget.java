@@ -76,10 +76,18 @@ public class NextGameWidget extends AppWidgetProvider {
      */
     static final java.util.concurrent.ExecutorService ONE = java.util.concurrent.Executors.newSingleThreadExecutor();
 
+    private static final java.util.concurrent.atomic.AtomicBoolean waiting = new java.util.concurrent.atomic.AtomicBoolean();
+
     /** Refresh the widgets from any thread (the app's sync, the live score service). */
     static void refresh(Context c) {
         final Context app = c.getApplicationContext();
-        ONE.execute(() -> all(app));
+        // A redraw that has not begun yet will show the newest score anyway: during a game they must not pile up behind
+        // the game when the phone draws slowly
+        if (!waiting.compareAndSet(false, true)) return;
+        ONE.execute(() -> {
+            waiting.set(false);
+            all(app);
+        });
     }
 
     // ---------- the live game (from LiveScoreService) ----------

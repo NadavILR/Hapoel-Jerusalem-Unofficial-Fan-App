@@ -260,12 +260,12 @@ public class LiveActivityPlugin extends Plugin {
         if (g == null) {
             DemoService.stop(c);
             r.put("shown", false);
-        } else if (!NotificationManagerCompat.from(c).areNotificationsEnabled()) {
-            r.put("shown", false);
-            r.put("reason", "notifications-off");
         } else {
+            // with the notifications off the game is played too: the home-screen widgets show it
             DemoService.play(c, g);
-            r.put("shown", true);
+            boolean on = NotificationManagerCompat.from(c).areNotificationsEnabled();
+            r.put("shown", on);
+            if (!on) r.put("reason", "notifications-off");
             r.put("alerts", GameWatch.on(c, g.optString("c", "")));
         }
         call.resolve(r);
