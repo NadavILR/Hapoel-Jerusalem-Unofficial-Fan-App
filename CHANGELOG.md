@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.1
+
+גרסת בטא (ניסיונית). ווידג'ט השעון בעיצוב סטודיו עוצב מחדש: השעון, השניות והספירה לאחור בגופן של סטודיו, רווחים שווים מכל הצדדים, ופינות חיצוניות שעוקבות אחרי הפינות של הווידג'ט. גם בווידג'ט השורה של סטודיו הספירה לאחור בגופן של העיצוב. הווידג'טים שלפי עיצוב האפליקציה מוצגים באנגלית ומשמאל לימין כשהאפליקציה באנגלית. מסך העדכון מציג את כל רשימת השינויים, מחולקת לנושאים.
+@en: Beta (experimental). The Studio clock widget is redesigned: the clock, the seconds and the countdown in Studio's own font, even spacing on all sides, and outer corners that follow the widget's. The countdown of the Studio one-row widget is in the design's font too. The widgets that follow the app's design are in English and left to right when the app is in English. The update screen shows the full list of changes, grouped by topic.
+
 ## 3.0
 
 ### עיצוב
