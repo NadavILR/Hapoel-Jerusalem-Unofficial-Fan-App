@@ -56,6 +56,10 @@ final class WidgetArt {
     /** The texts set by the game and the date; every other text is in its view's tag. */
     private final java.util.Map<Integer, String> texts = new java.util.HashMap<>();
 
+    private static final int[] NAMES = {R.id.k_l1, R.id.k_l2, R.id.k_l3, R.id.k_l4, R.id.k_l5};
+    private NextGameWidget.Model strip;
+    private Bitmap[] crests;
+
     WidgetArt(Context c, int kind) {
         this.c = c;
         this.kind = kind;
@@ -98,6 +102,7 @@ final class WidgetArt {
      */
     void game(NextGameWidget.Model d, Bitmap[] cr) {
         boolean live = d != null && d.live, started = d != null && d.started && !live, count = d != null && !live && !started;
+        if (kind == CLOCK_SMALL) for (int id : NAMES) show(id, false);
         show(R.id.n_none, d == null);
         show(R.id.n_live, live);
         show(R.id.n_next, d != null && !live);
@@ -110,15 +115,9 @@ final class WidgetArt {
         if (cs[0].isEmpty()) for (int i = 0; i < ClockWidget.COMP.length; i += 2) if (ClockWidget.COMP[i].equals(d.code)) cs[0] = ClockWidget.COMP[i + 1];
         String comp = cs[1].isEmpty() ? cs[0] : cs[0] + " · " + cs[1];
         if (live) {
-            crest(R.id.n_lhc, cr[0], d.home);
-            crest(R.id.n_lac, cr[1], d.away);
-            num(R.id.n_hs, String.valueOf(d.hs));
-            num(R.id.n_as, String.valueOf(d.as));
-            text(R.id.n_hn, d.home);
-            text(R.id.n_an, d.away);
-            text(R.id.n_lcomp, cs[0]);
-            text(R.id.n_q, d.status);
-            num(R.id.n_ck, d.clock);
+            // the app's compact score strip, drawn in fit() when its real size is known
+            strip = d;
+            crests = cr;
             return;
         }
         crest(R.id.n_hc, cr[0], d.home);
@@ -190,12 +189,45 @@ final class WidgetArt {
             int side = kind == ROW ? Math.max(0, Math.round((w - BASE[ROW][0] * k * 1.3f) / 2 * px)) : 0;
             if (kind == ROW) v.setViewPadding(R.id.n_in, side, 0, side, 0);
             View r = lay(w, h);
+            if (strip != null && kind != ROW && spread(r)) r = lay(w, h);
             clock(r);
             count(r);
             shrink(r);
+            if (strip != null) live(r.findViewById(R.id.n_live));
         } catch (Exception e) {
             android.util.Log.w("HPJ", "widget fit", e); // as written, at its base size
         }
+    }
+
+    /** In the clock widget the strip may need less height than its place: what is left goes to the rows above it. */
+    private boolean spread(View r) {
+        View x = r.findViewById(R.id.n_live), box = r.findViewById(R.id.n_box);
+        int w = x.getWidth() - x.getPaddingLeft() - x.getPaddingRight(), h = x.getHeight() - x.getPaddingTop() - x.getPaddingBottom();
+        if (w <= 0 || h <= 0) return false;
+        int left = h - LiveStrip.height(c, design(c), strip, w, h);
+        if (left < 2) return false;
+        // the row with the clock takes the rest by itself
+        v.setViewLayoutHeight(R.id.n_box, box.getHeight() - left, PX);
+        if (kind == CLOCK_SMALL) {
+            // room for the names of the titles, which this size has only now
+            View titles = r.findViewById(R.id.l_titles), name = r.findViewById(R.id.k_l1);
+            float line = ((android.widget.ImageView) name).getDrawable().getIntrinsicHeight() * 1.25f;
+            if (left > line * 1.3f) {
+                for (int id : NAMES) show(id, true);
+                v.setViewLayoutHeight(R.id.l_titles, titles.getHeight() + line + (left - line) * 0.45f, PX);
+            }
+        }
+        return true;
+    }
+
+    /** The live score strip, by day and by night (the phone takes the one it needs, also when its mode changes later). */
+    private void live(View x) {
+        int w = x.getWidth() - x.getPaddingLeft() - x.getPaddingRight(), h = x.getHeight() - x.getPaddingTop() - x.getPaddingBottom(), ds = design(c);
+        if (w <= 0 || h <= 0) return;
+        Bitmap day = LiveStrip.draw(c, ds, strip, crests, w, h, false);
+        if (ds == 3) v.setIcon(R.id.n_live, "setImageIcon", android.graphics.drawable.Icon.createWithBitmap(day), android.graphics.drawable.Icon.createWithBitmap(LiveStrip.draw(c, ds, strip, crests, w, h, true)));
+        else v.setImageViewBitmap(R.id.n_live, day);
+        v.setContentDescription(R.id.n_live, LiveStrip.say(strip));
     }
 
     private float density() { return c.getResources().getDisplayMetrics().density; }

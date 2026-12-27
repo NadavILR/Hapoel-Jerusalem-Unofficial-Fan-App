@@ -52,30 +52,7 @@
         <ImageView android:id="@+id/n_ac" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="5dp" android:paddingEnd="5dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:scaleType="fitCenter" android:importantForAccessibility="no" android:background="@drawable/wa_photo" />
       </FrameLayout>
     </LinearLayout>
-    <LinearLayout android:id="@+id/n_live" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="0dp" android:paddingBottom="0dp" android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false" android:visibility="gone">
-      <FrameLayout android:id="@+id/z25" android:layout_width="52dp" android:layout_height="60dp" android:paddingStart="3.5dp" android:paddingEnd="3.5dp" android:paddingTop="3dp" android:paddingBottom="5dp" android:background="@drawable/wa_sticker" android:rotation="3">
-        <ImageView android:id="@+id/n_lhc" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="4dp" android:paddingEnd="4dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:scaleType="fitCenter" android:importantForAccessibility="no" android:background="@drawable/wa_photo" />
-      </FrameLayout>
-      <LinearLayout android:id="@+id/z26" android:layout_width="74dp" android:layout_height="wrap_content" android:layout_marginStart="5dp" android:layout_marginEnd="5dp" android:orientation="vertical" android:gravity="center">
-        <ImageView android:id="@+id/n_hs" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tag="text|hpj_num_album|33|1|s|0" android:scaleType="centerInside" android:tint="@color/wa_tx" />
-        <ImageView android:id="@+id/n_hn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:tag="text|noto_sans_hebrew_bold|10|2|c|" android:scaleType="centerInside" android:tint="@color/wa_tx" />
-      </LinearLayout>
-      <LinearLayout android:id="@+id/z24" android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_weight="1">
-        <ImageView android:id="@+id/n_lcomp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tag="text|noto_sans_hebrew_bold|10|1|s|" android:scaleType="centerInside" android:tint="@color/wa_mu" />
-        <LinearLayout android:id="@+id/z23" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="2dp" android:paddingBottom="5dp" android:layout_marginTop="2dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/wa_plate" android:rotation="-2">
-          <ImageView android:id="@+id/z22" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tag="text|noto_sans_hebrew_bold|10|1|s|לייב" android:scaleType="centerInside" android:tint="#FFFFFF" />
-          <ImageView android:id="@+id/n_ck" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:tag="text|hpj_num_album|17|1|s|" android:scaleType="centerInside" android:tint="#FFFFFF" />
-        </LinearLayout>
-        <ImageView android:id="@+id/n_q" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:tag="text|noto_sans_hebrew_bold|10|1|s|" android:scaleType="centerInside" android:tint="@color/wa_tx" />
-      </LinearLayout>
-      <LinearLayout android:id="@+id/z28" android:layout_width="74dp" android:layout_height="wrap_content" android:layout_marginStart="5dp" android:layout_marginEnd="5dp" android:orientation="vertical" android:gravity="center">
-        <ImageView android:id="@+id/n_as" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tag="text|hpj_num_album|33|1|s|0" android:scaleType="centerInside" android:tint="@color/wa_tx" />
-        <ImageView android:id="@+id/n_an" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:tag="text|noto_sans_hebrew_bold|10|2|c|" android:scaleType="centerInside" android:tint="@color/wa_tx" />
-      </LinearLayout>
-      <FrameLayout android:id="@+id/z27" android:layout_width="52dp" android:layout_height="60dp" android:paddingStart="3.5dp" android:paddingEnd="3.5dp" android:paddingTop="3dp" android:paddingBottom="5dp" android:background="@drawable/wa_sticker" android:rotation="-3">
-        <ImageView android:id="@+id/n_lac" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="4dp" android:paddingEnd="4dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:scaleType="fitCenter" android:importantForAccessibility="no" android:background="@drawable/wa_photo" />
-      </FrameLayout>
-    </LinearLayout>
+    <ImageView android:id="@+id/n_live" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:visibility="gone" android:scaleType="fitCenter" />
     <ImageView android:id="@+id/n_none" android:layout_width="match_parent" android:layout_height="match_parent" android:tag="text|hpj_album|18|1|c|אין משחקים קרובים" android:scaleType="centerInside" android:tint="@color/wa_tx" android:visibility="gone" />
   </FrameLayout>
 </FrameLayout>

@@ -37,24 +37,7 @@
       </LinearLayout>
       <ImageView android:id="@+id/n_msg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="14dp" android:paddingBottom="14dp" android:layout_marginStart="6dp" android:layout_marginEnd="9dp" android:tag="text|hpj_studio_bold|17|2|c|המשחק התחיל\nלחצו לתוצאה" android:scaleType="centerInside" android:tint="@color/ws_tx" android:visibility="gone" android:background="@drawable/ws_pn" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/n_live" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="0dp" android:paddingBottom="0dp" android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false" android:visibility="gone">
-      <ImageView android:id="@+id/n_lhc" android:layout_width="56dp" android:layout_height="56dp" android:paddingStart="5dp" android:paddingEnd="5dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:scaleType="fitCenter" android:importantForAccessibility="no" android:background="@drawable/ws_white" />
-      <LinearLayout android:id="@+id/z13" android:layout_width="76dp" android:layout_height="wrap_content" android:paddingStart="3dp" android:paddingEnd="3dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:orientation="vertical" android:gravity="center">
-        <ImageView android:id="@+id/n_hs" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tag="text|hpj_num_studio|58|1|s|0" android:scaleType="centerInside" android:tint="@color/ws_tx" />
-        <ImageView android:id="@+id/n_hn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:tag="text|hpj_studio_bold|13|2|c|" android:scaleType="centerInside" android:tint="@color/ws_tx" />
-      </LinearLayout>
-      <LinearLayout android:id="@+id/z12" android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_weight="1">
-        <ImageView android:id="@+id/n_lcomp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tag="text|hpj_studio_bold|13|1|s|" android:scaleType="centerInside" android:tint="@color/ws_mu" />
-        <ImageView android:id="@+id/z11" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="1dp" android:paddingBottom="2dp" android:layout_marginTop="2dp" android:tag="text|hpj_studio_bold|13|1|s|לייב" android:scaleType="centerInside" android:tint="#FFFFFF" android:background="@drawable/ws_red" />
-        <ImageView android:id="@+id/n_q" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:tag="text|hpj_studio_bold|13|1|s|" android:scaleType="centerInside" android:tint="@color/ws_tx" />
-        <ImageView android:id="@+id/n_ck" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:tag="text|hpj_num_studio|22|1|s|" android:scaleType="centerInside" android:tint="@color/ws_tx" />
-      </LinearLayout>
-      <LinearLayout android:id="@+id/z14" android:layout_width="76dp" android:layout_height="wrap_content" android:paddingStart="3dp" android:paddingEnd="3dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:orientation="vertical" android:gravity="center">
-        <ImageView android:id="@+id/n_as" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tag="text|hpj_num_studio|58|1|s|0" android:scaleType="centerInside" android:tint="@color/ws_tx" />
-        <ImageView android:id="@+id/n_an" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:tag="text|hpj_studio_bold|13|2|c|" android:scaleType="centerInside" android:tint="@color/ws_tx" />
-      </LinearLayout>
-      <ImageView android:id="@+id/n_lac" android:layout_width="56dp" android:layout_height="56dp" android:paddingStart="5dp" android:paddingEnd="5dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:scaleType="fitCenter" android:importantForAccessibility="no" android:background="@drawable/ws_white" />
-    </LinearLayout>
+    <ImageView android:id="@+id/n_live" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:visibility="gone" android:scaleType="fitCenter" />
     <ImageView android:id="@+id/n_none" android:layout_width="match_parent" android:layout_height="match_parent" android:tag="text|hpj_studio_bold|26|1|c|אין משחקים קרובים" android:scaleType="centerInside" android:tint="@color/ws_tx" android:visibility="gone" />
   </FrameLayout>
 </FrameLayout>

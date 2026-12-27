@@ -79,7 +79,6 @@ public class DesignClockWidget extends AppWidgetProvider {
         a.num(R.id.c_greg, String.format(Locale.ROOT, "%d.%d.%d", cal.get(Calendar.DAY_OF_MONTH), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.YEAR)));
         String heb = ClockWidget.hebrewDate(now >= ClockWidget.sunset(now) ? now + DAY : now); // the Hebrew day begins at sunset
         a.text(R.id.c_heb, heb);
-        a.show(R.id.c_l2, !heb.isEmpty());
         a.game(d, cr);
         a.fit(size[0], size[1]);
         return a.v;
