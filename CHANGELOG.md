@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.193
+
+גרסת בטא (ניסיונית). בווידג'טים לפי עיצוב, התוצאה החיה נראית עכשיו כמו פס התוצאה המכווץ שבעמוד המשחק, בכל עיצוב לפי הסגנון שלו. ווידג'ט השעון בנוי עכשיו באותו מבנה בכל העיצובים: שעון, תאריכים וסמל למעלה, חמשת התארים באמצע והמשחק למטה, ובסטודיו יש מקום גם לתוצאה של 3 ספרות. בלוח השנה סמל הקבוצה היריבה נמצא תמיד מתחת לתאריך ומעל התוצאה.
+@en: Beta (experimental). In the widgets that follow the app's design, the live score now looks like the compact score strip on the game page, in each design's own style. The clock widget now has the same structure in every design: clock, dates and crest on top, the five titles in the middle and the game below, and Studio has room for 3-digit scores. In the calendar, the opponent's crest is always below the date and above the score.
+
 ## 2.192
 
 גרסת בטא (ניסיונית). מצב הבדיקה של משחק לייב ממשיך גם כשיוצאים מהאפליקציה וגם כשסוגרים אותה: התוצאה החיה, ההתראות והווידג'ט ממשיכים להתעדכן, וכשחוזרים לאפליקציה היא מציגה את הרגע הנוכחי במשחק. בנוסף, במעקב אחרי משחק אמיתי הטלפון כבר לא נרדם בין העדכונים כשהמסך כבוי, כדי שהתוצאה וההתראות לא יתעכבו.
