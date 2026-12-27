@@ -1,7 +1,7 @@
 // Service worker: works offline after the first visit.
 // data.json is network-first (fresh results when online, last copy when offline);
 // everything else is cache-first with a background refresh.
-const CACHE = 'hpj-v2.195';
+const CACHE = 'hpj-v2.196';
 const CORE = [
   './', './index.html', './manifest.webmanifest', './data.json', './crests.json', './photos.json',
   './crests/1043-d.webp', './crests/1043.webp', './crests/10504-d.webp', './crests/10504.webp', './crests/1052-d.webp', './crests/1052.webp', './crests/10590.webp', './crests/11776-d.webp', './crests/11776.webp', './crests/11778-d.webp', './crests/11778.webp', './crests/11794-d.webp', './crests/11794.webp', './crests/12439.webp', './crests/12440.webp', './crests/14051.webp', './crests/17443.webp', './crests/17467-d.webp', './crests/17467.webp', './crests/21208-d.webp', './crests/21208.webp', './crests/217.webp', './crests/24779-d.webp', './crests/24779.webp', './crests/283-d.webp', './crests/283.webp', './crests/378-d.webp', './crests/378.webp', './crests/380.webp', './crests/49974.webp', './crests/50290.webp', './crests/542.webp', './crests/5510-d.webp', './crests/5510.webp', './crests/5520-d.webp', './crests/5520.webp', './crests/6351-d.webp', './crests/6351.webp', './crests/6384.webp', './crests/6782-d.webp', './crests/6782.webp', './crests/6951.webp', './crests/7023.webp', './crests/96062-d.webp', './crests/96062.webp', './crests/969-d.webp', './crests/969.webp', './crests/9899-d.webp', './crests/9899.webp',
