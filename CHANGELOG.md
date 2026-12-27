@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.197
+
+גרסת בטא (ניסיונית). הסמלים של 10 קבוצות בליגת ווינר הוחלפו בסמלים חדים יותר מהאתר של מנהלת הליגה: הפועל תל אביב, עירוני נס ציונה, מכבי אשדוד, מכבי רמת גן, הפועל אילת, הפועל חולון, בני הרצליה, עירוני קריית אתא, הפועל העמק והפועל באר שבע/דימונה. בהגדרות, העיצובים מופיעים בסדר חדש ואחד מתחת לשני: סטודיו, אלבום מדבקות, קלאסי - העיצוב המקורי וקלאסי - ללא רקע. סטודיו הוא עכשיו ברירת המחדל למי שלא בחר עיצוב.
+@en: Beta (experimental). The crests of 10 Winner League teams were replaced with sharper ones from the league's official site: Hapoel Tel Aviv, Ironi Ness Ziona, Maccabi Ashdod, Maccabi Ramat Gan, Hapoel Eilat, Hapoel Holon, Bnei Herzliya, Ironi Kiryat Ata, Hapoel HaEmek and Hapoel Beer Sheva/Dimona. In the settings, the designs are listed in a new order, one below the other: Studio, Sticker Album, Classic - Original Design and Classic - No Background. Studio is now the default for anyone who hasn't chosen a design.
+
 ## 2.196
 
 גרסת בטא (ניסיונית). הסמלים של טורטונה, טרנטו וונציה הוחלפו בסמלים הרשמיים מהאתר של היורוליג, ועכשיו כל קבוצות היורוקאפ מופיעות עם הסמל הרשמי שלהן. לטורטונה ולטרנטו יש גרסה נפרדת לרקע בהיר ולרקע כהה, באותו גודל.
