@@ -38,7 +38,7 @@ public class CrestTest {
             int[] x = ink(b), y = ink(d);
             if (Math.abs(Math.max(x[0], x[1]) - Math.max(y[0], y[1])) > 2 || Math.abs(x[0] - y[0]) > 9 || Math.abs(x[1] - y[1]) > 9) bad.add(f + " " + x[0] + "x" + x[1] + " / " + y[0] + "x" + y[1]);
         }
-        assertEquals(16, two);
+        assertEquals(18, two);
         assertEquals(new ArrayList<String>(), bad);
         Bitmap one = LiveGame.appCrest(c, URL + "542"); // one file for both modes
         assertSame(one, LiveGame.onDark(one));
