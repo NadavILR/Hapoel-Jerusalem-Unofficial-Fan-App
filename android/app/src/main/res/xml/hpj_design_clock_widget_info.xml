@@ -10,7 +10,7 @@
     android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
-    android:initialLayout="@layout/w_classic_clock"
-    android:previewLayout="@layout/w_classic_clock"
+    android:initialLayout="@layout/w_studio_clock"
+    android:previewLayout="@layout/w_studio_clock"
     android:description="@string/design_clock_widget_desc"
     android:widgetCategory="home_screen" />

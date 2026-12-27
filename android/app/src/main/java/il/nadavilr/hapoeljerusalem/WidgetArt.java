@@ -36,6 +36,8 @@ final class WidgetArt {
     private static final float NARROW = 1.7f;
 
     private static final String[] DESIGNS = {"classic", "flat", "album", "studio"};
+    /** Until a design is chosen in the app – as in www/js/core/design.js. */
+    private static final int DEFAULT = 3;
     private static final int[][] LAYOUTS = {
         {R.layout.w_classic_row, R.layout.w_classic_clock, R.layout.w_classic_clock_s},
         {R.layout.w_flat_row, R.layout.w_flat_clock, R.layout.w_flat_clock_s},
@@ -73,14 +75,14 @@ final class WidgetArt {
     }
 
     static int design(Context c) {
-        String d = prefs(c).getString("design", DESIGNS[0]);
+        String d = prefs(c).getString("design", DESIGNS[DEFAULT]);
         for (int i = 0; i < DESIGNS.length; i++) if (DESIGNS[i].equals(d)) return i;
-        return 0;
+        return DEFAULT;
     }
 
     /** From the app: the design that is on. True when it changed (the widgets are then redrawn). */
     static boolean setDesign(Context c, String d) {
-        if (d == null || d.equals(prefs(c).getString("design", DESIGNS[0]))) return false;
+        if (d == null || d.equals(prefs(c).getString("design", DESIGNS[DEFAULT]))) return false;
         prefs(c).edit().putString("design", d).apply();
         return true;
     }

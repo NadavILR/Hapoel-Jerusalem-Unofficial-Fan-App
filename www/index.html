@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="css/headscore.css">
 <link rel="stylesheet" href="css/wide.css">
 <link rel="modulepreload" href="js/main.js">
-<script>/* מצב כהה לפני הציור הראשון, בלי הבהוב */if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');/* טאבלט: js/core/wide.js */if(innerWidth>=700&&innerHeight>=520){document.documentElement.classList.add('tab');if(innerWidth>=960&&innerWidth>innerHeight)document.documentElement.classList.add('land')}try{var d=localStorage.getItem('hpj-design');if(d==='flat'||d==='album'||d==='studio'){document.documentElement.classList.add(d);if(d!=='flat')document.documentElement.classList.add(d==='studio'?'air':'wd')}}catch(e){}</script>
+<script>/* מצב כהה לפני הציור הראשון, בלי הבהוב */if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');/* טאבלט: js/core/wide.js */if(innerWidth>=700&&innerHeight>=520){document.documentElement.classList.add('tab');if(innerWidth>=960&&innerWidth>innerHeight)document.documentElement.classList.add('land')}var d;try{d=localStorage.getItem('hpj-design')}catch(e){}if(d!=='classic'){if(d!=='flat'&&d!=='album')d='studio';document.documentElement.classList.add(d);if(d!=='flat')document.documentElement.classList.add(d==='studio'?'air':'wd')}</script>
 <script src="vendor/react.production.min.js"></script>
 <script src="vendor/react-dom.production.min.js"></script>
 <script src="vendor/htm.umd.js"></script>

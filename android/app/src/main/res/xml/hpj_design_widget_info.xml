@@ -10,7 +10,7 @@
     android:minResizeHeight="40dp"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
-    android:initialLayout="@layout/w_classic_row"
-    android:previewLayout="@layout/w_classic_row"
+    android:initialLayout="@layout/w_studio_row"
+    android:previewLayout="@layout/w_studio_row"
     android:description="@string/design_widget_desc"
     android:widgetCategory="home_screen" />

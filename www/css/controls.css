@@ -4,7 +4,7 @@
    --d הכיוון שאליו נדלק המתג (שמאלה בעברית), --x כמה העיגול זז */
 html { --d: -1; } html.en { --d: 1; }
 .tg { --x: 22px; box-sizing: border-box; transition: background-color .2s, scale .2s; } .tg[aria-checked="true"]::after, html.en .tg[aria-checked="true"]::after { transform: translateX(calc(var(--d) * var(--x))); }
-.set .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.set .pick { display: grid; gap: 8px; }
 .set .pick .chip { justify-content: center; height: 44px; padding: 0 6px; font-size: 14.5px; }
 .set .seg > button { min-height: 44px; font-size: 14.5px; } .set .seg:has(> button:nth-of-type(3)) > button { font-size: 12.5px; padding-inline: 1px; }
 .set .btn { width: 100%; min-height: 48px; } .btn.ln { color: var(--red-tx); }
