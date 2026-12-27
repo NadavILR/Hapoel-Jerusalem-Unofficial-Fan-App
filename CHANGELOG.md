@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 2.195
+
+גרסת בטא (ניסיונית). האפליקציה מותאמת עכשיו לטאבלטים: בכל ארבעת העיצובים, כל העמודים נפרסים על כל רוחב המסך, לרוחב ולאורך. מסך הבית, הטבלאות, לוח המשחקים, עמודי המשחק והשחקן והכרטיסים שלי מסודרים מחדש זה לצד זה, ובלוח השנה המשחק הנבחר מופיע ליד הלוח. בטלפונים העיצוב נשאר כמו שהיה. בנוסף, הסמלים של קבוצות היורוקאפ לקוחים עכשיו מהאתר הרשמי של היורוליג (מלבד טורטונה, טרנטו, ונציה והקבוצות הישראליות), עם גרסה לרקע בהיר וגרסה לרקע כהה באותו גודל. באנגלית תוקן הכיתוב של אורך הסדרות בבראקטים.
+@en: Beta (experimental). The app now fits tablets: in all four designs, every page spreads across the full width of the screen, in landscape and portrait. The home screen, standings, schedule, game and player pages and My tickets are rearranged side by side, and in the calendar the selected game sits next to the month. On phones the design stays as it was. Also, EuroCup team crests now come from the EuroLeague's official site (except Tortona, Trento, Venice and the Israeli clubs), with light and dark versions of equal size. The series length label in the English brackets is fixed.
+
 ## 2.194
 
 גרסת בטא (ניסיונית). במצב הבדיקה של משחק לייב, התוצאה החיה מתעדכנת עכשיו גם בווידג'טים, גם כשההתראות של האפליקציה כבויות. בנוסף, עדכונים של הווידג'טים כבר לא נערמים אחד על השני, גם במשחק אמיתי: כשמגיעות כמה תוצאות ברצף, הווידג'ט מציג מיד את האחרונה.
