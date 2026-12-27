@@ -70,6 +70,11 @@ public abstract class WidgetRenderTest {
     public static class AlbumOwn extends WidgetRenderTest { @Test public void albumOwn() throws Exception { ownDigits(); design("album"); } }
     public static class AlbumOwnEn extends WidgetRenderTest { @Test public void albumOwnEn() throws Exception { english = true; ownDigits(); design("album"); } }
 
+    public static class ClassicOwn extends WidgetRenderTest { @Test public void classicOwn() throws Exception { ownDigits(); design("classic"); } }
+    public static class ClassicOwnEn extends WidgetRenderTest { @Test public void classicOwnEn() throws Exception { english = true; ownDigits(); design("classic"); } }
+    public static class FlatOwn extends WidgetRenderTest { @Test public void flatOwn() throws Exception { ownDigits(); design("flat"); } }
+    public static class FlatOwnEn extends WidgetRenderTest { @Test public void flatOwnEn() throws Exception { english = true; ownDigits(); design("flat"); } }
+
     /** The phone lets the app redraw every minute: the design's own digits in the clock and the countdown. */
     static void ownDigits() {
         android.content.Context a = RuntimeEnvironment.getApplication();
@@ -102,7 +107,7 @@ public abstract class WidgetRenderTest {
                 for (org.robolectric.shadows.ShadowAlarmManager.ScheduledAlarm s : al.getScheduledAlarms())
                     if (org.robolectric.Shadows.shadowOf(s.operation).getRequestCode() == 7305) at = s.triggerAtTime;
                 long in = at - System.currentTimeMillis();
-                assertTrue(x + " " + at, x.equals("studio") || x.equals("album") ? at % 60_000 == 0 && in > 0 && in <= 60_500 : at == 0);
+                assertTrue(x + " " + at, !x.equals("restricted") ? at % 60_000 == 0 && in > 0 && in <= 60_500 : at == 0);
             }
         }
 

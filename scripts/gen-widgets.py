@@ -9,7 +9,7 @@ an id. A RemoteViews layout may hold only the framework's simple views (FrameLay
 TextClock, Chronometer). A home screen never loads an app's fonts (it inflates these layouts in a restricted context), so
 every fixed text is an ImageView whose tag says how to draw it (font, size, lines, alignment, text): WidgetArt draws it in
 the app, in the design's font, and the tint gives its colour by day and by night. Only what ticks by itself (the clock and
-the countdown) is live text, in a font every phone has. Studio and the sticker album have a second set of layouts (w_*_o) with no live text
+the countdown) is live text, in a font every phone has. Every design has a second set of layouts (w_*_o) with no live text
 at all: the digits are images redrawn every minute (tag "dig|size|text"), and the seconds are a wheel of the sixty numbers
 that the system's AnalogClock turns behind a window (tag "wheel|size"). See WidgetArt.own(). Paddings are symmetrical (left = right) and margins use start / end.
 """
@@ -75,7 +75,7 @@ class D:
     def dig(s, size, color, text='00', **a): return E('ImageView', how=f'dig|{size:g}|{text}', scaleType='center', tint=color, importantForAccessibility='no', **a)
     def wheel(s, id, size, color='#FFFFFF', **a):
         none = '@drawable/w_none'
-        return box(E('AnalogClock', id=id + 'w', w=4, h=4, lg='center', dial=none, hand_hour=none, hand_minute=none, hand_second=none, hand_secondTint=color, importantForAccessibility='no'),
+        return box(E('AnalogClock', id=id + 'w', w=4, h=4, lg='center', dial=none, hand_hour=none, hand_minute=none, hand_second=none, hand_secondTint=res(color, 'color'), importantForAccessibility='no'),
                    id=id, how=f'wheel|{size:g}', w=round(size), h=round(size), dir='ltr', **a)
     def time(s, size, color, **a): return box(s.dig(size, color, '00:00', id='c_time')) if s.own else box(s.k(size, color, tag='TextClock', id='c_time', format24Hour='HH:mm', format12Hour='HH:mm', **a))
     def sec(s, size, color, side, ms=0, **a):
@@ -133,52 +133,52 @@ def strip(d, icon, num, tint, color, h, label=None, sub=None, cell=None, gap=5, 
     return row(*out, w='m', h=h, id='l_titles', **a)
 
 # ------------------------------------------------------------------ classic: the moving red wallpaper, glass panes and the red glass card
-C = D('classic', 'classic', 'noto_sans_hebrew', 'noto_sans_hebrew', True)
-def c_root(*k): return root(C, img('w_classic_wall', w='m', h='m', scaleType='centerCrop'), *k, box(w='m', h='m', bg='wc_edge'), bg='wc_clip')
-def c_text(name=13.5, sub=10, when=True):
-    return col(C.title(name, '#FFFFFF', id='n_name'), C.t(sub, '#E6FFFFFF', id='n_cs', mt=1), C.t(sub, '#E6FFFFFF', id='n_when', mt=1) if when else None, wt=1, ms=9)
-def c_pair(s): return box(C.crest('n_hc', s, lg='start|center_vertical'), C.crest('n_ac', s, lg='end|center_vertical', bg='w_disc_ring'), w=s * 1.72, h=s)
-layout('w_classic_row', c_root(inn(
-    row(row(c_pair(40), c_text(), w=0, wt=1, h='m', bg='wc_red', p=(11, 0)),
-        C.count(21, 9, 'wc_tx', 'wc_mu', cell='wc_glass_s', w=36, gap=4, pad=(0, 13, 11), lgap=6, ms=6, h='m'), msg(C, 12, 'wc_tx', bg='wc_glass', h='m', w=120, ms=6),
-        id='n_next', w='m', h='m', p=6),
-    live((8, 8)),
-    none(C, 16, 'wc_tx'))))
+for C, o in ((D('classic', 'classic', 'noto_sans_hebrew', 'noto_sans_hebrew', True), ''), (D('classic', 'classic', 'noto_sans_hebrew', 'noto_sans_hebrew', True, own=True), '_o')):
+    def c_root(*k): return root(C, img('w_classic_wall', w='m', h='m', scaleType='centerCrop'), *k, box(w='m', h='m', bg='wc_edge'), bg='wc_clip')
+    def c_text(name=13.5, sub=10, when=True):
+        return col(C.title(name, '#FFFFFF', id='n_name'), C.t(sub, '#E6FFFFFF', id='n_cs', mt=1), C.t(sub, '#E6FFFFFF', id='n_when', mt=1) if when else None, wt=1, ms=9)
+    def c_pair(s): return box(C.crest('n_hc', s, lg='start|center_vertical'), C.crest('n_ac', s, lg='end|center_vertical', bg='w_disc_ring'), w=s * 1.72, h=s)
+    layout('w_classic_row' + o, c_root(inn(
+        row(row(c_pair(40), c_text(), w=0, wt=1, h='m', bg='wc_red', p=(11, 0)),
+            C.count(21, 9, 'wc_tx', 'wc_mu', cell='wc_glass_s', w=36, gap=4, pad=(0, 13, 11), lgap=6, ms=6, h='m'), msg(C, 12, 'wc_tx', bg='wc_glass', h='m', w=120, ms=6),
+            id='n_next', w='m', h='m', p=6),
+        live((8, 8)),
+        none(C, 16, 'wc_tx'))))
 
-def c_card(small):
-    if small: body = col(row(c_pair(27), col(C.title(11.5, '#FFFFFF', id='n_name'), C.t(9.5, '#E6FFFFFF', id='n_cs'), wt=1, ms=7),
-                             col(C.t(9.5, '#FFFFFF', id='n_day', bold=True), C.d(12, '#FFFFFF', id='n_time', mt=3), g='end', ms=5), w='m'),
-                         C.count(19, 8.5, '#FFFFFF', '#E6FFFFFF', cell='wc_box', gap=5, pad=(0, 6, 4), lgap=3, stretch=True, mt=6), msg(C, 11, '#FFFFFF', w='m', mt=6), id='n_next', w='m', h='m', g='center', p=(9, 0), bg='wc_red')
-    else: body = row(c_pair(36), c_text(13, 10), C.count(19, 8.5, '#FFFFFF', '#E6FFFFFF', cell='wc_box', w=34, gap=4, pad=(0, 9, 6), lgap=4, ms=6), msg(C, 11, '#FFFFFF', ms=6), id='n_next', w='m', h='m', p=(11, 0), bg='wc_red')
-    return box(body, live(0), none(C, 14, '#FFFFFF', bg='wc_red'), w='m', h='m')
-def c_clock(t, s): return row(C.time(t, 'wc_tx', ls='-0.03'), C.sec(s * .52, '#FFFFFF', s, bg='wc_sec', ms=6), g='center', dir='ltr')
-def c_dates(a, b): return col(C.title(a, 'wc_tx', 'יום רביעי', id='c_day'), C.t(b, 'wc_tx', '18.11.2026', id='c_greg'), C.t(b, 'wc_tx', 'ח\' בכסלו ה\'תשפ"ז', id='c_heb'), wt=1, ms=8 if a > 12 else 2)
-layout('w_classic_clock', c_root(col(
-    row(img('hpj_crest', w=50, h=50), c_dates(15, 11), c_clock(58, 25), w='m', wt=1, h=0),
-    strip(C, 16, 15, 'wc_gold', 'wc_tx', 42, label=8.5, cell='wc_glass_s', gap=5), box(c_card(False), w='m', h=68, mt=6, id='n_box'), w='m', h='m', p=(10, 6, 10))))
-layout('w_classic_clock_s', c_root(col(
-    row(c_dates(12, 9.5), c_clock(40, 19), w='m', wt=1, h=0),
-    strip(C, 13, 11, 'wc_gold', 'wc_rtx', 23, label=7.5, cell='wc_glass_s', gap=4, hide=True), box(c_card(True), w='m', h=94, mt=5, id='n_box'), w='m', h='m', p=(8, 3, 8))))
+    def c_card(small):
+        if small: body = col(row(c_pair(27), col(C.title(11.5, '#FFFFFF', id='n_name'), C.t(9.5, '#E6FFFFFF', id='n_cs'), wt=1, ms=7),
+                                 col(C.t(9.5, '#FFFFFF', id='n_day', bold=True), C.d(12, '#FFFFFF', id='n_time', mt=3), g='end', ms=5), w='m'),
+                             C.count(19, 8.5, '#FFFFFF', '#E6FFFFFF', cell='wc_box', gap=5, pad=(0, 6, 4), lgap=3, stretch=True, mt=6), msg(C, 11, '#FFFFFF', w='m', mt=6), id='n_next', w='m', h='m', g='center', p=(9, 0), bg='wc_red')
+        else: body = row(c_pair(36), c_text(13, 10), C.count(19, 8.5, '#FFFFFF', '#E6FFFFFF', cell='wc_box', w=34, gap=4, pad=(0, 9, 6), lgap=4, ms=6), msg(C, 11, '#FFFFFF', ms=6), id='n_next', w='m', h='m', p=(11, 0), bg='wc_red')
+        return box(body, live(0), none(C, 14, '#FFFFFF', bg='wc_red'), w='m', h='m')
+    def c_clock(t, s): return row(C.time(t, 'wc_tx', ls='-0.03'), C.sec(s * .52, '#FFFFFF', s, bg='wc_sec', ms=6), g='center', dir='ltr')
+    def c_dates(a, b): return col(C.title(a, 'wc_tx', 'יום רביעי', id='c_day'), C.t(b, 'wc_tx', '18.11.2026', id='c_greg'), C.t(b, 'wc_tx', 'ח\' בכסלו ה\'תשפ"ז', id='c_heb'), wt=1, ms=8 if a > 12 else 2)
+    layout('w_classic_clock' + o, c_root(col(
+        row(img('hpj_crest', w=50, h=50), c_dates(15, 11), c_clock(58, 25), w='m', wt=1, h=0),
+        strip(C, 16, 15, 'wc_gold', 'wc_tx', 42, label=8.5, cell='wc_glass_s', gap=5), box(c_card(False), w='m', h=68, mt=6, id='n_box'), w='m', h='m', p=(10, 6, 10))))
+    layout('w_classic_clock_s' + o, c_root(col(
+        row(c_dates(12, 9.5), c_clock(40, 19), w='m', wt=1, h=0),
+        strip(C, 13, 11, 'wc_gold', 'wc_rtx', 23, label=7.5, cell='wc_glass_s', gap=4, hide=True), box(c_card(True), w='m', h=94, mt=5, id='n_box'), w='m', h='m', p=(8, 3, 8))))
 
 # ------------------------------------------------------------------ flat: solid surfaces, no wallpaper, one plain red card
-F = D('flat', 'classic', 'noto_sans_hebrew', 'noto_sans_hebrew', True)
-layout('w_flat_row', root(F, inn(
-    row(F.crest('n_hc', 52), col(F.title(14, '#FFFFFF', id='n_name'), F.count(18, 8.5, '#FFFFFF', '#EBFFFFFF', cell='wf_box', gap=4, pad=(0, 5, 3), lgap=2, stretch=True, mt=3),
-        msg(F, 11.5, '#FFFFFF', mt=3), F.t(10, '#FFFFFF', id='n_all', mt=2), g='center', wt=1, w=0, ms=10, me=10), F.crest('n_ac', 52), id='n_next', w='m', h='m', p=(12, 0)),
-    live((12, 9)), none(F, 16, '#FFFFFF')), bg='wf_red_root'))
-def f_card(h, small):
-    pair = lambda: row(F.crest('n_hc', 30), F.crest('n_ac', 30, ms=5))
-    text = lambda: col(F.title(13, '#FFFFFF', id='n_name'), F.t(10, '#FFFFFF', id='n_cs'), F.t(10, '#FFFFFF', id='n_when'), wt=1, ms=8)
-    if small: body = col(row(pair(), text(), w='m'), F.count(17, 8.5, '#FFFFFF', '#EBFFFFFF', cell='wf_box', gap=4, pad=(0, 5, 2), lgap=2, stretch=True, mt=5), msg(F, 11, '#FFFFFF', w='m', mt=5), id='n_next', w='m', h='m', g='center', p=(9, 0))
-    else: body = row(pair(), text(), F.count(19, 8.5, '#FFFFFF', '#EBFFFFFF', cell='wf_box', w=33, gap=4, pad=(0, 9, 6), lgap=4, ms=6), msg(F, 11, '#FFFFFF', ms=6), id='n_next', w='m', h='m', p=(10, 0))
-    return box(body, live((7, 6)), none(F, 14, '#FFFFFF'), w='m', h=h, bg='wf_red')
-def f_clock(t, s): return row(F.time(t, 'wf_tx', ls='-0.03'), F.k(s, 'wf_rtx', tag='TextClock', id='c_sec', format24Hour='ss', format12Hour='ss', ms=6), g='bottom', dir='ltr')
-layout('w_flat_clock', root(F, col(
-    row(img('hpj_crest', w=50, h=50), col(F.title(15, 'wf_tx', 'יום רביעי', id='c_day'), F.t(11, 'wf_mu', '18.11.2026', id='c_greg'), F.t(11, 'wf_mu', 'ח\' בכסלו ה\'תשפ"ז', id='c_heb'), wt=1, ms=8), f_clock(60, 24), w='m', wt=1, h=0),
-    strip(F, 16, 15, 'wf_rtx', 'wf_tx', 42, label=8.5, sub='wf_mu', cell='wf_card', gap=5), box(f_card('m', False), w='m', h=68, mt=6, id='n_box'), w='m', h='m', p=(11, 6, 11)), bg='wf_root'))
-layout('w_flat_clock_s', root(F, col(
-    row(col(F.title(12, 'wf_tx', 'יום רביעי', id='c_day'), F.t(9.5, 'wf_mu', '18.11.2026', id='c_greg'), F.t(9.5, 'wf_mu', 'ח\' בכסלו ה\'תשפ"ז', id='c_heb'), wt=1), f_clock(40, 17), w='m', wt=1, h=0),
-    strip(F, 13, 12, 'wf_rtx', 'wf_tx', 25, label=7.5, sub='wf_mu', cell='wf_card_s', gap=4, hide=True), box(f_card('m', True), w='m', h=94, mt=5, id='n_box'), w='m', h='m', p=(9, 3, 9)), bg='wf_root'))
+for F, o in ((D('flat', 'classic', 'noto_sans_hebrew', 'noto_sans_hebrew', True), ''), (D('flat', 'classic', 'noto_sans_hebrew', 'noto_sans_hebrew', True, own=True), '_o')):
+    layout('w_flat_row' + o, root(F, inn(
+        row(F.crest('n_hc', 52), col(F.title(14, '#FFFFFF', id='n_name'), F.count(18, 8.5, '#FFFFFF', '#EBFFFFFF', cell='wf_box', gap=4, pad=(0, 5, 3), lgap=2, stretch=True, mt=3),
+            msg(F, 11.5, '#FFFFFF', mt=3), F.t(10, '#FFFFFF', id='n_all', mt=2), g='center', wt=1, w=0, ms=10, me=10), F.crest('n_ac', 52), id='n_next', w='m', h='m', p=(12, 0)),
+        live((12, 9)), none(F, 16, '#FFFFFF')), bg='wf_red_root'))
+    def f_card(h, small):
+        pair = lambda: row(F.crest('n_hc', 30), F.crest('n_ac', 30, ms=5))
+        text = lambda: col(F.title(13, '#FFFFFF', id='n_name'), F.t(10, '#FFFFFF', id='n_cs'), F.t(10, '#FFFFFF', id='n_when'), wt=1, ms=8)
+        if small: body = col(row(pair(), text(), w='m'), F.count(17, 8.5, '#FFFFFF', '#EBFFFFFF', cell='wf_box', gap=4, pad=(0, 5, 2), lgap=2, stretch=True, mt=5), msg(F, 11, '#FFFFFF', w='m', mt=5), id='n_next', w='m', h='m', g='center', p=(9, 0))
+        else: body = row(pair(), text(), F.count(19, 8.5, '#FFFFFF', '#EBFFFFFF', cell='wf_box', w=33, gap=4, pad=(0, 9, 6), lgap=4, ms=6), msg(F, 11, '#FFFFFF', ms=6), id='n_next', w='m', h='m', p=(10, 0))
+        return box(body, live((7, 6)), none(F, 14, '#FFFFFF'), w='m', h=h, bg='wf_red')
+    def f_clock(t, s): return row(F.time(t, 'wf_tx', ls='-0.03'), box(F.wheel('c_sec', s, 'wf_rtx', lg='center'), id='c_secb', w=round(s * 1.25), ms=6) if F.own else F.k(s, 'wf_rtx', tag='TextClock', id='c_sec', format24Hour='ss', format12Hour='ss', ms=6), g='bottom', dir='ltr')
+    layout('w_flat_clock' + o, root(F, col(
+        row(img('hpj_crest', w=50, h=50), col(F.title(15, 'wf_tx', 'יום רביעי', id='c_day'), F.t(11, 'wf_mu', '18.11.2026', id='c_greg'), F.t(11, 'wf_mu', 'ח\' בכסלו ה\'תשפ"ז', id='c_heb'), wt=1, ms=8), f_clock(56 if F.own else 60, 23 if F.own else 24), w='m', wt=1, h=0),
+        strip(F, 16, 15, 'wf_rtx', 'wf_tx', 42, label=8.5, sub='wf_mu', cell='wf_card', gap=5), box(f_card('m', False), w='m', h=68, mt=6, id='n_box'), w='m', h='m', p=(11, 6, 11)), bg='wf_root'))
+    layout('w_flat_clock_s' + o, root(F, col(
+        row(col(F.title(12, 'wf_tx', 'יום רביעי', id='c_day'), F.t(9.5, 'wf_mu', '18.11.2026', id='c_greg'), F.t(9.5, 'wf_mu', 'ח\' בכסלו ה\'תשפ"ז', id='c_heb'), wt=1), f_clock(40, 17), w='m', wt=1, h=0),
+        strip(F, 13, 12, 'wf_rtx', 'wf_tx', 25, label=7.5, sub='wf_mu', cell='wf_card_s', gap=4, hide=True), box(f_card('m', True), w='m', h=94, mt=5, id='n_box'), w='m', h='m', p=(9, 3, 9)), bg='wf_root'))
 
 # ------------------------------------------------------------------ sticker album: paper pages with a fold, tilted stickers, a red countdown plate
 for A, o in ((D('album', 'album', 'hpj_album', 'noto_sans_hebrew', False), ''), (D('album', 'album', 'hpj_album', 'noto_sans_hebrew', False, own=True), '_o')):
