@@ -1,12 +1,12 @@
 /* מסך הבית: קרוסלת משחקים (קודם / הבא / שאחריו), מיקום בטבלאות, מובילי הקבוצה וחדשות */
 import { isEn, hasHeb, venueName } from '../core/i18n.js';
-import { html, useState, useEffect, useRef, useLayoutEffect, memo, portal, cx } from '../ui/html.js';
+import { html, useState, useEffect, useRef, useLayoutEffect, memo, cx } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
-import { useApp, useNow, Crest, Seg, Empty, ExtLink, VideoPop, usePhoto, Photo, useSeen, useLand } from '../ui/kit.js';
-import { LiveScore, Pts, LiveQ, LiveSides, periods } from '../ui/score.js';
+import { useApp, useNow, Crest, Seg, Empty, ExtLink, VideoPop, Photo, useSeen, useLand } from '../ui/kit.js';
+import { Pts, periods } from '../ui/score.js';
 import { ME, LINKS, CLUB_NEWS } from '../data/constants.js';
 import { DB, compLabel, won, gsOfG, demoFirst } from '../data/store.js';
-import { H, D, SEASON, fdLong, dtf } from '../core/env.js';
+import { H, D, SEASON, fdLong } from '../core/env.js';
 import { ytId, hlUrl, loadLeaders, savedLeaders, LCAT } from '../data/media.js';
 import { status } from '../data/refresh.js';
 import { split } from './looks/common.js';

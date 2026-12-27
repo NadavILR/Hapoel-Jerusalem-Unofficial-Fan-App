@@ -1,6 +1,6 @@
 /* טבלאות: ליגת ווינר, יורוקאפ (בתים), גביע ווינר (בתים + נוקאאוט), גביע המדינה; בראקטים של כל מפעל */
-import { html, useState, useEffect, Fragment, cx } from '../ui/html.js';
-import { useApp, Crest, Chips, HeaderSlot, Empty, Src } from '../ui/kit.js';
+import { html, useState, useEffect, cx } from '../ui/html.js';
+import { Crest, Chips, HeaderSlot, Empty, Src } from '../ui/kit.js';
 import { ME, BRT } from '../data/constants.js';
 import { DB } from '../data/store.js';
 import { brData } from '../data/s365.js';

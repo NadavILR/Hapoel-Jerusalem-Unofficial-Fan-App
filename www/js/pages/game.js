@@ -5,7 +5,7 @@ import { Icon } from '../ui/icons.js';
 import { useApp, useNow, Crest, Seg, Src, Skel } from '../ui/kit.js';
 import { LiveScore, HeadScore, Quarters, TeamStats, BoxScore, PlayByPlay, srcName } from '../ui/score.js';
 import { ME, LINKS } from '../data/constants.js';
-import { DB, compLabel, gsOfG, egCode, saveFinalGs, finalGs } from '../data/store.js';
+import { DB, gsOfG, egCode, saveFinalGs, finalGs } from '../data/store.js';
 import { pastLs, pastPbp, pastEl, gsLs, lsFinal, hasLs, hasSrc } from '../data/live.js';
 import { ytId, hlUrl } from '../data/media.js';
 import { fdLong } from '../core/env.js';

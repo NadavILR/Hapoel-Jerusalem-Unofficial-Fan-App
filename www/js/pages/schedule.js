@@ -3,7 +3,7 @@ import { venueName } from '../core/i18n.js';
 import { html, useState, useEffect, Fragment, cx } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
 import { useApp, Crest, Seg, Chips, HeaderSlot, Empty, ExtLink, Src } from '../ui/kit.js';
-import { ME, COMPS, CN, LINKS } from '../data/constants.js';
+import { COMPS, CN, LINKS } from '../data/constants.js';
 import { DB, compLabel, won } from '../data/store.js';
 import { useView, ViewBtn, Calendar } from './looks/cal.js';
 import { H, fmt, SEASON } from '../core/env.js';

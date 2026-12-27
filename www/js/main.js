@@ -1,5 +1,5 @@
 /* מעטפת האפליקציה: כותרת, סרגל ניווט, תפריט "עוד", לייב, התראות, תזכורות, עדכונים וחיבור לחלק הנייטיב */
-import { html, useState, useEffect, useRef, useCallback, useLayoutEffect, Fragment, cx, portal } from './ui/html.js';
+import { html, useState, useEffect, useRef, useCallback, useLayoutEffect, cx, portal } from './ui/html.js';
 import './core/wide.js';
 import { Icon } from './ui/icons.js';
 import { Skeletal } from './ui/skeleton.js';
@@ -8,8 +8,8 @@ import { storyImage } from './features/story.js';
 import { HeadScore } from './ui/score.js';
 import { isEn, lang, namesEn, teamNameHe } from './core/i18n.js';
 import './core/design.js';
-import { NATIVE, LS, H, MIN, plug, SEASON, VERSION, fmt, every, visible } from './core/env.js';
-import { ME, LINKS, COMPS, PF0 } from './data/constants.js';
+import { NATIVE, LS, H, MIN, plug, SEASON, fmt, every, visible } from './core/env.js';
+import { ME, LINKS, PF0 } from './data/constants.js';
 import { DB, markResult, liveGsCache, egCode, compLabel, crestNet, jerseyMap, changed, gsOf } from './data/store.js';
 import { refresh, prime, loadOnce, status } from './data/refresh.js';
 import { gsScan, squadOf } from './data/s365.js';
@@ -17,7 +17,7 @@ import { hlScan } from './data/media.js';
 import { pollLive, savedLive, saveLive } from './data/live.js';
 import { mkDemo, demoNames, demoRun, demoAt, demoSoon, STEP } from './data/demo.js';
 import { checkUpdate } from './data/updates.js';
-import { NT, LN, permOf, askPerm, syncReminders, deviceNotify, firedOnce } from './features/notify.js';
+import { NT, LN, permOf, syncReminders, deviceNotify, firedOnce } from './features/notify.js';
 import Home, { carHome } from './pages/home.js';
 import Schedule from './pages/schedule.js';
 import Standings from './pages/standings.js';

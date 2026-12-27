@@ -1,7 +1,7 @@
 /* הסטורי של "אלבום מדבקות" ושל "סטודיו": כל אחד מצייר תמונה מלאה בשפה של העיצוב שלו.
    המיקומים כתובים לעברית; באנגלית הכל מתהפך (צד ימין הוא ההתחלה). הספירה לאחור תמיד משמאל לימין.
    אינסטגרם מכסה את החלק העליון והתחתון, ולכן כל הטקסט בין 230 ל-1760 */
-import { D, H, fdLong, fmt } from '../core/env.js';
+import { D, H, fdLong } from '../core/env.js';
 import { ME } from '../data/constants.js';
 import { DB, compLabel, gsOf } from '../data/store.js';
 import { cutOf } from '../data/media.js';

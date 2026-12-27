@@ -2,7 +2,7 @@
 import { html, useState, cx } from '../ui/html.js';
 import { useApp, Chips, HeaderSlot, Photo, usePhoto, Empty, ExtLink, Seg, Src } from '../ui/kit.js';
 import { SplitTable, isDnp } from '../ui/score.js';
-import { ME, COMPS, CN, LINKS } from '../data/constants.js';
+import { COMPS, CN, LINKS } from '../data/constants.js';
 import { DB, gsOf, posGroups } from '../data/store.js';
 import { SEASON, fmt } from '../core/env.js';
 

@@ -1,5 +1,5 @@
 /* "אלבום מדבקות": חבילה חדשה בכל יום. המדבקות שנפתחות נשמרות במכשיר ומודבקות בעמוד המדבקות (Stickers), שנפתח מ"עוד" */
-import { html, cx, useApp, useState, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, End, Acts, Quarters, Bell, where, split, tap, isPend, useGames, Gate, places, news, NewsList, useSched, useStand, Full, plus, useSeason, avgOf, Avgs, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, store, whenT, f1, useEffect, HeaderSlot, Chips, posGroups, isEn, useSeen, periods } from './base.js';
+import { html, cx, useApp, useState, Icon, Crest, Photo, ME, compLabel, won, fmt, fdLong, count, Score, Acts, Quarters, where, split, tap, isPend, useGames, Gate, places, news, NewsList, useSched, useStand, Full, useSeason, avgOf, bio, NAVS, Dot, useLinks, NoSquad, Staff, DB, finalOf, LiveSc, liveCap, store, whenT, f1, useEffect, HeaderSlot, Chips, posGroups, isEn, useSeen, periods } from './base.js';
 import { t } from '../../core/i18n.js';
 import { Seg } from '../../ui/kit.js';
 

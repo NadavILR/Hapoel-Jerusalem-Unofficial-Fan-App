@@ -1,6 +1,6 @@
 /* עמודי הנתונים (מתוך "עוד" וממסך הבית): סטטיסטיקה, תקצירים וחדשות.
    הפתיח של הסטטיסטיקה (Stats) וצורת המספרים (Num) באים מהעיצוב עצמו; הסידור והצבעים ב-css/looks.css */
-import { html, useState, cx, useApp, Crest, Photo, compLabel, won, fmt, tap, split, isEn, stop, Icon, Score, DB } from './common.js';
+import { html, useState, cx, useApp, Crest, Photo, compLabel, won, fmt, tap, split, isEn, Icon, Score, DB } from './common.js';
 import { useEffect } from '../../ui/html.js';
 import { Chips, HeaderSlot, Empty, ExtLink, Src, VideoPop } from '../../ui/kit.js';
 import { hasHeb } from '../../core/i18n.js';

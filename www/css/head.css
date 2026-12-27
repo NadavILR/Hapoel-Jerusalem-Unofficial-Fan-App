@@ -6,7 +6,7 @@ html:is(.air, .wd) #hd :is(.sub, .unofficial) { display: block; margin: 0; paddi
 html:is(.air, .wd) #hd .icon-btn { flex: none; width: 42px; height: 42px; border: 0; box-shadow: none; background: none; color: inherit; } html:is(.air, .wd) #hd .hd-bk { color: #fff; }
 html:is(.air, .wd) #hd .badge { top: 2px; inset-inline-end: 1px; }
 
-html.air { --hf: 34px; --hcs: polygon(0 0, 100% 0, 100% 100%, 16px 100%); --hct: polygon(0 0, 100% 0, 100% 100%, 7px 100%); } html.air.en { --hcs: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); --hct: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
+html.air { --hf: 34px; }
 
 /* סטודיו: כל דבר על לוח משלו, תלויים על הקיר */
 html.studio { --hf: 27px; --hw: 900; --hwl: #F2F2F2; } html.studio.dark { --hwl: #33373E; } html.studio #hd.bar { background: var(--hwl); } html.studio #hd .hd-in { min-height: 66px; margin-inline: -8px; gap: var(--g); } html.studio #hd .hd-in > * { box-sizing: border-box; height: 54px; background: var(--pn); border-radius: var(--rr); clip-path: none; }

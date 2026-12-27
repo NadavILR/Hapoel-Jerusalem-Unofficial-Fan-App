@@ -60,15 +60,11 @@ export const Toggle = ({ on, set, label, sub, disabled }) => html`<button role="
   <span class="grow"><span class="li-t" style=${{ display: 'block', fontWeight: 600 }}>${label}</span>${sub ? html`<span class="li-s" style=${{ display: 'block' }}>${sub}</span>` : null}</span>
   <span class="tg" aria-checked=${String(!!on)} disabled=${disabled}></span></button>`;
 export const Skel = ({ n = 5, h = 56 }) => html`<div class="stack-s" aria-busy="true" aria-label="טוען">${Array.from({ length: n }, (_, i) => html`<div key=${i} class="sk" style=${{ height: h }}></div>`)}</div>`;
-export const Section = ({ title, aside, children, cls = '' }) => html`<section class=${cx('glass r-lg', cls)}>
-  ${title ? html`<div class="row between pad-x" style=${{ paddingTop: 12, paddingBottom: 4 }}><h2 class="sec-t" style=${{ margin: 0 }}>${title}</h2>${aside || null}</div>` : null}${children}</section>`;
 export const Empty = ({ title, sub, children }) => html`<div class="glass r-lg pad col center" style=${{ alignItems: 'center', gap: 8, padding: '22px 18px' }}>
   <div class="ic-soft"><${Icon} n="ball" s=${20}/></div><div class="t-m">${title}</div>${sub ? html`<div class="t-s mu">${sub}</div>` : null}${children || null}</div>`;
 export const ExtLink = ({ href, children, cls = 'link t-s', style }) => html`<a href=${href} target="_blank" rel="noopener noreferrer" class=${cls} style=${style}>${children}<${Icon} n="ext" s=${13}/></a>`;
 /* שורת המקור בתחתית כל עמוד */
 export const Src = ({ children }) => html`<div class="t-xs mu" style=${{ textAlign: 'start', padding: '2px 8px' }}>${children}</div>`;
-export const LinkRows = ({ items }) => html`<div class="glass lite r-lg" style=${{ overflow: 'hidden' }}>${items.filter(Boolean).map(([href, l], i) => html`<a key=${i} href=${href} target="_blank" rel="noopener noreferrer" class="li press"><span class="ic-soft" style=${{ width: 32, height: 32, borderRadius: 10 }}><${Icon} n="ext" s=${15}/></span><span class="grow b t-s">${l}</span><${Icon} n="fwd" s=${16} cls="mu"/></a>`)}</div>`;
-
 /* גיליון תחתון */
 export function Sheet({ onClose, children, label }) {
   useEffect(() => { const k = e => { if (e.key === 'Escape') onClose(); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, []);

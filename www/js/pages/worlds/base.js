@@ -44,7 +44,6 @@ export function places() {
   return [i >= 0 && { k: 'league', n: 'ליגת ווינר', i: i + 1, w: DB.LG[i].w, l: DB.LG[i].l, of: DB.LG.length }, j >= 0 && g[1][j][1] != null && { k: 'euro', n: 'יורוקאפ', i: j + 1, w: g[1][j][1], l: g[1][j][2], of: g[1].length }].filter(Boolean);
 }
 export const top = k => season('all').pl.slice().sort((a, b) => b.avg[k] - a.avg[k]);
-export const streak = () => { const p = played(); let n = 0; for (const f of p) { if (won(f) !== won(p[0])) break; n++; } return p.length ? { n, w: won(p[0]) } : { n: 0, w: true }; };
 export const useSeason = () => useMemo(() => season('all'), [DB.PL.length, DB.F.filter(f => f.r).length]);
 
 /* לוח המשחקים: סינון לפי מפעל, מעבר אל המשחק הבא, וחזרה למקום שבו היו */
@@ -97,4 +96,3 @@ export function NewsImg({ i = 0 }) { const n = news()[i] || {}, [bad, setBad] = 
 /* ערכים שנשמרים במכשיר */
 export const store = { get: (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 export const avgOf = (s, p) => s.pl.find(x => x.p === p);
-export const Avgs = ({ x, cls }) => x ? html`<div class=${cx('w-avg', cls)}>${[['נק׳', 'pts'], ['ריב׳', 'reb'], ['אס׳', 'ast'], ['דק׳', 'min']].map(([l, k]) => html`<span key=${k}><b class="num ltr">${f1(x.avg[k])}</b><i>${l}</i></span>`)}</div>` : null;
