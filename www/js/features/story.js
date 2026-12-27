@@ -18,9 +18,9 @@ const ICACHE = new Map();
 const imgLoad = src => { if (!ICACHE.has(src)) ICACHE.set(src, imgGet(src).then(i => { if (!i) ICACHE.delete(src); return i; })); return ICACHE.get(src); };
 const art = (g, L, o) => { const f = ART[getDesign()]; return f ? f(g, L, o, { dark: o.dark ?? isDark(), crest: crestImg, img: imgLoad }) : null; };
 const imgGet = src => new Promise(res => { if (!src) return res(null); const i = new Image(); i.crossOrigin = 'anonymous'; i.referrerPolicy = 'no-referrer'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
-async function crestImg(n) {
+async function crestImg(n, dark) {
   if (n === ME) return imgLoad('icons/club-logo.png');
-  for (const s of crestSrcs(n)) { const i = await imgLoad(s); if (i) return i; }
+  for (const s of crestSrcs(n, dark)) { const i = await imgLoad(s); if (i) return i; }
   const j = await crestBackup().catch(() => null), v = j && j[n]; return crestDataOk(v) ? imgLoad(v) : null;
 }
 /* טשטוש זול לרקע שמאחורי הזכוכית: הקטנה והגדלה חזרה */
@@ -40,7 +40,7 @@ export async function storyCard(g, L, o = {}) {
   const F = (w, s) => w + ' ' + s + 'px "Noto Sans Hebrew", sans-serif';
   const T = (t, y, w, s, col = fg, al = 'center', xx = W / 2) => { x.font = F(w, s); x.fillStyle = col; x.textAlign = al; x.direction = isEn() ? 'ltr' : 'rtl'; x.fillText(teamName(t), xx, y); };
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
-  const hm = g.h ? ME : g.o, aw = g.h ? g.o : ME, [ih, ia] = await Promise.all([crestImg(hm), crestImg(aw)]);
+  const hm = g.h ? ME : g.o, aw = g.h ? g.o : ME, [ih, ia] = await Promise.all([crestImg(hm, dark || red), crestImg(aw, dark || red)]);
   /* משחק שהסתיים: אותו מבנה כמו משחק בלייב, עם "סיום" במקום "לייב" */
   const live = L && (L.status === 'live' || fin), { x: cx0, y: cy, w: cw, h: ch, r: cr } = cardRect(live), IN = 80, L0 = cx0 + IN, R0 = cx0 + cw - IN;
   /* זכוכית: הרקע מטושטש, שכבה שקופה, קו מתאר וברק עליון */

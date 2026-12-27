@@ -2,7 +2,7 @@
 import { isEn } from '../core/i18n.js';
 import { LS, H, SEASON, NATIVE } from '../core/env.js';
 import { ME, COMPS, CN, OFFICIAL, isClubNews } from './constants.js';
-import { CREST_PATHS } from './crest-map.js';
+import { CREST_PATHS, CREST_LOCAL, CREST_DARK } from './crest-map.js';
 
 export const DB = {
   ok: false, shape: false, ASOF: '—', updated: '', F: [], LG: [], PL: [], ST: [], OF: [], TP: '', M365: {}, PBP: {}, GP: {}, GS: {},
@@ -148,7 +148,11 @@ export const gsOf = id => DB.GS[id] && DB.GS[id].pl ? DB.GS[id] : gsCache()[id] 
 /* ---------- סמלי קבוצות ---------- */
 export const CBASE = 'https://imagecache.365scores.com/image/upload/f_png,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/';
 /* עד 320 פיקסלים: חלק מהסמלים במקור הם בגודל 3000 פיקסלים ונטענים לאט */
-export const crestSrcs = n => { const v = DB.CR[n]; if (!v) return []; const a = v.startsWith('http') ? v : CBASE + v, o = [a.replace('/f_png,c_limit,', '/f_png,w_160,h_160,c_limit,')]; if (a.startsWith(CBASE)) o.push(a.replace('f_png,c_limit', 'f_png,w_64,h_64,c_limit')); return o; };
+export const crestNet = n => { const v = DB.CR[n]; if (!v) return []; const a = v.startsWith('http') ? v : CBASE + v, o = [a.replace('/f_png,c_limit,', '/f_png,w_160,h_160,c_limit,')]; if (a.startsWith(CBASE)) o.push(a.replace('f_png,c_limit', 'f_png,w_64,h_64,c_limit')); return o; };
+/* הסמל שבאפליקציה (ולרקע כהה הגרסה שלו), ואחריו הקישורים. לצד הנייטיב נשלח תמיד הקישור (crestNet): הוא מוצא לפיו את אותם קבצים */
+const crestId = n => { const m = /\/Competitors\/(\d+)$/.exec(DB.CR[n] || ''); return m ? +m[1] : 0; };
+export const hasDark = n => CREST_DARK.has(crestId(n));
+export const crestSrcs = (n, dark) => { const id = crestId(n); return (CREST_LOCAL.has(id) ? ['crests/' + id + (dark && CREST_DARK.has(id) ? '-d' : '') + '.webp'] : []).concat(crestNet(n)); };
 export const crestUrl = n => n === ME ? 'icons/club-logo.png' : crestSrcs(n)[0] || '';
 /* שמות שחקני הפועל לפי מספר החולצה (לכרטיס הלייב הנייטיב) */
 export const jerseyMap = () => { const o = {}; DB.PL.forEach(r => { if (r && r[0] !== '' && r[1]) o[String(r[0])] = String(r[1]); }); return o; };

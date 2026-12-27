@@ -9,7 +9,7 @@ import { isEn, lang, namesEn, teamNameHe } from './core/i18n.js';
 import './core/design.js';
 import { NATIVE, LS, H, MIN, plug, SEASON, VERSION, fmt, every, visible } from './core/env.js';
 import { ME, LINKS, COMPS, PF0 } from './data/constants.js';
-import { DB, markResult, liveGsCache, egCode, compLabel, crestSrcs, jerseyMap, changed, gsOf } from './data/store.js';
+import { DB, markResult, liveGsCache, egCode, compLabel, crestNet, jerseyMap, changed, gsOf } from './data/store.js';
 import { refresh, prime, loadOnce, status } from './data/refresh.js';
 import { gsScan, squadOf } from './data/s365.js';
 import { hlScan } from './data/media.js';
@@ -177,7 +177,7 @@ function App() {
     const P = plug('LiveActivity'); if (!P || !DB.ok) return;
     const sync = () => {
       const games = DB.F.filter(f => !f.r && !f.tbd && f.t > Date.now() - 3 * H && (!f.c || !pf.comps || pf.comps[f.c])).sort((a, b) => a.t - b.t).slice(0, 8)
-        .map(f => ({ t: f.t, c: f.c || '', eg: f.c === 'euro' ? egCode(f) || 0 : 0, l: compLabel(f), o: teamNameHe(f.o), h: f.h ? 1 : 0, v: f.v || '', img: crestSrcs(f.o)[0] || '' }));
+        .map(f => ({ t: f.t, c: f.c || '', eg: f.c === 'euro' ? egCode(f) || 0 : 0, l: compLabel(f), o: teamNameHe(f.o), h: f.h ? 1 : 0, v: f.v || '', img: crestNet(f.o)[0] || '' }));
       P.sync({ on: pf.on !== 0 && pf.live !== 0, games, jer: jerseyMap(), bg: pf.bg === 1, quarter: !!pf.quarter, comps: pf.comps || {}, sched: pf.on !== 0 && !!pf.sched, lang: lang(), ...(isEn() ? { names: namesEn(Object.values(jerseyMap())) } : {}) }).then(() => P.group && P.group()).catch(() => { });
     };
     /* עדכוני לוח המשחקים שנשלחו כשהאפליקציה הייתה סגורה – גם למרכז ההתראות */
@@ -188,7 +188,7 @@ function App() {
   const demoSend = (L0, t0, first) => {
     const d = demoR.current = { t0, run: demoRun(L0) }, n = DB.F.find(f => f.id === L0.app), P = plug('LiveActivity'); LS.set('hpj-demo', { L0, t0 }); setDemo(demoAt(d));
     if (!P || !P.demoGame || !n) return;
-    const me = { name: ME }, them = { name: teamNameHe(n.o), img: crestSrcs(n.o)[0] || null };
+    const me = { name: ME }, them = { name: teamNameHe(n.o), img: crestNet(n.o)[0] || null };
     P.demoGame({ game: { t0, every: STEP, t: n.t, c: n.c || '', comp: compLabel(n), home: n.h ? me : them, away: n.h ? them : me, steps: d.run.map(L => { const p = L.pbp[0]; return [L.st, L.clock, p ? (p.clock ? p.clock + ' · ' : '') + p.text : '', L.hs, L.as, +L.el.toFixed(2), L.status === 'end' ? 1 : 0]; }) } })
       .then(x => { if (!first || !x) return; if (x.shown === false) toast('כדי לראות את התוצאה בלייב במגש ההתראות יש לאשר התראות לאפליקציה בהגדרות המכשיר'); else if (x.alerts === false) toast('התראות המשחק כבויות בהגדרות, ולכן לא יישלחו גם במצב בדיקה'); }).catch(() => { });
   };

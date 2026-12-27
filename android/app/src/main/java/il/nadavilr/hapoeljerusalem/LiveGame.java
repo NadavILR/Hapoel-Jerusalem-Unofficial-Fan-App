@@ -113,6 +113,48 @@ final class LiveGame {
 
     private static final Map<String, Bitmap> CRESTS = new HashMap<>();
 
+    /** The crests that have another version for a dark background: the usual one → the one for dark. */
+    private static final Map<Bitmap, Bitmap> ON_DARK = new HashMap<>();
+    private static final java.util.regex.Pattern CREST_ID = java.util.regex.Pattern.compile("/Competitors/(\\d+)");
+
+    /** A EuroCup club's crest that comes with the app (www/crests, by its 365scores number), or null. */
+    static Bitmap appCrest(Context c, String url) {
+        java.util.regex.Matcher m = CREST_ID.matcher(url == null ? "" : url);
+        if (!m.find()) return null;
+        String key = "app:" + m.group(1);
+        synchronized (CRESTS) {
+            if (CRESTS.containsKey(key)) return CRESTS.get(key);
+            Bitmap b = asset(c, m.group(1) + ".webp"), d = b == null ? null : asset(c, m.group(1) + "-d.webp");
+            if (d != null) ON_DARK.put(b, d);
+            CRESTS.put(key, b);
+            return b;
+        }
+    }
+
+    private static Bitmap asset(Context c, String name) {
+        try (InputStream in = c.getAssets().open("public/crests/" + name)) {
+            Bitmap raw = BitmapFactory.decodeStream(in);
+            return raw == null ? null : square(raw, 192);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** The version of this crest for a dark background (the same one when there is no other). */
+    static Bitmap onDark(Bitmap b) {
+        synchronized (CRESTS) {
+            Bitmap d = ON_DARK.get(b);
+            return d == null ? b : d;
+        }
+    }
+
+    /** Shows a crest on a background that follows the phone's mode: the phone takes the version it needs, also later. */
+    static void show(RemoteViews v, int id, Bitmap b) {
+        Bitmap d = onDark(b);
+        if (d == b) v.setImageViewBitmap(id, b);
+        else v.setIcon(id, "setImageIcon", android.graphics.drawable.Icon.createWithBitmap(b), android.graphics.drawable.Icon.createWithBitmap(d));
+    }
+
     /** Downloads a crest (365scores image server only), cached. Call off the main thread. */
     static Bitmap crest(String url) {
         if (url == null || !url.startsWith("https://")) return null;
@@ -155,7 +197,8 @@ final class LiveGame {
     /** The crest for one side: Hapoel's from the app, the opponent's from 365scores. Call off the main thread. */
     static Bitmap crestFor(Context c, String team, String url) {
         if (team != null && team.contains(TEAM)) return hapoelCrest(c);
-        return crest(url);
+        Bitmap b = appCrest(c, url);
+        return b != null ? b : crest(url);
     }
 
     /** The crest centred on a transparent square, so it is not stretched. */
@@ -176,9 +219,9 @@ final class LiveGame {
         String st = fin ? "סיום" : g.status + (g.clock.isEmpty() ? "" : (g.status.isEmpty() ? "" : " • ") + g.clock);
         v.setTextViewText(R.id.status, En.out(RLM + (st.isEmpty() ? "לייב" : st) + RLM));
         v.setInt(R.id.status, "setBackgroundResource", fin ? R.drawable.notif_pill_final : R.drawable.notif_pill);
-        if (homeCrest != null) v.setImageViewBitmap(R.id.home_crest, homeCrest);
+        if (homeCrest != null) show(v, R.id.home_crest, homeCrest);
         else v.setViewVisibility(R.id.home_crest, View.GONE);
-        if (awayCrest != null) v.setImageViewBitmap(R.id.away_crest, awayCrest);
+        if (awayCrest != null) show(v, R.id.away_crest, awayCrest);
         else v.setViewVisibility(R.id.away_crest, View.GONE);
         v.setContentDescription(R.id.home_crest, En.out(g.homeName));
         v.setContentDescription(R.id.away_crest, En.out(g.awayName));

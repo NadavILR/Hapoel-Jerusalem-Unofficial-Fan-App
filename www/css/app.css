@@ -648,3 +648,7 @@ html.studio .demo-p small { font-size: 16px; }
 .demo-g .ls { border-radius: var(--r-md); overflow: hidden; background: var(--faint); } .demo-g .li { width: 100%; min-height: 72px; line-height: 1.3; text-align: start; } .demo-g .li > span > span { display: block; } .demo-g .li > :is(b, svg) { flex: none; color: var(--red-tx, var(--red)); }
 .demo-g .li.on { background: var(--red); } .demo-g .li.on :is(.li-t, .li-s) { color: #fff; }
 html.en .demo-g .go-i { transform: scaleX(-1); } html.album .demo-g .ls { border-radius: 5px; } html.studio .demo-g .ls { border-radius: var(--rr); }
+
+/* איזו גרסה של סמל קבוצה מתאימה למשטח שהצבע שלו קבוע, ולא לפי מצב הטלפון (Crest ב-ui/kit.js) */
+.glass-red, .demo-g .li.on, html:not(.album, .studio) .hs-t { --crest-on: dark; }
+html.album :is(.al-k .im, .al-g.dn, .fr .fc, .hs .im, .mc-m:is(.w, .l, .lv)) { --crest-on: light; } html.album .al-g.sl.nx { --crest-on: dark; }

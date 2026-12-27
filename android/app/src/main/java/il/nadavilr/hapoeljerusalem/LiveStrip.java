@@ -120,7 +120,7 @@ final class LiveStrip {
             boolean host = i == 0, me = host == d.meHome;
             RectF r = host ? new RectF(W - side, 0, W, 54) : new RectF(0, 0, side, 54);
             round(r, 3, me ? RED : tile);
-            crest(i, host ? r.right - pad - cs / 2 : r.left + pad + cs / 2, 27, cs);
+            crest(i, host ? r.right - pad - cs / 2 : r.left + pad + cs / 2, 27, cs, night);
             number(score(i), num, size, host ? (r.left + r.right - in + 4) / 2 : (r.left + in - 4 + r.right) / 2, 27, me ? WHITE : tx);
         }
         RectF m = new RectF(side + g, 0, side + g + mid, 54);
@@ -155,7 +155,7 @@ final class LiveStrip {
             RectF n = host ? new RectF(r.left, r.top, foil.left, r.bottom) : new RectF(foil.right, r.top, r.right, r.bottom);
             fill(n, me ? RED : BLACK);
             cv.restore();
-            crest(i, foil.centerX(), cy, 36);
+            crest(i, foil.centerX(), cy, 36, false);
             // the clock's sticker covers 7 px of the number's side
             number(score(i), num, 31, host ? (n.left + 4 + n.right) / 2 : (n.left + n.right - 4) / 2, cy, WHITE);
             cv.restore();
@@ -209,7 +209,7 @@ final class LiveStrip {
             p.setShader(null);
             p.setColor(0x4DFFFFFF);
             ring(new RectF(x - 22.5f, 4.5f, x + 22.5f, 49.5f), 22.5f, 1);
-            crest(i, x, 27, 34);
+            crest(i, x, 27, 34, true);
             number(score(i), num, 29, (in + out) / 2, 27, WHITE);
         }
         RectF m = new RectF(W / 2 - mid / 2, 4, W / 2 + mid / 2, 50);
@@ -235,7 +235,7 @@ final class LiveStrip {
             boolean host = i == 0, me = host == d.meHome;
             RectF r = host ? new RectF(W - side, 0, W, 42) : new RectF(0, 0, side, 42);
             round(r, 11, me ? WHITE : BURGUNDY);
-            crest(i, host ? r.right - 8 - 16 : r.left + 8 + 16, 21, 32);
+            crest(i, host ? r.right - 8 - 16 : r.left + 8 + 16, 21, 32, true);
             number(score(i), num, 29, host ? (r.left + r.right - 40) / 2 : (r.left + 40 + r.right) / 2, 21, me ? RED : WHITE);
         }
         text(W / 2, 21, txt, 12.5f, 16, num, 19, WHITE, WHITE, 3);
@@ -316,8 +316,9 @@ final class LiveStrip {
         cv.drawText(s, x, y, p);
     }
 
-    private void crest(int i, float x, float y, float size) {
-        Bitmap b = cr[i];
+    /** {@code dark}: what is under the crest. */
+    private void crest(int i, float x, float y, float size, boolean dark) {
+        Bitmap b = dark ? LiveGame.onDark(cr[i]) : cr[i];
         if (b == null) return;
         p.setColor(WHITE);
         float k = size / Math.max(b.getWidth(), b.getHeight()), w = b.getWidth() * k / 2, h = b.getHeight() * k / 2;

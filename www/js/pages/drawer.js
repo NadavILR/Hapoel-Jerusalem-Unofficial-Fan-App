@@ -4,7 +4,7 @@ import { html, useState, useEffect, useRef, Fragment, cx, portal } from '../ui/h
 import { Icon } from '../ui/icons.js';
 import { useApp, FullPage } from '../ui/kit.js';
 import { ME } from '../data/constants.js';
-import { DB, compLabel, crestSrcs } from '../data/store.js';
+import { DB, compLabel, crestNet } from '../data/store.js';
 import { plug, ago, dtf, fmt, H } from '../core/env.js';
 import { NT, deviceNotify, askPerm } from '../features/notify.js';
 
@@ -54,7 +54,7 @@ function NotifTest({ onClose }) {
     [null, game(NT.fin(f, [97, 101], true), 'final', [97, 101], { ot: true }), 'סיום אחרי הארכה – הפסד'],
     [null, [{ title: 'תוצאה חיה', l2: 'הסמלים, התוצאה, הרבע, השעון ומהלך המשחק (נעלם אחרי 20 שניות)' }, () => {
       if (!P || !P.demo) return A.toast('תוצאה חיה קיימת רק באפליקציית האנדרואיד');
-      P.demo({ t: f.t || 0, comp: compLabel(f), status: 'רבע 3', clock: '04:12', play: '04:12 · ' + ME + ' – שלשה', home: { name: NT.home(f), score: 66, img: f.h ? ME365 : crestSrcs(f.o)[0] || null }, away: { name: NT.away(f), score: 61, img: f.h ? crestSrcs(f.o)[0] || null : ME365 } }).catch(() => { });
+      P.demo({ t: f.t || 0, comp: compLabel(f), status: 'רבע 3', clock: '04:12', play: '04:12 · ' + ME + ' – שלשה', home: { name: NT.home(f), score: 66, img: f.h ? ME365 : crestNet(f.o)[0] || null }, away: { name: NT.away(f), score: 61, img: f.h ? crestNet(f.o)[0] || null : ME365 } }).catch(() => { });
       setTimeout(() => P.demo({}).catch(() => { }), 2e4);
     }], 'תוצאה חיה'],
     ['לוח המשחקים', sch('new', { title: 'משחק חדש בלוח המשחקים', l1: compLabel(f), l2: NT.match(f) }), 'משחק חדש'],

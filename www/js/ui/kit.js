@@ -1,8 +1,8 @@
 /* רכיבים משותפים */
 import { isEn } from '../core/i18n.js';
-import { html, useState, useEffect, useRef, useContext, createContext, portal, cx, memo } from './html.js';
+import { html, useState, useEffect, useLayoutEffect, useRef, useContext, createContext, portal, cx, memo } from './html.js';
 import { Icon } from './icons.js';
-import { subscribe, crestSrcs, crestBackup, crestDataOk } from '../data/store.js';
+import { subscribe, crestSrcs, hasDark, crestBackup, crestDataOk } from '../data/store.js';
 import { ME } from '../data/constants.js';
 
 /* מצב האפליקציה (ניווט, הודעות, העדפות, לייב) */
@@ -12,13 +12,19 @@ export const useApp = () => useContext(AppCtx);
 export const useDB = () => { const [, s] = useState(0); useEffect(() => subscribe(v => s(v)), []); };
 export const useNow = (ms = 1000) => { const [n, s] = useState(Date.now()); useEffect(() => { const i = setInterval(() => s(Date.now()), ms); return () => clearInterval(i); }, [ms]); return n; };
 
-/* סמל קבוצה: 365scores → עותק מקומי → אות ראשונה */
+/* מצב כהה, מתעדכן מיד כשהטלפון מחליף מצב */
+const MQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+export const useDark = () => { const [d, s] = useState(!!(MQ && MQ.matches)); useEffect(() => { if (!MQ) return; const f = () => s(MQ.matches); f(); MQ.addEventListener('change', f); return () => MQ.removeEventListener('change', f); }, []); return d; };
+/* סמל קבוצה: מהאפליקציה → 365scores → עותק שמור → אות ראשונה.
+   הגרסה (לרקע בהיר / כהה) לפי מצב הטלפון, אלא אם מה שמתחת לסמל קבוע: אז ה-CSS שלו אומר ‎--crest-on: dark / light (app.css) */
 export const Crest = memo(function Crest({ n, s = 40 }) {
+  const auto = useDark(), el = useRef(null), [on, setOn] = useState(''), dark = on ? on === 'dark' : auto;
+  useLayoutEffect(() => { if (el.current && hasDark(n)) setOn(getComputedStyle(el.current).getPropertyValue('--crest-on').trim()); });
   const [i, setI] = useState(0), [d, setD] = useState('');
   useEffect(() => { setI(0); setD(''); }, [n]);
-  const ss = n === ME ? [] : crestSrcs(n), src = n === ME ? 'icons/club-logo.png' : i < ss.length ? ss[i] : d;
+  const ss = n === ME ? [] : crestSrcs(n, dark), src = n === ME ? 'icons/club-logo.png' : i < ss.length ? ss[i] : d;
   useEffect(() => { if (n !== ME && i >= ss.length && !d) crestBackup().then(j => { const v = j && j[n]; if (crestDataOk(v)) setD(v); }); }, [n, i, ss.length]);
-  if (src) return html`<img src=${src} alt="" width=${s} height=${s} class="crest" style=${{ width: s, height: s }} referrerPolicy="no-referrer" decoding="async" onError=${() => i < ss.length ? setI(x => x + 1) : setD('')}/>`;
+  if (src) return html`<img ref=${el} src=${src} alt="" width=${s} height=${s} class="crest" style=${{ width: s, height: s }} referrerPolicy="no-referrer" decoding="async" onError=${() => i < ss.length ? setI(x => x + 1) : setD('')}/>`;
   return html`<div class="crest-l" style=${{ width: s, height: s, fontSize: s / 2.3 }} aria-hidden="true">${(n || '?')[0]}</div>`;
 });
 

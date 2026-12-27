@@ -87,7 +87,7 @@ async function studio(g, L, o, { dark, crest, img }) {
   const en = isEn(), KFF = en ? '"Air Digits", "Digits Latin", "Prime", ' + NOTO : '"Air Digits", "Prime", ' + NOTO;
   await fonts(['400', '700', '900'].flatMap(w => ['"Air Digits"', '"Digits Latin"', '"Prime"'].map(f => `${w} 80px ${f}`)).concat(['500 40px ' + NOTO, '700 40px ' + NOTO]));
   const P = pen(), { x } = P, S = state(g, L), KF = (w, s) => `${w} ${s}px ${KFF}`, N = (w, s) => `${w} ${s}px ${NOTO}`, C = dark ? { pn: '#25282E', tx: '#F5F5F5', mu: '#B6BAC1', soft: '#30343A', rt: '#FF6F69', line: 'rgba(255,255,255,.13)', wall: ['#33373E', '#24272C', '#17191D'] } : { pn: '#fff', tx: '#15171A', mu: '#54585F', soft: '#EFEFEF', rt: '#96141E', line: 'rgba(21,23,26,.13)', wall: ['#F2F2F2', '#E5E5E5', '#D4D4D4'] };
-  const RED = '#D21919', R = 11, G = 17, M = 48, p = face(g, S.fin), [im, om, pl] = await Promise.all([crest(ME), crest(g.o), p ? img(cutOf(p)) : null]);
+  const RED = '#D21919', R = 11, G = 17, M = 48, p = face(g, S.fin), [im, om, pl] = await Promise.all([crest(ME), crest(g.o, dark), p ? img(cutOf(p)) : null]);
   const wl = x.createLinearGradient(0, 0, 0, HH); C.wall.forEach((c, i) => wl.addColorStop([0, .46, 1][i], c)); x.fillStyle = wl; x.fillRect(0, 0, W, HH);
   const top = S.on ? 1010 : 1050, iw = W - 2 * M - 88, RX = W - M - 44, LX = M + 44;
   /* היריבה מול השחקן */

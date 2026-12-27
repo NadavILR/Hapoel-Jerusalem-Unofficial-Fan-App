@@ -254,10 +254,10 @@ public class NextGameWidget extends AppWidgetProvider {
             return v;
         }
         String rlm = "‏";
-        if (cr[0] != null) v.setImageViewBitmap(R.id.w_home_crest, cr[0]);
-        if (cr[1] != null) v.setImageViewBitmap(R.id.w_away_crest, cr[1]);
+        if (cr[0] != null) v.setImageViewBitmap(R.id.w_home_crest, LiveGame.onDark(cr[0]));
+        if (cr[1] != null) v.setImageViewBitmap(R.id.w_away_crest, LiveGame.onDark(cr[1]));
         Bitmap opp = d.meHome ? cr[1] : cr[0];
-        if (opp != null) v.setImageViewBitmap(R.id.w_opp_crest, opp);
+        if (opp != null) v.setImageViewBitmap(R.id.w_opp_crest, LiveGame.onDark(opp));
         v.setContentDescription(R.id.w_home_crest, d.home);
         v.setContentDescription(R.id.w_away_crest, d.away);
         v.setTextViewText(R.id.w_comp, d.comp.isEmpty() ? "" : rlm + d.comp);
@@ -527,6 +527,8 @@ public class NextGameWidget extends AppWidgetProvider {
 
     static Bitmap crest(Context c, String url) {
         if (url == null || url.isEmpty()) return null;
+        Bitmap app = LiveGame.appCrest(c, url);
+        if (app != null) return app;
         File f = new File(c.getFilesDir(), "wcrest2_" + Integer.toHexString(url.hashCode()) + ".png");
         try {
             if (f.exists()) {
