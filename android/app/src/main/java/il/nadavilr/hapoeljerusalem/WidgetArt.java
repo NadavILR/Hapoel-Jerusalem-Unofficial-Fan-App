@@ -98,6 +98,11 @@ final class WidgetArt {
         return c.getSharedPreferences("hpj-ui", Context.MODE_PRIVATE);
     }
 
+    /** The sticker album: its titles are gold on burgundy stickers, by day too. */
+    static boolean album(Context c) {
+        return DESIGNS[design(c)].equals("album");
+    }
+
     static int design(Context c) {
         String d = prefs(c).getString("design", DESIGNS[DEFAULT]);
         for (int i = 0; i < DESIGNS.length; i++) if (DESIGNS[i].equals(d)) return i;

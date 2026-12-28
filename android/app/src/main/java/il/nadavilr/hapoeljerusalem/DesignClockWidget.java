@@ -70,7 +70,7 @@ public class DesignClockWidget extends AppWidgetProvider {
     static RemoteViews clock(Context c, long now, NextGameWidget.Model d, Bitmap[] cr, float[] size) {
         WidgetArt a = new WidgetArt(c, WidgetArt.clockKind(size[0], size[1]));
         if (ClockWidget.EUROCUP_WINS > 0) {
-            a.v.setImageViewResource(R.id.k_i4, R.drawable.cw_t_eurocup);
+            a.v.setImageViewResource(R.id.k_i4, WidgetArt.album(c) ? R.drawable.wta_eurocup : R.drawable.wt_eurocup);
             a.text(R.id.k_l4, "יורוקאפ");
             a.num(R.id.k_n4, String.valueOf(1 + ClockWidget.EUROCUP_WINS));
         }

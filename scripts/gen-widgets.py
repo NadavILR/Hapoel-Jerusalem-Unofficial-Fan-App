@@ -14,6 +14,7 @@ at all: the digits are images redrawn every minute (tag "dig|size|text"), and th
 that the system's AnalogClock turns behind a window (tag "wheel|size"). See WidgetArt.own(). Paddings are symmetrical (left = right) and margins use start / end.
 """
 import os, re
+from PIL import Image, ImageColor
 RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../android/app/src/main/res/')
 ROW, WIDE, SMALL = (362, 88), (362, 195), (230, 195)
 NS = 'xmlns:android="http://schemas.android.com/apk/res/android"'
@@ -123,11 +124,11 @@ def live(p):
     """the live game: the app's compact score strip, one image that LiveStrip.java draws at the place's real size"""
     return E('ImageView', id='n_live', vis='gone', w='m', h='m', p=p, scaleType='fitCenter')
 
-def strip(d, icon, num, tint, color, h, label=None, sub=None, cell=None, gap=5, pad=0, hide=False, **a):
+def strip(d, icon, num, color, h, label=None, sub=None, cell=None, gap=5, pad=0, hide=False, **a):
     """the five titles side by side; hide: their names show only when the live score leaves room for them (WidgetArt.spread)"""
     out = []
     for i, (k, lab, v) in enumerate(TITLES, 1):
-        ic = img('cw_t_' + k, id=f'k_i{i}', w=icon, h=icon, tint=tint); nu = d.d(num, color, str(v), id=f'k_n{i}', ms=4)
+        ic = img('wt_' + k, id=f'k_i{i}', w=icon, h=icon); nu = d.d(num, color, str(v), id=f'k_n{i}', ms=4)
         out.append(col(row(ic, nu, g='center'), d.t(label, sub or color, lab, id=f'k_l{i}', mt=2 if hide else 3, vis='gone' if hide else None),
                        g='center', bg=cell, wt=1, w=0, h='m', ms=gap if i > 1 else 0, p=pad))
     return row(*out, w='m', h=h, id='l_titles', **a)
@@ -155,10 +156,10 @@ for C, o in ((D('classic', 'classic', 'noto_sans_hebrew', 'noto_sans_hebrew', Tr
     def c_dates(a, b): return col(C.title(a, 'wc_tx', 'יום רביעי', id='c_day'), C.t(b, 'wc_tx', '18.11.2026', id='c_greg'), C.t(b, 'wc_tx', 'ח\' בכסלו ה\'תשפ"ז', id='c_heb'), wt=1, ms=8 if a > 12 else 2)
     layout('w_classic_clock' + o, c_root(col(
         row(img('hpj_crest', w=50, h=50), c_dates(15, 11), c_clock(58, 25), w='m', wt=1, h=0),
-        strip(C, 16, 15, 'wc_gold', 'wc_tx', 42, label=8.5, cell='wc_glass_s', gap=5), box(c_card(False), w='m', h=68, mt=6, id='n_box'), w='m', h='m', p=(10, 6, 10))))
+        strip(C, 16, 15, 'wc_tx', 42, label=8.5, cell='wc_glass_s', gap=5), box(c_card(False), w='m', h=68, mt=6, id='n_box'), w='m', h='m', p=(10, 6, 10))))
     layout('w_classic_clock_s' + o, c_root(col(
         row(c_dates(12, 9.5), c_clock(40, 19), w='m', wt=1, h=0),
-        strip(C, 13, 11, 'wc_gold', 'wc_rtx', 23, label=7.5, cell='wc_glass_s', gap=4, hide=True), box(c_card(True), w='m', h=94, mt=5, id='n_box'), w='m', h='m', p=(8, 3, 8))))
+        strip(C, 13, 11, 'wc_rtx', 23, label=7.5, cell='wc_glass_s', gap=4, hide=True), box(c_card(True), w='m', h=94, mt=5, id='n_box'), w='m', h='m', p=(8, 3, 8))))
 
 # ------------------------------------------------------------------ flat: solid surfaces, no wallpaper, one plain red card
 for F, o in ((D('flat', 'classic', 'noto_sans_hebrew', 'noto_sans_hebrew', True), ''), (D('flat', 'classic', 'noto_sans_hebrew', 'noto_sans_hebrew', True, own=True), '_o')):
@@ -175,15 +176,15 @@ for F, o in ((D('flat', 'classic', 'noto_sans_hebrew', 'noto_sans_hebrew', True)
     def f_clock(t, s): return row(F.time(t, 'wf_tx', ls='-0.03'), box(F.wheel('c_sec', s, 'wf_rtx', lg='center'), id='c_secb', w=round(s * 1.25), ms=6) if F.own else F.k(s, 'wf_rtx', tag='TextClock', id='c_sec', format24Hour='ss', format12Hour='ss', ms=6), g='bottom', dir='ltr')
     layout('w_flat_clock' + o, root(F, col(
         row(img('hpj_crest', w=50, h=50), col(F.title(15, 'wf_tx', 'יום רביעי', id='c_day'), F.t(11, 'wf_mu', '18.11.2026', id='c_greg'), F.t(11, 'wf_mu', 'ח\' בכסלו ה\'תשפ"ז', id='c_heb'), wt=1, ms=8), f_clock(56 if F.own else 60, 23 if F.own else 24), w='m', wt=1, h=0),
-        strip(F, 16, 15, 'wf_rtx', 'wf_tx', 42, label=8.5, sub='wf_mu', cell='wf_card', gap=5), box(f_card('m', False), w='m', h=68, mt=6, id='n_box'), w='m', h='m', p=(11, 6, 11)), bg='wf_root'))
+        strip(F, 16, 15, 'wf_tx', 42, label=8.5, sub='wf_mu', cell='wf_card', gap=5), box(f_card('m', False), w='m', h=68, mt=6, id='n_box'), w='m', h='m', p=(11, 6, 11)), bg='wf_root'))
     layout('w_flat_clock_s' + o, root(F, col(
         row(col(F.title(12, 'wf_tx', 'יום רביעי', id='c_day'), F.t(9.5, 'wf_mu', '18.11.2026', id='c_greg'), F.t(9.5, 'wf_mu', 'ח\' בכסלו ה\'תשפ"ז', id='c_heb'), wt=1), f_clock(40, 17), w='m', wt=1, h=0),
-        strip(F, 13, 12, 'wf_rtx', 'wf_tx', 25, label=7.5, sub='wf_mu', cell='wf_card_s', gap=4, hide=True), box(f_card('m', True), w='m', h=94, mt=5, id='n_box'), w='m', h='m', p=(9, 3, 9)), bg='wf_root'))
+        strip(F, 13, 12, 'wf_tx', 25, label=7.5, sub='wf_mu', cell='wf_card_s', gap=4, hide=True), box(f_card('m', True), w='m', h=94, mt=5, id='n_box'), w='m', h='m', p=(9, 3, 9)), bg='wf_root'))
 
 # ------------------------------------------------------------------ sticker album: paper pages with a fold, tilted stickers, a red countdown plate
 for A, o in ((D('album', 'album', 'hpj_album', 'noto_sans_hebrew', False), ''), (D('album', 'album', 'hpj_album', 'noto_sans_hebrew', False, own=True), '_o')):
     def fold(): return box(w=26, h='m', lg='center_horizontal', bg='wa_fold')
-    def stk(id, w, h, r, src=None, tint=None, pad=5, **a): return box(img(src, id=id, w='m', h='m', bg='wa_photo', p=pad, tint=tint), w=w, h=h, bg='wa_sticker', p=(3.5, 3, 5), rot=r, **a)
+    def stk(id, w, h, r, src=None, photo='wa_photo', pad=5, **a): return box(img(src, id=id, w='m', h='m', bg=photo, p=pad), w=w, h=h, bg='wa_sticker', p=(3.5, 3, 5), rot=r, **a)
     def plate(d, l, w, r, pad=(8, 6, 4), **a):
         return row(A.count(d, l, '#FFFFFF', '#FFFFFF', w=w, gap=9.5 if A.own else 7, pad=(0, 0, 0), sep='#FFFFFF', lgap=3), bg='wa_plate', p=pad, rot=r, id='n_plate', g='center', **a)
     layout('w_album_row' + o, root(A, fold(), inn(
@@ -193,7 +194,7 @@ for A, o in ((D('album', 'album', 'hpj_album', 'noto_sans_hebrew', False), ''), 
         """the five titles, each a sticker with its number on the corner, across the page"""
         cells = []
         for i, (k, lab, v) in enumerate(TITLES, 1):
-            cells.append(col(box(stk(f'k_i{i}', w, h, (-3, 2, -2, 3, -3)[i - 1], 'cw_t_' + k, tint='#96141E', pad=ic),
+            cells.append(col(box(stk(f'k_i{i}', w, h, (-3, 2, -2, 3, -3)[i - 1], 'wta_' + k, photo='wa_foil', pad=ic),
                                  A.d(num, '#FFFFFF', str(v), id=f'k_n{i}', bg='wa_badge', p=(4.5, 2, 2), g='center', lg='top|end'), w=w + 12, h=h + 2),
                              A.t(label, 'wa_tx', lab, id=f'k_l{i}', bold=True, mt=1, vis='gone' if hide else None), g='center', wt=1, w=0, h='m'))
         return row(*cells, w='m', h=rh, id='l_titles', **a)
@@ -234,13 +235,23 @@ for S, o in ((D('studio', 'studio', 'hpj_studio_bold', 'hpj_studio', False), '')
     layout('w_studio_row' + o, s_row(S))
     layout('w_studio_clock' + o, root(S, col(
         col(row(box(img('hpj_crest', w=48, h=48, lg='center'), w=60, h='m', id='c_crest', bg='ws_red_tr'), s_dates(S, 21, 13, 9), box(s_clock(S, 76 if S.own else 73, 29), ms=8), w='m', wt=1, h=0),
-            strip(S, 17, 21, 'ws_rtx', 'ws_tx', 42, label=11.5, sub='ws_mu', cell='ws_pn', gap=5, mt=G), w='m', wt=1, h=0, p=(P, P, 9)), s_game(S, 71, False, (P, 9, P)), w='m', h='m'), bg='ws_root'))
+            strip(S, 17, 21, 'ws_tx', 42, label=11.5, sub='ws_mu', cell='ws_pn', gap=5, mt=G), w='m', wt=1, h=0, p=(P, P, 9)), s_game(S, 71, False, (P, 9, P)), w='m', h='m'), bg='ws_root'))
     layout('w_studio_clock_s' + o, root(S, col(
         col(row(s_dates(S, 18, 12, 0), s_clock(S, 52 if S.own else 50, 23), w='m', wt=1, h=0),
-            strip(S, 13.5, 16, 'ws_rtx', 'ws_tx', 23, label=9.5, sub='ws_mu', cell='ws_pn', gap=4, hide=True, mt=4), w='m', wt=1, h=0, p=(9, 8, 6)), s_game(S, 104, True, (9, 7, 8)), w='m', h='m'), bg='ws_root'))
+            strip(S, 13.5, 16, 'ws_tx', 23, label=9.5, sub='ws_mu', cell='ws_pn', gap=4, hide=True, mt=4), w='m', wt=1, h=0, p=(9, 8, 6)), s_game(S, 104, True, (9, 7, 8)), w='m', h='m'), bg='ws_root'))
+
+# ------------------------------------------------------------------ the titles' icons in gold: the shapes of cw_t_*.png, light at the top.
+# wt_*: a deep gold on the light surfaces of the day, a bright one at night; wta_*: always bright, on the album's burgundy stickers
+def gold(folder, name, k, top, bottom):
+    a = Image.open(f'{RES}/drawable-nodpi/cw_t_{k}.png').convert('RGBA').getchannel('A')
+    up = Image.linear_gradient('L').resize(a.size)
+    im = Image.merge('RGB', [up.point(lambda y, t=t, b=b: round(t + (b - t) * y / 255)) for t, b in zip(ImageColor.getrgb(top), ImageColor.getrgb(bottom))])
+    im.putalpha(a); os.makedirs(f'{RES}/{folder}', exist_ok=True); im.save(f'{RES}/{folder}/{name}_{k}.png', optimize=True)
+for k in ('league', 'state', 'winner', 'uleb', 'super', 'eurocup'):
+    gold('drawable-nodpi', 'wt', k, '#D9A21B', '#9A6B00'); gold('drawable-night-nodpi', 'wt', k, '#FFEBA6', '#F0BC45'); gold('drawable-nodpi', 'wta', k, '#FFEBA6', '#F0BC45')
 
 # ------------------------------------------------------------------ colours (day, night) and backgrounds
-COLORS = dict(wc_tx=('#1F1F1F', '#FFFFFF'), wc_mu=('#CC282828', '#D9FFFFFF'), wc_rtx=('#96141E', '#FFFFFF'), wc_gold=('#96141E', '#FFE08A'), wc_gl=('#C7FFFFFF', '#24FFFFFF'), wc_ge=('#F2FFFFFF', '#38FFFFFF'), wc_ln=('#59282828', '#59FFFFFF'),
+COLORS = dict(wc_tx=('#1F1F1F', '#FFFFFF'), wc_mu=('#CC282828', '#D9FFFFFF'), wc_rtx=('#96141E', '#FFFFFF'), wc_gl=('#C7FFFFFF', '#24FFFFFF'), wc_ge=('#F2FFFFFF', '#38FFFFFF'), wc_ln=('#59282828', '#59FFFFFF'),
     wf_bgc=('#E5E5E5', '#010101'), wf_cd=('#FFFFFF', '#1B1B1E'), wf_tx=('#282828', '#FFFFFF'), wf_mu=('#B8282828', '#C7FFFFFF'), wf_rtx=('#96141E', '#FF6B63'),
     wa_bgc=('#E5E5E5', '#1C1A1B'), wa_tx=('#282828', '#FFFFFF'), wa_mu=('#B8282828', '#C7FFFFFF'), wa_rtx=('#96141E', '#FF7A72'), wa_fd=('#1F282828', '#59000000'), wa_ln=('#59282828', '#59FFFFFF'),
     ws_a=('#F2F2F2', '#33373E'), ws_b=('#D4D4D4', '#17191D'), ws_pnc=('#FFFFFF', '#3A3F47'), ws_tx=('#15171A', '#F5F5F5'), ws_mu=('#4A4E55', '#D0D0D0'), ws_rtx=('#96141E', '#FF6B63'), ws_inkc=('#15171A', '#0B0C0E'), ws_slc=('#2C3036', '#25282E'))
@@ -255,7 +266,7 @@ shape('w_disc', '#FFFFFF', oval=True); shape('w_disc_ring', '#FFFFFF', oval=True
 shape('wc_clip', '#282828', r=26); shape('wc_edge', r=26, stroke='wc_ge'); shape('wc_red', r=20, grad=('#E02424', '#96141E', 315), stroke='#4DFFFFFF'); shape('wc_glass', 'wc_gl', r=16, stroke='wc_ge'); shape('wc_glass_s', 'wc_gl', r=11, stroke='wc_ge')
 shape('wc_box', '#29FFFFFF', r=10, stroke='#40FFFFFF'); shape('wc_sec', '#D21919', r=8); shape('wc_line', 'wc_ln')
 shape('wf_red_root', '#D21919', r=26); shape('wf_root', 'wf_bgc', r=26); shape('wf_red', '#D21919', r=18); shape('wf_card', 'wf_cd', r=12); shape('wf_card_s', 'wf_cd', r=9); shape('wf_box', '#96141E', r=9)
-shape('wa_root', 'wa_bgc', r=24); shape('wa_red', '#D21919'); shape('wa_plate', '#D21919', r=5); shape('wa_badge', '#D21919'); shape('wa_sec', '#FFFFFF', r=3); shape('wa_photo', r=2, grad=('#F6E1DF', '#EFC0BC', 315)); shape('wa_line', 'wa_ln')
+shape('wa_root', 'wa_bgc', r=24); shape('wa_red', '#D21919'); shape('wa_plate', '#D21919', r=5); shape('wa_badge', '#D21919'); shape('wa_sec', '#FFFFFF', r=3); shape('wa_photo', r=2, grad=('#F6E1DF', '#EFC0BC', 315)); shape('wa_foil', r=2, grad=('#A81722', '#7A0F17', 315)); shape('wa_line', 'wa_ln')
 write('drawable/wa_fold.xml', f'<shape {NS} android:shape="rectangle"><gradient android:startColor="#00000000" android:centerColor="@color/wa_fd" android:endColor="#00000000" /></shape>')
 write('drawable/wa_sticker.xml', f'<layer-list {NS}>\n  <item><shape android:shape="rectangle"><solid android:color="#2E000000" /><corners android:radius="4dp" /></shape></item>\n  <item android:bottom="2dp" android:left="0.7dp" android:right="0.7dp"><shape android:shape="rectangle"><solid android:color="#FFFFFF" /><corners android:radius="3.5dp" /></shape></item>\n</layer-list>')
 shape('ws_root', r=22, grad=('ws_a', 'ws_b', 270)); shape('w_none', '#00000000'); shape('ws_red', '#D21919'); shape('ws_red_s', '#D21919', r=4); shape('ws_white', '#FFFFFF', r=4); shape('ws_pn', 'ws_pnc', r=4); shape('ws_ink', 'ws_inkc'); shape('ws_slab', 'ws_slc', r=4)
