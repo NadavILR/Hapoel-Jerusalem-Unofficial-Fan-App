@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.4
+
+גרסת בטא (ניסיונית). השחקן המצטיין מופיע עכשיו בראש עמוד המשחק, בכל העיצובים, אחרי שהמשחק מסתיים. בליגת ווינר ובגביע ווינר זה מי שקלע הכי הרבה נקודות, וביורוקאפ מי שיש לו ה-PIR הגבוה ביותר לפי הנתונים הרשמיים. גם מסך הבית ותמונת השיתוף בעיצוב סטודיו נקבעים לפי אותו כלל, ואחרי משחק ליגה מסך הבית מציג את הסטטיסטיקה הסופית.
+@en: Beta (experimental). The player of the game now appears at the top of the game page, in every design, once the game is over. In the Winner League and Winner Cup it is the top scorer, and in the EuroCup the player with the highest PIR in the official stats. The home screen and share image in the Studio design follow the same rule, and after a league game the home screen shows the final stats.
+
 ## 3.3
 
 גרסת בטא (ניסיונית). האייקונים של התארים מופיעים עכשיו בזהב: בווידג'טים של כל העיצובים, בעמוד אודות המועדון ובכפתור שלו בעמוד "עוד". באלבום מדבקות הגביעים הם מדבקות בורדו עם גביע מוזהב.
