@@ -5,6 +5,7 @@ import { html, useState, useEffect, useLayoutEffect, useRef, useContext, createC
 import { Icon } from './icons.js';
 import { subscribe, crestSrcs, hasDark, crestBackup, crestDataOk } from '../data/store.js';
 import { ME } from '../data/constants.js';
+import { picsOf } from '../data/media.js';
 
 /* מצב האפליקציה (ניווט, הודעות, העדפות, לייב) */
 export const AppCtx = createContext(null);
@@ -31,18 +32,19 @@ export const Crest = memo(function Crest({ n, s = 40 }) {
   return html`<div class="crest-l" style=${{ width: s, height: s, fontSize: s / 2.3 }} aria-hidden="true">${(n || '?')[0]}</div>`;
 });
 
-/* תמונות שחקנים: הקישור, ואם נחסם – עותק מקומי (photos.json) */
+/* תמונות שחקנים: מהאתר החדש של המועדון (picsOf). תמונת הקבוצה: הקישור, ואם נחסם – עותק מקומי (photos.json) */
 let PHP = null; const phBackup = () => PHP || (PHP = fetch('photos.json').then(r => r.ok ? r.json() : {}).catch(() => ({})));
-const phOk = v => typeof v === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v);
+const phOk = v => typeof v === 'string' && v.startsWith('data:image/');
 export function usePhoto(u, k) {
-  const [st, setSt] = useState(0), [d, setD] = useState('');
-  useEffect(() => { setSt(0); setD(''); }, [u]);
-  const err = () => { if (st === 0) { setSt(1); phBackup().then(j => { const v = j && j[k]; if (phOk(v)) setD(v); else setSt(2); }); } else setSt(2); };
-  return [st === 0 ? u : st === 1 ? d : '', err];
+  const [n, setN] = useState(0), [d, setD] = useState(''), L = k === 'team' ? [u] : picsOf(u, k);
+  useEffect(() => { setN(0); setD(''); }, [u, k]);
+  const err = () => { if (k === 'team' && !n) phBackup().then(j => { const v = j && j[k]; if (phOk(v)) setD(v); }); setN(n + 1); };
+  return [L[n] || (n === 1 ? d : ''), err];
 }
+/* far: תמונת גוף מלא ישירות מהאתר – מוצג פלג הגוף העליון */
 export function Photo({ u, k, alt = '', cls = '', fallback = '' }) {
   const [src, err] = usePhoto(u, k);
-  return src ? html`<img src=${src} alt=${alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError=${err} class=${cx('ph', cls)}/>`
+  return src ? html`<img src=${src} alt=${alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError=${err} class=${cx('ph', cls, /\/teamMembers\//.test(src) && 'far')}/>`
     : html`<div class=${cx('ph row center', cls)} style=${{ color: 'rgb(255 255 255 / .35)', fontSize: 48, fontWeight: 800 }}>${fallback}</div>`;
 }
 

@@ -255,6 +255,7 @@ html.dark .toast { background: #fff; color: var(--ink); }
 .crest-l { border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; flex-shrink: 0; background: var(--ink); }
 html.dark .crest-l { background: #fff; color: var(--ink); }
 .ph { object-fit: cover; object-position: top; background: linear-gradient(160deg, var(--red), var(--ink)); }
+.ph.far { object-view-box: inset(0 16% 42% 16%); }
 
 /* ---------- טעינה ---------- */
 .sk { border-radius: 14px; overflow: hidden; background: var(--faint); } :where(.sk) { position: relative; } .sk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(var(--tx-rgb) / .09), transparent); animation: sk 1.3s linear infinite; }

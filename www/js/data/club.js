@@ -125,7 +125,7 @@ export async function loadRoster() {
     n += put('PL', out.map((x, i) => {
       const o = known[i], cit = citOf(x.cc);
       /* האתר כותב תפקיד אחד ואזרחות אחת: פירוט שכבר ידוע ומתאים להם נשאר */
-      if (o) return [x.num, o[1], x.pos && !String(o[2]).includes(x.pos) && !(x.pos === POS.G && /רכז|גארד/.test(o[2])) ? x.pos : o[2], x.h || o[3], cit && !String(o[4]).includes(cit) ? cit : o[4], x.bd || o[5], o[6] || x.img, o[7], o[8], o[9] || hash(x.img || x.name)];
+      if (o) return [x.num, o[1], x.pos && !String(o[2]).includes(x.pos) && !(x.pos === POS.G && /רכז|גארד/.test(o[2])) ? x.pos : o[2], x.h || o[3], cit && !String(o[4]).includes(cit) ? cit : o[4], x.bd || o[5], x.img || o[6], o[7], o[8], o[9] || hash(x.img || x.name)];
       const a = x.num !== '' && sq.find(s => s.jerseyNum === x.num);
       return [x.num, x.name, x.pos, x.h, cit, x.bd, x.img, a ? a.id : 0, a && a.nameForURL ? a.nameForURL + '-' + a.id : '', hash(x.img || x.name)];
     }));

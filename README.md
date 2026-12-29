@@ -117,7 +117,8 @@
 | נתיב | תוכן |
 |---|---|
 | `www/index.html` | קוד האפליקציה (React + htm) |
-| `www/data.json`, `crests.json`, `photos.json` | נתוני העונה, סמלי קבוצות ותמונות שחקנים |
+| `www/data.json`, `crests.json`, `photos.json` | נתוני העונה, סמלי קבוצות ותמונת הקבוצה |
+| `www/pl/`, `www/cut/` | תמונות השחקנים מאתר המועדון: פלג הגוף העליון, וגרסה גזורה בלי רקע (סטודיו) |
 | `www/vendor/` | React, htm, ה-CSS של Tailwind והגופן Noto Sans Hebrew (Google Fonts, רישיון SIL OFL 1.1), שמורים מקומית |
 | `www/manifest.webmanifest`, `www/sw.js`, `www/icons/` | PWA: התקנה למסך הבית ועבודה בלי אינטרנט |
 | `android/` | אפליקציית האנדרואיד (Capacitor), כולל `TicketsPlugin` ו-`UpdaterPlugin` |

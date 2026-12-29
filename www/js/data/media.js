@@ -95,6 +95,11 @@ export async function loadLeaders() {
 const LORD = [/ליג|league/i, /יורו|euro/i, /ווינר|winner/i, /מדינה|state|israel cup/i];
 const lRank = c => { const k = LORD.findIndex(r => r.test(c.name || '')); return k < 0 ? LORD.length : k; };
 export const savedLeaders = () => LS.get('hpj-ldr', null);
-/* שחקנים גזורים מהרקע (cut/). שם הקובץ באתר נבדק: תמונה שהמועדון החליף, או שחקן חדש, מוצגים מהתמונה הרגילה */
-const CUT = { 26046: 'cacok.jpg', 26038: 'harper.jpg', 26048: 'lofton.jpg', 26045: 'smith.jpg', 27222: 'לורנזו copy.png', 26156: 'luberbuim.jpg', 26042: 'hanochi.jpg', 26049: 'miltonred.jpg', 26132: 'miletic.jpg', 26040: 'huber.jpg', 26041: 'levi.jpg', 26047: 'rooddy.jpg', 26039: 'chachshvili.jpg', 26044: 'burg.jpg', 26043: 'zoosman.jpg' };
-export const cutOf = p => { try { return CUT[p[9]] && decodeURIComponent(p[6] || '').split('/').pop() === CUT[p[9]] ? 'cut/' + p[9] + '.webp' : ''; } catch (e) { return ''; } };
+/* תמונות השחקנים מאתר המועדון, מוכנות באפליקציה: pl/ – פלג הגוף העליון עם הרקע המקורי, cut/ – גזור בלי רקע (סטודיו).
+   המפתח: מזהה השחקן, והערך: תחילת שם הקובץ באתר. תמונה שהמועדון החליף, או שחקן חדש, מוצגים ישירות מהאתר.
+   כתובת מהאתר הישן (נתונים ישנים שנשמרו) או כתובת חסרה: מוצגת התמונה המוכנה */
+const PICS = { 26038: '1794381039114', 26039: '1794319349532', 26040: '1794314435308', 26041: '1794318102845', 26042: '1794318755888', 26043: '1794313545145', 26044: '1794314606339', 26045: '1794381366830', 26046: '1794313005465', 26047: '1794382397057', 26048: '1794380058840', 26049: '1794381852893', 26132: '1794382137115', 26156: '1794308816148', 27222: '1794381489121' };
+const known = (u, k) => !!PICS[k] && (!u || u.startsWith('https://basket.co.il/pics/') || u.includes('/teamMembers/' + PICS[k] + '_'));
+/* המקורות לפי הסדר; תמונה שלא נטענה מהאתר מוחלפת בזו שבאפליקציה */
+export const picsOf = (u, k) => known(u, k) ? ['pl/' + k + '.webp'] : [u, PICS[k] && 'pl/' + k + '.webp'].filter(Boolean);
+export const cutOf = p => known(p[6], p[9]) ? 'cut/' + p[9] + '.webp' : '';
