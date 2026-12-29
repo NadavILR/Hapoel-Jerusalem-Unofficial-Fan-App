@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.7
+
+גרסת בטא (ניסיונית). הווידג'טים בעיצוב סטודיו: בווידג'ט השעון מופיע בספירה לאחור גם הסמל של הפועל, לצד סמל היריבה. בווידג'ט המשחק הספירה לאחור במבנה חדש, עם סמל בכל צד ובאמצע שם היריבה, הספירה והמועד. בתוצאה של משחק חי הפינות החיצוניות של ריבועי הקבוצות מעוגלות והרווחים סביבם שווים, ובשני המצבים הרקע כהה, כמו הספירה לאחור בווידג'ט השעון.
+@en: Beta (experimental). Widgets in the Studio design: the clock widget's countdown now also shows Hapoel's crest, next to the opponent's. The game widget has a new countdown layout, with a crest on each side and the opponent's name, the countdown and the date in the middle. In a live score, the outer corners of the team tiles are rounded with even spacing around them, and both views have the same dark background as the clock widget's countdown.
+
 ## 3.6
 
 גרסת בטא (ניסיונית). תמונות השחקנים מגיעות עכשיו מהאתר החדש של הפועל ירושלים, בכל העיצובים: סטודיו (שחקנים גזורים בלי רקע), אלבום מדבקות, קלאסי - העיצוב המקורי וקלאסי - ללא רקע. התמונות החדשות מופיעות בסגל, בעמוד השחקן, במובילי הקבוצה, בשחקן המצטיין, במסך הבית של סטודיו ובתמונת השיתוף, וגם בלי חיבור לאינטרנט. תמונה שהמועדון יחליף באתר תתעדכן באפליקציה.
