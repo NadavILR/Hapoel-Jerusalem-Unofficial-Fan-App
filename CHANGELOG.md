@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.5
+
+גרסת בטא (ניסיונית). החדשות, הסגל, לוח המשחקים והצוות מגיעים עכשיו מהאתר החדש של הפועל ירושלים, בעברית ובאנגלית. בעמוד הסגל מופיעים כל אנשי הצוות: צוות האימון, צוות הקבוצה והצוות הרפואי, וצוות המועדון המלא. גם ההתראות על משחק חדש או שינוי במועד קוראות מהלוח החדש, ומשחק ששעתו עוד לא נקבעה ממשיך להופיע בלי שעה.
+@en: Beta (experimental). The news, squad, schedule and staff now come from the new Hapoel Jerusalem website, in Hebrew and in English. The squad page lists all the staff: coaching staff, team and medical staff, and the full club staff. Notifications about a new game or a changed date also read the new schedule, and a game whose time has not been set yet still appears without a time.
+
 ## 3.4
 
 גרסת בטא (ניסיונית). השחקן המצטיין מופיע עכשיו בראש עמוד המשחק, בכל העיצובים, אחרי שהמשחק מסתיים. בליגת ווינר ובגביע ווינר זה מי שקלע הכי הרבה נקודות, וביורוקאפ מי שיש לו ה-PIR הגבוה ביותר לפי הנתונים הרשמיים. גם מסך הבית ותמונת השיתוף בעיצוב סטודיו נקבעים לפי אותו כלל, ואחרי משחק ליגה מסך הבית מציג את הסטטיסטיקה הסופית.
