@@ -38,6 +38,8 @@ final class LiveStrip {
     private final boolean en = En.on();
     /** Studio in the clock widget: the lower outer corners follow the widget's own (px; 0: as in the app). */
     private float corner, scale = 1;
+    /** Studio in the game widget: the strip fills its place, so that the room round it is even, and both outer corners of each side follow the widget's. */
+    private boolean full;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final float[] parts;
     private Canvas cv;
@@ -52,11 +54,12 @@ final class LiveStrip {
     }
 
     /** The strip in a w × h (px) image, in the middle of it. {@code night} matters to studio alone: the others look the same. */
-    static Bitmap draw(Context c, int design, NextGameWidget.Model d, Bitmap[] cr, int w, int h, boolean night, boolean sys, float corner) {
+    static Bitmap draw(Context c, int design, NextGameWidget.Model d, Bitmap[] cr, int w, int h, boolean night, boolean sys, float corner, boolean full) {
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         LiveStrip s = new LiveStrip(c, d, cr, night);
         s.sys = sys;
         s.corner = corner;
+        s.full = full;
         s.paint(design, new Canvas(b), w, h);
         return b;
     }
@@ -123,21 +126,31 @@ final class LiveStrip {
     private void studio(float w, float h) {
         int num = R.font.hpj_num_studio, txt = R.font.hpj_studio_bold, tile = night ? 0xFF3A3F47 : WHITE, tx = night ? 0xFFF5F5F5 : 0xFF15171A, mu = night ? 0xFFD0D0D0 : 0xFF4A4E55;
         boolean three = Math.max(d.hs, d.as) > 99;
-        float g = 4, size = three ? 41 : 46, cs = three ? 33 : 36, pad = three ? 10 : 9, in = pad + cs + 7, digits = digits(num, size), mid = middle(txt, 12.5f, 17, num, 23) + 18, side = in + digits + pad + 1;
-        float W = place(w, h, 2 * side + mid + 2 * g, 54);
+        float g = 4, size = three ? 41 : 46, cs = three ? 33 : 36, pad = three ? 10 : 9, in = pad + cs + 7, digits = digits(num, size), mid = middle(txt, 12.5f, 17, num, 23) + 18, side = in + digits + pad + 1, H = 54;
+        float need = 2 * side + mid + 2 * g;
+        if (full) {
+            // the crest has the same room above, below and beside it: its part of the tile is a square (in a narrow widget the crest is smaller)
+            float rest = 2 * (digits + 11) + mid + 2 * g, u0 = Math.min(h / 54, w / need), u = Math.max(u0 * .88f, Math.min(h / 54, (w - 2 * h) / rest));
+            H = h / u;
+            in = Math.min(H, (w / u - rest) / 2);
+            cs = in - 2 * pad;
+            side = in + digits + 11;
+            need = 2 * side + mid + 2 * g;
+        }
+        float W = place(w, h, need, H), y = H / 2, inner = full ? pad : 4; // the number: in the middle between the crest and the tile's end
         mid = Math.max(mid, Math.min((W - 2 * g) * 0.31f, W - 2 * g - 2 * side));
         side = (W - mid - 2 * g) / 2;
         for (int i = 0; i < 2; i++) {
             boolean host = i == 0, right = host != en, me = host == d.meHome;
-            RectF r = right ? new RectF(W - side, 0, W, 54) : new RectF(0, 0, side, 54);
+            RectF r = right ? new RectF(W - side, 0, W, H) : new RectF(0, 0, side, H);
             slab(r, 3, Math.max(3, corner / scale), right, me ? RED : tile);
-            crest(i, right ? r.right - pad - cs / 2 : r.left + pad + cs / 2, 27, cs, night);
-            number(score(i), num, size, right ? (r.left + r.right - in + 4) / 2 : (r.left + in - 4 + r.right) / 2, 27, me ? WHITE : tx);
+            crest(i, right ? r.right - pad - cs / 2 : r.left + pad + cs / 2, y, cs, night);
+            number(score(i), num, size, right ? (r.left + r.right - in + inner) / 2 : (r.left + in - inner + r.right) / 2, y, me ? WHITE : tx);
         }
-        RectF m = new RectF(side + g, 0, side + g + mid, 54);
+        RectF m = new RectF(side + g, 0, side + g + mid, H);
         round(m, 3, tile);
-        text(m.centerX(), 25, txt, 12.5f, 17, num, 23, mu, tx, 3);
-        bars(m.left + 10, m.right - 10, 46, 3, alpha(tx, .2f), RED);
+        text(m.centerX(), y - 2, txt, 12.5f, 17, num, 23, mu, tx, 3);
+        bars(m.left + 10, m.right - 10, y + 19, 3, alpha(tx, .2f), RED);
     }
 
     /** Sticker album: two foil stickers with the score, and a black one with the clock stuck over them. */
@@ -373,7 +386,7 @@ final class LiveStrip {
     private void slab(RectF r, float q, float out, boolean right, int color) {
         p.setColor(color);
         Path t = new Path();
-        t.addRoundRect(r, new float[] {q, q, q, q, right ? out : q, right ? out : q, right ? q : out, right ? q : out}, Path.Direction.CW);
+        t.addRoundRect(r, new float[] {full && !right ? out : q, full && !right ? out : q, full && right ? out : q, full && right ? out : q, right ? out : q, right ? out : q, right ? q : out, right ? q : out}, Path.Direction.CW);
         cv.drawPath(t, p);
     }
 

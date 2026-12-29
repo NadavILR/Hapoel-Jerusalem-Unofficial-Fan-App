@@ -86,7 +86,6 @@ final class WidgetArt {
         if (studio && kind == CLOCK) {
             // the slabs that lie in the widget's own round corners follow them
             v.setInt(R.id.c_crest, "setBackgroundResource", en ? R.drawable.ws_red_tl : R.drawable.ws_red_tr);
-            v.setInt(R.id.n_ac_opp, "setBackgroundResource", en ? R.drawable.ws_white_l : R.drawable.ws_white_r);
             v.setInt(R.id.n_c1, "setBackgroundResource", en ? R.drawable.ws_slab : R.drawable.ws_slab_l);
             v.setInt(R.id.n_c4, "setBackgroundResource", en ? R.drawable.ws_red_r : R.drawable.ws_red_s);
         }
@@ -168,7 +167,10 @@ final class WidgetArt {
         }
         crest(R.id.n_hc, cr[0], d.home);
         crest(R.id.n_ac, cr[1], d.away);
-        crest(R.id.n_ac_opp, d.meHome ? cr[1] : cr[0], d.meHome ? d.away : d.home);
+        if (studio) {
+            tile(R.id.n_hc, d.meHome, true);
+            tile(R.id.n_ac, !d.meHome, false);
+        }
         Calendar t = Calendar.getInstance(IL);
         t.setTimeInMillis(d.t);
         String wd = "יום " + DAY_LETTER[t.get(Calendar.DAY_OF_WEEK) - 1];
@@ -177,8 +179,6 @@ final class WidgetArt {
         text(R.id.n_name, d.meHome ? d.away : d.home);
         text(R.id.n_cs, comp);
         text(R.id.n_day, wd + " · " + dm);
-        text(R.id.n_wd, wd);
-        num(R.id.n_dm, dm);
         num(R.id.n_time, hm);
         text(R.id.n_when, wd + " · " + dm + " · " + hm);
         text(R.id.n_all, (comp.isEmpty() ? "" : comp + " · ") + wd + " " + dm + " · " + hm);
@@ -219,6 +219,15 @@ final class WidgetArt {
     private void crest(int id, Bitmap b, String name) {
         if (b != null) v.setImageViewBitmap(id, b); else v.setImageViewResource(id, android.R.color.transparent);
         v.setContentDescription(id, En.out(name));
+    }
+
+    /** Studio: a crest's tile, Hapoel's in red. Its corners that lie in the widget's own round corners follow them (the game widget: both tiles; the clock: the home team's). */
+    private void tile(int id, boolean me, boolean home) {
+        boolean right = home != en;
+        int bg = kind == ROW ? right ? me ? R.drawable.ws_red_rr : R.drawable.ws_white_rr : me ? R.drawable.ws_red_ll : R.drawable.ws_white_ll
+            : kind == CLOCK && home ? right ? me ? R.drawable.ws_red_r : R.drawable.ws_white_r : me ? R.drawable.ws_red_l : R.drawable.ws_white_l
+            : me ? R.drawable.ws_red_s : R.drawable.ws_white;
+        v.setInt(id, "setBackgroundResource", bg);
     }
 
     /** "ליגת ווינר, מחזור 7" → {"ליגת ווינר", "מחזור 7"}; "יורוקאפ – בית א', מחזור 10" → {"יורוקאפ", "מחזור 10"}. */
@@ -283,10 +292,10 @@ final class WidgetArt {
     private void live(View x) {
         int w = x.getWidth() - x.getPaddingLeft() - x.getPaddingRight(), h = x.getHeight() - x.getPaddingTop() - x.getPaddingBottom(), ds = design(c);
         boolean sys = studio && !own && kind != ROW; // beside a clock in the phone's font
-        float corner = studio && kind != ROW ? 14 * density() : 0;
+        float corner = studio ? 14 * density() : 0;
         if (w <= 0 || h <= 0) return;
-        Bitmap day = LiveStrip.draw(c, ds, strip, crests, w, h, false, sys, corner);
-        if (ds == 3) v.setIcon(R.id.n_live, "setImageIcon", android.graphics.drawable.Icon.createWithBitmap(day), android.graphics.drawable.Icon.createWithBitmap(LiveStrip.draw(c, ds, strip, crests, w, h, true, sys, corner)));
+        Bitmap day = LiveStrip.draw(c, ds, strip, crests, w, h, false, sys, corner, kind == ROW);
+        if (ds == 3) v.setIcon(R.id.n_live, "setImageIcon", android.graphics.drawable.Icon.createWithBitmap(day), android.graphics.drawable.Icon.createWithBitmap(LiveStrip.draw(c, ds, strip, crests, w, h, true, sys, corner, kind == ROW)));
         else v.setImageViewBitmap(R.id.n_live, day);
         v.setContentDescription(R.id.n_live, LiveStrip.say(strip));
     }

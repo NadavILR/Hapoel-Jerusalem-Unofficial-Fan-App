@@ -213,18 +213,18 @@ for A, o in ((D('album', 'album', 'hpj_album', 'noto_sans_hebrew', False), ''), 
 # ------------------------------------------------------------------ studio: a grey studio wall, sharp slabs, condensed type, big digits
 # P: from the widget's edge; everything on the wall and on the dark band under it is a slab with the app's own corner (4)
 P, G = 10, 7
+# Hapoel's crest is on a red tile and the opponent's on a white one: WidgetArt.tiles() picks them, with the corners that follow the widget's own
 def s_row(S): return root(S, inn(
-    row(col(S.t(14, '#FFFFFF', id='n_wd', bold=True), S.d(33, '#FFFFFF', id='n_dm', mt=3), S.d(18, '#FFFFFF', id='n_time', mt=6), w=68, h='m', bg='ws_red', g='center', p=(4, 0)),
-        S.crest('n_ac_opp', 50, bg='ws_white', pad=5, ms=8), col(S.title(23, 'ws_tx', id='n_name', lines=2), S.t(13, 'ws_mu', id='n_cs', mt=2), wt=1, ms=8),
-        S.count(33 if S.own else 35, 12.5, 'ws_tx', 'ws_mu', cell='ws_pn', last='ws_red_s', ldc='#FFFFFF', llc='#FFFFFF', w=34, gap=3, pad=(0, 12, 8), lgap=6, ms=6, me=9), msg(S, 17, 'ws_tx', bg='ws_pn', p=(12, 14, 14), ms=6, me=9),
-        id='n_next', w='m', h='m'),
-    live((8, 8)), none(S, 26, 'ws_tx')), bg='ws_root')
+    row(img(id='n_hc', w=72, h='m', bg='ws_white', p=8), col(S.title(19, '#FFFFFF', id='n_name'), S.count(20 if S.own else 19, 10.5, '#FFFFFF', '#D9FFFFFF', cell='ws_slab', last='ws_red_s', ldc='#FFFFFF', llc='#FFFFFF', gap=4, pad=(0, 5, 2), lgap=2, stretch=True, mt=3 if S.own else 2),
+        msg(S, 15, '#FFFFFF', mt=3), S.t(12, '#D9FFFFFF', id='n_all', mt=3 if S.own else 2), g='center', wt=1, w=0, ms=9, me=9), img(id='n_ac', w=72, h='m', bg='ws_white', p=8), id='n_next', w='m', h='m', p=8),
+    live(8), none(S, 26, '#FFFFFF')), bg='ws_ink_root')
 def s_game(S, h, small, pad, **a):
-    head = lambda: (S.crest('n_ac_opp', 50 if not small else 36, bg='ws_white', pad=5 if not small else 4),
-        col(S.title(21 if not small else 19, '#FFFFFF', id='n_name'), S.t(12.5, '#D9FFFFFF', id='n_cs', mt=1), S.t(12.5, '#D9FFFFFF', id='n_when', mt=1 if not small else 0), wt=1, ms=8))
+    tile = lambda id, **a: img(id=id, w=42 if not small else 36, h=50 if not small else 36, bg='ws_white', p=4, **a)
+    head = lambda: (tile('n_hc'), tile('n_ac', ms=4),
+        col(S.title(21 if not small else 19, '#FFFFFF', id='n_name'), S.t(12.5, '#D9FFFFFF', id='n_cs', mt=1), S.t(12.5, '#D9FFFFFF', id='n_when', mt=1 if not small else 0), wt=1, ms=7))
     cnt = lambda **a: S.count(27 if not small else 21 if S.own else 20, 11.5 if not small else 11, '#FFFFFF', '#D9FFFFFF', cell='ws_slab', ids=not small, first='ws_slab_l', last='ws_red_r' if small else 'ws_red_s', ldc='#FFFFFF', llc='#FFFFFF', gap=4, lgap=5 if not small else 3, **a)
     if small: body = col(row(*head(), w='m'), cnt(stretch=True, mt=5, pad=(0, 5, 2)), msg(S, 15, '#FFFFFF', w='m', mt=5, bg='ws_slab', p=(8, 3)), id='n_next', w='m', h='m', g='center')
-    else: body = row(*head(), cnt(w=37, pad=(0, 8, 5), ms=8), msg(S, 14, '#FFFFFF', ms=8, bg='ws_slab', p=(14, 9)), id='n_next', w='m', h='m')
+    else: body = row(*head(), cnt(w=35, pad=(0, 8, 5), ms=6), msg(S, 14, '#FFFFFF', ms=8, bg='ws_slab', p=(14, 9)), id='n_next', w='m', h='m')
     return box(body, live(None), none(S, 22, '#FFFFFF'), w='m', h=h, id='n_box', bg='ws_ink', p=pad, **a)
 def s_clock(S, t, s):
     sec = box(S.wheel('c_sec', s * .72, lg='center'), id='c_secb', w=s, h=s, bg='ws_red_s', ms=7) if S.own else \
@@ -271,5 +271,7 @@ write('drawable/wa_fold.xml', f'<shape {NS} android:shape="rectangle"><gradient 
 write('drawable/wa_sticker.xml', f'<layer-list {NS}>\n  <item><shape android:shape="rectangle"><solid android:color="#2E000000" /><corners android:radius="4dp" /></shape></item>\n  <item android:bottom="2dp" android:left="0.7dp" android:right="0.7dp"><shape android:shape="rectangle"><solid android:color="#FFFFFF" /><corners android:radius="3.5dp" /></shape></item>\n</layer-list>')
 shape('ws_root', r=22, grad=('ws_a', 'ws_b', 270)); shape('w_none', '#00000000'); shape('ws_red', '#D21919'); shape('ws_red_s', '#D21919', r=4); shape('ws_white', '#FFFFFF', r=4); shape('ws_pn', 'ws_pnc', r=4); shape('ws_ink', 'ws_inkc'); shape('ws_slab', 'ws_slc', r=4)
 # slabs that lie in the widget's own round corners follow them; WidgetArt picks the side by the language
-shape('ws_slab_l', 'ws_slc', r=4, bl=14); shape('ws_red_r', '#D21919', r=4, br=14); shape('ws_red_tr', '#D21919', r=4, tr=14); shape('ws_red_tl', '#D21919', r=4, tl=14)
-shape('ws_white_r', '#FFFFFF', r=4, br=14); shape('ws_white_l', '#FFFFFF', r=4, bl=14)
+shape('ws_slab_l', 'ws_slc', r=4, bl=14); shape('ws_red_tr', '#D21919', r=4, tr=14); shape('ws_red_tl', '#D21919', r=4, tl=14)
+for k, v in (('red', '#D21919'), ('white', '#FFFFFF')):
+    shape(f'ws_{k}_r', v, r=4, br=14); shape(f'ws_{k}_l', v, r=4, bl=14); shape(f'ws_{k}_rr', v, r=4, tr=14, br=14); shape(f'ws_{k}_ll', v, r=4, tl=14, bl=14)
+shape('ws_ink_root', 'ws_inkc', r=22)
