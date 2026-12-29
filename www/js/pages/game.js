@@ -2,18 +2,27 @@
 import { venueName } from '../core/i18n.js';
 import { html, useState, useEffect, useRef, cx, portal } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
-import { useApp, useNow, Crest, Seg, Src, Skel } from '../ui/kit.js';
+import { useApp, useNow, Crest, Seg, Src, Skel, Photo } from '../ui/kit.js';
 import { LiveScore, HeadScore, Quarters, TeamStats, BoxScore, PlayByPlay, srcName } from '../ui/score.js';
 import { ME, LINKS } from '../data/constants.js';
 import { DB, gsOfG, egCode, saveFinalGs, finalGs } from '../data/store.js';
 import { pastLs, pastPbp, pastEl, gsLs, lsFinal, hasLs, hasSrc } from '../data/live.js';
-import { ytId, hlUrl } from '../data/media.js';
+import { ytId, hlUrl, cutOf } from '../data/media.js';
+import { stars } from '../data/season.js';
 import { fdLong } from '../core/env.js';
 
 function Highlight({ g }) {
   const id = ytId(g);
   return id ? html`<div class="r-lg fade-in" style=${{ overflow: 'hidden', aspectRatio: '16/9', background: '#000' }}><iframe key=${id} src=${'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1'} title="תקציר המשחק" style=${{ width: '100%', height: '100%', border: 0 }} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen></iframe></div>`
     : html`<a href=${hlUrl(g)} target="_blank" rel="noopener noreferrer" class="btn btn-red press" style=${{ width: '100%' }}><${Icon} n="play" s=${16}/>לתקציר המשחק ביוטיוב</a>`;
+}
+/* השחקן המצטיין: בליגה ובגביע ווינר מי שקלע הכי הרבה, ביורוקאפ ה-PIR הגבוה ביותר (הכלל: stars) */
+function Mvp({ g, gs }) {
+  const A = useApp(), x = stars(g, gs)[0], [bad, setBad] = useState(false), p = x && x.p, u = p && !bad && cutOf(p); useEffect(() => setBad(false), [p && p[9]]);
+  if (!x) return null;
+  const { w, pir } = x, sub = [pir == null ? null : w[4] + ' נק׳', w[5] + ' ריב׳', w[6] + ' אס׳'].filter(Boolean).join(' · ');
+  return html`<button class="mvp press" disabled=${!p} onClick=${() => p && A.openPlayer(p)}><span class=${cx('mvp-p', u && 'cu')}>${u ? html`<img src=${u} alt="" decoding="async" onError=${() => setBad(true)}/>` : p ? html`<${Photo} u=${p[6]} k=${p[9]} fallback=${html`<b class="num">${w[1]}</b>`}/>` : html`<b class="num">${w[1]}</b>`}</span>
+    <span class="mvp-t"><i>השחקן המצטיין</i><b>${p ? p[1] : w[0]}</b><span class="num">${sub}</span></span><span class="mvp-n"><b class="num ltr">${pir == null ? w[4] : pir}</b><i>${pir == null ? 'נקודות' : 'PIR'}</i></span></button>`;
 }
 /* תוצאה מכווצת שנצמדת מתחת לכותרת כשגוללים מעבר לכרטיס */
 function Dock({ cardR, g, L, sc }) {
@@ -77,6 +86,7 @@ export default function Game({ g: g0, Hero }) {
           <div class="col" style=${{ alignItems: 'center', gap: 6, width: 110 }}><${Crest} n=${aw} s=${68}/><div class=${cx('t-s', wn === 1 ? 'xb' : 'md')}>${aw}</div></div></div>
           <div class="t-xs row center" style=${{ marginTop: 12, gap: 4 }}><${Icon} n="pin" s=${13}/>${venueName(g.v) || (g.h ? 'משחק בית' : 'משחק חוץ')}</div>`}`}
       </div>
+      ${gs && g.r && !live ? html`<${Mvp} g=${g} gs=${gs}/>` : null}
       ${gs ? html`<${Seg} items=${tabs} val=${tab} set=${setTab} label="פרטי המשחק"/>
         <div key=${tab} class="stack fade-in">${tab === 'b' && plays ? html`<${PlayByPlay} pbp=${plays} g=${g}/>`
           : tab === 'g' ? html`<${Quarters} g=${gg} gs=${gs}/>${g.r && !live ? html`<${Highlight} g=${g}/>` : null}`

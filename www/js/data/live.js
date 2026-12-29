@@ -46,7 +46,7 @@ function gsEl(bx, jh, q) {
   const rows = (t, isJ) => ((t && t.PlayersStats) || []).map(p => {
     const d = String(p.Dorsal || '').trim(), pl = isJ ? DB.PL.find(r => String(r[0]) === d) : null;
     return [isJ && pl && !isEn() ? pl[1] : flipName(p.Player), d === '' ? '' : (isNaN(+d) ? d : +d), p.IsStarter ? 1 : 0, elMin(p.Minutes), nv(p.Points), nv(p.TotalRebounds), nv(p.Assistances), nv(p.Steals), nv(p.BlocksFavour),
-      nv(p.FieldGoalsMade2) + nv(p.FieldGoalsMade3), nv(p.FieldGoalsAttempted2) + nv(p.FieldGoalsAttempted3), nv(p.FieldGoalsMade3), nv(p.FieldGoalsAttempted3), nv(p.FreeThrowsMade), nv(p.FreeThrowsAttempted), nv(p.OffensiveRebounds), nv(p.DefensiveRebounds), nv(p.Turnovers), nv(p.FoulsCommited), isJ && pl ? pl[7] || 0 : 0];
+      nv(p.FieldGoalsMade2) + nv(p.FieldGoalsMade3), nv(p.FieldGoalsAttempted2) + nv(p.FieldGoalsAttempted3), nv(p.FieldGoalsMade3), nv(p.FieldGoalsAttempted3), nv(p.FreeThrowsMade), nv(p.FreeThrowsAttempted), nv(p.OffensiveRebounds), nv(p.DefensiveRebounds), nv(p.Turnovers), nv(p.FoulsCommited), isJ && pl ? pl[7] || 0 : 0, /* ה-PIR הרשמי */ typeof p.Valuation === 'number' ? p.Valuation : null];
   }).sort((a, b) => (b[2] - a[2]) || ((a[3] === '0:00') - (b[3] === '0:00')) || ((+a[1] || 0) - (+b[1] || 0)));
   const T = t => (t && t.totr) || {}, a = T(J), b = T(O), two = k => [nv(a[k]), nv(b[k])], sh = (m, at) => [[m(a), at(a)], [m(b), at(b)]];
   return {

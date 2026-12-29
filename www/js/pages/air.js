@@ -9,10 +9,9 @@ import { useNow, Chips, HeaderSlot, Empty, ExtLink, VideoPop, useSeen } from '..
 import { periods } from '../ui/score.js';
 import { hasHeb, teamName, t } from '../core/i18n.js';
 import { COMPS, CN, LINKS } from '../data/constants.js';
-import { gsOf, demoFirst } from '../data/store.js';
-import { pastEl } from '../data/live.js';
+import { demoFirst } from '../data/store.js';
 import { ytId, cutOf } from '../data/media.js';
-import { season, played, f1 } from '../data/season.js';
+import { season, played, f1, stars, doneGs, loadGs } from '../data/season.js';
 import { TITLES } from '../data/history.js';
 import { Trophy } from '../ui/trophies.js';
 import { SEASON } from '../core/env.js';
@@ -96,15 +95,14 @@ const Team = () => { const [tp, err] = usePhoto(DB.TP, 'team'); return tp ? html
 const Img = ({ u }) => { const [bad, setBad] = useState(!u); return html`<div class="air-im">${bad ? null : html`<img src=${u} alt="" referrerPolicy="no-referrer" onError=${() => setBad(true)}/>`}</div>`; };
 
 /* ---------- בית: רצף שוטים ---------- */
-/* הסטטיסטיקה של המשחק האחרון; ביורוקאפ היא נטענת מה-API. אין – המשחק האחרון שיש לו */
+/* השחקן המצטיין של המשחק האחרון, מהסטטיסטיקה הרשמית שלו (הכלל: stars). אין – המשחק האחרון ששמורה שלו */
 export function useStar(ls) {
-  const [el, setEl] = useState(null), k = ls && ls.id;
-  useEffect(() => { setEl(null); if (!ls || ls.c !== 'euro' || (gsOf(k) && gsOf(k).pl)) return; let on = true; Promise.resolve(pastEl(ls)).then(d => { if (on && d && d.gs) setEl(d.gs); }).catch(() => { }); return () => { on = false; }; }, [k]);
-  const ok = e => e && e.pl && e.pl[0] && e.pl[0].length, own = el || (ls && gsOf(k)), g = ok(own) ? ls : played().find(f => ok(gsOf(f.id))), e = ok(own) ? own : g && gsOf(g.id);
-  if (!g) return null;
-  /* מדד יעילות: מה שהשחקן הוסיף, פחות החטאות ואיבודים */
-  const ef = w => w[4] + w[5] + w[6] + w[7] + w[17] - (w[10] - w[9]) - (w[14] - w[13]) - w[8], rows = e.pl[0].map(w => ({ w, v: ef(w), p: DB.PL.find(p => p[7] && p[7] === w[19]) })).filter(x => x.p).sort((a, b) => b.v - a.v);
-  return rows.length ? { g, rows, own: g === ls } : null;
+  const [el, setEl] = useState(null), k = ls && ls.id, got = el && el.k === k ? el : null;
+  useEffect(() => { if (!ls) return; let on = true; const f = () => loadGs(ls).then(gs => { if (on) setEl(e => gs || !e || e.k !== k ? { k, gs } : e); }); f(); window.addEventListener('online', f); return () => { on = false; window.removeEventListener('online', f); }; }, [k]);
+  if (!ls) return null;
+  const of = (g, gs) => { const rows = stars(g, gs).filter(x => x.p); return rows.length ? { g, rows, own: g === ls } : null; }, own = of(ls, (got && got.gs) || doneGs(ls)); if (own || !got) return own;
+  for (const g of played()) { const x = of(g, doneGs(g)); if (x) return x; }
+  return null;
 }
 function Ticks({ n }) {
   const [i, setI] = useState(0);
@@ -194,10 +192,10 @@ export function Home() {
       : html`<div class="sp r">${fdLong(nx)}</div><div class="sp">${where(nx)}</div><div class="sp">${compLabel(nx)}</div>`}<${Acts} g=${nx} L=${L} finalOf=${finalOf}/></div></section>`,
     ls && html`<section key="ls" class="air-s ls"><${Still} g=${ls}/>${ytId(ls) ? html`<button class="play" onClick=${() => setVid(ls)} aria-label="לתקציר המשחק"><${Icon} n="play" s=${34}/></button>` : null}
       <div class="pn"><p class="k">${won(ls) ? 'ניצחון' : 'הפסד'} · ${fmt.wd(ls.t)} ${fmt.dm(ls.t)}</p><${Wide} cls="in num sc" tag="div" max=${[14, 25]} kids=${{ key: ls.id, v: html`<${Score} r=${ls.r} h=${ls.h}/>` }}/><div class="op"><${Crest} n=${ls.o} s=${46}/><${Wide} cls="in" two=${false} max=${[5.6, 9]} s=${t(ls.h ? 'מול' : 'אצל') + ' ' + teamName(ls.o)}/></div>
-        ${star && star.own ? html`<ul>${star.rows.slice(0, 3).map(({ w, p }) => html`<li key=${p[7]} ...${tap(() => A.openPlayer(p))}><b>${p[1]}</b><span class="num">${w[4]} נק׳ · ${w[5]} ריב׳ · ${w[6]} אס׳</span></li>`)}</ul>` : html`<div class="sp">${compLabel(ls)}</div>`}
+        ${star && star.own ? html`<ul>${star.rows.slice(0, 3).map(({ w, p, pir }) => html`<li key=${p[7]} ...${tap(() => A.openPlayer(p))}><b>${p[1]}</b><span class="num">${pir == null ? null : html`<bdi class="ltr">PIR ${pir}</bdi> · `}${w[4]} נק׳ · ${w[5]} ריב׳${pir == null ? ' · ' + w[6] + ' אס׳' : ''}</span></li>`)}</ul>` : html`<div class="sp">${compLabel(ls)}</div>`}
         ${pd && pd.t > ls.t ? html`<div class="sp">${pd.o}: ממתין לתוצאה</div>` : null}<${Acts} g=${ls} kind="prev" finalOf=${finalOf}/></div></section>`,
     star && html`<section key="st" class="air-s pr" ...${tap(() => A.openPlayer(star.rows[0].p))}><${Pl} p=${star.rows[0].p}/>
-      <div class="pn"><p class="k">שחקן המשחק · ${star.g.h ? 'מול' : 'אצל'} ${star.g.o} · ${fmt.dm(star.g.t)}</p><${Name} p=${star.rows[0].p}/><${Nums} a=${[['נקודות', star.rows[0].w[4]], ['ריבאונדים', star.rows[0].w[5]], ['אסיסטים', star.rows[0].w[6]], ['יעילות', star.rows[0].v]]}/></div></section>`,
+      <div class="pn"><p class="k">השחקן המצטיין · ${star.g.h ? 'מול' : 'אצל'} ${star.g.o} · ${fmt.dm(star.g.t)}</p><${Name} p=${star.rows[0].p}/><${Nums} a=${[...(star.rows[0].pir == null ? [] : [['PIR', star.rows[0].pir]]), ['נקודות', star.rows[0].w[4]], ['ריבאונדים', star.rows[0].w[5]], ['אסיסטים', star.rows[0].w[6]], ...(star.rows[0].pir == null ? [['חטיפות', star.rows[0].w[7]]] : [])]}/></div></section>`,
     (lg || ec) && html`<section key="rk" class="air-s rks"><${Team}/>${lg ? rank(li, 'ליגת ווינר', lg.w, lg.l, 'league') : null}${ec ? rank(ei, 'יורוקאפ', ec[1], ec[2], 'euro') : null}
       ${last.length > 2 ? html`<div class="fm"><p>הפרש הנקודות במשחקים האחרונים</p><div>${last.map(f => { const d = f.r[0] - f.r[1]; return html`<span key=${f.id} class=${d > 0 ? 'w' : 'l'}><b class="num ltr">${d > 0 ? '+' : '−'}${Math.abs(d)}</b><i style=${{ height: 8 + Math.abs(d) / mx * 78 + 'px' }}></i><${Crest} n=${f.o} s=${22}/></span>`; })}</div></div>` : null}</section>`,
     NW.length > 0 && html`<section key="nw" class="air-s nw"><${Img} u=${NW[0].i}/><div class="pn"><p class="k">חדשות המועדון</p><a href=${NW[0].u} target="_blank" rel="noopener noreferrer"><h2>${NW[0].t}</h2></a>

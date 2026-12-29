@@ -1,6 +1,7 @@
 /* העונה במספרים: המאזן מהטבלאות הרשמיות, והשאר מחושב מתוצאות המשחקים ומהסטטיסטיקה המלאה שלהם. בלי משחקי הכנה */
 import { ME } from './constants.js';
-import { DB, gsOf, won } from './store.js';
+import { DB, gsOf, won, hasPir, finalGs, saveFinalGs, lsOnly } from './store.js';
+import { pastEl, pastLs, gsLs } from './live.js';
 
 const secOf = t => { const m = /^(\d+):(\d+)$/.exec(String(t)); return m ? +m[1] * 60 + +m[2] : 0; };
 export const f1 = x => { const t = x.toFixed(1); return t.endsWith('.0') ? t.slice(0, -2) : t; };
@@ -34,4 +35,22 @@ export function season(c) {
     q: Q.length ? [0, 1, 2, 3].map(i => [mean(Q, e => e.q[i][0]), mean(Q, e => e.q[i][1])]) : null, pl,
     big: top(G, f => f.r[0] - f.r[1]), most: top(G, f => f.r[0]), least: top(G, f => -f.r[1]),
     ip: top(rows, x => x.r[4]), ir: top(rows, x => x.r[5]), ia: top(rows, x => x.r[6]) };
+}
+
+/* ---------- השחקן המצטיין של משחק ----------
+   יורוקאפ: ה-PIR הגבוה ביותר לפי ה-API של היורוליג. ליגת ווינר, גביע ווינר ושאר המפעלים: הכי הרבה נקודות.
+   בשוויון קובעות הנקודות (ביורוקאפ), ואחריהן מה שהשחקן הוסיף בשאר הקטגוריות */
+const eff = w => w[4] + w[5] + w[6] + w[7] + w[8] - w[17] - (w[10] - w[9]) - (w[14] - w[13]);
+const who = w => DB.PL.find(p => p[7] && p[7] === w[19]) || DB.PL.find(p => p[0] !== '' && String(p[0]) === String(w[1])) || null;
+export function stars(f, gs) {
+  const euro = f.c === 'euro'; if (!gs || !gs.pl || !gs.pl[0] || (euro && !hasPir(gs))) return [];
+  return gs.pl[0].filter(w => w[3] !== '0:00' || w[4]).map(w => ({ w, p: who(w), pir: euro ? w[20] || 0 : null, v: euro ? w[20] || 0 : w[4] })).sort((a, b) => b.v - a.v || b.w[4] - a.w[4] || eff(b.w) - eff(a.w));
+}
+/* הסטטיסטיקה הסופית שכבר במכשיר. ליגת ווינר וגביע ווינר: רק מ-LiveStats */
+export const doneGs = f => { const x = finalGs(f.id); return x && (f.c !== 'euro' || hasPir(x)) ? x : f.c === 'euro' || lsOnly(f.c) ? null : gsOf(f.id); };
+/* הסטטיסטיקה הסופית מהמקור הרשמי; נשמרת במכשיר */
+export async function loadGs(f) {
+  let gs = null;
+  try { if (f.c === 'euro') { const d = await pastEl(f); gs = d && d.gs; } else { const d = await pastLs(f); gs = d ? { ...gsLs(d), src: 'ls' } : null; } } catch (e) { }
+  if (gs) saveFinalGs(f.id, gs); return gs || null;
 }

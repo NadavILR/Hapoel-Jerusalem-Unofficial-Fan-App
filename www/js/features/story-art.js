@@ -3,9 +3,9 @@
    אינסטגרם מכסה את החלק העליון והתחתון, ולכן כל הטקסט בין 230 ל-1760 */
 import { D, H, fdLong } from '../core/env.js';
 import { ME } from '../data/constants.js';
-import { DB, compLabel, gsOf } from '../data/store.js';
+import { DB, compLabel } from '../data/store.js';
 import { cutOf } from '../data/media.js';
-import { season } from '../data/season.js';
+import { season, stars, doneGs } from '../data/season.js';
 import { teamName, venueName, isEn } from '../core/i18n.js';
 
 const W = 1080, HH = 1920, NOTO = '"Noto Sans Hebrew", sans-serif';
@@ -79,8 +79,7 @@ async function album(g, L, o, { dark, crest }) {
 /* ---------- סטודיו: שחקן גזור מול הקיר, והפרטים על לוח. אותם משפטים וסדר כמו במסך הבית ---------- */
 /* המצטיין של המשחק, או קלע מוביל של העונה – אחר בכל יום, כמו במסך הבית */
 function face(g, fin) {
-  const ef = w => w[4] + w[5] + w[6] + w[7] + w[17] - (w[10] - w[9]) - (w[14] - w[13]) - w[8], e = fin && gsOf(g.id);
-  try { if (e && e.pl && e.pl[0]) { const b = e.pl[0].map(w => [ef(w), DB.PL.find(p => p[7] && p[7] === w[19])]).filter(z => z[1] && cutOf(z[1])).sort((a, z) => z[0] - a[0])[0]; if (b) return b[1]; } } catch (err) { }
+  const b = fin && stars(g, doneGs(g)).find(x => x.p && cutOf(x.p)); if (b) return b.p;
   const top = season('all').pl.sort((a, b) => b.avg.pts - a.avg.pts).slice(0, 5), p = top.length ? top[Math.floor(Date.now() / D) % top.length].p : DB.PL[0]; return p && cutOf(p) ? p : DB.PL.find(cutOf);
 }
 async function studio(g, L, o, { dark, crest, img }) {
