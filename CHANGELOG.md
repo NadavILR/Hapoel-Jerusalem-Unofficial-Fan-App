@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.6
+
+גרסת בטא (ניסיונית). תמונות השחקנים מגיעות עכשיו מהאתר החדש של הפועל ירושלים, בכל העיצובים: סטודיו (שחקנים גזורים בלי רקע), אלבום מדבקות, קלאסי - העיצוב המקורי וקלאסי - ללא רקע. התמונות החדשות מופיעות בסגל, בעמוד השחקן, במובילי הקבוצה, בשחקן המצטיין, במסך הבית של סטודיו ובתמונת השיתוף, וגם בלי חיבור לאינטרנט. תמונה שהמועדון יחליף באתר תתעדכן באפליקציה.
+@en: Beta (experimental). Player photos now come from Hapoel Jerusalem's new website in every design: Studio (players without a background), Sticker Album, Classic - Original Design and Classic - No Background. The new photos appear in the squad, on player pages, in the team leaders, for the player of the game, on the Studio home screen and in the share image, and also work offline. When the club replaces a photo on its site, the app updates it.
+
 ## 3.5
 
 גרסת בטא (ניסיונית). החדשות, הסגל, לוח המשחקים והצוות מגיעים עכשיו מהאתר החדש של הפועל ירושלים, בעברית ובאנגלית. בעמוד הסגל מופיעים כל אנשי הצוות: צוות האימון, צוות הקבוצה והצוות הרפואי, וצוות המועדון המלא. גם ההתראות על משחק חדש או שינוי במועד קוראות מהלוח החדש, ומשחק ששעתו עוד לא נקבעה ממשיך להופיע בלי שעה.
