@@ -7,13 +7,19 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
+import java.time.DateTimeException;
+import java.time.OffsetDateTime;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -52,12 +58,11 @@ final class ScheduleWatch {
 
     static final String T_NEW = "משחק חדש בלוח המשחקים", T_SET = "נקבעה שעת המשחק", T_TIME = "שעת המשחק השתנתה",
         T_DATE = "מועד המשחק השתנה", T_MANY = "עדכונים בלוח המשחקים";
-    private static final String PREFS = "hpj-live", RLM = "\u200F";
+    private static final String PREFS = "hpj-live", SEEN = "schedSeen2", RLM = "\u200F";
     private static final int MANY_ID = 63450, ONE_ID = 63500, MAX_GAMES = 4;
     /** Tells the app to open the schedule page (instead of a game's tip-off time). */
     private static final long OPEN_SCHEDULE = 1;
     private static final TimeZone IL = TimeZone.getTimeZone("Asia/Jerusalem");
-    private static final String[] MONTHS = {"ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"};
     private static final String[] DAYS = {"ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"};
     /** The club site's short names → the names the app shows (as on 365scores). */
     private static final Map<String, String> NAMES = new HashMap<>();
@@ -67,7 +72,7 @@ final class ScheduleWatch {
             {"הפועל י-ם", LiveGame.TEAM}, {"הפועל ת\"א", "הפועל תל אביב"}, {"מכבי ת\"א", "מכבי תל אביב"},
             {"מכבי ר\"ג", "מכבי עירוני רמת גן"}, {"מכבי רמת גן", "מכבי עירוני רמת גן"}, {"הפועל ב\"ש", "הפועל באר שבע/דימונה"},
             {"נס ציונה", "עירוני נס ציונה"}, {"קריית אתא", "עירוני קרית אתא"}, {"ראשון לציון", "מכבי ראשון לציון"},
-            {"גליל עליון", "הפועל גליל עליון"}, {"הפועל אילת", "הפועל עירוני אילת"}, {"דרטונה", "טרטונה"}, {"ריגה זלי", "ריגה"},
+            {"גליל עליון", "הפועל גליל עליון"}, {"הפועל באר שבע", "הפועל באר שבע/דימונה"}, {"עירוני קריית אתא", "עירוני קרית אתא"}, {"הפועל אילת", "הפועל עירוני אילת"}, {"דרטונה", "טרטונה"}, {"ריגה זלי", "ריגה"},
             {"בורגוס", "סאן פאבלו בורגוס"}, {"צדביטה אולימפיה", "אולימפיה לובליאנה"}, {"בורג", "בורג אן-ברס"},
             // EuroCup teams Hapoel may still meet, as the club has written them in other seasons
             {"אריס", "אריס סלוניקי"}, {"ריגאס זלי", "ריגה"}, {"סן פבלו בורגוס", "סאן פאבלו בורגוס"},
@@ -76,7 +81,8 @@ final class ScheduleWatch {
             {"טורק טלקום", "טלקום אנקרה"}, {"קלוז' נפוקה", "נאפוקה"}, {"קלוז'-נאפוקה", "נאפוקה"}, {"קלוז'", "נאפוקה"},
             {"טופאש", "טופאס"}, {"כמניץ", "חמקאטס חמניץ"}, {"נפטונאס", "נפטונס"}, {"ורוצלאב", "וורוצלאב"},
             {"שלונסק", "וורוצלאב"}, {"שלונסק ורוצלאב", "וורוצלאב"}, {"בחצ'שהיר", "באצ'שהיר"}, {"בהצ'שהיר", "באצ'שהיר"},
-            {"פאוק", "פאוק סלוניקי"}, {"PAOK", "פאוק סלוניקי"}, {"בוסנה", "KK בוסנה"}, {"בוטבגרד", "בלקן"}};
+            {"צדביטה אולימפיה ליובליאנה", "אולימפיה לובליאנה"}, {"סאן פבלו בורגוס", "סאן פאבלו בורגוס"}, {"דרטונה באסקט", "טרטונה"},
+            {"רוסטוק סיוולוס", "רוסטוק סיוולבס"}, {"פאוק", "פאוק סלוניקי"}, {"PAOK", "פאוק סלוניקי"}, {"בוסנה", "KK בוסנה"}, {"בוטבגרד", "בלקן"}};
         for (String[] x : n) NAMES.put(x[0], x[1]);
     }
 
@@ -85,44 +91,64 @@ final class ScheduleWatch {
 
     // ---------- the page ----------
 
-    private static final Pattern WHEN = Pattern.compile("class=\"date-time[^\"]*\"[^>]*>(.*?)</div>", Pattern.DOTALL),
-        ID = Pattern.compile("GameId=(\\d+)"), DAY = Pattern.compile("(\\d{1,2})\\s+ב([א-ת]+)"), TIME = Pattern.compile("(\\d{1,2}):(\\d\\d)"),
-        CYCLE = Pattern.compile("class=\"cycle[^\"]*\"[^>]*>(.*?)</div>", Pattern.DOTALL),
-        TEAMS = Pattern.compile("<a[^>]*>([^<]*)<span>\\s*נגד\\s*</span>([^<]*)</a>"),
-        SCORE = Pattern.compile("class=\"score\"[^>]*>(.*?)</div>", Pattern.DOTALL);
+    private static final Pattern START = Pattern.compile("data-start=\"([^\"]+)\""), SEASON = Pattern.compile("data-season-year=\"([^\"]*)\""),
+        STATUS = Pattern.compile("data-event-status=\"([^\"]*)\""), META = Pattern.compile("class=\"schedule-row__meta\"[^>]*>(.*?)</div>", Pattern.DOTALL),
+        SPAN = Pattern.compile("<span[^>]*>(.*?)</span>", Pattern.DOTALL),
+        TEAM = Pattern.compile("class=\"schedule-row__team-name\"[^>]*>(.*?)</span>", Pattern.DOTALL),
+        LEAGUE_ROW = Pattern.compile("(\\d\\d)/(\\d\\d)/(\\d{4})\\s+(\\d\\d:\\d\\d)");
+    /** The time the club's page shows for an Israeli game whose time was not set yet. */
+    static final String SOFT = "18:00";
 
-    /** All of Hapoel's games on the page of the season that opens in {@code year}. */
-    static List<Game> parse(String html, int year) {
+    /**
+     * All of Hapoel's games on the club's page (hapoel.co.il/schedule) in the season that opens in {@code year}. The page
+     * has no game number, so a game's id is its competition, the two teams, and which of their games it is this season.
+     * {@code league}: Hapoel's page on the league's site, which tells a real 18:00 from the club's "not set yet" 18:00.
+     */
+    static List<Game> parse(String html, String league, int year) {
         List<Game> out = new ArrayList<>();
-        String[] parts = html.split("<div class=\"game\\s*\">");
+        String season = year + "/" + two((year + 1) % 100);
+        Map<String, Integer> nth = new HashMap<>();
+        Set<String> real = new HashSet<>();
+        for (Matcher m = LEAGUE_ROW.matcher(league); m.find(); ) real.add(m.group(3) + "-" + m.group(2) + "-" + m.group(1) + " " + m.group(4));
+        String[] parts = html.split("<div class=\"schedule-row\"");
         for (int i = 1; i < parts.length; i++) {
             String p = parts[i];
-            Matcher w = WHEN.matcher(p), id = ID.matcher(p), tm = TEAMS.matcher(p);
-            if (!w.find() || !id.find() || !tm.find()) continue;
-            String when = text(w.group(1));
-            Matcher d = DAY.matcher(when), t = TIME.matcher(when);
-            if (!d.find()) continue;
-            int mo = 0;
-            for (int m = 0; m < 12; m++) if (MONTHS[m].equals(d.group(2))) mo = m + 1;
-            if (mo == 0) continue;
+            Matcher se = SEASON.matcher(p), w = START.matcher(p), st = STATUS.matcher(p), me = META.matcher(p), tm = TEAM.matcher(p);
+            if (!se.find() || !season.equals(se.group(1)) || !w.find() || !me.find() || !tm.find()) continue;
+            String status = st.find() ? st.group(1) : "", home = text(tm.group(1));
+            if (!tm.find() || status.matches("(?i).*(cancel|postpon|abandon).*")) continue;
             Game g = new Game();
-            g.id = id.group(1);
-            g.date = (mo >= 8 ? year : year + 1) + "-" + two(mo) + "-" + two(Integer.parseInt(d.group(1)));
-            if (t.find()) g.time = two(Integer.parseInt(t.group(1))) + ":" + t.group(2);
-            Matcher c = CYCLE.matcher(p);
-            while (c.find()) {
-                String x = text(c.group(1));
-                if (!x.isEmpty() && !x.startsWith("(")) g.label = x.replace("Winner", "ווינר").replace("ווינר סל", "ווינר");
+            try {
+                ZonedDateTime z = OffsetDateTime.parse(w.group(1)).atZoneSameInstant(IL.toZoneId());
+                g.date = z.toLocalDate().toString();
+                g.time = two(z.getHour()) + ":" + two(z.getMinute());
+            } catch (DateTimeException e) {
+                continue;
             }
-            g.comp = comp(g.label);
-            g.home = name(tm.group(1));
-            g.away = name(tm.group(2));
-            Matcher s = SCORE.matcher(p);
-            String sc = s.find() ? text(s.group(1)) : "";
-            g.played = sc.matches("\\d+:\\d+") && !"0:0".equals(sc);
+            g.home = name(home);
+            g.away = name(tm.group(1));
+            if (g.home.equals(LiveGame.TEAM) == g.away.equals(LiveGame.TEAM)) continue;
+            List<String> meta = new ArrayList<>();
+            for (Matcher m = SPAN.matcher(me.group(1)); m.find(); ) meta.add(text(m.group(1)));
+            g.played = status.matches("(?i).*(finish|ended|closed).*");
+            g.comp = comp(meta.isEmpty() ? "" : meta.get(0));
+            g.label = label(g.comp, meta, g.played);
+            if (!g.played && SOFT.equals(g.time) && !g.comp.equals("euro") && !g.comp.equals("prep") && !real.contains(g.key())) g.time = "";
+            String pair = g.comp + "|" + g.home + "|" + g.away;
+            Integer n = nth.get(pair);
+            nth.put(pair, n == null ? 1 : n + 1);
+            g.id = pair + "|" + (n == null ? 1 : n + 1);
             out.add(g);
         }
         return out;
+    }
+
+    /** "ליגת ווינר" (the names the app uses), with the stage when it is not the regular season. */
+    private static String label(String comp, List<String> meta, boolean played) {
+        String n = comp.equals("league") ? "ליגת ווינר" : comp.equals("wcup") ? "גביע ווינר" : comp.equals("euro") ? "יורוקאפ" : comp.equals("prep") ? "משחק הכנה"
+            : meta.isEmpty() ? "" : meta.get(0);
+        String stage = played || meta.size() < 2 ? "" : meta.get(1);
+        return stage.isEmpty() || stage.equals("העונה הסדירה") || !stage.matches(".*[א-ת].*") ? n : n + ", " + stage;
     }
 
     private static String two(int n) {
@@ -130,7 +156,7 @@ final class ScheduleWatch {
     }
 
     private static String text(String s) {
-        return s.replaceAll("<[^>]+>", " ").replace("&quot;", "\"").replace("&#39;", "'").replace("&nbsp;", " ").replace("&amp;", "&")
+        return s.replaceAll("<[^>]+>", " ").replace("&quot;", "\"").replace("&#39;", "'").replace("&nbsp;", " ").replace("&#8217;", "'").replace("&amp;", "&")
             .replaceAll("\\s+", " ").trim();
     }
 
@@ -141,8 +167,10 @@ final class ScheduleWatch {
 
     /** The app's competition key (its per-competition notification setting). */
     private static String comp(String l) {
-        return l.contains("יורוקאפ") ? "euro" : l.contains("סופר") ? "super" : l.contains("הכנה") ? "prep" : l.contains("גביע המדינה") ? "cup"
-            : l.contains("גביע") ? "wcup" : l.contains("ליגת") ? "league" : "";
+        String e = l.toLowerCase(Locale.ROOT);
+        return l.contains("יורוקאפ") || e.matches("euro ?cup.*") ? "euro" : l.contains("סופר") || e.contains("super cup") ? "super"
+            : l.contains("הכנה") || l.contains("ידידות") || e.contains("friendl") ? "prep" : l.contains("גביע המדינה") || e.contains("state cup") ? "cup"
+            : l.contains("גביע") || e.contains("league cup") || e.contains("winner cup") ? "wcup" : l.contains("ליגת") || e.contains("super league") ? "league" : "";
     }
 
     // ---------- what changed ----------
@@ -228,20 +256,29 @@ final class ScheduleWatch {
     /** In the background. The list is kept up to date also when the setting is off, so turning it on starts from now. */
     static synchronized void check(Context c) throws Exception {
         int year = Integer.parseInt(LivePlay.season().substring(1));
-        List<Game> games = parse(LivePlay.get("https://hapoel.co.il/games?cYear=" + (year + 1) + "&cMode=2"), year);
+        String league = "";
+        try {
+            league = LivePlay.get("https://basket.co.il/team.asp?TeamId=2114");
+        } catch (Exception ignored) { // then an 18:00 stays "not set yet"
+        }
+        List<Game> games = parse(LivePlay.get("https://hapoel.co.il/schedule/"), league, year);
         if (games.isEmpty()) return;
         Map<String, String> seen = new LinkedHashMap<>();
-        JSONObject o = new JSONObject(prefs(c).getString("schedSeen", "{}"));
+        JSONObject o = new JSONObject(prefs(c).getString(SEEN, "{}"));
         for (Iterator<String> k = o.keys(); k.hasNext(); ) {
             String id = k.next();
             seen.put(id, o.optString(id));
         }
         List<Change> all = diff(seen, games, System.currentTimeMillis()), out = new ArrayList<>();
-        prefs(c).edit().putString("schedSeen", new JSONObject(seen).toString()).commit();
+        prefs(c).edit().remove("schedSeen").putString(SEEN, new JSONObject(seen).toString()).commit();
         if (!prefs(c).getBoolean("sched", true) || !NotificationManagerCompat.from(c).areNotificationsEnabled()) return;
         for (Change x : all) if (LiveScheduler.compOn(c, x.g.comp)) out.add(x);
         post(c, out);
         note(c, out);
+    }
+
+    static int noteId(Game g) {
+        return ONE_ID + Math.floorMod(g.id.hashCode(), 400);
     }
 
     /** One game – its own notification; several at once (the league sets a few rounds together) – one with a line for each. */
@@ -250,7 +287,7 @@ final class ScheduleWatch {
         Change a = list.get(0);
         if (list.size() == 1) {
             String l = a.g.label.isEmpty() ? "" : RLM + a.g.label + "\n";
-            show(c, ONE_ID + (int) (Long.parseLong(a.g.id) % 400), a.title, matchup(a.g) + "\n" + RLM + when(a), l + RLM + matchup(a.g) + "\n" + RLM + when(a), tip(a.g));
+            show(c, noteId(a.g), a.title, matchup(a.g) + "\n" + RLM + when(a), l + RLM + matchup(a.g) + "\n" + RLM + when(a), tip(a.g));
             return;
         }
         StringBuilder b = new StringBuilder();

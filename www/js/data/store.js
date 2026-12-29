@@ -1,6 +1,6 @@
 /* מאגר הנתונים של העונה: נטען מ-data.json, מתעדכן מהמקורות החיים, ומודיע למסכים על כל שינוי */
 import { isEn } from '../core/i18n.js';
-import { LS, H, SEASON, NATIVE } from '../core/env.js';
+import { LS, H, SEASON } from '../core/env.js';
 import { ME, COMPS, CN, OFFICIAL, isClubNews } from './constants.js';
 import { CREST_PATHS, CREST_LOCAL, CREST_DARK } from './crest-map.js';
 
@@ -45,10 +45,8 @@ export function applyData(j) {
     TP: https(j.TP) ? j.TP : '', M365: O(j.M365, {}), PBP: O(j.PBP, {}), GP: O(j.GP, {}), GS: GN,
     FACTS: O(j.FACTS, {}), LAST: O(j.LAST, {}), AVG: O(j.AVG, {}), EC: A(j.EC, []),
     WC: { G: A(w.G, []), KO: O(w.KO, null) }, BR: BN,
-    /* חדשות המועדון: באפליקציה – רק מה שנקרא עכשיו מארכיון האתר הרשמי (hapoel.co.il/archive), אף פעם לא עותק שמור
-       בקובץ הנתונים. בדפדפן (שלא יכול לקרוא את אתר המועדון) – מקובץ הנתונים, ורק כתבות מאתר המועדון */
-    NEWS: NATIVE ? DB.NEWS : A(j.NEWS, []).map(x => O(x, null)).filter(x => x && typeof x.t === 'string' && x.t && isClubNews(x.u))
-      .map(x => ({ t: x.t, d: typeof x.d === 'string' ? x.d : '', h: typeof x.h === 'string' && /^\d\d:\d\d$/.test(x.h) ? x.h : '', u: x.u, i: https(x.i) ? x.i : '' })),
+    /* חדשות המועדון: רק מה שנקרא עכשיו מהאתר הרשמי (hapoel.co.il/news), אף פעם לא מקובץ הנתונים */
+    NEWS: DB.NEWS,
   });
   Object.assign(DB.CR, O(j.CR, {}));
   keepResults();
@@ -75,7 +73,7 @@ export function primeShape(j) {
   try {
     if (!o || !applyData({ ...o, season: o.season ?? SEASON, GS: o.sg || o.GS })) { DB.ok = false; return false; }
     for (const k of Object.keys(o)) if (k in EMPTY && JSON.stringify(DB[k]) === JSON.stringify(EMPTY[k]) && !['ok', 'shape', 'labels', 'CR'].includes(k)) DB[k] = o[k];
-    DB.NEWS = news0 = Array.isArray(o.NEWS) ? o.NEWS.filter(x => x && typeof x.t === 'string') : []; DB.ok = false; DB.shape = true; return true;
+    DB.NEWS = news0 = Array.isArray(o.NEWS) ? o.NEWS.filter(x => x && typeof x.t === 'string' && isClubNews(x.u)) : []; DB.ok = false; DB.shape = true; return true;
   } catch (e) { Object.assign(DB, EMPTY); return false; }
 }
 /* סוף הטעינה: מה שנשאר מהעותק ולא הוחלף בנתונים אמיתיים יורד */
@@ -159,6 +157,8 @@ export const crestUrl = n => n === ME ? 'icons/club-logo.png' : crestSrcs(n)[0] 
 /* שמות שחקני הפועל לפי מספר החולצה (לכרטיס הלייב הנייטיב) */
 export const jerseyMap = () => { const o = {}; DB.PL.forEach(r => { if (r && r[0] !== '' && r[1]) o[String(r[0])] = String(r[1]); }); return o; };
 /* קבוצות לפי עמדה */
+/* הצוות לפי קבוצות, כמו באתר המועדון: [כותרת, [[תפקיד, שם]…]] */
+export const staffGroups = () => [['צוות האימון', DB.ST.filter(x => !x[2])], ['צוות הקבוצה והצוות הרפואי', DB.ST.filter(x => x[2])], ['צוות המועדון', DB.OF]].filter(g => g[1].length);
 export const posGroups = p => { const t = String(p[2]), r = []; if (/גארד|רכז/.test(t)) r.push('G'); if (/פורוורד/.test(t)) r.push('F'); if (/סנטר/.test(t)) r.push('C'); return r; };
 /* גיבוי לסמלים: עותקים מקומיים (crests.json) כשהקישור של 365scores חסום */
 let CRP = null;

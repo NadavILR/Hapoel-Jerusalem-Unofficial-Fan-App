@@ -1,9 +1,9 @@
-/* סגל: שחקנים (עם סינון לפי עמדה), צוות האימון, בעלי תפקידים; עמוד שחקן */
+/* סגל: שחקנים (עם סינון לפי עמדה), צוות האימון, צוות המועדון; עמוד שחקן */
 import { html, useState, cx } from '../ui/html.js';
 import { useApp, Chips, HeaderSlot, Photo, usePhoto, Empty, ExtLink, Seg, Src } from '../ui/kit.js';
 import { SplitTable, isDnp } from '../ui/score.js';
 import { COMPS, CN, LINKS } from '../data/constants.js';
-import { DB, gsOf, posGroups } from '../data/store.js';
+import { DB, gsOf, posGroups, staffGroups } from '../data/store.js';
 import { SEASON, fmt } from '../core/env.js';
 
 function TeamPhoto() {
@@ -14,17 +14,17 @@ const MEM = { v: 'pl', ps: 'all' };
 export default function Roster() {
   const A = useApp(), [v, setV0] = useState(MEM.v), [ps, setPs0] = useState(MEM.ps);
   const setV = k => { MEM.v = k; setV0(k); }, setPs = k => { MEM.ps = k; setPs0(k); };
-  if (!DB.PL.length && DB.ok) return html`<${Empty} title=${'עונת ' + SEASON} sub="הסגל עוד לא נטען לאפליקציה."><${ExtLink} href=${LINKS.club + '/team'}>הסגל באתר הרשמי<//><//>`;
-  const list = l => html`<div class="glass lite r-lg stg" style=${{ overflow: 'hidden' }}>${l.map((s, i) => html`<div key=${i} class="li"><span class="grow b">${s[1]}</span><span class="t-s mu">${s[0]}</span></div>`)}</div>`;
+  if (!DB.PL.length && DB.ok) return html`<${Empty} title=${'עונת ' + SEASON} sub="הסגל עוד לא נטען לאפליקציה."><${ExtLink} href=${LINKS.club + '/roster/'}>הסגל באתר הרשמי<//><//>`;
+  const list = l => html`<div class="glass lite r-lg stg" style=${{ overflow: 'hidden' }}>${l.map((s, i) => html`<div key=${i} class="li"><span class="grow b nowrap" style=${{ flexShrink: 0 }}>${s[1]}</span><span class="t-s mu" style=${{ textAlign: 'end' }}>${s[0]}</span></div>`)}</div>`;
   return html`<div class="stack">
-    <${HeaderSlot}><div style=${{ paddingBottom: 8 }}><${Seg} items=${[['pl', 'שחקנים'], ['st', 'צוות האימון'], ['of', 'בעלי תפקידים']]} val=${v} set=${setV} label="קבוצה"/></div>
+    <${HeaderSlot}><div style=${{ paddingBottom: 8 }}><${Seg} items=${[['pl', 'שחקנים'], ['st', 'צוות האימון'], ['of', 'צוות המועדון']]} val=${v} set=${setV} label="קבוצה"/></div>
       <div class=${cx('fx-sub', v === 'pl' && 'on')}><div><${Chips} items=${[['all', 'כל העמדות'], ['G', 'גארדים'], ['F', 'פורוורדים'], ['C', 'סנטרים']]} val=${ps} set=${setPs} label="עמדה"/></div></div><//>
     <${TeamPhoto}/>
     ${v === 'pl' ? html`<div key=${ps} class="roster-grid stg">${DB.PL.filter(p => ps === 'all' || posGroups(p).includes(ps)).map(p => html`<button key=${p[0] + p[1]} onClick=${() => A.openPlayer(p)} class="glass lite r-lg press" style=${{ overflow: 'hidden', padding: 0, textAlign: 'right' }}>
         <div class="rel" style=${{ aspectRatio: '4/4.4' }}><${Photo} u=${p[6]} k=${p[9]} fallback=${p[0]} cls="abs-fill"/><span class="pcard-no">${p[0]}</span></div>
         <div style=${{ padding: '9px 12px 11px' }}><div class="b" style=${{ lineHeight: 1.25 }}>${p[1]}</div><div class="t-xs mu">${p[2]} · ${p[3]} מ׳</div></div></button>`)}</div>`
-      : list(v === 'st' ? DB.ST : DB.OF)}
-    <${Src}>השחקנים ותמונותיהם, צוות האימון ובעלי התפקידים: האתר הרשמי של הפועל ירושלים<//>
+      : staffGroups().filter(([h]) => (h === 'צוות המועדון') === (v === 'of')).map(([h, l], i) => html`${i ? html`<h2 class="sec-t" style=${{ margin: '8px 0 0' }}>${h}</h2>` : null}${list(l)}`)}
+    <${Src}>השחקנים ותמונותיהם, צוות האימון וצוות המועדון: האתר הרשמי של הפועל ירושלים<//>
   </div>`;
 }
 

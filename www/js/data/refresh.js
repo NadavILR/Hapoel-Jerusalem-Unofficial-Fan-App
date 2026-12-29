@@ -6,7 +6,7 @@ import { loadLeague, loadBrackets, loadLabels, loadStreaks } from './s365.js';
 import { loadIsrael, BK } from './basket.js';
 import { loadEuro } from './euro.js';
 import { loadNews } from './media.js';
-import { loadClub, loadRoster } from './club.js';
+import { loadClub, loadRoster, loadStaff } from './club.js';
 
 export const status = { loading: false, at: null, live: false };
 let running = null;
@@ -33,13 +33,14 @@ export function refresh() {
     if (DB.ok) {
       const save = () => { keepResults(); try { saveSnap(VERSION()); } catch (e) { } };
       const all = Promise.all([
-        /* המועדים: קודם מהמפעלים (יורוקאפ, basket.co.il), ובסוף מהאתר הרשמי של הפועל – שקובע את התאריך, השעה והמיקום.
+        /* המועדים: קודם מהמפעלים (יורוקאפ, basket.co.il), ובסוף מהאתר הרשמי של הפועל – שקובע את התאריך והשעה.
            טבלת ליגת ווינר: מהאתר הרשמי (basket.co.il); 365scores רק כשהאתר לא זמין (בדפדפן) */
         Promise.all([loadEuro().catch(() => 0).then(n => loadStreaks().catch(() => 0).then(() => n)), NATIVE ? loadIsrael().catch(() => 0) : 0])
           .then(async ([a, b]) => a + b + (NATIVE ? await loadClub().catch(() => 0) : 0) + (BK.tbl ? 0 : await loadLeague().catch(() => 0))),
         loadBrackets().catch(() => 0),
-        NATIVE ? loadNews().then(() => 0).catch(() => 0) : 0,
+        loadNews().then(() => 0).catch(() => 0),
         NATIVE ? loadRoster().catch(() => 0) : 0,
+        NATIVE ? loadStaff().catch(() => 0) : 0,
       ]);
       const ok = await Promise.race([new Promise(r => setTimeout(() => r(null), 12000)), all]);
       /* מקור שענה אחרי 12 השניות: מה שהוא הביא מוצג ונשמר כשהוא מגיע */

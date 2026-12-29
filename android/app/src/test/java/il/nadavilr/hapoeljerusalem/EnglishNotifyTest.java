@@ -113,7 +113,7 @@ public class EnglishNotifyTest {
         String[][] kinds = {{ScheduleWatch.T_NEW, "New game on the schedule"}, {ScheduleWatch.T_SET, "Game time set"}, {ScheduleWatch.T_TIME, "Game time changed"}, {ScheduleWatch.T_DATE, "Game date changed"}};
         for (String[] k : kinds) {
             ScheduleWatch.post(c, Collections.singletonList(new ScheduleWatch.Change(g, k[0], ScheduleWatch.T_TIME.equals(k[0]) ? "2027-01-17 20:00" : ScheduleWatch.T_DATE.equals(k[0]) ? "2027-01-16 20:55" : "")));
-            Notification n = posted(63500 + 26707 % 400);
+            Notification n = posted(ScheduleWatch.noteId(g));
             assertEquals(k[1], get(n, Notification.EXTRA_TITLE));
             String t = get(n, Notification.EXTRA_BIG_TEXT);
             System.out.println(t.replace("\n", " | "));

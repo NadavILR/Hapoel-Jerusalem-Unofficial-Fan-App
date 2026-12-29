@@ -47,7 +47,7 @@ public class ScheduleNotifyTest {
         assertEquals(0, c.getSystemService(NotificationManager.class).getActiveNotifications().length);
         l.add(change(7));
         ScheduleWatch.post(c, l);
-        Notification n = posted(c, 63500 + 26707 % 400);
+        Notification n = posted(c, ScheduleWatch.noteId(change(7).g));
         assertEquals("נקבעה שעת המשחק", get(n, Notification.EXTRA_TITLE));
         assertEquals("ליגת ווינר, מחזור 14\nמכבי אשדוד מול הפועל ירושלים\nיום ראשון 17.1 בשעה 20:55", get(n, Notification.EXTRA_BIG_TEXT));
         assertEquals("מכבי אשדוד מול הפועל ירושלים\nיום ראשון 17.1 בשעה 20:55", get(n, Notification.EXTRA_TEXT));

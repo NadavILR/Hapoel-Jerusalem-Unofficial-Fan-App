@@ -3,8 +3,8 @@ import { getText, cellsOf, rowsOf } from '../core/net.js';
 import { ilToUtc } from '../core/env.js';
 import { bName } from './constants.js';
 import { DB, bgId } from './store.js';
-/* BK.tbl: הטבלה נטענה מהאתר הרשמי בפעם האחרונה */
-export const BK = { tbl: 0 };
+/* BK.tbl: הטבלה נטענה מהאתר הרשמי בפעם האחרונה. BK.on: מספר המשחק, המחזור ואם השעה נקבעה, לפי תאריך (YYYY-MM-DD) */
+export const BK = { tbl: 0, on: {} };
 export async function loadIsrael() {
   BK.tbl = 0;
   const page = await getText('https://basket.co.il/team.asp?TeamId=2114'), by = {};
@@ -13,6 +13,7 @@ export async function loadIsrael() {
     const c = cellsOf(r), txt = c.join(' | '), d = /(\d\d)\/(\d\d)\/(\d{4})/.exec(txt); if (!d) continue;
     const tm = /(\d\d):(\d\d)/.exec(txt), sc = /(\d{2,3})-(\d{2,3})\s*$/.exec(c[c.length - 1] || '');
     by[id] = { d: [+d[3], +d[2], +d[1]], tm: tm ? [+tm[1], +tm[2]] : null, sc: sc ? [+sc[1], +sc[2]] : null };
+    BK.on[d[3] + '-' + d[2] + '-' + d[1]] = { id, tm: !!tm, rd: (/מחזור \d+/.exec(txt) || [])[0] || '' };
   }
   let n = 0;
   DB.F = DB.F.map(f => {

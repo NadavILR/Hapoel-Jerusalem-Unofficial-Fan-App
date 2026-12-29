@@ -99,7 +99,7 @@ html.studio .air-s.nx .air-pl:not(.cu) .ph { left: 64%; width: 130%; max-width: 
 /* עמוד משחק: כשיש מקום הלוחות של הקבוצות גדלים, והסמל והשם במרכז */
 html.studio .air-gh .tm, html.studio .air-gh .tm.me { justify-content: center; } @media (min-height: 800px) { html.studio .air-gh .tm:not(:has(strong)) .crest { width: 148px !important; height: 148px !important; } html.studio .air-gh:has(.gc) .tm .crest { width: 96px !important; height: 96px !important; } }
 html.studio .air-gh:has(.gc) .tm { justify-content: flex-start; padding: 12px 10px; } html.studio .air-gh:has(.gc) .tm > b { min-height: 1em; } html.studio .air-gh .gc { padding: 0; margin-bottom: 10px; } html.studio .air-gh .in { padding: 12px 14px; } html.studio .air-gh .lk-acts { margin-top: 10px; }
-html.studio .sx-a:not(.lead) b { font-size: 28px; line-height: 1; } html.studio .air-s.sf p + h2 { margin-top: 18px; }
+html.studio .sx-a:not(.lead) b { font-size: 28px; line-height: 1; } html.studio .air-s.sf p + h2 { margin-top: 18px; } html.studio .air-s.sf p b { white-space: nowrap; flex-shrink: 0; } html.studio .air-s.sf p i { text-align: end; }
 html.studio .air-s .fnm { margin-top: 8px; } html.studio .air-s .fnm + .air-nm { margin-top: 10px; padding-top: 10px; }
 @media (min-height: 800px) { html.studio .air-gh:not(:has(.gc, strong)) .tm { gap: 16px; } html.studio .air-gh:not(:has(.gc, strong)) .tm > b { font-size: 37px !important; } }
 /* שחקן בלי תמונה: מספר החולצה במקום */

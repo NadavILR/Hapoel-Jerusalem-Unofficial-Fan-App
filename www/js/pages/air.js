@@ -9,7 +9,7 @@ import { useNow, Chips, HeaderSlot, Empty, ExtLink, VideoPop, useSeen } from '..
 import { periods } from '../ui/score.js';
 import { hasHeb, teamName, t } from '../core/i18n.js';
 import { COMPS, CN, LINKS } from '../data/constants.js';
-import { demoFirst } from '../data/store.js';
+import { demoFirst, staffGroups } from '../data/store.js';
 import { ytId, cutOf } from '../data/media.js';
 import { season, played, f1, stars, doneGs, loadGs } from '../data/season.js';
 import { TITLES } from '../data/history.js';
@@ -241,11 +241,11 @@ export function Squad() {
   const to = (k, smooth) => { const e = sc.current && sc.current.children[k]; if (e) sc.current.scrollTo({ left: e.offsetLeft - sc.current.children[0].offsetLeft, behavior: smooth ? 'smooth' : 'instant' }); };
   useEffect(() => { if (MEM.p) to(MEM.p); }, [n > 0, sf]);
   useEffect(() => { MEM.p = i; const e = rl.current && rl.current.children[i]; if (e) rl.current.scrollTo({ left: e.offsetLeft - rl.current.clientWidth / 2 + e.offsetWidth / 2, behavior: 'smooth' }); }, [i, sf]);
-  if (!n && DB.ok) return html`<${Empty} title=${'עונת ' + SEASON} sub="הסגל עוד לא נטען לאפליקציה."><${ExtLink} href=${LINKS.club + '/team'}>הסגל באתר הרשמי<//><//>`;
+  if (!n && DB.ok) return html`<${Empty} title=${'עונת ' + SEASON} sub="הסגל עוד לא נטען לאפליקציה."><${ExtLink} href=${LINKS.club + '/roster/'}>הסגל באתר הרשמי<//><//>`;
   const tabs = html`<div class="tb" role="tablist" aria-label="סגל">${[[false, 'שחקנים'], [true, 'צוות']].map(([v, l]) => html`<button key=${l} role="tab" aria-selected=${String(sf === v)} class=${sf === v ? 'on' : ''} onClick=${() => setSf(v)}>${l}</button>`)}</div>`;
   /* שחקנים / צוות והמספרים מחוברים לכותרת, כמו הסינון בשאר העמודים */
   const bar = html`<${HeaderSlot}>${tabs}${sf ? null : html`<div class="rl" ref=${rl} style=${{ '--n': n > 10 ? Math.ceil(n / 2) : n }}>${DB.PL.map((p, j) => html`<button key=${p[0] + p[1]} class=${cx('num', j === i && 'on')} onClick=${() => to(j, 1)} aria-label=${p[1]}>${p[0]}</button>`)}</div>`}<//>`;
-  if (sf) return html`<div class="air-sq">${bar}<section class="air-s sf"><div><h2>צוות האימון</h2>${DB.ST.map((x, j) => html`<p key=${j}><b>${x[1]}</b><i>${x[0]}</i></p>`)}${DB.OF.length ? html`<h2>בעלי תפקידים</h2>${DB.OF.map((x, j) => html`<p key=${j}><b>${x[1]}</b><i>${x[0]}</i></p>`)}` : null}</div></section></div>`;
+  if (sf) return html`<div class="air-sq">${bar}<section class="air-s sf"><div>${staffGroups().map(([h, l]) => html`<h2>${h}</h2>${l.map((x, j) => html`<p key=${h + j}><b>${x[1]}</b><i>${x[0]}</i></p>`)}`)}</div></section></div>`;
   return html`<div class="air-sq">${bar}
     <div class="sl" ref=${sc} onScroll=${e => { const w = e.currentTarget.clientWidth; if (w) setI(Math.min(n - 1, Math.round(Math.abs(e.currentTarget.scrollLeft) / w))); }}>
       ${DB.PL.map(p => html`<section key=${p[0] + p[1]} class="air-s pr" aria-label=${p[1]} ...${tap(() => A.openPlayer(p))}><${Slide} p=${p} s=${s}/></section>`)}</div></div>`;

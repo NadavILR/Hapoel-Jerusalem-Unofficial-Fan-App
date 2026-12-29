@@ -2,57 +2,29 @@
 import { getText, getJSON, decode } from '../core/net.js';
 import { LS, D } from '../core/env.js';
 import { isEn } from '../core/i18n.js';
-import { ME, CLUB_NEWS, isClubNews } from './constants.js';
+import { ME, CLUB_NEWS, CLUB_NEWS_EN, isClubNews } from './constants.js';
 import { DB } from './store.js';
 import { norm, tokens } from './names.js';
 import { S365, QL } from './s365.js';
 
-/* ---------- חדשות המועדון: רק מארכיון הכתבות של האתר הרשמי (https://hapoel.co.il/archive) ----------
-   כל כתבה = קישור לכתבה באתר המועדון; מהפריט שלה: הכותרת, התאריך והתמונה הראשית. שום מקור אחר */
-const NID = /news\.asp\?NewsId=(\d+)/i, DATE_RE = /(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/g, TIME_RE = /\b([01]?\d|2[0-3]):[0-5]\d\b/g;
-const absUrl = (u, base) => { try { const x = new URL(String(u || '').trim(), base).href; return /^https?:\/\//.test(x) ? x.replace(/^http:/, 'https:') : ''; } catch (e) { return ''; } };
-function newsImage(el) {
-  for (const im of el.querySelectorAll('img')) {
-    const src = im.getAttribute('data-src') || im.getAttribute('data-lazy-src') || im.getAttribute('src') || '';
-    if (src && !/^data:|\.svg(\?|$)|logo|icon/i.test(src)) return absUrl(src, CLUB_NEWS);
-  }
-  for (const x of [el, ...el.querySelectorAll('[style*="url("]')]) {
-    const m = /url\((['"]?)([^'")]+)\1\)/.exec(x.getAttribute('style') || '');
-    if (m) return absUrl(m[2], CLUB_NEWS);
-  }
-  return '';
-}
-export function parseClubNews(htmlText) {
-  const doc = new DOMParser().parseFromString(htmlText, 'text/html'), out = [], seen = new Set();
-  const idOf = a => { const h = a.getAttribute('href') || ''; const m = NID.exec(h); return m ? m[1] : ''; };
-  /* פריטי הארכיון (.archived-news-grid .article); אם המבנה השתנה – כל קישור לכתבה בעמוד */
-  const items = [...doc.querySelectorAll('.archived-news-grid .article')];
-  for (const a of items.length ? items.map(x => x.querySelector('.article-title a[href]') || x.querySelector('a[href*="news.asp"]')).filter(Boolean) : doc.querySelectorAll('a[href]')) {
-    const id = idOf(a); if (!id || seen.has(id)) continue; seen.add(id);
-    /* הפריט של הכתבה: העטיפה הגדולה ביותר שכל הקישורים לכתבות בתוכה הם לכתבה הזו */
-    let box = a;
-    for (let p = a.parentElement; p && p !== doc.body; p = p.parentElement) {
-      if ([...p.querySelectorAll('a[href]')].some(x => { const i = idOf(x); return i && i !== id; })) break;
-      box = p;
-    }
-    /* הכותרת: רק הטקסט של קישור הכותרת – בלי התאריך והשעה שהאתר מצמיד אליה (הם מוצגים בנפרד, מתחת לכותרת) */
-    const links = [...box.querySelectorAll('a[href]')].filter(x => idOf(x) === id).map(x => x.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
-    const raw = (items.length ? a.textContent.replace(/\s+/g, ' ').trim() : '') || links.sort((x, y) => y.length - x.length)[0] || '';
-    /* רק תאריך ושעה בתחילת הכותרת או בסופה (מה שהאתר מצמיד) – תוצאה בתוך הכותרת ("20:18") נשארת */
-    const DT = '(?:' + DATE_RE.source + '|' + TIME_RE.source + ')', SEP = '[\\s|·•,\\-–—]*';
-    const t = raw.replace(new RegExp('^(?:' + SEP + DT + ')+' + SEP), '').replace(new RegExp('(?:' + SEP + DT + ')+' + SEP + '$'), '').trim();
-    if (!t) continue;
-    /* התאריך והשעה: מהפריט, בלי הכותרת עצמה (בכותרת יכולה להיות תוצאה כמו "85:80") */
-    const meta = (box.textContent || '').replace(/\s+/g, ' ').split(raw).join(' '), m = new RegExp(DATE_RE.source).exec(meta), h = /(?:^|[^\d:])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])/.exec(meta);
-    out.push({ t, u: 'https://hapoel.co.il/news.asp?NewsId=' + id, d: m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : '', h: h ? h[1].padStart(2, '0') + ':' + h[2] : '', i: newsImage(box) });
-  }
-  return out.filter(x => isClubNews(x.u));
-}
+/* ---------- חדשות המועדון: רק הכתבות של האתר הרשמי (https://hapoel.co.il/news/) ----------
+   האתר בנוי על WordPress: הכתבות נקראות מה-API שלו (כותרת, כתובת, תאריך ותמונה). הכתבות בשתי השפות מגיעות יחד, והשפה היא לפי הכתובת.
+   רק התאריך, כמו באתר: השעה שרשומה שם אינה שעת הפרסום. שום מקור אחר */
+const WPAPI = 'https://hapoel.co.il/wp-json/wp/v2/';
+const plain = h => (new DOMParser().parseFromString(String(h || ''), 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim();
+export const parseClubNews = (posts, en) => (Array.isArray(posts) ? posts : []).map(p => ({ t: plain(p && p.title && p.title.rendered), u: String(p && p.link || ''), d: (/^\d{4}-\d\d-\d\d/.exec(p && p.date || '') || [''])[0], h: '', i: '', m: p && p.featured_media || 0 }))
+  .filter(x => x.t && isClubNews(x.u) && /\.co\.il\/en\//i.test(x.u) === !!en);
+export const newsUrl = () => isEn() ? CLUB_NEWS_EN : CLUB_NEWS;
 export async function loadNews() {
-  const en = isEn(), out = parseClubNews(await getText(CLUB_NEWS + (en ? '?lang=en' : '')));
-  if (en) out.forEach(x => { x.u += '&lang=en'; });
-  if (out.length) { DB.NEWS = out.slice(0, 30); return out.length; }
-  return 0;
+  const L = parseClubNews(await getJSON(WPAPI + 'posts?per_page=80&_fields=date,link,title.rendered,featured_media'), isEn()).slice(0, 30); if (!L.length) return 0;
+  /* התמונות, בגודל שהאתר מציג ברשימת הכתבות. לא נטענו – הכתבות מוצגות עם התמונות שכבר ידועות */
+  const im = {}; DB.NEWS.forEach(x => { if (x.i) im[x.u] = x.i; });
+  try {
+    const ids = [...new Set(L.map(x => x.m).filter(Boolean))], M = ids.length ? await getJSON(WPAPI + 'media?per_page=100&include=' + ids.join(',') + '&_fields=id,source_url,media_details') : [];
+    const by = {}; M.forEach(m => { const z = (m.media_details || {}).sizes || {}, u = (z['news-featured'] || z.large || {}).source_url || m.source_url; if (/^https:\/\//.test(u || '')) by[m.id] = u; });
+    L.forEach(x => { if (by[x.m]) im[x.u] = by[x.m]; });
+  } catch (e) { }
+  DB.NEWS = L.map(({ m, ...x }) => ({ ...x, i: im[x.u] || '' })); return L.length;
 }
 
 /* ---------- תקצירים ---------- */

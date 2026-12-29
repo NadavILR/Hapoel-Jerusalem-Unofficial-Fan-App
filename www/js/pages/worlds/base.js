@@ -1,5 +1,5 @@
 /* הבסיס המשותף לעיצובים שיש להם עולם משלהם: נתונים, מסננים, טבלאות וקישורים. כל עיצוב מסדר ומצייר אותם בעצמו (css/worlds.css) */
-import { demoFirst } from '../../data/store.js';
+import { demoFirst, staffGroups } from '../../data/store.js';
 import { useView, ViewBtn, Calendar } from '../looks/cal.js';
 import { useEffect, useRef, useMemo } from '../../ui/html.js';
 import { useNow, Chips, HeaderSlot, Empty, Src, ExtLink, VideoPop, useSeen, useLand } from '../../ui/kit.js';
@@ -82,8 +82,8 @@ export function useStand(arg) {
   return { k, G, bar: html`<${HeaderSlot}><${Chips} items=${ks.map(x => [x, CN[x] || COMPS[x]])} val=${k} set=${set} label="מפעל"/><//>`, 
     foot: html`${G.length && G[0][1].length || k === 'cup' ? null : html`<div class="w-em"><${Empty} title="אין עדיין נתונים" sub=${'הטבלאות של עונת ' + SEASON + ' במפעל הזה עוד לא פורסמו.'}/></div>`}<div class="w-br"><${Bracket} k=${k}/></div><${Src}>הנתונים: הטבלאות הרשמיות של המפעלים ו-365Scores<//>` };
 }
-export const NoSquad = () => html`<${Empty} title=${'עונת ' + SEASON} sub="הסגל עוד לא נטען לאפליקציה."><${ExtLink} href=${LINKS.club + '/team'}>הסגל באתר הרשמי<//><//>`;
-export const Staff = ({ cls }) => html`<section class=${cx('w-staff', cls)}><h2>צוות האימון</h2>${DB.ST.map((x, i) => html`<p key=${i}><b>${x[1]}</b><i>${x[0]}</i></p>`)}${DB.OF.length ? html`<h2>בעלי תפקידים</h2>${DB.OF.map((x, i) => html`<p key=${i}><b>${x[1]}</b><i>${x[0]}</i></p>`)}` : null}</section>`;
+export const NoSquad = () => html`<${Empty} title=${'עונת ' + SEASON} sub="הסגל עוד לא נטען לאפליקציה."><${ExtLink} href=${LINKS.club + '/roster/'}>הסגל באתר הרשמי<//><//>`;
+export const Staff = ({ cls }) => html`<section class=${cx('w-staff', cls)}>${staffGroups().map(([h, l]) => html`<h2>${h}</h2>${l.map((x, j) => html`<p key=${h + j}><b>${x[1]}</b><i>${x[0]}</i></p>`)}`)}</section>`;
 /* כל מה שיש ב"עוד": [שם, סמל, פעולה, מה יש בפנים, מונה] */
 export function useLinks() {
   const A = useApp(), s = useSeason(), N = news(), un = A.notes.filter(n => !n.r).length;

@@ -1,98 +1,143 @@
-/* לוח המשחקים לפי האתר הרשמי של הפועל (hapoel.co.il/games.asp): התאריך, השעה והמיקום של כל משחק.
-   באנדרואיד בלבד (האתר חוסם גישה מדפדפן). משחקי ליגת ווינר וגביע ווינר מותאמים לפי מספר המשחק (זהה ל-basket.co.il),
-   ושאר המשחקים (יורוקאפ, הכנה) לפי התאריך – משחק אחד ביום. "(לא סופי)" בלי שעה – המועד לא סופי */
+/* האתר הרשמי של הפועל (hapoel.co.il): לוח המשחקים, הסגל, הצוות המקצועי וצוות המועדון.
+   באנדרואיד בלבד (האתר לא מאפשר לדפדפן לקרוא את העמודים האלה). עמוד חלקי או שבור – לא נוגעים במה שיש */
 import { getText } from '../core/net.js';
-import { SEASON_Y, ilToUtc, fmt } from '../core/env.js';
-import { DB, bgId } from './store.js';
+import { SEASON, ilToUtc, fmt } from '../core/env.js';
+import { DB } from './store.js';
+import { BK } from './basket.js';
 import { api } from './s365.js';
-import { TEAM365, ME, bName } from './constants.js';
-import { appName } from './names.js';
-import { isEn, addNames } from '../core/i18n.js';
+import { TEAM365, ME, CLUB_PAGES } from './constants.js';
+import { appName, tblKey, keyScore } from './names.js';
+import { isEn, addNames, hasHeb } from '../core/i18n.js';
 import { TEAM_NAMES } from './team-names.js';
-const MONTHS = { 'בינואר': 1, 'בפברואר': 2, 'במרץ': 3, 'באפריל': 4, 'במאי': 5, 'ביוני': 6, 'ביולי': 7, 'באוגוסט': 8, 'בספטמבר': 9, 'באוקטובר': 10, 'בנובמבר': 11, 'בדצמבר': 12 };
 const D = 864e5;
-/* משחק שהמועדון הוסיף ללוח ועוד לא נמצא בקובץ הנתונים (שמתעדכן פעם בלילה): נוסף מיד, באותו מזהה (התאריך) שיהיה לו שם.
-   לא מוסיפים כשיש כבר משחק באותו יום, או משחק מול אותה יריבה באותו מפעל שהמועד שלו כבר לא מופיע בלוח – זה אותו משחק שהוזז */
-const compOf = l => /יורוקאפ/.test(l) ? 'euro' : /סופר/.test(l) ? 'super' : /הכנה/.test(l) ? 'prep' : /גביע המדינה/.test(l) ? 'cup' : /גביע/.test(l) ? 'wcup' : /ליגת/.test(l) ? 'league' : '';
-export function addGames(F, L) {
-  const now = Date.now(), days = new Set(F.map(f => fmt.dm(f.t))), ids = new Set(F.map(bgId).filter(Boolean)), on = new Set(L.map(x => fmt.dm(x.t))), out = [];
-  for (const x of L) {
-    const d = fmt.dm(x.t); if (x.t < now || !x.c || !x.o || x.o === ME || ids.has(x.id) || days.has(d)) continue;
-    if (F.some(f => !f.r && f.c === x.c && f.h === x.h && f.o === x.o && !on.has(fmt.dm(f.t)))) continue;
-    const rd = (/מחזור \d+/.exec(x.l) || [])[0], f = { id: +fmt.dateKey(x.t).replace(/-/g, ''), c: x.c, o: x.o, h: x.h, t: x.t, v: x.v };
-    if (x.tbd) f.tbd = 1; if (rd) f.rd = rd; if (x.c !== 'euro' && x.c !== 'prep') f.ou = 'https://basket.co.il/game-zone.asp?GameId=' + x.id;
+const page = async u => new DOMParser().parseFromString(await getText(u), 'text/html');
+const line = e => ((e || {}).textContent || '').replace(/\s+/g, ' ').trim();
+const heb = s => String(s || '').replace(/''/g, '״').replace(/"/g, '״').replace(/'/g, '׳').replace(/\s+/g, ' ').trim();
+
+/* ---------- לוח המשחקים (hapoel.co.il/schedule) ----------
+   לכל משחק: עונה, מפעל, מצב, מועד מדויק (UTC), שתי הקבוצות והתוצאה. אין מספר משחק, ולכן ההתאמה לפי מפעל, יריבה ותאריך.
+   האולם לא מופיע בעמוד – נשאר זה שבנתונים */
+const compOf = l => /יורוקאפ|euro ?cup/i.test(l) ? 'euro' : /סופר|super ?cup/i.test(l) ? 'super' : /הכנה|ידידות|friendl/i.test(l) ? 'prep' : /גביע המדינה|state cup|israel(i)? cup/i.test(l) ? 'cup' : /גביע|league cup|winner cup/i.test(l) ? 'wcup' : /ליגת|super league|winner league/i.test(l) ? 'league' : '';
+export function parseSchedule(doc, season = SEASON) {
+  const out = [];
+  for (const r of doc.querySelectorAll('.schedule-row')) {
+    if (r.getAttribute('data-season-year') !== season) continue;
+    const at = (r.querySelector('[data-start]') || { getAttribute: () => '' }).getAttribute('data-start'), time = Date.parse(at || ''), st = r.getAttribute('data-event-status') || '';
+    const [a, b] = ['home', 'away'].map(k => line(r.querySelector('.schedule-row__team--' + k + ' .schedule-row__team-name'))), isJ = n => /הפועל ירושלים|hapoel( \w+)? jerusalem/i.test(n);
+    if (!time || isJ(a) === isJ(b) || /cancel|postpon|abandon/i.test(st)) continue;
+    const h = isJ(a) ? 1 : 0, sc = /finish|ended|closed/i.test(st) && /^(\d{2,3})\s*:\s*(\d{2,3})$/.exec(line(r.querySelector('.schedule-row__center')));
+    out.push({ key: at + '|' + (r.getAttribute('data-competition-id') || ''), t: time, c: compOf(line(r.querySelector('.schedule-row__meta span'))), h, n: heb(h ? b : a), r: sc ? (h ? [+sc[1], +sc[2]] : [+sc[2], +sc[1]]) : null });
+  }
+  return out;
+}
+/* 18:00 במשחק ישראלי שעוד לא שוחק: כך האתר מציג משחק שהשעה שלו עוד לא נקבעה. השעה נחשבת סופית רק אם גם אתר הליגה מציג שעה */
+const IL_COMP = ['league', 'wcup', 'cup', 'super'];
+export const softTime = x => !x.r && IL_COMP.includes(x.c) && fmt.time(x.t) === '18:00';
+const inEn = o => TEAM_NAMES.some(q => q[0] === o || q[1] === o);
+const sameOpp = (a, b) => a === b || keyScore(tblKey(a), tblKey(b)) > 0;
+/* לכל משחק בנתונים – השורה שלו באתר: אותו מפעל ואותה יריבה, הקרובה ביותר בתאריך (קודם אותה ביתיות); ואם שם היריבה נכתב אחרת – אותו מפעל באותו יום */
+export function matchGames(F, L) {
+  const pairs = [], by = new Map(), used = new Set();
+  F.forEach(f => L.forEach(x => {
+    if (x.c && x.c !== f.c) return; const d = Math.abs(x.t - f.t), day = fmt.dm(x.t) === fmt.dm(f.t);
+    if (d < 90 * D && sameOpp(x.n, f.o)) pairs.push([d / D + (day || x.h === f.h ? 0 : 200), f, x]); else if (day) pairs.push([1000, f, x]);
+  }));
+  pairs.sort((a, b) => a[0] - b[0]).forEach(([, f, x]) => { if (!by.has(f) && !used.has(x)) { by.set(f, x); used.add(x); } });
+  return { by, rest: L.filter(x => !used.has(x)) };
+}
+/* משחק שהמועדון הוסיף ללוח ועוד לא נמצא בקובץ הנתונים (שמתעדכן פעם בלילה): נוסף מיד, באותו מזהה (התאריך) שיהיה לו שם */
+export function addGames(F, rest, ids = {}) {
+  const now = Date.now(), days = new Set(F.map(f => fmt.dateKey(f.t))), out = [];
+  for (const x of rest) {
+    const d = fmt.dateKey(x.t), o = appName(x.n); if (x.t < now || !x.c || !o || o === ME || days.has(d)) continue;
+    const f = { id: +d.replace(/-/g, ''), c: x.c, o, h: x.h, t: x.t, v: '' }, b = IL_COMP.includes(x.c) && ids[d];
+    if (softTime(x) && !(b && b.tm)) { const [y, m, dd] = d.split('-'); f.t = ilToUtc(+y, +m, +dd, 12, 0); f.tbd = 1; }
+    if (b) { f.ou = 'https://basket.co.il/game-zone.asp?GameId=' + b.id; if (b.rd) f.rd = b.rd; }
     days.add(d); out.push(f);
   }
   return out;
 }
-const clubPage = async en => new DOMParser().parseFromString(await getText('https://hapoel.co.il/games.asp?cYear=' + (SEASON_Y + 1) + '&cMode=2' + (en ? '&lang=en' : '')), 'text/html').querySelectorAll('.games-container .game');
-const line = e => ((e || {}).textContent || '').replace(/\s+/g, ' ').trim();
-const gameId = g => { const a = g.querySelector('.date-time a'); return (/GameId=(\d+)/.exec(a ? a.getAttribute('href') || '' : '') || [])[1]; };
-/* שמות הקבוצות של משחק, כמו שהם כתובים בעמוד: [מארחת, אורחת] */
-const sides = g => { const s = [...g.querySelectorAll('.game-data .text a span')][0]; return s ? [line(s.previousSibling), line(s.nextSibling)] : ['', '']; };
-const clubTeams = g => { const [h, w] = sides(g).map(x => x ? appName(bName(x)) : ''); return h === ME ? { h: 1, o: w } : w === ME ? { h: 0, o: h } : null; };
 export async function loadClub() {
-  /* המועדים והמשחקים נקראים תמיד מהלוח בעברית – כך הלוח באנגלית מתעדכן בדיוק כמו בעברית. מהלוח באנגלית נלקחים רק האולם
-     ושם היריבה באנגלית, ואם הוא לא נטען המועדים מתעדכנים בלעדיו */
-  const [page, pageEn] = await Promise.all([clubPage(false), isEn() ? clubPage(true).catch(() => []) : []]), byId = {}, byDay = {}, L = [], eng = {};
-  for (const g of pageEn) { const id = gameId(g); if (id) eng[id] = { v: line(g.querySelector('.game-type .text')), s: sides(g) }; }
-  for (const g of page) {
-    const txt = line(g.querySelector('.date-time')), m = /(\d{1,2})\s+([^\s,]+)/.exec(txt), mo = m && MONTHS[m[2]]; if (!mo) continue; /* "31 באוגוסט, שני 13:00" */
-    const tm = /(\d{1,2}):(\d\d)/.exec(txt), y = mo >= 8 ? SEASON_Y : SEASON_Y + 1, id = gameId(g), e = eng[id];
-    const v = e && e.v || line(g.querySelector('.game-type .text')).replace(/"/g, '״');
-    const x = { t: tm ? ilToUtc(y, mo, +m[1], +tm[1], +tm[2]) : ilToUtc(y, mo, +m[1], 12, 0), tbd: !tm, v };
-    if (id) byId[id] = x;
-    byDay[(+m[1]) + '.' + mo] = x;
-    if (id) { const l = [...g.querySelectorAll('.cycle')].map(line).filter(s => s && s[0] !== '(').pop() || ''; L.push({ ...x, id, l, c: compOf(l), ...clubTeams(g) }); }
-  }
-  let n = 0;
+  const L = parseSchedule(await page(CLUB_PAGES.schedule)); if (!L.length) return 0;
+  const { by, rest } = matchGames(DB.F, L); let n = 0;
   DB.F = DB.F.map(f => {
-    const d = fmt.dm(f.t).split('.'), id = bgId(f), x = (id && byId[id]) || (!id && byDay[(+d[0]) + '.' + (+d[1])]);
-    if (!x || Math.abs(x.t - f.t) > 90 * D) return f;
-    const o = { ...f };
+    const x = by.get(f); if (!x) return f; const o = { ...f };
     /* תוצאה כבר ידועה: לא מזיזים את המועד של משחק שהסתיים */
-    if (!f.r) { if (!x.tbd) { o.t = x.t; delete o.tbd; } else if (fmt.dm(x.t) !== fmt.dm(f.t) || f.tbd) { o.t = x.t; o.tbd = 1; } }
-    if (x.v) o.v = x.v;
-    if (o.t === f.t && o.v === f.v && !!o.tbd === !!f.tbd) return f;
+    if (!f.r) {
+      const day = fmt.dateKey(x.t) === fmt.dateKey(f.t);
+      if (!softTime(x)) { o.t = x.t; delete o.tbd; }
+      else if (f.tbd && !day) { const [y, m, d] = fmt.dateKey(x.t).split('-'); o.t = ilToUtc(+y, +m, +d, 12, 0); }
+      if (x.r) o.r = x.r;
+    }
+    if (o.t === f.t && o.r === f.r && !!o.tbd === !!f.tbd) return f;
     n++; return o;
   });
-  const add = addGames(DB.F, L); if (add.length) { DB.F = [...DB.F, ...add].sort((a, b) => a.t - b.t); n += add.length; }
-  /* יריבה חדשה שאין לה שם באנגלית באפליקציה: כמו באתר */
-  if (isEn()) addNames(L.filter(x => x.o && eng[x.id] && !TEAM_NAMES.some(q => q[0] === x.o || q[1] === x.o)).map(x => [x.o, eng[x.id].s[x.h ? 1 : 0]]));
+  const add = addGames(DB.F, rest, BK.on); if (add.length) { DB.F = [...DB.F, ...add].sort((a, b) => a.t - b.t); n += add.length; }
+  /* יריבה חדשה שאין לה שם באנגלית באפליקציה: כמו בלוח באנגלית */
+  if (isEn() && add.some(f => !inEn(f.o))) try {
+    const en = {}; for (const x of parseSchedule(await page(CLUB_PAGES.scheduleEn))) en[x.key] = x.n;
+    addNames(rest.map(x => [appName(x.n), en[x.key]]).filter(([o]) => o && !inEn(o)));
+  } catch (e) { }
   return n;
 }
 
-/* הסגל לפי האתר הרשמי של הפועל (hapoel.co.il/team): שחקן חדש נוסף ושחקן ששוחרר יורד מיד, באנדרואיד בלבד.
-   מה שכבר ידוע על שחקן (המזהה והכתובת שלו ב-365scores) נשמר; לשחקן חדש – לפי מספר החולצה בסגל של 365scores */
-const heb = s => String(s || '').replace(/''/g, '״').replace(/'/g, '׳').replace(/\s+/g, ' ').trim();
-export async function loadRoster() {
-  const doc = new DOMParser().parseFromString(await getText('https://hapoel.co.il/team'), 'text/html'), out = [];
-  /* באנגלית: אותו הסגל מהאתר באנגלית (לפי מזהה השחקן) – שמות השחקנים מתורגמים במסך */
-  if (isEn()) try {
-    const en = new DOMParser().parseFromString(await getText('https://hapoel.co.il/team?lang=en'), 'text/html'), eng = {};
-    for (const p of en.querySelectorAll('.players-container .player')) {
-      const id = (/PlayerId=(\d+)/.exec((p.querySelector('a[href*="PlayerId="]') || { getAttribute: () => '' }).getAttribute('href') || '') || [])[1], n = ((p.querySelector('.name') || {}).textContent || '').replace(/\s+/g, ' ').trim();
-      if (id && n) eng[id] = n;
-    }
-    addNames([...doc.querySelectorAll('.players-container .player')].map(p => [heb((p.querySelector('.name') || {}).textContent), eng[(/PlayerId=(\d+)/.exec((p.querySelector('a[href*="PlayerId="]') || { getAttribute: () => '' }).getAttribute('href') || '') || [])[1]]]));
-  } catch (e) { }
-  for (const p of doc.querySelectorAll('.players-container .player')) {
-    const id = +((/PlayerId=(\d+)/.exec((p.querySelector('a[href*="PlayerId="]') || { getAttribute: () => '' }).getAttribute('href') || '') || [])[1] || 0);
-    const name = heb((p.querySelector('.name') || {}).textContent); if (!id || !name) continue;
-    const num = parseInt((p.querySelector('.number') || {}).textContent, 10), st = {};
-    for (const s of p.querySelectorAll('.one-stat')) { const d = s.querySelector('.data'); /* כמה אזרחויות מופרדות ב-<br> */ st[heb((s.querySelector('.title') || {}).textContent)] = d ? [...d.childNodes].map(n => heb(n.textContent)).filter(Boolean).join(', ') : ''; }
-    const bg = p.querySelector('.player-pic'), img = (/url\(['"]?([^'")]+)/.exec((bg && bg.getAttribute('style')) || '') || [])[1] || '';
-    out.push({ id, num: isNaN(num) ? '' : num, name, pos: st['עמדה'] || '', h: st['גובה'] || '', cit: st['אזרחות'] || '', bd: st['ת.לידה'] || '', img: /^https:\/\//.test(img) ? img : '' });
+/* ---------- אנשים: הסגל והצוות המקצועי (hapoel.co.il/roster), צוות המועדון (hapoel.co.il/our-people) ---------- */
+const img = c => { const i = c.querySelector('.team-card__photo img'), u = i ? i.getAttribute('src') || '' : ''; return /^https:\/\//.test(u) ? u : ''; };
+const nameOf = c => line(c.querySelector('.team-card__name')), metaOf = c => line(c.querySelector('.team-card__meta')), coachOf = c => line(c.querySelector('.team-card__coach_type'));
+/* אותו אדם בעמוד בעברית ובעמוד באנגלית: לפי התמונה, שזהה בשניהם */
+const cap = s => s.replace(/(^|\s)([^\s])/g, (m, a, b) => a + b.toUpperCase());
+async function english(u, cards, role) {
+  const by = {}; for (const c of (await page(u)).querySelectorAll('.team-card')) { const k = img(c); if (k) by[k] = c; }
+  const out = []; for (const c of cards) { const e = by[img(c)]; if (!e) continue; out.push([heb(nameOf(c)), cap(nameOf(e))]); if (role) out.push([heb(role(c)), role(e)]); }
+  addNames(out.filter(([h, e]) => h && e && !hasHeb(e)));
+}
+const POS = { G: 'גארד', F: 'פורוורד', C: 'סנטר' };
+const posOf = s => { const a = String(s).split(/[\/\-,\s]+/).filter(Boolean).map(x => POS[x.toUpperCase()] || heb(x)); return a.join('-'); };
+const region = (c, l) => { try { return new Intl.DisplayNames([l], { type: 'region' }).of(c) || ''; } catch (e) { return ''; } };
+const citOf = c => /^[A-Z]{2}$/.test(c) ? (c === 'US' ? 'ארה״ב' : region(c, 'he') || c) : heb(c);
+/* מזהה קבוע לשחקן חדש (לתמונה השמורה במכשיר): מהתמונה או מהשם. לשחקנים הקיימים נשאר המזהה שלהם */
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9e8; return 1e8 + h; };
+export function parseRoster(doc) {
+  const out = [];
+  for (const c of doc.querySelectorAll('.team-card--roster')) {
+    const name = heb(nameOf(c)); if (!name) continue;
+    const num = parseInt(line(c.querySelector('.team-card__number')), 10), m = metaOf(c).split('·').map(x => x.trim()), cm = m.map(x => /^\d{3}$/.test(x) ? +x : 0).find(Boolean);
+    out.push({ num: isNaN(num) ? '' : num, name, pos: posOf(m.find(x => x && !/\d/.test(x)) || ''), h: cm ? (cm / 100).toFixed(2) : '', cc: line(c.querySelector('.team-card__nationality')), bd: (/\d\d\/\d\d\/\d{4}/.exec(line(c.querySelector('.team-card__birthday'))) || [''])[0], img: img(c) });
   }
-  /* דף חלקי או שבור – לא נוגעים בסגל */
-  if (out.length < 8) return 0;
-  const old = {}; DB.PL.forEach(p => { if (p[9]) old[p[9]] = p; });
-  let sq = null;
-  if (out.some(x => !old[x.id])) sq = await api('squads/', '&competitors=' + TEAM365).then(j => ((j.squads || [])[0] || {}).athletes || []).catch(() => []);
-  const PL = out.map(x => {
-    const o = old[x.id], a = !o && sq && x.num !== '' && sq.find(s => s.jerseyNum === x.num);
-    return [x.num, x.name, x.pos, x.h, x.cit, x.bd, x.img || (o && o[6]) || '', o ? o[7] : (a ? a.id : 0), o ? o[8] : (a && a.nameForURL ? a.nameForURL + '-' + a.id : ''), x.id];
-  });
-  if (JSON.stringify(PL) === JSON.stringify(DB.PL)) return 0;
-  DB.PL = PL; return 1;
+  return out;
+}
+/* הצוות שבעמוד הסגל: צוות האימון, ואחריו צוות הקבוצה והצוות הרפואי (שם הקבוצה – האיבר השלישי) */
+export function parseCoaches(doc) {
+  const out = []; [...doc.querySelectorAll('.coaches-section')].forEach((s, i) => { for (const c of s.querySelectorAll('.team-card')) if (nameOf(c)) out.push(i ? [heb(coachOf(c)), heb(nameOf(c)), 1] : [heb(coachOf(c)), heb(nameOf(c))]); });
+  return out;
+}
+export const parsePeople = doc => [...doc.querySelectorAll('.team-card--staff')].filter(nameOf).map(c => [heb(metaOf(c)), heb(nameOf(c))]);
+const put = (k, v) => { if (JSON.stringify(v) === JSON.stringify(DB[k])) return 0; DB[k] = v; return 1; };
+/* שחקן חדש נוסף ושחקן שעזב יורד מיד. שחקן שכבר מוכר (לפי תאריך הלידה, ואם אין – לפי המספר והשם) שומר על השם, התמונה, המזהה והכתובת שלו
+   ב-365scores; לשחקן חדש – לפי מספר החולצה בסגל של 365scores */
+export async function loadRoster() {
+  const doc = await page(CLUB_PAGES.roster), out = parseRoster(doc), st = parseCoaches(doc); let n = 0;
+  if (st.length >= 3) n += put('ST', st);
+  if (out.length >= 8) {
+    const words = s => heb(s).replace(/[׳״]/g, '').split(/[\s-]+/), left = [...DB.PL];
+    const known = out.map(x => { let i = x.bd ? left.findIndex(p => p[5] === x.bd) : -1; if (i < 0) i = left.findIndex(p => p[0] === x.num && words(p[1]).some(w => words(x.name).includes(w))); return i < 0 ? null : left.splice(i, 1)[0]; });
+    const sq = known.includes(null) ? await api('squads/', '&competitors=' + TEAM365).then(j => ((j.squads || [])[0] || {}).athletes || []).catch(() => []) : [];
+    n += put('PL', out.map((x, i) => {
+      const o = known[i], cit = citOf(x.cc);
+      /* האתר כותב תפקיד אחד ואזרחות אחת: פירוט שכבר ידוע ומתאים להם נשאר */
+      if (o) return [x.num, o[1], x.pos && !String(o[2]).includes(x.pos) && !(x.pos === POS.G && /רכז|גארד/.test(o[2])) ? x.pos : o[2], x.h || o[3], cit && !String(o[4]).includes(cit) ? cit : o[4], x.bd || o[5], o[6] || x.img, o[7], o[8], o[9] || hash(x.img || x.name)];
+      const a = x.num !== '' && sq.find(s => s.jerseyNum === x.num);
+      return [x.num, x.name, x.pos, x.h, cit, x.bd, x.img, a ? a.id : 0, a && a.nameForURL ? a.nameForURL + '-' + a.id : '', hash(x.img || x.name)];
+    }));
+    if (isEn()) addNames(out.filter(x => /^[A-Z]{2}$/.test(x.cc) && x.cc !== 'US').map(x => [citOf(x.cc), region(x.cc, 'en')]));
+  }
+  /* השחקנים שכבר מוכרים: שמם באנגלית באפליקציה הוא כמו ב-365scores */
+  if (isEn()) await english(CLUB_PAGES.rosterEn, [...doc.querySelectorAll('.team-card')].filter(c => { const p = c.classList.contains('team-card--roster') && DB.PL.find(q => q[1] === heb(nameOf(c))); return !p || p[9] >= 1e8; }), c => c.classList.contains('team-card--coach') ? coachOf(c) : '').catch(() => 0);
+  return n;
+}
+export async function loadStaff() {
+  const doc = await page(CLUB_PAGES.people), l = parsePeople(doc); if (l.length < 5) return 0;
+  const n = put('OF', l);
+  if (isEn()) await english(CLUB_PAGES.peopleEn, [...doc.querySelectorAll('.team-card--staff')], metaOf).catch(() => 0);
+  return n;
 }

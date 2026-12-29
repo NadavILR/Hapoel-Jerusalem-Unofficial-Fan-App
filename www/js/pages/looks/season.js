@@ -4,8 +4,8 @@ import { html, useState, cx, useApp, Crest, Photo, compLabel, won, fmt, tap, spl
 import { useEffect } from '../../ui/html.js';
 import { Chips, HeaderSlot, Empty, ExtLink, Src, VideoPop } from '../../ui/kit.js';
 import { hasHeb } from '../../core/i18n.js';
-import { ME, COMPS, CN, CLUB_NEWS } from '../../data/constants.js';
-import { ytId } from '../../data/media.js';
+import { ME, COMPS, CN } from '../../data/constants.js';
+import { ytId, newsUrl } from '../../data/media.js';
 import { season, played, f1, CATS } from '../../data/season.js';
 import { SEASON } from '../../core/env.js';
 import { getDesign, isAir } from '../../core/design.js';
@@ -74,7 +74,7 @@ const Img = ({ src }) => { const [bad, setBad] = useState(!src); return bad ? nu
 export function NewsPage() {
   const A = useApp(), ls = isEn() ? DB.NEWS.filter(n => !hasHeb(n.t)) : DB.NEWS, day = n => { const m = /^\d{4}-(\d\d)-(\d\d)/.exec(n.d || ''); return [m ? +m[2] + '.' + +m[1] : '', n.h].filter(Boolean).join(' · '); };
   return html`<div class="sx sx-news">
-    ${!ls.length ? html`<${Empty} title="לא נמצאו כתבות" sub="הכתבות של המועדון נמצאות באתר הרשמי."><${ExtLink} href=${CLUB_NEWS}>לכל הכתבות<//><//>`
+    ${!ls.length ? html`<${Empty} title="לא נמצאו כתבות" sub="הכתבות של המועדון נמצאות באתר הרשמי."><${ExtLink} href=${newsUrl()}>לכל הכתבות<//><//>`
     : html`<div class="sx-arts">${ls.map((n, i) => html`<a key=${n.u || i} href=${n.u || undefined} target="_blank" rel="noopener noreferrer" class=${cx('sx-a', !i && 'lead')}><span class="ph"><${Img} src=${n.i}/></span><span class="x"><b>${n.t}</b><i class="num">${day(n)}</i></span></a>`)}</div>
-    <div class="sx-all"><${ExtLink} href=${CLUB_NEWS}>לכל הכתבות באתר המועדון<//></div>`}</div>`;
+    <div class="sx-all"><${ExtLink} href=${newsUrl()}>לכל הכתבות באתר המועדון<//></div>`}</div>`;
 }

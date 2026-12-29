@@ -4,10 +4,10 @@ import { html, useState, useEffect, useRef, useLayoutEffect, memo, cx } from '..
 import { Icon } from '../ui/icons.js';
 import { useApp, useNow, Crest, Seg, Empty, ExtLink, VideoPop, Photo, useSeen, useLand } from '../ui/kit.js';
 import { Pts, periods } from '../ui/score.js';
-import { ME, LINKS, CLUB_NEWS } from '../data/constants.js';
+import { ME, LINKS } from '../data/constants.js';
 import { DB, compLabel, won, gsOfG, demoFirst } from '../data/store.js';
 import { H, D, SEASON, fdLong } from '../core/env.js';
-import { ytId, hlUrl, loadLeaders, savedLeaders, LCAT } from '../data/media.js';
+import { ytId, newsUrl, hlUrl, loadLeaders, savedLeaders, LCAT } from '../data/media.js';
 import { status } from '../data/refresh.js';
 import { split } from './looks/common.js';
 import { shareStory } from '../features/story.js';
@@ -119,11 +119,11 @@ const Leaders = memo(function Leaders({ v }) {
 });
 function News() {
   const A = useApp(), k = useLand() ? 8 : 4;
-  /* באנגלית: רק כתבות שיש להן כותרת באנגלית (באנדרואיד נטענות מהארכיון האנגלי) */
+  /* באנגלית: רק כתבות שיש להן כותרת באנגלית (באנדרואיד נטענות מהאתר באנגלית) */
   const NW = isEn() ? DB.NEWS.filter(n => !hasHeb(n.t)) : DB.NEWS;
   if (!NW.length) return null;
   const L = NW.slice(0, k), more = NW.length - k, dd = d => { const m = /^\d{4}-(\d\d)-(\d\d)/.exec(d || ''); return m ? (+m[2]) + '.' + (+m[1]) : ''; };
-  return html`<section class="glass r-lg" style=${{ overflow: 'hidden' }}><div class="row between pad-x" style=${{ paddingTop: 14, height: 38, boxSizing: "border-box", marginBottom: 1 }}><h2 class="sec-t" style=${{ margin: 0 }}>חדשות המועדון</h2><${ExtLink} href=${CLUB_NEWS} cls="link t-xs tap" style=${{ margin: '-10px 0' }}>לכל הכתבות<//></div>
+  return html`<section class="glass r-lg" style=${{ overflow: 'hidden' }}><div class="row between pad-x" style=${{ paddingTop: 14, height: 38, boxSizing: "border-box", marginBottom: 1 }}><h2 class="sec-t" style=${{ margin: 0 }}>חדשות המועדון</h2><${ExtLink} href=${newsUrl()} cls="link t-xs tap" style=${{ margin: '-10px 0' }}>לכל הכתבות<//></div>
     ${L.map(n => html`<a key=${n.u || n.t} href=${n.u || undefined} target="_blank" rel="noopener noreferrer" class="li press">${n.i ? html`<${NewsImg} src=${n.i}/>` : null}<div class="grow"><div class="t-s b clamp3" style=${{ lineHeight: 1.4 }}>${n.t}</div>${n.d || n.h ? html`<div class="t-xs mu num" style=${{ marginTop: 3 }}>${[dd(n.d), n.h].filter(Boolean).join(' · ')}</div>` : null}</div></a>`)}
     ${more > 0 ? html`<button onClick=${() => A.go('news')} class="li press red b t-s" style=${{ width: '100%', justifyContent: 'center' }}>${'עוד כתבות (' + more + ')'}</button>` : null}</section>`;
 }
