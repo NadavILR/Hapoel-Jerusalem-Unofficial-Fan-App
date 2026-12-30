@@ -1,0 +1,24 @@
+/* שלד הטעינה (js/ui/skeleton.js). --skr עיגול הפס, --ska חוזק, --ski צורת הסמלים */
+html { --skr: 6px; --ska: .22; --ski: 50%; --skc: rgb(var(--tx-rgb) / .15); }
+.sk-src { pointer-events: none; } .sk-src, .sk-src * { -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent; } .sk-hit * { pointer-events: auto !important; }
+.sk-src :is(img, video) { object-position: -9999px 0 !important; background: var(--skc) !important; background: color-mix(in srgb, currentColor var(--skm, 15%), transparent) !important; animation: skp 1.4s ease-in-out infinite alternate; } .sk-src img.crest { border-radius: var(--ski); }
+.sk-src svg { background: currentColor; opacity: .2 !important; border-radius: var(--ski); } .sk-src svg * { visibility: hidden; }
+.sk-bars { position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 8; pointer-events: none; } .sk-bars i { position: absolute; border-radius: var(--skr); overflow: hidden; }
+.sk-bars i::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: var(--ska); } .sk-bars i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, currentColor 50%, transparent 80%); opacity: .3; transform: translateX(100%); animation: skw 1.4s linear infinite; animation-delay: calc(var(--d) * .4); } html.en .sk-bars i::after { animation-direction: reverse; }
+@keyframes skw { to { transform: translateX(-100%); } } @keyframes skp { from { opacity: 1; } to { opacity: .55; } }
+
+/* לפני שיש נתונים בכלל: מלבנים בפינות של העיצוב */
+html:is(.air) .sk { border-radius: 0; }
+
+/* אלבום: מקומות ריקים שמחכים למדבקה */
+html.album { --skr: 3px; --ski: 4px; --ska: .14; } html.album .sk-bars i { outline: 1px dashed currentColor; outline-offset: -1px; } html.album .sk-src :is(img, video) { outline: 1.5px dashed color-mix(in srgb, currentColor 50%, transparent); outline-offset: -2px; }
+html.album.dark .sk-src img.crest { background: rgb(128 124 122 / .35) !important; outline-color: rgb(128 124 122 / .8); }
+
+/* סטודיו: מעבר חד */
+html.air { --skr: 0; --ski: 0; --ska: .2; } html.air .sk-bars i { transform: skewX(-12deg); } html.air .sk-bars i::after { background: linear-gradient(90deg, transparent 40%, currentColor 40% 70%, transparent 70%); opacity: .28; animation-duration: 1.1s; animation-timing-function: cubic-bezier(.6, 0, .3, 1); } html.air .sk-src img.crest { clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%); }
+@media (prefers-reduced-motion: reduce) { .sk-bars i::before, .sk-src :is(img, video) { animation: none !important; } .sk-bars i::after { display: none; } }
+  
+
+html.studio .sk-bars i { transform: none; } html.studio .sk-src img.crest { clip-path: none; }
+/* המלבנים הכלליים (אין עותק שמור, והנתונים מתעכבים) מופיעים רק אחרי רגע */ .sk-late { animation: skl .3s ease .7s both; } @keyframes skl { from { opacity: 0; } }
+/* שחקן בלי רקע (סטודיו): צללית שלו ולא מלבן */ html .sk-src .air-pl.cu img.ph { object-position: 50% 0 !important; background: none !important; filter: brightness(0) opacity(.13); } html.dark .sk-src .air-pl.cu img.ph { filter: brightness(0) invert(1) opacity(.13); }
