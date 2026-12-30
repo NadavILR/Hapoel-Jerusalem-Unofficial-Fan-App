@@ -38,14 +38,14 @@ export const End = ({ g, lv, now = Date.now(), bell = true }) => lv ? html`<span
   : g.r ? html`<span class="lk-end"><${Score} r=${g.r} h=${g.h}/><em class=${won(g) ? 'w' : 'l'}>${won(g) ? 'ניצחון' : 'הפסד'}</em></span>`
   : isPend(g, now) ? html`<span class="lk-end"><em class="p">ממתין <br/>לתוצאה</em></span>`
   : html`<span class="lk-end"><b class=${cx('num', g.tbd && 'tbd')}>${g.tbd ? 'לא סופי' : fmt.time(g.t)}</b>${bell ? html`<${Bell} g=${g}/>` : null}</span>`;
-/* כפתורי הפעולה של משחק. go – לעמוד המשחק */
+/* כפתורי הפעולה של משחק. go – לעמוד המשחק; בעמוד המשחק עצמו (go=false) אין כפתור תקציר: התקציר מופיע בהמשך העמוד */
 export function Acts({ g, L, kind = 'next', finalOf, go = true }) {
   const A = useApp(), [vid, setVid] = useState(false), up = !L && !g.r && g.t > Date.now(), on = !!A.rem[g.id];
   const share = () => g.r ? finalOf(g).then(F => shareStory(A.storyUI, g, F)) : shareStory(A.storyUI, g, L, kind === 'after' ? 'המשחק שאחריו' : 'המשחק הבא');
   return html`<div class="lk-acts">${go ? html`<button onClick=${stop(() => A.openGame(g))} class="go">לעמוד המשחק</button>` : null}
-    ${g.r ? html`<button onClick=${stop(() => ytId(g) ? setVid(true) : window.open(hlUrl(g), '_blank', 'noopener'))} class="tx"><${Icon} n="play" s=${17}/>תקציר</button>` : null}
+    ${g.r && go ? html`<button onClick=${stop(() => ytId(g) ? setVid(true) : window.open(hlUrl(g), '_blank', 'noopener'))} class="tx"><${Icon} n="play" s=${17}/>תקציר</button>` : null}
     ${up ? html`<button onClick=${stop(() => A.togRem(g))} aria-label=${on ? 'ביטול תזכורת' : 'תזכורת למשחק'} aria-pressed=${String(on)} class=${cx('ic', on && 'on')}><${Icon} n=${on ? 'bellOn' : 'bell'} s=${22}/></button>` : null}
-    <button onClick=${stop(share)} aria-label="שיתוף לסטורי" class="ic"><${Icon} n="share" s=${22}/></button>
+    ${g.r && !go ? html`<button onClick=${stop(share)} class="tx"><${Icon} n="share" s=${18}/>שיתוף לסטורי</button>` : html`<button onClick=${stop(share)} aria-label="שיתוף לסטורי" class="ic"><${Icon} n="share" s=${22}/></button>`}
     ${vid ? html`<${VideoPop} id=${ytId(g)} title=${'תקציר: ' + (g.h ? ME + ' – ' + g.o : g.o + ' – ' + ME)} onClose=${() => setVid(false)}/>` : null}</div>`;
 }
 export const Quarters = ({ L, g }) => L ? html`<${LiveQ} L=${L} hm=${g.h ? ME : g.o} aw=${g.h ? g.o : ME}/>` : null;
