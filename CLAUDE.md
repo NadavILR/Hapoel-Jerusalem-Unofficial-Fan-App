@@ -35,3 +35,4 @@ This rule requires the user's approval, whatever the Check-ins section says.
 - Release a version (beta or official) only when the user says "תשחרר" in the current turn.
 - Without it: commit with `[skip ci]`, push only to the work branch (never `main`), and tell the user nothing was released.
 - One exception the user approved: in the weekly Wednesday bug check, when real bugs were found and fixed, release an official version right away.
+- Version numbers: the number after the dot goes up by one every time (3.9, 3.10, 3.11…), beta and official alike. Move to 4.0 only when the user says so.

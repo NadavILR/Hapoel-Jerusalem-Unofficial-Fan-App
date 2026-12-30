@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.10
+
+גרסת בטא (ניסיונית). תוקנו ההתראות במשחק חי ביורוקאפ, בליגת ווינר ובגביע ווינר: רבע נחשב כמי שהסתיים רק כשבמהלך המשחק הרשמי מופיעה השורה שהוא הסתיים, ולא לפי השעון. לפני התיקון התראת "מחצית" יכלה להגיע כבר בתחילת הרבע השני, ואז לא הגיעה במחצית עצמה. אותו תיקון נעשה גם במסך החי באפליקציה, בכרטיס התוצאה החיה ובווידג'טים. בנוסף, התוצאה החיה ביורוקאפ מתעדכנת מהר יותר, ופתיחת האפליקציה באמצע רבע לא שולחת התראה מאוחרת על תחילתו.
+@en: Beta (experimental). Live game notifications in the EuroCup, Winner League and Winner Cup were fixed: a quarter counts as over only when the official play-by-play has the line saying it ended, not by the clock. Before the fix, the "Halftime" notification could arrive at the start of the 2nd quarter, and then did not arrive at halftime itself. The live screen in the app, the live score card and the widgets got the same fix. Also, the EuroCup live score updates faster, and opening the app in the middle of a quarter no longer sends a late notification that it started.
+
 ## 3.9
 
 גרסת בטא (ניסיונית). בווידג'טים של השעון, הלחיצה מובילה עכשיו לפי האזור: הספירה לאחור (או התוצאה בזמן משחק) פותחת את עמוד המשחק, התארים פותחים את אודות המועדון, וכל השאר פותח את עמוד הבית. לחיצה על ווידג'ט או על התראה פותחת תמיד את המשחק הנכון, גם כשיש התראות על כמה משחקים. בעמודי משחקים שהסתיימו, בעיצובים סטודיו ואלבום מדבקות, הוסר כפתור התקציר הכפול – הסרטון עצמו מופיע בהמשך העמוד – וכפתור השיתוף לסטורי נמתח לכל הרוחב.
