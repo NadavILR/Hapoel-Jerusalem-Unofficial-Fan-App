@@ -118,6 +118,11 @@ final class LivePlay {
         }
     }
 
+    /** How many quarters / overtimes are over after so many minutes of play. */
+    private static int over(double played) {
+        return played < 40 ? (int) (played / 10 + 1e-9) : 4 + (int) ((played - 40) / 5 + 1e-9);
+    }
+
     /**
      * Fills the sides, score, quarter, clock and status of {@code x} from the EuroCup header and returns
      * PRE / LIVE / FINAL. Final only when the feed is no longer live after 40 minutes of play with a decided score, so
@@ -136,23 +141,25 @@ final class LivePlay {
             played = Integer.parseInt(t[0]) + (t.length > 1 ? Integer.parseInt(t[1]) / 60.0 : 0);
         } catch (Exception ignored) {
         }
-        // At a break (between quarters, half-time) the feed leaves Quarter empty: then from the time played –
-        // 10 minutes a quarter, 5 an overtime (20:00 = the end of the 2nd quarter)
-        int q = num(h, "Quarter");
-        if (q < 1) q = played <= 0 ? 1 : played <= 40 ? Math.min(4, (int) Math.ceil(played / 10 - 1e-9))
-            : 4 + (int) Math.ceil((played - 40) / 5 - 1e-9);
         if (!live && played >= 40 && x.hs != x.as) {
             x.status = "סיום";
             x.clock = "";
             return FINAL;
         }
-        if (q < 1) q = 1;
-        if ("00:00".equals(rem) || rem.isEmpty()) {
-            x.status = q == 2 ? "מחצית" : "סיום " + q(q);
+        boolean still = "00:00".equals(rem) || rem.isEmpty();
+        // The quarters that are over, by the time played: 10 minutes a quarter, 5 an overtime (20:00 = the end of the
+        // 2nd). Around a quarter's end and start the feed's own fields change one before the other: "Quarter" already
+        // says 2 while the clock still stands at 00:00 from the end of the 1st – that is not half-time
+        int done = over(played + (still ? 0.2 : 0));
+        double into = played - (done <= 4 ? done * 10 : 40 + (done - 4) * 5);
+        int q = num(h, "Quarter");
+        if (still && done > 0 && into < 0.2) {
+            x.status = done == 2 ? "מחצית" : "סיום " + q(done);
             x.clock = "";
         } else {
+            if (q < 1) q = done + 1; // the feed leaves Quarter empty at a break
             x.status = q <= 4 ? "רבע " + q : "הארכה" + (q > 5 ? " " + (q - 4) : "");
-            x.clock = rem;
+            x.clock = still ? "" : rem;
         }
         return LIVE;
     }
@@ -358,6 +365,7 @@ final class LivePlay {
         JSONObject acts = d.optJSONObject("actions");
         JSONArray list = acts != null ? acts.optJSONArray("actions") : null;
         boolean started = false, onBreak = false;
+        int endedQ = 0;
         if (list != null) {
             for (int i = 0; i < list.length() && !started; i++) {
                 JSONObject a = list.optJSONObject(i);
@@ -368,6 +376,7 @@ final class LivePlay {
                 if (a == null || "clock".equals(a.optString("type"))) continue;
                 JSONObject p = a.optJSONObject("parameters");
                 onBreak = "quarter".equals(a.optString("type")) && p != null && "end-of-quarter".equals(p.optString("type"));
+                if (onBreak) endedQ = a.optInt("quarter", 0);
                 break;
             }
         }
@@ -379,6 +388,8 @@ final class LivePlay {
         if (!started) return PRE;
         int q = gi.optInt("currentQuarter", 1);
         if (onBreak) {
+            // the quarter that ended, by the action itself: "currentQuarter" may already be the next one
+            if (endedQ > 0) q = endedQ;
             x.status = q == 2 ? "מחצית" : "סיום " + q(q);
             x.clock = "";
         } else {

@@ -65,11 +65,19 @@ final class GameWatch {
         if (q == 0 && !brk && playEnd == 0 && playStart == 0) return;
         // THE END of a quarter: as soon as the status or the play-by-play says "סיום Q#"
         int ended = brk ? (q > 0 ? q : st.contains("מחצית") || st.toLowerCase(java.util.Locale.ROOT).contains("half") ? 2 : 0) : 0;
+        if (ended == 0 && brk) ended = playQuarter(END_PLAY, st); // "סיום Q1"
         if (ended == 0 && playEnd > 0) ended = playEnd;
         // only when neither said so (a missed check): the quarter number moved on, so the earlier one is over
         if (ended == 0 && !brk && lastQuarter > 0 && q > lastQuarter) ended = lastQuarter;
         // a quarter takes at least 10 minutes: never an end of quarter N before N×10 minutes from the scheduled tip-off
         if (ended > 0 && now < tipOff + ended * 10L * MIN) ended = 0;
+        // ...and never sooner than a quarter can be played since the one before it was last on (or since it began): what
+        // the source says for a moment in between is not an end – and once sent, the real end would not be sent again
+        long least = (ended <= 4 ? 8 : 4) * MIN;
+        if (ended > 0 && reached > 0 && (ended > reached ? now - lastSeen < least : ended == reached && reachedAt > 0 && now - reachedAt < least)) {
+            ended = 0;
+            if (q == 0 && playStart == 0) return;
+        }
         // After the 4th quarter / an overtime only when the score is tied (another overtime follows); otherwise the
         // game is over and the final notification says it
         boolean announce = ended > 0 && (ended < 4 || x.hs == x.as || q > ended);
@@ -81,6 +89,12 @@ final class GameWatch {
         int startQ = playStart >= 2 && (q == 0 || playStart >= q) ? playStart : (q >= 2 && !brk && clockRuns ? q : 0);
         if (startQ >= 2 && startQ > ended && (lastQuarter > 0 || sawBreak) && now >= tipOff + (startQ - 1) * 10L * MIN
             && once.first("s" + startQ)) GameAlerts.quarterStart(c, x, startQ, tipOff, test);
+        int at = Math.max(ended, q > 0 && !brk ? q : 0);
+        if (at > reached) {
+            reachedAt = reached > 0 ? now : 0; // the first update may be in the middle of a quarter
+            reached = at;
+        }
+        if (at > 0) lastSeen = now;
         if (brk) sawBreak = true;
         if (q > 0 && !brk) {
             lastQuarter = q;
@@ -88,6 +102,9 @@ final class GameWatch {
         }
     }
 
+    /** The latest quarter seen (on, or over), since when, and when the game was last seen in a known quarter. */
+    private int reached;
+    private long reachedAt, lastSeen;
     private String prevClock = "";
     private static final java.util.regex.Pattern END_PLAY = java.util.regex.Pattern.compile("סיום\\s*(Q|OT|רבע|הארכה)\\s*(\\d)?"),
         START_PLAY = java.util.regex.Pattern.compile("תחילת\\s*(Q|OT|רבע|הארכה)\\s*(\\d)?");

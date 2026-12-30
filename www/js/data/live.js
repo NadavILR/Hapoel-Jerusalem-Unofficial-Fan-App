@@ -68,8 +68,10 @@ async function elLive(f, prev) {
   const [h, bx, pb] = await Promise.all([getJSON(ELAPI + 'Header' + fresh), getJSON(ELAPI + 'Boxscore' + fresh).catch(() => null), pbpEuro(c, f, t0).catch(() => null)]); if (!h || !h.CodeTeamA) return null;
   const jh = String(h.CodeTeamA).trim() === 'JER', hs = n0(h.ScoreA), as = n0(h.ScoreB), live = !!h.Live, rem = String(h.RemainingPartialTime || '').trim();
   const gt = String(h.GameTime || '').split(':'), played = n0(gt[0]) + n0(gt[1]) / 60;
-  /* בהפסקות השדה Quarter ריק – אז לפי הזמן שעבר (10 דקות לרבע, 5 להארכה) */
-  const qn = n0(h.Quarter) || (played <= 0 ? 1 : played <= 40 ? Math.min(4, Math.ceil(played / 10 - 1e-9)) : 4 + Math.ceil((played - 40) / 5 - 1e-9));
+  /* הרבעים שהסתיימו – לפי הזמן ששוחק (10 דקות לרבע, 5 להארכה). סביב סיום ותחילת רבע השדות במקור מתעדכנים בזה אחר זה: Quarter כבר 2
+     כשהשעון עוד עומד על 00:00 מסיום הרבע הראשון – וזו לא המחצית. בהפסקות השדה Quarter ריק */
+  const still = !rem || rem === '00:00', pt = played + (still ? .2 : 0), done = pt < 40 ? Math.floor(pt / 10 + 1e-9) : 4 + Math.floor((pt - 40) / 5 + 1e-9), into = played - (done <= 4 ? done * 10 : 40 + (done - 4) * 5);
+  const brk = still && done > 0 && into < .2, qn = brk ? done : n0(h.Quarter) || done + 1;
   const L = { app: f.id, id: 0, jh, hs, as, r: jh ? [hs, as] : [as, hs], status: 'pre', st: '', clock: '', q: [], top: [], url: url365(f), at: Date.now(), src: 'el' };
   if (!live && hs + as === 0) return L;
   const end = !live && played >= 40 && hs !== as, cum = [1, 2, 3, 4].map(i => [n0(h['ScoreQuarter' + i + 'A']), n0(h['ScoreQuarter' + i + 'B'])]), nq = end ? 4 : Math.min(4, Math.max(1, qn || 1)), per = [];
@@ -77,7 +79,7 @@ async function elLive(f, prev) {
   if (qn > 4 || n0(h.ScoreExtraTimeA) + n0(h.ScoreExtraTimeB) > 0 || (end && (hs !== cum[3][0] || as !== cum[3][1]))) per.push([Math.max(0, hs - cum[3][0]), Math.max(0, as - cum[3][1])]);
   L.q = per.map((x, i) => ({ n: i < 4 ? 'Q' + (i + 1) : 'OT' + (i - 3), h: x[0], a: x[1] }));
   if (end) { L.status = 'end'; L.st = 'סיום'; }
-  else { L.status = 'live'; const k = Math.max(1, qn); if (!rem || rem === '00:00') L.st = k === 2 ? 'מחצית' : 'סיום ' + PBQ(k); else { L.st = k <= 4 ? 'רבע ' + k : 'הארכה' + (k > 5 ? ' ' + (k - 4) : ''); L.clock = rem; } }
+  else { L.status = 'live'; const k = Math.max(1, qn); if (brk) L.st = k === 2 ? 'מחצית' : 'סיום ' + PBQ(k); else { L.st = k <= 4 ? 'רבע ' + k : 'הארכה' + (k > 5 ? ' ' + (k - 4) : ''); L.clock = still ? '' : rem; } }
   const qJ = per.map(x => jh ? x : [x[1], x[0]]);
   const same = prev && prev.app === f.id && prev.src === 'el';
   let gs = null; try { gs = gsEl(bx, jh, qJ); } catch (e) { }
@@ -130,7 +132,8 @@ function applyLs(L, d) {
   if (gi.gameFinished) { L.status = 'end'; L.st = 'סיום'; L.clock = ''; return L; }
   if (!real.length) { L.status = 'pre'; return L; }
   L.status = 'live';
-  if (brk) { L.st = q === 2 ? 'מחצית' : 'סיום ' + PBQ(q); L.clock = ''; }
+  /* הרבע שהסתיים – לפי הפעולה עצמה: currentQuarter יכול להיות כבר הרבע הבא */
+  if (brk) { const e = +last.quarter || q; L.st = e === 2 ? 'מחצית' : 'סיום ' + PBQ(e); L.clock = ''; }
   else {
     L.st = q <= 4 ? 'רבע ' + q : 'הארכה' + (q > 5 ? ' ' + (q - 4) : '');
     /* השעון – בדיוק כמו באתר Live Stats של מנהלת הליגה: currentQuarterTime של המשחק (לא הזמן של הפעולה האחרונה); 00:00 – בלי שעון */
