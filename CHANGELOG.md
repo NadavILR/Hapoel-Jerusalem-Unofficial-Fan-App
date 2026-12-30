@@ -3,6 +3,43 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.8
+
+### תיקוני באגים ושיפורי יציבות
+@en# Bug fixes and stability
+- סטטיסטיקה של משחק שהסתיים: אם מיד אחרי הסיום התקבל מהמקור הרשמי עותק ישן מאמצע המשחק, הוא נשמר כסופי. עכשיו האפליקציה מזהה את זה, טוענת את הנתונים הסופיים ומתקנת גם מה שכבר נשמר.
+@en: Stats of a finished game: if the official source returned an old copy from the middle of the game right after the final whistle, it was saved as final. The app now detects this, loads the final data and also corrects what was already saved.
+
+### נתונים מהאתר החדש של הפועל
+@en# Data from Hapoel's new website
+- לוח המשחקים, החדשות, הסגל, הצוות המקצועי וצוות המועדון נלקחים מהאתר החדש.
+@en: The schedule, news, squad, coaching staff and club staff come from the new website.
+- תמונות השחקנים מהאתר החדש, בכל העיצובים.
+@en: Player photos from the new website, in every design.
+
+### משחקים
+@en# Games
+- השחקן המצטיין בעמוד של כל משחק שהסתיים, בכל העיצובים: בליגת ווינר ובגביע ווינר מי שקלע הכי הרבה, וביורוקאפ מי שקיבל את מדד היעילות (PIR) הגבוה ביותר. בעיצוב סטודיו הוא מופיע גם במסך הבית.
+@en: Player of the game on the page of every finished game, in every design: the top scorer in the Winner League and Winner Cup, and the highest performance index rating (PIR) in the EuroCup. In the Studio design it is also on the home screen.
+
+### ווידג'טים
+@en# Widgets
+- ווידג'ט השעון בעיצוב סטודיו עוצב מחדש, ובספירה לאחור מופיעים הסמלים של שתי הקבוצות.
+@en: The clock widget in the Studio design has been redesigned, and its countdown shows both teams' crests.
+- ווידג'ט המשחק בעיצוב סטודיו: ספירה לאחור עם סמל בכל צד, ותוצאה חיה עם פינות מעוגלות ורווחים שווים, על רקע כהה.
+@en: The game widget in the Studio design: a countdown with a crest on each side, and a live score with rounded corners and even spacing, on a dark background.
+- השעון והספירה לאחור בגופן של כל עיצוב.
+@en: The clock and the countdown use each design's own font.
+- הווידג'טים שמותאמים לעיצוב מוצגים גם באנגלית.
+@en: The widgets that follow the app's design are also available in English.
+- סמלי התארים בזהב, בווידג'טים ובעמוד אודות.
+@en: The title icons are gold, in the widgets and on the About page.
+
+### עדכונים
+@en# Updates
+- מסך העדכון מציג את הרשימה המלאה של מה שחדש.
+@en: The update screen shows the full list of what's new.
+
 ## 3.7
 
 גרסת בטא (ניסיונית). הווידג'טים בעיצוב סטודיו: בווידג'ט השעון מופיע בספירה לאחור גם הסמל של הפועל, לצד סמל היריבה. בווידג'ט המשחק הספירה לאחור במבנה חדש, עם סמל בכל צד ובאמצע שם היריבה, הספירה והמועד. בתוצאה של משחק חי הפינות החיצוניות של ריבועי הקבוצות מעוגלות והרווחים סביבם שווים, ובשני המצבים הרקע כהה, כמו הספירה לאחור בווידג'ט השעון.

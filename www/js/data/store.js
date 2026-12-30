@@ -137,8 +137,11 @@ let LGS = null;
 export const liveGsCache = () => LGS || (LGS = LS.get('hpj-livegs' + SFX, {}));
 /* האם יש בסטטיסטיקה את ה-PIR של ה-API של היורוליג (עמודה 20 של כל שחקן) */
 export const hasPir = gs => !!(gs && gs.pl && gs.pl[0] && gs.pl[0].some(w => typeof w[20] === 'number'));
+/* הנקודות של שחקני הפועל יחד. סטטיסטיקה שמורה שהנקודות בה הן לא התוצאה הסופית (נשמרה מעותק מאמצע המשחק) מוחלפת בנכונה */
+export const gsPts = gs => gs && gs.pl && gs.pl[0] ? gs.pl[0].reduce((s, w) => s + w[4], 0) : 0;
+const gsBad = (id, gs) => { const f = DB.F.find(x => x.id === id); return !!(f && f.r && gsPts(gs) !== f.r[0]); };
 /* סטטיסטיקה סופית של משחק שהסתיים, מהמקור הרשמי: נשמרת במכשיר, ומוצגת מיד וגם בלי קליטה */
-export const saveFinalGs = (id, gs) => { const c = liveGsCache(); if (!gs || !gs.pl || !gs.pl[0] || !gs.pl[0].length || (c[id] && c[id].fin && !(hasPir(gs) && !hasPir(c[id])))) return; c[id] = { ...gs, fin: 1 }; LS.set('hpj-livegs' + SFX, c); };
+export const saveFinalGs = (id, gs) => { const c = liveGsCache(); if (!gs || !gs.pl || !gs.pl[0] || !gs.pl[0].length || (c[id] && c[id].fin && !(hasPir(gs) && !hasPir(c[id])) && !(gsBad(id, c[id]) && !gsBad(id, gs)))) return; c[id] = { ...gs, fin: 1 }; LS.set('hpj-livegs' + SFX, c); };
 export const finalGs = id => { const x = liveGsCache()[id]; return x && x.fin ? x : null; };
 /* ליגת ווינר / גביע ווינר: הסטטיסטיקה רק מ-LiveStats (מה ששמור מהמשחק בלייב), לא מ-365Scores */
 export const lsOnly = c => c === 'league' || c === 'wcup';

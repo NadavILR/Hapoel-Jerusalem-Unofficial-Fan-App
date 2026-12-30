@@ -3,7 +3,7 @@
 import { getJSON } from '../core/net.js';
 import { NATIVE, LS, H, D, SEASON_Y, ilToUtc } from '../core/env.js';
 import { ME, TEAM365 } from './constants.js';
-import { DB, egCode, url365, id365 } from './store.js';
+import { DB, egCode, url365, id365, gsPts } from './store.js';
 import { EL_SEASON } from './euro.js';
 import { isEn } from '../core/i18n.js';
 import { api, live365, gameDetail, gameStats, gs365 } from './s365.js';
@@ -187,10 +187,14 @@ export const hasLs = f => official(f.c) || (f.c === 'prep' && !!DB.PBP[f.id]);
 const PART = {}, lsMatch = (d, f) => { const ok = f.c !== 'prep' || !f.r || (lsFinal(d)[0] === f.r[0] && lsFinal(d)[1] === f.r[1]); if (!ok) PART[f.id] = 1; return ok; };
 /* יש למשחק מקור שאמורה להיות בו סטטיסטיקה מלאה (אם לא נטענה – אפשר לנסות שוב) */
 export const hasSrc = f => !PART[f.id] && (hasLs(f) || (f.c === 'euro' && !!egCode(f)));
+/* קובץ של משחק שהסתיים: מסומן כגמור, או שהתוצאה בו היא התוצאה הסופית. האתר שומר עותק של הקובץ עד 4 שעות, ולכן אחרי הסיום יכול להגיע
+   עותק מאמצע המשחק – אז הוא נטען שוב בלי המטמון, ועותק חלקי לא מוצג ולא נשמר כסופי */
+const lsDone = (d, f) => { if (f.c === 'prep' || !f.r || !d || !d.gameInfo || d.gameInfo.gameFinished) return true; const r = lsFinal(d); return r[0] === f.r[0] && r[1] === f.r[1]; };
+const lsFile = async (id, f) => { const u = LSB + 'game-' + id + '.json', d = await getJSON(u); if (lsDone(d, f)) return d; const x = await getJSON(u + '?w=' + bucket()); return lsDone(x, f) || Date.now() - f.t > 12 * H ? x : null; };
 export function pastLs(f) {
   if (!hasLs(f)) return Promise.resolve(null); if (PAST[f.id]) return PAST[f.id];
   const id = DB.PBP[f.id] || lsk()[f.id];
-  const p = (id ? getJSON(LSB + 'game-' + id + '.json') : NATIVE ? lsGame(f) : Promise.resolve(null)).then(d => d && d.gameInfo && d.boxscore && lsMatch(d, f) ? d : null).catch(() => null);
+  const p = (id ? lsFile(id, f) : NATIVE ? lsGame(f) : Promise.resolve(null)).then(d => d && d.gameInfo && d.boxscore && lsMatch(d, f) ? d : null).catch(() => null);
   PAST[f.id] = p; p.then(x => { if (!x) delete PAST[f.id]; }); return p;
 }
 /* משחק יורוקאפ שהסתיים: התוצאה, התוצאות לפי רבעים והסטטיסטיקה – מה-API של היורוליג (Header + Boxscore) */
@@ -198,7 +202,7 @@ const PASTEL = {};
 export function pastEl(f) {
   const c = f && f.c === 'euro' ? egCode(f) : null; if (!c) return Promise.resolve(null); if (PASTEL[f.id]) return PASTEL[f.id];
   const qs = '?gamecode=' + c + '&seasoncode=' + EL_SEASON;
-  const p = Promise.all([getJSON(ELAPI + 'Header' + qs), getJSON(ELAPI + 'Boxscore' + qs)]).then(([h, bx]) => {
+  const load = x => Promise.all([getJSON(ELAPI + 'Header' + qs + x), getJSON(ELAPI + 'Boxscore' + qs + x)]).then(([h, bx]) => {
     if (!h || !h.CodeTeamA) return null;
     const jh = String(h.CodeTeamA).trim() === 'JER', hs = n0(h.ScoreA), as = n0(h.ScoreB); if (!hs && !as) return null;
     const cum = [1, 2, 3, 4].map(i => [n0(h['ScoreQuarter' + i + 'A']), n0(h['ScoreQuarter' + i + 'B'])]);
@@ -206,7 +210,10 @@ export function pastEl(f) {
     if (hs !== cum[3][0] || as !== cum[3][1]) per.push([Math.max(0, hs - cum[3][0]), Math.max(0, as - cum[3][1])]);
     let gs = null; try { gs = gsEl(bx, jh, per.map(x => jh ? x : [x[1], x[0]])); } catch (e) { }
     return { gs: gs ? { ...gs, src: 'el' } : null, r: jh ? [hs, as] : [as, hs] };
-  }).catch(() => null);
+  });
+  /* ה-API נשמר ב-CDN עד דקה: עותק מלפני הסיום (התוצאה או הנקודות לא מסתדרות עם התוצאה הסופית) – נטען שוב בלי המטמון */
+  const old = d => !!(d && f.r && (d.r[0] !== f.r[0] || d.r[1] !== f.r[1] || (d.gs && gsPts(d.gs) !== f.r[0])));
+  const p = load('').then(d => old(d) ? load('&_=' + Date.now()).then(x => x || d, () => null) : d).catch(() => null);
   PASTEL[f.id] = p; p.then(x => { if (!x) delete PASTEL[f.id]; }); return p;
 }
 /* מהלך משחק שהניקוד בסופו לא מסתדר עם התוצאה הסופית של המשחק אינו אמין (למשל רישום לא מלא) – לא מציגים אותו */
