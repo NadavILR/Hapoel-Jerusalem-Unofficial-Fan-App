@@ -256,13 +256,26 @@ final class LiveGame {
         return d >= 1 && d <= 3 ? d : 0;
     }
 
-    /** Opens the app on the page of the game that tips off at {@code t}. */
+    /** Instead of a tip-off time (1 is the schedule – ScheduleWatch): the app's home page, and the club's page with its titles. */
+    static final long OPEN_HOME = 2, OPEN_ABOUT = 3;
+
+    /**
+     * Opens the app on the page of the game that tips off at {@code t}, or on one of the pages above. Every target has a
+     * number of its own: Android keeps one intent for a number, and the last one made would take over all the others.
+     */
     static PendingIntent open(Context c, long t) {
         Intent i = new Intent(c, MainActivity.class)
             .setAction(Intent.ACTION_VIEW)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .putExtra(EXTRA_OPEN, t);
-        return PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        return PendingIntent.getActivity(c, (int) (t > OPEN_ABOUT ? t / 60_000 : t), i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    /** A clock widget: the game's area opens the game's page, the titles open the club's page, and all the rest the home page. */
+    static void clockTaps(Context c, android.widget.RemoteViews v, int root, int titles, int game, long t) {
+        v.setOnClickPendingIntent(root, open(c, OPEN_HOME));
+        v.setOnClickPendingIntent(titles, open(c, OPEN_ABOUT));
+        v.setOnClickPendingIntent(game, open(c, t > 0 ? t : OPEN_HOME));
     }
 
     /**

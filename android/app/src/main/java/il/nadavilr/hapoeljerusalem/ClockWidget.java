@@ -113,7 +113,7 @@ public class ClockWidget extends AppWidgetProvider {
         return last.isEmpty() || last.equals(c0) ? c0 : c0 + " · " + last;
     }
 
-    private static RemoteViews build(Context c, long now, JSONObject g) {
+    static RemoteViews build(Context c, long now, JSONObject g) {
         String rlm = "‏";
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_clock);
         // the titles – the ULEB Cup row becomes the EuroCup row from the first EuroCup title
@@ -148,7 +148,7 @@ public class ClockWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.k_crests, View.GONE);
             v.setViewVisibility(R.id.k_when, View.GONE);
             v.setViewVisibility(R.id.k_count, View.GONE);
-            v.setOnClickPendingIntent(R.id.k_root, LiveGame.open(c, 0));
+            LiveGame.clockTaps(c, v, R.id.k_root, R.id.k_titles, R.id.k_card, 0);
             return v;
         }
         JSONObject live = NextGameWidget.liveNow(c);
@@ -171,7 +171,7 @@ public class ClockWidget extends AppWidgetProvider {
         mixed(v, R.id.k_wd, R.id.k_wd_n, "יום " + DAY_LETTER[gc.get(Calendar.DAY_OF_WEEK) - 1] + " · "
             + String.format(Locale.ROOT, "%d.%d", gc.get(Calendar.DAY_OF_MONTH), gc.get(Calendar.MONTH) + 1));
         v.setTextViewText(R.id.k_wt, String.format(Locale.ROOT, "%02d:%02d", gc.get(Calendar.HOUR_OF_DAY), gc.get(Calendar.MINUTE)));
-        v.setOnClickPendingIntent(R.id.k_root, LiveGame.open(c, t));
+        LiveGame.clockTaps(c, v, R.id.k_root, R.id.k_titles, R.id.k_card, t);
         if (left <= 0) {
             v.setViewVisibility(R.id.k_count, View.GONE);
             v.setTextViewText(R.id.k_status, rlm + "המשחק התחיל · לחצו לתוצאה");
@@ -555,7 +555,7 @@ public class ClockWidget extends AppWidgetProvider {
         mixed(v, R.id.k_lq, R.id.k_lq_n, st.isEmpty() ? "בלייב" : st);
         v.setTextViewText(R.id.k_lc, clock);
         v.setViewVisibility(R.id.k_lc, clock.isEmpty() ? View.GONE : View.VISIBLE);
-        v.setOnClickPendingIntent(R.id.k_root, LiveGame.open(c, t));
+        LiveGame.clockTaps(c, v, R.id.k_root, R.id.k_titles, R.id.k_card, t);
         return v;
     }
 
