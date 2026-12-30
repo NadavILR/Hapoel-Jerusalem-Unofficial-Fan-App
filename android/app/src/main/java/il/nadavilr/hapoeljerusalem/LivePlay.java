@@ -71,8 +71,9 @@ final class LivePlay {
 
     private static String euro(int code, LiveGame g, Map<String, String> jer) throws Exception {
         // EuroCup: only the official EuroLeague live API
-        JSONObject d = new JSONObject(get("https://live.euroleague.net/api/PlayByPlay?gamecode=" + code + "&seasoncode=" + season()));
-        String[] keys = {"FirstQuarter", "SecondQuarter", "ThirdQuarter", "ForthQuarter", "ExtraTime"};
+        JSONObject d = new JSONObject(get("https://live.euroleague.net/api/PlayByPlay?gamecode=" + code + "&seasoncode=" + season() + "&_=" + System.currentTimeMillis()));
+        euroQuarters(d, g);
+        String[] keys = QUARTERS;
         for (int k = keys.length - 1; k >= 0; k--) {
             JSONArray a = d.optJSONArray(keys[k]);
             if (a == null) continue;
@@ -105,9 +106,12 @@ final class LivePlay {
 
     // ---------- the live game itself from the EuroCup's official live API (live.euroleague.net) ----------
 
-    /** The game's header: score, quarter, clock, the two sides ({@code CodeTeamA} is the home team). */
+    /**
+     * The game's header: score, quarter, clock, the two sides ({@code CodeTeamA} is the home team). The CDN keeps these
+     * answers up to a minute and gives older copies in between: a parameter of its own ("_") asks for the newest.
+     */
     static JSONObject euroHeader(int code) throws Exception {
-        return new JSONObject(get("https://live.euroleague.net/api/Header?gamecode=" + code + "&seasoncode=" + season()));
+        return new JSONObject(get("https://live.euroleague.net/api/Header?gamecode=" + code + "&seasoncode=" + season() + "&_=" + System.currentTimeMillis()));
     }
 
     private static int num(JSONObject h, String key) {
@@ -115,6 +119,51 @@ final class LivePlay {
             return Math.max(0, Integer.parseInt(h.optString(key, "0").trim()));
         } catch (Exception e) {
             return 0;
+        }
+    }
+
+    private static final String[] QUARTERS = {"FirstQuarter", "SecondQuarter", "ThirdQuarter", "ForthQuarter", "ExtraTime"};
+
+    /** The quarters that ended and began, by the "End Period" / "Begin Period" lines (all the overtimes are in one list). */
+    static void euroQuarters(JSONObject d, LiveGame x) {
+        x.over = x.begun = 0;
+        for (int k = 0; k < QUARTERS.length; k++) {
+            JSONArray a = d.optJSONArray(QUARTERS[k]);
+            int ends = 0, starts = 0;
+            for (int i = 0; a != null && i < a.length(); i++) {
+                JSONObject p = a.optJSONObject(i);
+                String t = p == null ? "" : p.optString("PLAYTYPE", "").trim();
+                if ("EP".equals(t)) ends++;
+                else if ("BP".equals(t)) starts++;
+            }
+            if (ends > 0) x.over = k < 4 ? k + 1 : 4 + ends;
+            if (starts > 0) x.begun = k < 4 ? k + 1 : 4 + starts;
+        }
+    }
+
+    /** The break after a quarter: "סיום Q1", "מחצית". */
+    private static void ended(LiveGame x, int q) {
+        x.status = q == 2 ? "מחצית" : "סיום " + q(q);
+        x.clock = "";
+    }
+
+    private static void playing(LiveGame x, int q) {
+        x.status = q <= 4 ? "רבע " + q : "הארכה" + (q > 5 ? " " + (q - 4) : "");
+    }
+
+    /**
+     * A quarter is over only when the play-by-play says so: whatever the header's clock and quarter number tell around a
+     * break ({@code q}: the quarter the header is in or has just ended), the status follows the "End Period" lines.
+     */
+    static void settle(LiveGame x, int q) {
+        if (x.over < 0) return;
+        // During the break the clock jumps between 00:00 and 10:00 (05:00 before an overtime): not running yet
+        boolean set = x.clock.equals(x.over < 4 ? "10:00" : "05:00") && x.begun <= x.over;
+        if (!x.clock.isEmpty() && !set && q > x.over) return; // the game clock runs in the quarter after it
+        if (x.over > 0 && x.begun <= x.over) ended(x, x.over);
+        else {
+            playing(x, x.over + 1);
+            if (q <= x.over) x.clock = "";
         }
     }
 
@@ -135,7 +184,7 @@ final class LivePlay {
         boolean live = h.optBoolean("Live", false);
         String rem = h.optString("RemainingPartialTime", "").trim();
         if (!live && x.hs + x.as == 0) return PRE;
-        double played = 0;
+        double played = 0; // in whole minutes, rounded up: "11:00" from the first second of the 2nd quarter
         try {
             String[] t = h.optString("GameTime", "0").trim().split(":");
             played = Integer.parseInt(t[0]) + (t.length > 1 ? Integer.parseInt(t[1]) / 60.0 : 0);
@@ -154,13 +203,13 @@ final class LivePlay {
         double into = played - (done <= 4 ? done * 10 : 40 + (done - 4) * 5);
         int q = num(h, "Quarter");
         if (still && done > 0 && into < 0.2) {
-            x.status = done == 2 ? "מחצית" : "סיום " + q(done);
-            x.clock = "";
+            ended(x, q = done);
         } else {
             if (q < 1) q = done + 1; // the feed leaves Quarter empty at a break
-            x.status = q <= 4 ? "רבע " + q : "הארכה" + (q > 5 ? " " + (q - 4) : "");
+            playing(x, q);
             x.clock = still ? "" : rem;
         }
+        x.quarter = q;
         return LIVE;
     }
 
@@ -366,10 +415,15 @@ final class LivePlay {
         JSONArray list = acts != null ? acts.optJSONArray("actions") : null;
         boolean started = false, onBreak = false;
         int endedQ = 0;
+        x.over = 0;
         if (list != null) {
             for (int i = 0; i < list.length() && !started; i++) {
                 JSONObject a = list.optJSONObject(i);
                 if (a != null && !"clock".equals(a.optString("type"))) started = true;
+            }
+            for (int i = 0; i < list.length(); i++) {
+                JSONObject a = list.optJSONObject(i), p = a == null ? null : a.optJSONObject("parameters");
+                if (p != null && "quarter".equals(a.optString("type")) && "end-of-quarter".equals(p.optString("type"))) x.over = Math.max(x.over, a.optInt("quarter", 0));
             }
             for (int i = list.length() - 1; i >= 0; i--) {
                 JSONObject a = list.optJSONObject(i);

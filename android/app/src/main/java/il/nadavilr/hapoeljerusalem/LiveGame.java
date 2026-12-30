@@ -39,6 +39,14 @@ final class LiveGame {
     static final int HAPOEL = 634;
     static final String TEAM = "הפועל ירושלים";
     /** Intent extra: the tip-off time of the game whose page to open. */
+    /**
+     * By the official play-by-play: the last quarter with an "end of quarter" line (0: none yet, 5: the 1st overtime), and
+     * the last one with a "start of quarter" line. -1: not known (no play-by-play yet, or a source without these lines).
+     */
+    int over = -1, begun = -1;
+    /** The quarter the EuroCup header is in, or has just ended. */
+    int quarter;
+
     static final String EXTRA_OPEN = "hpj_open_game";
     private static final String RLM = "‏";
     private static final String IMG = "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco,dpr_2,"

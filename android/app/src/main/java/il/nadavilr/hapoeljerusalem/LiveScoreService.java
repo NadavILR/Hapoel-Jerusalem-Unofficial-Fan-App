@@ -47,6 +47,8 @@ public class LiveScoreService extends Service {
     private Notification current;
     private String lastKey = "", lastPlay = "";
     private int lastHs = -1, lastAs = -1;
+    /** The quarters that ended / began by the EuroCup's play-by-play (LiveGame.over / begun), kept between its checks. */
+    private int over = -1, begun = -1;
 
     /** Starts (or keeps) following the game that tips off at {@code tipOff} (ms). */
     static void start(Context c, long tipOff) {
@@ -229,11 +231,19 @@ public class LiveScoreService extends Service {
                 String label = meta.optString("l", "");
                 e.comp = c365 != null && !c365.comp.isEmpty() ? c365.comp : !label.isEmpty() ? label : "יורוקאפ";
                 e.t = tipOff;
-                if (state == LivePlay.LIVE && (now - lastPlayAt >= 6_000L || (lastHs >= 0 && (e.hs != lastHs || e.as != lastAs)))) {
+                e.over = over;
+                e.begun = begun;
+                // The clock stands and the play-by-play has not said yet that the quarter is over: look right away
+                boolean wait4 = e.clock.isEmpty() && e.quarter > over;
+                if (state == LivePlay.LIVE && (wait4 || now - lastPlayAt >= 6_000L || (lastHs >= 0 && (e.hs != lastHs || e.as != lastAs)))) {
                     lastPlayAt = now;
                     String play = LivePlay.latest("euro", eg, tipOff, e, LiveScheduler.roster(this));
                     if (play != null && !play.isEmpty()) lastPlay = play;
+                    // never back: an older copy of the play-by-play may come after a newer one
+                    over = e.over = Math.max(over, e.over);
+                    begun = e.begun = Math.max(begun, e.begun);
                 }
+                if (state == LivePlay.LIVE) LivePlay.settle(e, e.quarter);
                 e.play = lastPlay;
                 x = e;
             } catch (Exception e) {

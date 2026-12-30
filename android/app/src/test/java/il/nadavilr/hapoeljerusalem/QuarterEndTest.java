@@ -42,42 +42,74 @@ public class QuarterEndTest {
         }
     }
 
-    /** A EuroCup header, {@code min} minutes after the tip-off. */
-    private String euro(double min, String quarter, String left, String played, int a, int b, String play) throws Exception {
+    /** The play-by-play lists, with so many "Begin Period" and "End Period" lines; substitutions come before the beginning. */
+    private static JSONObject lines(int begun, int over) throws Exception {
+        String[] k = {"FirstQuarter", "SecondQuarter", "ThirdQuarter", "ForthQuarter", "ExtraTime"};
+        JSONObject d = new JSONObject();
+        for (String q : k) d.put(q, new JSONArray());
+        for (int i = 1; i <= Math.max(begun, over); i++) {
+            JSONArray a = d.getJSONArray(k[Math.min(i, 5) - 1]).put(new JSONObject().put("PLAYTYPE", "IN "));
+            if (begun >= i) a.put(new JSONObject().put("PLAYTYPE", "BP")).put(new JSONObject().put("PLAYTYPE", "2FGM"));
+            if (over >= i) a.put(new JSONObject().put("PLAYTYPE", "EP"));
+        }
+        return d;
+    }
+
+    /** A EuroCup header, {@code min} minutes after the tip-off, and what the play-by-play has by then. */
+    private String euro(double min, String quarter, String left, String played, int a, int b, int begun, int over) throws Exception {
         LiveGame x = new LiveGame();
         LivePlay.applyEuro(new JSONObject().put("Live", true).put("CodeTeamA", "JER").put("Quarter", quarter).put("RemainingPartialTime", left)
             .put("GameTime", played).put("ScoreA", "" + a).put("ScoreB", "" + b), x);
-        x.play = play;
+        LivePlay.euroQuarters(lines(begun, over), x);
+        assertEquals(over, x.over);
+        assertEquals(begun, x.begun);
+        LivePlay.settle(x, x.quarter);
         tell(x, min);
         return x.status + (x.clock.isEmpty() ? "" : " " + x.clock);
     }
 
     @Test public void euroCup() throws Exception {
-        assertEquals("רבע 1", euro(12, "1", "00:00", "00:00", 0, 0, ""));
-        assertEquals("רבע 1 09:58", euro(12.1, "1", "09:58", "00:02", 0, 0, ""));
-        assertEquals("רבע 1 00:01", euro(33, "1", "00:01", "09:59", 29, 14, ""));
-        assertEquals("סיום Q1", euro(33.1, "1", "00:00", "10:00", 29, 14, ""));
-        assertEquals("סיום Q1", euro(33.2, "", "00:00", "10:00", 29, 14, "סיום Q1"));
+        assertEquals("רבע 1", euro(12, "1", "00:00", "00:00", 0, 0, 0, 0));
+        assertEquals("רבע 1 09:58", euro(12.1, "1", "09:58", "00:02", 0, 0, 1, 0));
+        assertEquals("רבע 1 00:01", euro(33, "1", "00:01", "09:59", 29, 14, 1, 0));
+        // the clock is at zero, the quarter is not over yet (a free throw, a review): only its line in the play-by-play ends it
+        assertEquals("רבע 1", euro(33.1, "1", "00:00", "10:00", 29, 14, 1, 0));
+        assertEquals("רבע 1", euro(33.2, "", "00:00", "10:00", 30, 14, 1, 0));
+        assertEquals("סיום Q1", euro(33.3, "", "00:00", "10:00", 31, 14, 1, 1));
         // the 2nd quarter is about to begin: its number is there, the clock is not yet
-        assertEquals("סיום Q1", euro(35.5, "2", "00:00", "10:00", 29, 14, "סיום Q1"));
-        assertEquals("רבע 2 10:00", euro(35.6, "2", "10:00", "10:00", 29, 14, "תחילת Q2"));
-        assertEquals("רבע 2 09:41", euro(36, "2", "09:41", "10:19", 31, 14, ""));
-        // a moment without a clock in the middle of a quarter is not its end
-        assertEquals("רבע 2", euro(40, "2", "", "14:10", 40, 20, ""));
-        assertEquals("רבע 2 00:05", euro(59, "2", "00:05", "19:55", 60, 37, ""));
-        assertEquals("מחצית", euro(59.2, "", "00:00", "20:00", 60, 37, "סיום Q2"));
-        assertEquals("מחצית", euro(73, "3", "00:00", "20:00", 60, 37, "סיום Q2"));
-        assertEquals("רבע 3 09:55", euro(74, "3", "09:55", "20:05", 60, 37, ""));
-        assertEquals("סיום Q3", euro(97, "", "00:00", "30:00", 80, 60, ""));
-        assertEquals("סיום Q3", euro(99, "4", "00:00", "30:00", 80, 60, ""));
-        assertEquals("רבע 4 09:50", euro(100, "4", "09:50", "30:10", 80, 60, ""));
-        assertEquals("סיום Q4", euro(125, "", "00:00", "40:00", 90, 90, ""));
-        assertEquals("סיום Q4", euro(127, "5", "00:00", "40:00", 90, 90, ""));
-        assertEquals("הארכה 04:50", euro(128, "5", "04:50", "40:10", 90, 90, ""));
-        assertEquals("סיום OT1", euro(138, "", "00:00", "45:00", 99, 99, ""));
-        assertEquals("הארכה 2 04:50", euro(140, "6", "04:50", "45:10", 99, 99, ""));
-        assertEquals("המשחק התחיל 0-0 | סיום רבע ראשון 29-14 | התחלת רבע שני 29-14 | מחצית 60-37 | התחלת רבע שלישי 60-37 | סיום רבע שלישי 80-60"
+        assertEquals("סיום Q1", euro(35.5, "2", "00:00", "10:00", 31, 14, 1, 1));
+        assertEquals("סיום Q1", euro(35.5, "2", "00:00", "20:00", 31, 14, 1, 1));
+        assertEquals("רבע 2", euro(35.5, "2", "00:00", "10:00", 31, 14, 2, 1));
+        assertEquals("רבע 2 10:00", euro(35.6, "2", "10:00", "10:00", 31, 14, 2, 1));
+        assertEquals("רבע 2 09:41", euro(36, "2", "09:41", "10:19", 31, 14, 2, 1));
+        assertEquals("רבע 2", euro(40, "2", "", "14:10", 40, 20, 2, 1)); // a moment without a clock
+        assertEquals("רבע 2 00:05", euro(59, "2", "00:05", "19:55", 60, 37, 2, 1));
+        assertEquals("מחצית", euro(59.2, "2", "00:01", "19:59", 60, 37, 2, 2)); // the line came before the clock
+        assertEquals("מחצית", euro(73, "3", "00:00", "20:00", 60, 37, 2, 2));
+        // as recorded at half-time on 30.12.2026: the clock jumps to 10:00 and back before the quarter begins, and the
+        // game's time stays at 20:00 also when it is on
+        assertEquals("מחצית", euro(73.1, "", "10:00", "20:00", 60, 37, 2, 2));
+        assertEquals("מחצית", euro(73.2, "", "00:00", "20:00", 60, 37, 2, 2));
+        assertEquals("מחצית", euro(73.3, "3", "10:00", "20:00", 60, 37, 2, 2));
+        assertEquals("רבע 3 09:43", euro(74, "3", "09:43", "20:00", 60, 37, 2, 2));
+        assertEquals("רבע 3 09:19", euro(74.5, "3", "09:19", "20:00", 60, 37, 3, 2));
+        assertEquals("סיום Q3", euro(97, "", "00:00", "30:00", 80, 60, 3, 3));
+        assertEquals("רבע 4 09:50", euro(100, "4", "09:50", "30:10", 80, 60, 4, 3));
+        assertEquals("סיום Q4", euro(125, "", "00:00", "40:00", 90, 90, 4, 4));
+        assertEquals("סיום Q4", euro(127, "5", "00:00", "40:00", 90, 90, 4, 4));
+        assertEquals("הארכה 04:50", euro(128, "5", "04:50", "40:10", 90, 90, 5, 4));
+        assertEquals("סיום OT1", euro(138, "", "00:00", "45:00", 99, 99, 5, 5));
+        assertEquals("הארכה 2 04:50", euro(140, "6", "04:50", "45:10", 99, 99, 6, 5));
+        assertEquals("המשחק התחיל 0-0 | סיום רבע ראשון 31-14 | התחלת רבע שני 31-14 | מחצית 60-37 | התחלת רבע שלישי 60-37 | סיום רבע שלישי 80-60"
             + " | התחלת רבע רביעי 80-60 | סיום רבע רביעי 90-90 | התחלת הארכה 1 90-90 | סיום הארכה 1 99-99 | התחלת הארכה 2 99-99", told.toString());
+    }
+
+    /** The app starts to follow in the middle of the 3rd quarter: half-time is not news, the end of this quarter is. */
+    @Test public void joinedLate() throws Exception {
+        euro(80, "3", "05:00", "25:00", 70, 50, 3, 2);
+        euro(80.1, "3", "04:58", "25:02", 70, 50, 3, 2);
+        euro(95, "", "00:00", "30:00", 80, 60, 3, 3);
+        assertEquals("סיום רבע שלישי 80-60", told.toString());
     }
 
     private static JSONObject act(String type, String sub, int q) throws Exception {
@@ -92,6 +124,7 @@ public class QuarterEndTest {
             LiveGame x = new LiveGame();
             assertEquals(LivePlay.LIVE, LivePlay.applyLive(d, x));
             assertEquals(q + "/" + cur, q == 2 ? "מחצית" : "סיום Q" + q, x.status);
+            assertEquals(q, x.over);
         }
     }
 

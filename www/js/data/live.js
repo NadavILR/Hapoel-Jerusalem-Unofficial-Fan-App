@@ -60,6 +60,8 @@ export const topOf = (gs, jh) => {
   const best = (rows, k) => { let b = null; rows.forEach(r => { if (r[k] > 0 && (!b || r[k] > b.v)) b = { p: r[0], v: r[k] }; }); return b; }, J = gs.pl[0], O = gs.pl[1];
   return [['נקודות', 4], ['ריבאונדים', 5], ['אסיסטים', 6]].map(([n, k]) => ({ n, h: best(jh ? J : O, k), a: best(jh ? O : J, k) })).filter(c => c.h || c.a);
 };
+/* הרבע האחרון שיש לו שורת סיום / תחילה במהלך המשחק (0 – אין) */
+const endOf = (pb, w) => { let n = 0, ot = 0; pb.forEach(p => { if (p.side || p.text !== w + PBQ(p.q)) return; if (p.q < 5) n = Math.max(n, p.q); else ot++; }); return ot ? 4 + ot : n; };
 async function elLive(f, prev) {
   const c = egCode(f); if (!c) return null;
   /* ה-API של היורוליג (Header, Boxscore) נשמר ב-CDN עד 60 שניות: פרמטר ייחודי בכל בקשה עוקף את המטמון, כדי שהתוצאה תגיע ברגע שהיא מתעדכנת */
@@ -71,7 +73,12 @@ async function elLive(f, prev) {
   /* הרבעים שהסתיימו – לפי הזמן ששוחק (10 דקות לרבע, 5 להארכה). סביב סיום ותחילת רבע השדות במקור מתעדכנים בזה אחר זה: Quarter כבר 2
      כשהשעון עוד עומד על 00:00 מסיום הרבע הראשון – וזו לא המחצית. בהפסקות השדה Quarter ריק */
   const still = !rem || rem === '00:00', pt = played + (still ? .2 : 0), done = pt < 40 ? Math.floor(pt / 10 + 1e-9) : 4 + Math.floor((pt - 40) / 5 + 1e-9), into = played - (done <= 4 ? done * 10 : 40 + (done - 4) * 5);
-  const brk = still && done > 0 && into < .2, qn = brk ? done : n0(h.Quarter) || done + 1;
+  let brk = still && done > 0 && into < .2, qn = brk ? done : n0(h.Quarter) || done + 1;
+  /* מה שקובע שרבע הסתיים הוא רק השורה "סיום רבע" במהלך המשחק (כל ההארכות באותה רשימה), ולא השעון או מספר הרבע */
+  if (pb && pb.length && live) {
+    const over = endOf(pb, 'סיום '), begun = endOf(pb, 'תחילת '), set = rem === (over < 4 ? '10:00' : '05:00') && begun <= over; /* בהפסקה השעון קופץ בין 00:00 ל-10:00 – הרבע עוד לא התחיל */
+    if (still || set || qn <= over) { brk = over > 0 && begun <= over; qn = brk ? over : over + 1; }
+  }
   const L = { app: f.id, id: 0, jh, hs, as, r: jh ? [hs, as] : [as, hs], status: 'pre', st: '', clock: '', q: [], top: [], url: url365(f), at: Date.now(), src: 'el' };
   if (!live && hs + as === 0) return L;
   const end = !live && played >= 40 && hs !== as, cum = [1, 2, 3, 4].map(i => [n0(h['ScoreQuarter' + i + 'A']), n0(h['ScoreQuarter' + i + 'B'])]), nq = end ? 4 : Math.min(4, Math.max(1, qn || 1)), per = [];

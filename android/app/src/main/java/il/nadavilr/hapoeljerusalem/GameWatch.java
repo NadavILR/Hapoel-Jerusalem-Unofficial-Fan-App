@@ -63,20 +63,17 @@ final class GameWatch {
         boolean clockRuns = !clock.isEmpty() && !"00:00".equals(clock) && !clock.equals(prevClock);
         prevClock = clock;
         if (q == 0 && !brk && playEnd == 0 && playStart == 0) return;
-        // THE END of a quarter: as soon as the status or the play-by-play says "סיום Q#"
-        int ended = brk ? (q > 0 ? q : st.contains("מחצית") || st.toLowerCase(java.util.Locale.ROOT).contains("half") ? 2 : 0) : 0;
-        if (ended == 0 && brk) ended = playQuarter(END_PLAY, st); // "סיום Q1"
-        if (ended == 0 && playEnd > 0) ended = playEnd;
-        // only when neither said so (a missed check): the quarter number moved on, so the earlier one is over
-        if (ended == 0 && !brk && lastQuarter > 0 && q > lastQuarter) ended = lastQuarter;
-        // a quarter takes at least 10 minutes: never an end of quarter N before N×10 minutes from the scheduled tip-off
-        if (ended > 0 && now < tipOff + ended * 10L * MIN) ended = 0;
-        // ...and never sooner than a quarter can be played since the one before it was last on (or since it began): what
-        // the source says for a moment in between is not an end – and once sent, the real end would not be sent again
-        long least = (ended <= 4 ? 8 : 4) * MIN;
-        if (ended > 0 && reached > 0 && (ended > reached ? now - lastSeen < least : ended == reached && reachedAt > 0 && now - reachedAt < least)) {
-            ended = 0;
-            if (q == 0 && playStart == 0) return;
+        // THE END of a quarter. The official play-by-play (EuroCup, Winner League / Cup) is the only one that says it: a
+        // quarter is over when its "end of quarter" line is there – never by the clock or the quarter's number
+        int ended;
+        if (x.over >= 0) {
+            ended = x.over;
+            // the app began to follow in the middle of a later quarter: what ended before is not news
+            if (ended > 0 && overBefore < 0 && !brk) once.first("q" + ended);
+            overBefore = ended;
+        } else {
+            ended = guess(x, st, q, brk, playEnd, now, tipOff);
+            if (ended == 0 && brk && q == 0 && playStart == 0) return;
         }
         // After the 4th quarter / an overtime only when the score is tied (another overtime follows); otherwise the
         // game is over and the final notification says it
@@ -87,7 +84,8 @@ final class GameWatch {
         // the previous quarter (or the break after it) was seen in this game, and never earlier than (N-1)×10 minutes
         // from tip-off
         int startQ = playStart >= 2 && (q == 0 || playStart >= q) ? playStart : (q >= 2 && !brk && clockRuns ? q : 0);
-        if (startQ >= 2 && startQ > ended && (lastQuarter > 0 || sawBreak) && now >= tipOff + (startQ - 1) * 10L * MIN
+        if (x.over >= 0 && startQ > x.over + 1) startQ = 0; // not before the one before it ended
+        if (startQ >= 2 && startQ > ended && (lastQuarter > 0 && lastQuarter < startQ || sawBreak) && now >= tipOff + (startQ - 1) * 10L * MIN
             && once.first("s" + startQ)) GameAlerts.quarterStart(c, x, startQ, tipOff, test);
         int at = Math.max(ended, q > 0 && !brk ? q : 0);
         if (at > reached) {
@@ -102,6 +100,26 @@ final class GameWatch {
         }
     }
 
+    /** A source without "end of quarter" lines (365scores – cups and friendlies; the test mode): the quarter that ended, by its status. */
+    private int guess(LiveGame x, String st, int q, boolean brk, int playEnd, long now, long tipOff) {
+        int ended = brk ? (q > 0 ? q : st.contains("מחצית") || st.toLowerCase(java.util.Locale.ROOT).contains("half") ? 2 : 0) : 0;
+        if (ended == 0 && brk) ended = playQuarter(END_PLAY, st); // "סיום Q1"
+        if (ended == 0 && playEnd > 0) ended = playEnd;
+        // only when neither said so (a missed check): the quarter number moved on, so the earlier one is over
+        if (ended == 0 && !brk && lastQuarter > 0 && q > lastQuarter) ended = lastQuarter;
+        // a quarter takes at least 10 minutes: never an end of quarter N before N×10 minutes from the scheduled tip-off
+        if (ended > 0 && now < tipOff + ended * 10L * MIN) ended = 0;
+        // ...and never sooner than a quarter can be played since the one before it was last on (or since it began): what
+        // the source says for a moment in between is not an end – and once sent, the real end would not be sent again
+        long least = (ended <= 4 ? 8 : 4) * MIN;
+        if (ended > 0 && reached > 0 && (ended > reached ? now - lastSeen < least : ended == reached && reachedAt > 0 && now - reachedAt < least)) {
+            return 0;
+        }
+        return ended;
+    }
+
+    /** x.over of the previous update; -1: none yet. */
+    private int overBefore = -1;
     /** The latest quarter seen (on, or over), since when, and when the game was last seen in a known quarter. */
     private int reached;
     private long reachedAt, lastSeen;
