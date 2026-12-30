@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.9
+
+גרסת בטא (ניסיונית). בווידג'טים של השעון, הלחיצה מובילה עכשיו לפי האזור: הספירה לאחור (או התוצאה בזמן משחק) פותחת את עמוד המשחק, התארים פותחים את אודות המועדון, וכל השאר פותח את עמוד הבית. לחיצה על ווידג'ט או על התראה פותחת תמיד את המשחק הנכון, גם כשיש התראות על כמה משחקים. בעמודי משחקים שהסתיימו, בעיצובים סטודיו ואלבום מדבקות, הוסר כפתור התקציר הכפול – הסרטון עצמו מופיע בהמשך העמוד – וכפתור השיתוף לסטורי נמתח לכל הרוחב.
+@en: Beta (experimental). In the clock widgets, a tap now leads by area: the countdown (or the score during a game) opens the game page, the titles open About the Club, and everything else opens the home page. A tap on a widget or a notification always opens the right game, also when there are notifications about several games. On the pages of finished games, in the Studio and Sticker Album designs, the duplicate highlights button was removed – the video itself is further down the page – and the Share to story button is now full width.
+
 ## 3.8
 
 ### תיקוני באגים ושיפורי יציבות
