@@ -180,10 +180,11 @@ public class ClockWidget extends AppWidgetProvider {
         }
         // days and hours set here (refreshed when the hour turns); minutes and seconds: one "MM:SS" countdown in both
         // boxes, each clipped to its own two digits – the same as the next-game widget
+        left = NextGameWidget.left(t, now);
         long days = left / DAY, hours = (left % DAY) / HOUR, rest = left % HOUR;
         v.setTextViewText(R.id.k_dd, String.format(Locale.US, "%02d", days));
         v.setTextViewText(R.id.k_hh, String.format(Locale.US, "%02d", hours));
-        long base = SystemClock.elapsedRealtime() + rest;
+        long base = NextGameWidget.base(now, rest);
         v.setChronometer(R.id.k_mm, base, null, true);
         v.setChronometer(R.id.k_ss, base, null, true);
         v.setChronometerCountDown(R.id.k_mm, true);
@@ -666,7 +667,7 @@ public class ClockWidget extends AppWidgetProvider {
         long at = Math.min(mid.getTimeInMillis(), now + 30 * MIN), ss = sunset(now);
         if (ss > now) at = Math.min(at, ss + 5_000L); // the Hebrew date changes at sunset
         if (g != null) {
-            long left = g.optLong("t") - now;
+            long left = NextGameWidget.left(g.optLong("t"), now);
             if (left > 0) {
                 long rest = left % HOUR;
                 at = Math.min(at, now + (rest > 0 ? rest : HOUR) + 300L); // the hours (and days) go down – right at the turn

@@ -185,22 +185,41 @@ final class WidgetArt {
         text(R.id.n_all, (comp.isEmpty() ? "" : comp + " · ") + wd + " " + dm + " · " + hm);
         if (!count) return;
         if (own) {
-            // the seconds wheel shows 59 to 0 along each minute of the phone's clock; the rest is right for that whole minute
-            long l = Math.max(0, (d.t + MIN - 1) / MIN * MIN - minute(System.currentTimeMillis()) - 1);
-            texts.put(R.id.n_dd, String.format(Locale.US, "%02d", l / DAY));
-            texts.put(R.id.n_hh, String.format(Locale.US, "%02d", l % DAY / HOUR));
-            texts.put(R.id.n_mm, String.format(Locale.US, "%02d", l % HOUR / MIN));
+            down = countdown(d.t, System.currentTimeMillis());
             return;
         }
         // days and hours are set here (redrawn when the hour turns); minutes and seconds: one ticking "MM:SS" in both
         // places, each cropped to its own two digits
-        long left = Math.max(0, d.t - System.currentTimeMillis()), base = SystemClock.elapsedRealtime() + left % HOUR;
+        long now = System.currentTimeMillis(), left = NextGameWidget.left(d.t, now), base = NextGameWidget.base(now, left % HOUR);
         v.setTextViewText(R.id.n_dd, String.format(Locale.US, "%02d", left / DAY));
         v.setTextViewText(R.id.n_hh, String.format(Locale.US, "%02d", left % DAY / HOUR));
         for (int id : new int[] {R.id.n_mm, R.id.n_ss}) {
             v.setChronometer(id, base, null, true);
             v.setChronometerCountDown(id, true);
         }
+    }
+
+    private static final int[][] DOWN = {{R.id.n_dd, R.id.n_ddw}, {R.id.n_hh, R.id.n_hhw}, {R.id.n_mm, R.id.n_mmw}, {R.id.n_ss, R.id.n_ssw}};
+    private String[][] down;
+
+    /**
+     * The days, hours, minutes and seconds left, for each second of the phone's clock. At second 0 a whole number of
+     * minutes is left ("05:00"), and one second later the minute goes down ("04:59") – so these are wheels too. The
+     * widget is redrawn at the turn of the minute and in its middle (WidgetTick): from the middle on, the first 25
+     * seconds of the wheels are already the next minute's, so it is right also when the next redraw comes late.
+     */
+    static String[][] countdown(long t, long now) {
+        long at = (t + MIN - 1) / MIN * MIN - minute(now);
+        boolean later = (now + 500) % MIN >= MIN / 2;
+        String[][] o = new String[4][60];
+        for (int s = 0; s < 60; s++) {
+            long l = Math.max(0, at - (later && s < 25 ? MIN : 0) - s * 1000L);
+            o[0][s] = String.format(Locale.US, "%02d", l / DAY);
+            o[1][s] = String.format(Locale.US, "%02d", l % DAY / HOUR);
+            o[2][s] = String.format(Locale.US, "%02d", l % HOUR / MIN);
+            o[3][s] = String.format(Locale.US, "%02d", (60 - s) % 60);
+        }
+        return o;
     }
 
     /** Digits that are an image of their own ("dig|" in the layout). */
@@ -260,8 +279,10 @@ final class WidgetArt {
             clock(r);
             count(r);
             shrink(r);
-            wheel(r, R.id.c_sec, R.id.c_secw, false);
-            wheel(r, R.id.n_ss, R.id.n_ssw, true);
+            String[] up = new String[60];
+            for (int s = 0; s < 60; s++) up[s] = String.format(Locale.US, "%02d", s);
+            wheel(r, R.id.c_sec, R.id.c_secw, up);
+            for (int i = 0; down != null && i < 4; i++) wheel(r, DOWN[i][0], DOWN[i][1], down[i]);
             if (strip != null) live(r.findViewById(R.id.n_live));
         } catch (Exception e) {
             android.util.Log.w("HPJ", "widget fit", e); // as written, at its base size
@@ -407,22 +428,22 @@ final class WidgetArt {
     /**
      * The seconds: the sixty numbers stand round a big wheel, which is the second hand of an AnalogClock – so the system
      * itself turns it, a number a second, always by the phone's clock. A window as big as one number shows only the one at
-     * the wheel's right side, where it stands straight. {@code down}: 59 to 0, for the countdown.
+     * the wheel's right side, where it stands straight. {@code num}: what to show at each second.
      */
-    private void wheel(View root, int win, int clock, boolean down) {
-        if (!own || !sizes.containsKey(win) || root.findViewById(win) == null || down && root.findViewById(R.id.n_count).getVisibility() != View.VISIBLE) return;
+    private void wheel(View root, int win, int clock, String[] num) {
+        if (!own || !sizes.containsKey(win) || root.findViewById(win) == null) return;
         android.graphics.Paint p = paint(sizes.get(win));
         android.graphics.Rect ink = new android.graphics.Rect();
         p.getTextBounds("0", 0, 1, ink);
         p.setTextAlign(android.graphics.Paint.Align.CENTER);
-        float two = p.measureText("00"), r = (ink.height() * 1.15f + 6) * 30 / (float) Math.PI; // the next number is out of the window
+        float two = Math.max(p.measureText("00"), Math.max(p.measureText(num[0]), p.measureText(num[1]))), r = (ink.height() * 1.15f + 6) * 30 / (float) Math.PI; // the next number is out of the window
         int d = 2 * (int) Math.ceil(r + two / 2 + 2);
         Bitmap b = Bitmap.createBitmap(c.getResources().getDisplayMetrics(), d, d, Bitmap.Config.ALPHA_8);
         android.graphics.Canvas cv = new android.graphics.Canvas(b);
         for (int s = 0; s < 60; s++) {
             cv.save();
             cv.rotate(-6 * s, d / 2f, d / 2f);
-            cv.drawText(String.format(Locale.US, "%02d", down ? 59 - s : s), d / 2f + r, d / 2f - (ink.top + ink.bottom) / 2f, p);
+            cv.drawText(num[s], d / 2f + r, d / 2f - (ink.top + ink.bottom) / 2f, p);
             cv.restore();
         }
         v.setIcon(clock, "setSecondHand", android.graphics.drawable.Icon.createWithBitmap(b));
@@ -483,7 +504,7 @@ final class WidgetArt {
         if (room <= 0 || two <= room) return;
         for (int id : ids) {
             if (own) {
-                if (id == R.id.n_ss) sizes.put(id, sizes.get(id) * room / two); else dig(id, sizes.get(id) * room / two);
+                sizes.put(id, sizes.get(id) * room / two);
                 continue;
             }
             TextView t = root.findViewById(id);

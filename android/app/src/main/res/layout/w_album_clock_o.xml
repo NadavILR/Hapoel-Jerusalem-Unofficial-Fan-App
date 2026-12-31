@@ -87,7 +87,9 @@
           <LinearLayout android:id="@+id/n_plate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="8dp" android:paddingBottom="5dp" android:layout_marginStart="6dp" android:orientation="horizontal" android:gravity="center" android:baselineAligned="false" android:background="@drawable/wa_plate" android:rotation="-1">
             <LinearLayout android:id="@+id/n_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center" android:baselineAligned="false" android:layoutDirection="ltr">
               <LinearLayout android:id="@+id/z26" android:layout_width="28dp" android:layout_height="wrap_content" android:paddingStart="0dp" android:paddingEnd="0dp" android:paddingTop="0dp" android:paddingBottom="0dp" android:orientation="vertical" android:gravity="center">
-                <ImageView android:id="@+id/n_dd" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tag="dig|20|00" android:scaleType="center" android:tint="#FFFFFF" android:importantForAccessibility="no" />
+                <FrameLayout android:id="@+id/n_dd" android:layout_width="20dp" android:layout_height="20dp" android:tag="wheel|20" android:layoutDirection="ltr">
+                  <AnalogClock android:id="@+id/n_ddw" android:layout_width="4dp" android:layout_height="4dp" android:layout_gravity="center" android:dial="@drawable/w_none" android:hand_hour="@drawable/w_none" android:hand_minute="@drawable/w_none" android:hand_second="@drawable/w_none" android:hand_secondTint="#FFFFFF" android:importantForAccessibility="no" />
+                </FrameLayout>
                 <ImageView android:id="@+id/z25" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:tag="text|noto_sans_hebrew_bold|8.5|1|s|ימים" android:scaleType="centerInside" android:tint="#FFFFFF" />
               </LinearLayout>
               <LinearLayout android:id="@+id/z29" android:layout_width="9.5dp" android:layout_height="wrap_content" android:paddingStart="0dp" android:paddingEnd="0dp" android:paddingTop="0dp" android:paddingBottom="0dp" android:orientation="vertical" android:gravity="center">
@@ -95,7 +97,9 @@
                 <ImageView android:id="@+id/z28" android:layout_width="1dp" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:tag="text|noto_sans_hebrew_bold|8.5|1|s|ימים" android:scaleType="centerInside" android:tint="#FFFFFF" android:visibility="invisible" />
               </LinearLayout>
               <LinearLayout android:id="@+id/z31" android:layout_width="28dp" android:layout_height="wrap_content" android:paddingStart="0dp" android:paddingEnd="0dp" android:paddingTop="0dp" android:paddingBottom="0dp" android:orientation="vertical" android:gravity="center">
-                <ImageView android:id="@+id/n_hh" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tag="dig|20|00" android:scaleType="center" android:tint="#FFFFFF" android:importantForAccessibility="no" />
+                <FrameLayout android:id="@+id/n_hh" android:layout_width="20dp" android:layout_height="20dp" android:tag="wheel|20" android:layoutDirection="ltr">
+                  <AnalogClock android:id="@+id/n_hhw" android:layout_width="4dp" android:layout_height="4dp" android:layout_gravity="center" android:dial="@drawable/w_none" android:hand_hour="@drawable/w_none" android:hand_minute="@drawable/w_none" android:hand_second="@drawable/w_none" android:hand_secondTint="#FFFFFF" android:importantForAccessibility="no" />
+                </FrameLayout>
                 <ImageView android:id="@+id/z30" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:tag="text|noto_sans_hebrew_bold|8.5|1|s|שעות" android:scaleType="centerInside" android:tint="#FFFFFF" />
               </LinearLayout>
               <LinearLayout android:id="@+id/z34" android:layout_width="9.5dp" android:layout_height="wrap_content" android:paddingStart="0dp" android:paddingEnd="0dp" android:paddingTop="0dp" android:paddingBottom="0dp" android:orientation="vertical" android:gravity="center">
@@ -103,7 +107,9 @@
                 <ImageView android:id="@+id/z33" android:layout_width="1dp" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:tag="text|noto_sans_hebrew_bold|8.5|1|s|ימים" android:scaleType="centerInside" android:tint="#FFFFFF" android:visibility="invisible" />
               </LinearLayout>
               <LinearLayout android:id="@+id/z36" android:layout_width="28dp" android:layout_height="wrap_content" android:paddingStart="0dp" android:paddingEnd="0dp" android:paddingTop="0dp" android:paddingBottom="0dp" android:orientation="vertical" android:gravity="center">
-                <ImageView android:id="@+id/n_mm" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tag="dig|20|00" android:scaleType="center" android:tint="#FFFFFF" android:importantForAccessibility="no" />
+                <FrameLayout android:id="@+id/n_mm" android:layout_width="20dp" android:layout_height="20dp" android:tag="wheel|20" android:layoutDirection="ltr">
+                  <AnalogClock android:id="@+id/n_mmw" android:layout_width="4dp" android:layout_height="4dp" android:layout_gravity="center" android:dial="@drawable/w_none" android:hand_hour="@drawable/w_none" android:hand_minute="@drawable/w_none" android:hand_second="@drawable/w_none" android:hand_secondTint="#FFFFFF" android:importantForAccessibility="no" />
+                </FrameLayout>
                 <ImageView android:id="@+id/z35" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:tag="text|noto_sans_hebrew_bold|8.5|1|s|דקות" android:scaleType="centerInside" android:tint="#FFFFFF" />
               </LinearLayout>
               <LinearLayout android:id="@+id/z39" android:layout_width="9.5dp" android:layout_height="wrap_content" android:paddingStart="0dp" android:paddingEnd="0dp" android:paddingTop="0dp" android:paddingBottom="0dp" android:orientation="vertical" android:gravity="center">

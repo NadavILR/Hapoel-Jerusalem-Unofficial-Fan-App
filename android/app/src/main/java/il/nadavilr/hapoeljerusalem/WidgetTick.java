@@ -10,7 +10,7 @@ import android.content.Intent;
 
 /**
  * The widgets that follow the app's design, whose clock and countdown are images in the design's own digits (WidgetArt.own): redrawn at every turn
- * of a minute. The alarm never wakes the phone – with the screen off nobody sees the clock, and Android runs it the moment
+ * of a minute, and while a countdown shows also in its middle (WidgetArt.countdown). The alarm never wakes the phone – with the screen off nobody sees the clock, and Android runs it the moment
  * the screen is on again. Also when the phone's time or time zone is changed.
  */
 public class WidgetTick extends BroadcastReceiver {
@@ -41,7 +41,12 @@ public class WidgetTick extends BroadcastReceiver {
         try {
             AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
             PendingIntent pi = PendingIntent.getBroadcast(c, 7305, new Intent(c, WidgetTick.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-            if (WidgetArt.own(c) && any(c)) am.setExact(AlarmManager.RTC, WidgetArt.minute(System.currentTimeMillis()) + 60_000L, pi);
+            if (WidgetArt.own(c) && any(c)) {
+                long now = System.currentTimeMillis(), min = WidgetArt.minute(now);
+                NextGameWidget.Model d = NextGameWidget.model(c);
+                boolean half = d != null && !d.live && !d.started && now + 500 < min + 30_000L;
+                am.setExact(AlarmManager.RTC, min + (half ? 30_000L : 60_000L), pi);
+            }
             else am.cancel(pi);
         } catch (Exception ignored) {
         }

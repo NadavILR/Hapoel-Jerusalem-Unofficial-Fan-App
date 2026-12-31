@@ -101,7 +101,7 @@ public class DesignClockWidget extends AppWidgetProvider {
         long at = Math.min(mid.getTimeInMillis(), now + 30 * MIN), ss = ClockWidget.sunset(now);
         if (ss > now) at = Math.min(at, ss + 5_000L); // the Hebrew date changes at sunset
         if (g != null) {
-            long left = g.t - now;
+            long left = NextGameWidget.left(g.t, now);
             if (left > 0) {
                 long rest = left % HOUR;
                 at = Math.min(at, now + (rest > 0 ? rest : HOUR) + 300L); // the hours (and days) go down – right at the turn

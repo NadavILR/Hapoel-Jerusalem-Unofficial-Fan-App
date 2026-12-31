@@ -21,7 +21,8 @@ export const name = n => isEn() ? tr(String(n)) : String(n);
 export const split = n => { const [a, ...b] = name(n).split(' '); return [a, b.join(' ')]; };
 /* גודל גופן שבו המילה הארוכה בשם נכנסת לרוחב w */
 export const fit = (n, w, max) => Math.min(max, Math.floor(w / (Math.max(...name(n).split(' ').map(x => x.length)) * (isEn() ? .62 : .6)))) + 'px';
-export const left = (t, now) => { const s = Math.max(0, t - now); return { s, d: s / D | 0, h: (s % D) / H | 0, m: (s % H) / 6e4 | 0, sec: (s % 6e4) / 1e3 | 0 }; };
+/* שנייה שהתחילה עדיין נספרת (כמו בווידג'טים): ביחד עם שעון יוצאת תמיד דקה שלמה */
+export const left = (t, now) => { const s = Math.ceil(Math.max(0, t - now) / 1e3) * 1e3; return { s, d: s / D | 0, h: (s % D) / H | 0, m: (s % H) / 6e4 | 0, sec: (s % 6e4) / 1e3 | 0 }; };
 /* הספירה לאחור של כל העיצובים: ימים, שעות, דקות ושניות משמאל לימין, כמו שעון. מתקתקת לבד, בלי לצייר מחדש את כל העמוד */
 export function Cd({ t }) {
   const l = left(t, useNow());

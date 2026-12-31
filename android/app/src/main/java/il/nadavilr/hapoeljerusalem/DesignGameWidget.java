@@ -82,7 +82,7 @@ public class DesignGameWidget extends AppWidgetProvider {
         if (am == null) return;
         long now = System.currentTimeMillis(), at = now + 30 * MIN;
         if (d != null && !d.live) {
-            long left = d.t - now;
+            long left = NextGameWidget.left(d.t, now);
             if (left > 0) {
                 long rest = left % HOUR;
                 at = Math.min(at, now + (rest > 0 ? rest : HOUR) + 300L); // the hours (and days) go down – right at the turn

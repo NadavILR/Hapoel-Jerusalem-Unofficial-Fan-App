@@ -119,6 +119,15 @@ public class NextGameWidget extends AppWidgetProvider {
         }
     }
 
+    /**
+     * The time left as the countdowns show it: a second that has begun is still counted, so that beside a clock the two
+     * always make a whole minute (10 seconds past – 50 left; rounded down it was 49). 0 from the tip-off on.
+     */
+    static long left(long t, long now) { return t <= now ? 0 : t - now + 999; }
+
+    /** The base of a Chronometer that counts down {@code rest} from the moment {@code now} (drawing takes a while since). */
+    static long base(long now, long rest) { return SystemClock.elapsedRealtime() - (System.currentTimeMillis() - now) + rest; }
+
     private static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
@@ -288,7 +297,7 @@ public class NextGameWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.w_days, View.GONE);
         } else {
             // The countdown: whole days as text, the rest ticking (Chronometer counting down)
-            long left = d.t - System.currentTimeMillis(), days = left / DAY, rest = left - days * DAY;
+            long now = System.currentTimeMillis(), left = left(d.t, now), days = left / DAY, rest = left - days * DAY;
             v.setTextViewText(R.id.w_mid, "VS");
             v.setViewVisibility(R.id.w_live, View.GONE);
             v.setViewVisibility(R.id.w_status, View.GONE);
@@ -304,7 +313,7 @@ public class NextGameWidget extends AppWidgetProvider {
                 v.setViewVisibility(R.id.w_days, days <= 0 ? View.GONE : View.VISIBLE);
             }
             v.setViewVisibility(R.id.w_chrono, View.VISIBLE);
-            v.setChronometer(R.id.w_chrono, SystemClock.elapsedRealtime() + rest, null, true);
+            v.setChronometer(R.id.w_chrono, base(now, rest), null, true);
             v.setChronometerCountDown(R.id.w_chrono, true);
         }
         v.setOnClickPendingIntent(R.id.w_root, LiveGame.open(c, d.t));
@@ -373,11 +382,11 @@ public class NextGameWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.w_status, View.VISIBLE);
             return v;
         }
-        long left = Math.max(0, d.t - System.currentTimeMillis()), days = left / DAY, hours = (left % DAY) / HOUR, rest = left % HOUR;
+        long now = System.currentTimeMillis(), left = left(d.t, now), days = left / DAY, hours = (left % DAY) / HOUR, rest = left % HOUR;
         v.setTextViewText(R.id.w_days, String.format(Locale.US, "%02d", days));
         v.setTextViewText(R.id.w_hours, String.format(Locale.US, "%02d", hours));
         // minutes and seconds: the same "MM:SS" countdown in both boxes, each clipped to its own two digits
-        long base = SystemClock.elapsedRealtime() + rest;
+        long base = base(now, rest);
         v.setChronometer(R.id.w_chrono, base, null, true);
         v.setChronometer(R.id.w_chrono2, base, null, true);
         v.setChronometerCountDown(R.id.w_chrono, true);
@@ -554,7 +563,7 @@ public class NextGameWidget extends AppWidgetProvider {
         if (am == null) return;
         long now = System.currentTimeMillis(), at = now + 30 * MIN;
         if (d != null && !d.live) {
-            long left = d.t - now;
+            long left = left(d.t, now);
             if (left > 0) {
                 long rest = left % HOUR;
                 at = Math.min(at, now + (rest > 0 ? rest : HOUR) + 300L); // the hours (and days) go down – right at the turn

@@ -89,7 +89,7 @@ class D:
         out = []
         for i, lab in enumerate(('ימים', 'שעות', 'דקות', 'שניות')):
             c, l = (ldc or dc, llc or lc) if i == 3 else (dc, lc)
-            if s.own: num = s.dig(digit, c, id=('n_dd', 'n_hh', 'n_mm')[i]) if i < 3 else s.wheel('n_ss', digit, c)
+            if s.own: num = s.wheel(('n_dd', 'n_hh', 'n_mm', 'n_ss')[i], digit, c)
             elif i < 2: num = s.k(digit, c, text='00', id=('n_dd', 'n_hh')[i])
             else:
                 e = ('start', 'end')[i - 2]
