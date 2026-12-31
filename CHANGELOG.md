@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.11
+
+גרסת בטא (ניסיונית). תוקן הפרש של שנייה בין השעון לספירה לאחור בווידג'ט השעון: עכשיו השניות של שניהם משלימות תמיד לדקה שלמה (כשהשעון על 10, הספירה על 50), והם מתחלפים יחד. התיקון חל על ווידג'ט השעון המקורי ועל זה שמותאם לעיצוב, על ווידג'ט המשחק ועל הספירה לאחור באפליקציה. בנוסף, בווידג'טים שמותאמים לעיצוב הדקות, השעות והימים מתחלפים בדיוק עם השניות.
+@en: Beta (experimental). A one-second difference between the clock and the countdown in the clock widget was fixed: the seconds of both now always add up to a whole minute (when the clock is at 10, the countdown is at 50), and they change together. The fix applies to the original clock widget and the one that follows the design, to the game widget and to the countdown in the app. Also, in the widgets that follow the design, the minutes, hours and days now change exactly with the seconds.
+
 ## 3.10
 
 גרסת בטא (ניסיונית). תוקנו ההתראות במשחק חי ביורוקאפ, בליגת ווינר ובגביע ווינר: רבע נחשב כמי שהסתיים רק כשבמהלך המשחק הרשמי מופיעה השורה שהוא הסתיים, ולא לפי השעון. לפני התיקון התראת "מחצית" יכלה להגיע כבר בתחילת הרבע השני, ואז לא הגיעה במחצית עצמה. אותו תיקון נעשה גם במסך החי באפליקציה, בכרטיס התוצאה החיה ובווידג'טים. בנוסף, התוצאה החיה ביורוקאפ מתעדכנת מהר יותר, ופתיחת האפליקציה באמצע רבע לא שולחת התראה מאוחרת על תחילתו.
