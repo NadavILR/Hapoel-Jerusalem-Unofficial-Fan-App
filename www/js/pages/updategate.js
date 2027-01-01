@@ -5,7 +5,8 @@ import { Icon } from '../ui/icons.js';
 import { isEn } from '../core/i18n.js';
 import { plug, VERSION_LABEL, verLabel } from '../core/env.js';
 import { getDesign } from '../core/design.js';
-import { useLock } from '../ui/kit.js';
+import { useLock, usePhoto } from '../ui/kit.js';
+import { DB } from '../data/store.js';
 import { season } from '../data/season.js';
 import { cutOf } from '../data/media.js';
 const MSG = { stop: 'ההתקנה לא הושלמה. לחצו שוב "עדכון עכשיו", ובמסך שנפתח לחצו "עדכון"', block: 'המכשיר חסם את ההתקנה. בדקו בהגדרות האבטחה של הטלפון שמותר להתקין אפליקציות מהמקור הזה, ולחצו שוב', full: 'אין מספיק מקום פנוי במכשיר. פנו מקום ולחצו שוב', bad: 'ההתקנה נכשלה. לחצו שוב, או הורידו את העדכון דרך הדפדפן ופתחו את הקובץ' };
@@ -19,36 +20,34 @@ const Ps = ({ g }) => g.p.map((x, i) => html`<p key=${i}>${x}</p>`);
 const ICO = [[/התרא|notif/i, 'bell'], [/ווידג|widget/i, 'phone'], [/תקציר|highlight|סרטו|video|אנימצ|animation/i, 'play'], [/הגדר|setting/i, 'cog'], [/כרטיס|ticket|מנוי/i, 'tix'], [/חנות|shop|store/i, 'bag'], [/טבל|table|standing/i, 'table'], [/משחק חי|לייב|\blive\b/i, 'live'], [/סגל|שחקנ|שחקן|squad|player/i, 'users'], [/לוח ה|schedule|calendar/i, 'cal'], [/סטטיס|stats/i, 'chart'], [/חדשות|נתונ|news|data/i, 'news'], [/תואר|תארים|גביע|titles|\bcup/i, 'cup'], [/משחק|game/i, 'ball'], [/עדכו|update/i, 'down']];
 const icoOf = g => (ICO.find(([r]) => r.test(g.h || g.p[0])) || [0, 'check'])[1];
 const Row = ({ g, s }) => html`<div class="ug-r"><i><${Icon} n=${icoOf(g)} s=${s}/></i><div>${g.h ? html`<h3>${g.h}</h3>` : null}<${Ps} g=${g}/></div></div>`;
-/* השחקן שעל הקיר בסטודיו: כמו בדף הבית, אחד מחמשת הקלעים המובילים, מתחלף כל יום */
-const face = () => { try { const p = season('all').pl.sort((a, b) => b.avg.pts - a.avg.pts).slice(0, 5).map(x => x.p).filter(cutOf); return p.length ? cutOf(p[Math.floor(Date.now() / 864e5) % p.length]) : ''; } catch (e) { return ''; } };
-function Wall({ v, beta, old }) {
-  const [u, setU] = useState(face);
-  return html`<section class="us-t"><div class=${cx('us-w', !u && 'no')}>${u ? html`<img src=${u} alt="" decoding="async" onError=${() => setU('')}/>` : null}<div><h2>${beta ? 'גרסת בטא חדשה' : 'גרסה חדשה'}</h2><b class="num ltr ug-k">${v}</b></div></div><p class="us-o"><span>הגרסה המותקנת</span><b class="num">${old}</b></p></section>`;
+/* שורות כמו בטבלה של סטודיו: השורה הפתוחה באדום כמו השורה של הפועל, לחיצה על שורה אחרת פותחת אותה */
+function Rows({ gr }) {
+  const [on, setOn] = useState(0);
+  return gr.map((g, i) => html`<section key=${i} class=${cx('sb-r', on === i && 'on')}><button class="press" aria-expanded=${on === i} onClick=${() => setOn(on === i ? -1 : i)}><h3>${g.h || 'מה חדש'}</h3><i></i></button>${on === i ? html`<div class="sb-x"><${Ps} g=${g}/></div>` : null}</section>`);
 }
-/* אריחים כמו בעמוד "עוד": לחיצה פותחת את הנושא לכל הרוחב. כשנשאר אריח בלי זוג הוא נמתח לשורה שלמה */
-function Tiles({ gr }) {
-  const [on, setOn] = useState(0), rest = gr.map((_, i) => i).filter(i => i !== on), odd = rest.length % 2 ? rest[rest.length - 1] : -1;
-  return html`<div class="uc-g">${gr.map((g, i) => html`<section key=${i} class=${cx('glass', on === i && 'on', odd === i && 'w')}><button class="press" aria-expanded=${on === i} onClick=${() => setOn(on === i ? -1 : i)}><span class="ic-circle"><${Icon} n=${icoOf(g)} s=${23}/></span><h3>${g.h || 'מה חדש'}</h3></button>${on === i ? html`<div class="uc-x"><${Ps} g=${g}/></div>` : null}</section>`)}</div>`;
+/* תמונת הקבוצה, כמו בעמוד הסגל, ולוח זכוכית עליה */
+function Team({ v, beta, old }) {
+  const [u, err] = usePhoto(DB.TP, 'team');
+  return html`<section class="cb-t">${u ? html`<img src=${u} alt="" referrerPolicy="no-referrer" onError=${err}/>` : null}<div class="cb-g"><div><h2>${beta ? 'גרסת בטא חדשה' : 'גרסה חדשה'}</h2><p><span>הגרסה המותקנת:</span> <span class="num">${old}</span></p></div><b class="num ug-k">${v}</b></div></section>`;
 }
 /* ug-k: מספר הגרסה החדשה. כשהוא יוצא מהמסך, פס הגרסאות יורד מלמעלה */
 const TOP = {
-  /* דף הבית של סטודיו: השחקן על הקיר, המספר במקום הסמל של היריבה */
-  studio: Wall,
-  /* זוג המדבקות של דף הבית: המותקנת והחדשה */
-  album: ({ v, beta, old }) => html`<section class="ua-t"><div class="ua-s"><b class="num">${old}</b><span>מותקנת</span></div><div class="ua-s n"><b class="num ug-k">${v}</b><span>${beta ? 'גרסת בטא חדשה' : 'גרסה חדשה'}</span></div></section>`,
-  /* כרטיס המשחק הבא: זכוכית אדומה, והכפתור וההתקדמות בתוכו (foot) */
-  classic: ({ v, beta, old, foot }) => html`<section class="uc-t glass-red"><p>${beta ? 'גרסת בטא חדשה' : 'גרסה חדשה'}</p><div class="uc-v"><div><b class="num">${old}</b><span>מותקנת</span></div><${Icon} n="fwd" s=${28}/><div><b class="num ug-k">${v}</b><span>חדשה</span></div></div>${foot}</section>`,
-  /* כרטיסי הנתונים של דף הבית, בצבע מלא */
-  flat: ({ v, beta, old }) => html`<section class="uf-t"><div class="n"><span>${beta ? 'גרסת בטא חדשה' : 'גרסה חדשה'}</span><b class="num ug-k">${v}</b></div><div><span>מותקנת</span><b class="num">${old}</b></div></section>`,
+  /* לוח התוצאה של המשחק החי: אריח לכל גרסה, החדשה באדום */
+  studio: ({ v, beta, old }) => html`<section class="sb-t"><div><b class="num">${old}</b><span>מותקנת</span></div><div class="n"><b class="num ug-k">${v}</b><span>${beta ? 'גרסת בטא חדשה' : 'גרסה חדשה'}</span></div></section>`,
+  /* החבילה של דף הבית, עם מספר הגרסה עליה */
+  album: ({ v, beta, old }) => html`<section class="upk-t"><div class="upk-p"><span class="tp"></span><div><b class="num ug-k">${v}</b><span>${beta ? 'גרסת בטא חדשה' : 'גרסה חדשה'}</span></div><span class="tp bt"></span></div><p><span>הגרסה המותקנת:</span> <span class="num">${old}</span></p></section>`,
+  classic: Team,
+  /* צבע מלא מקצה לקצה, והרשימה על דף שעולה עליו */
+  flat: ({ v, beta, old }) => html`<section class="fb-t"><h2>${beta ? 'גרסת בטא חדשה' : 'גרסה חדשה'}</h2><b class="num ug-k">${v}</b><p><span>הגרסה המותקנת:</span> <span class="num">${old}</span></p></section>`,
 };
 const LIST = {
-  studio: ({ gr, hs }) => hs ? gr.map((g, i) => html`<section key=${i} class="us-n">${g.h ? html`<h3>${g.h}</h3>` : null}<${Ps} g=${g}/></section>`) : html`<section class="us-n"><h3>מה חדש</h3>${gr.map((g, i) => html`<${Ps} key=${i} g=${g}/>`)}</section>`,
-  album: ({ gr }) => html`<h2 class="ua-h">מה חדש</h2><section class="ua-n">${gr.map((g, i) => html`<${Row} key=${i} g=${g} s=${24}/>`)}</section>`,
-  classic: ({ gr, hs }) => html`<h2 class="sec-t">מה חדש</h2>${hs ? html`<${Tiles} gr=${gr}/>` : html`<section class="uc-n glass">${gr.map((g, i) => html`<${Row} key=${i} g=${g} s=${19}/>`)}</section>`}`,
-  flat: ({ gr }) => html`<h2 class="uf-h">מה חדש</h2>${gr.map((g, i) => html`<section key=${i} class="uf-n"><${Row} g=${g} s=${25}/></section>`)}`,
+  studio: ({ gr, hs }) => html`<h2 class="sb-h">מה חדש</h2>${hs ? html`<${Rows} gr=${gr}/>` : gr.map((g, i) => html`<section key=${i} class="sb-r p"><${Ps} g=${g}/></section>`)}`,
+  album: ({ gr }) => gr.map((g, i) => html`<section key=${i} class="upk-n"><i><${Icon} n=${icoOf(g)} s=${36}/></i><div>${g.h ? html`<h3>${g.h}</h3>` : null}<${Ps} g=${g}/></div></section>`),
+  classic: ({ gr, hs }) => hs ? gr.map((g, i) => html`<section key=${i} class="cb-n glass"><h3><span>${g.h}</span><span class="ic-circle"><${Icon} n=${icoOf(g)} s=${19}/></span></h3><${Ps} g=${g}/></section>`) : html`<section class="cb-n glass"><h3>מה חדש</h3>${gr.map((g, i) => html`<${Ps} key=${i} g=${g}/>`)}</section>`,
+  flat: ({ gr }) => html`<h2>מה חדש</h2>${gr.map((g, i) => html`<${Row} key=${i} g=${g} s=${23}/>`)}`,
 };
-/* סטודיו: לוחות שנדלקים. אלבום: עשר משבצות שמתמלאות במדבקות. קלאסי: טבעת. ללא רקע: פס מלא */
-const Prog = ({ k, p }) => html`<div class=${'ug-pg pg-' + k} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${p} aria-label="הורדת העדכון"><span>${p < 100 ? 'מוריד את העדכון' : 'ההורדה הסתיימה'}</span><b class="num ltr">${p}%</b>${k === 'classic' ? html`<svg viewBox="0 0 64 64" fill="none" stroke-width="9" aria-hidden="true"><circle cx="32" cy="32" r="27"/><circle class="v" cx="32" cy="32" r="27" pathLength="100" style=${{ strokeDashoffset: 100 - p }}/></svg>` : k === 'album' ? html`<div class="sl" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => html`<i key=${i} class=${p >= (i + 1) * 10 ? 'on' : ''}></i>`)}</div>` : html`<div class="tr"><i style=${{ width: (k === 'studio' ? Math.round(p / 5) * 5 : p) + '%' }}></i></div>`}</div>`;
+/* סטודיו: ארבעה חלקים כמו ארבעה רבעים. אלבום: מדבקה ארוכה. קלאסי: תעלת זכוכית וגלולה מבריקה. ללא רקע: פס לכל רוחב המסך */
+const Prog = ({ k, p }) => html`<div class=${'ug-pg pb-' + k} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${p} aria-label="הורדת העדכון"><span>${p < 100 ? 'מוריד את העדכון' : 'ההורדה הסתיימה'}</span><b class="num ltr">${p}%</b>${k === 'studio' ? html`<div class="q" aria-hidden="true">${[0, 1, 2, 3].map(i => html`<i key=${i}><s style=${{ width: Math.max(0, Math.min(100, (p - i * 25) * 4)) + '%' }}></s></i>`)}</div>` : html`<div class="tr"><i style=${{ width: p + '%' }}></i></div>`}</div>`;
 /* הפס שיורד מהכותרת כשגוללים, באותו עיצוב של פס התוצאה בעמוד המשחק: המותקנת והחדשה. בקלאסי הכפתור נמצא בכרטיס שלמעלה, ולכן הוא יורד עם הפס (uc-d) */
 const Strip = ({ v, old }) => html`<div class="hs ug-s"><div class="hs-t ls"><i>מותקנת</i><b class="num">${old}</b></div><div class="hs-m"><${Icon} n="fwd" s=${22}/></div><div class="hs-t me"><i>חדשה</i><b class="num">${v}</b></div></div>`;
 /* test: מסך הבדיקה. st0 – המצב שמוצג, run – מה שקורה בלחיצה במקום ההורדה, design – העיצוב שמוצג */
@@ -75,7 +74,7 @@ export default function UpdateGate({ u, test, design }) {
   const o = VERSION_LABEL().split(' ')[0], k = design || getDesign(), Top = TOP[k], List = LIST[k], hs = notes.some(x => x.h), g = useRef(null), [dock, setDock] = useState(false), pc = busy ? Math.max(0, p) : st === 'inst' ? 100 : null;
   const look = () => { const e = g.current, n = e && e.querySelector('.ug-k'), h = e && e.querySelector('#hd'); if (n && h) setDock(n.getBoundingClientRect().bottom < h.getBoundingClientRect().bottom + 12); };
   useEffect(look, [k]);
-  const foot = html`<div class=${k === 'classic' ? 'ug-f' : 'ug-f bar'}>
+  const foot = html`<div class="ug-f bar">
       ${pc != null ? html`<${Prog} k=${k} p=${pc}/>` : null}
       ${st === 'perm' ? html`<p class="m">אשרו בהגדרות שנפתחו "התרת התקנה ממקור זה", חזרו לכאן ולחצו שוב "עדכון עכשיו"</p>` : null}
       ${st === 'inst' ? html`<p class="m">במסך ההתקנה שנפתח לחצו "עדכון". אם הוא לא נפתח, לחצו שוב</p>` : null}
@@ -86,7 +85,7 @@ export default function UpdateGate({ u, test, design }) {
     </div>`;
   return portal(html`<div ref=${g} onScroll=${look} class=${cx('gate fade-in gt-' + k, 'st-' + (st || 'idle'))} role="dialog" aria-modal="true" aria-label="עדכון חדש זמין"><div class="full-bg"></div><div class="ug-w">
     <div class="ug-t"><header id="hd" class="bar"><div class="wrap"><div class="hd-in"><span class="lg"><img src="icons/club-logo.png" alt="הפועל ירושלים" class="logo"/></span><div class="grow"><h1 class="ttl">עדכון חדש זמין</h1><div class="sub">כדי להמשיך להשתמש באפליקציה צריך לעדכן</div></div>${test && test.open ? html`<button class="icon-btn press ut-o" onClick=${test.open} aria-label="בדיקת מסך העדכון"><${Icon} n="cog" s=${22}/></button>` : null}</div></div></header>
-      <div class=${cx('ug-d', dock && 'on')} aria-hidden=${dock ? undefined : 'true'}><div class="bar">${k === 'classic' ? html`<div class="uc-d glass-red"><b class="num">${u.v}</b><span>${pc != null ? pc < 100 ? 'מוריד את העדכון' : 'ההורדה הסתיימה' : u.pre ? 'גרסת בטא חדשה' : 'גרסה חדשה'}</span>${busy ? html`<b class="num ltr">${pc}%</b>` : html`<button class="btn btn-white press" onClick=${run}>עדכון עכשיו</button>`}</div>` : html`<${Strip} v=${u.v} old=${o}/>`}</div></div></div>
-    <div class="ug-b"><${Top} v=${u.v} beta=${!!u.pre} old=${o} foot=${foot}/>${notes.length ? html`<div class="ug-l"><${List} gr=${notes} hs=${hs}/></div>` : null}</div>
-    ${k === 'classic' ? null : foot}</div></div>`);
+      <div class=${cx('ug-d', dock && 'on')} aria-hidden=${dock ? undefined : 'true'}><div class="bar"><${Strip} v=${u.v} old=${o}/></div></div></div>
+    <div class="ug-b"><${Top} v=${u.v} beta=${!!u.pre} old=${o}/>${notes.length ? html`<div class="ug-l"><${List} gr=${notes} hs=${hs}/></div>` : null}</div>
+    ${foot}</div></div>`);
 }
