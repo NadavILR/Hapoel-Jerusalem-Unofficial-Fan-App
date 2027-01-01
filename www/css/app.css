@@ -443,6 +443,15 @@ html.studio .tk { --r: 4px; --t1: var(--pn); --tt: var(--tx); --t2: var(--soft);
 html.studio .tk-t { --n: 8px; padding: 0 14px 16px; gap: 12px; } html.studio .tk .tk-c { --n: 8px; } html.studio .tk .tk-h { margin: 0 -14px; padding: 9px 14px; background: #D21919; color: #fff; } html.studio .tk-h b { font-size: 29px; line-height: .95; } html.studio .tk-m b { font-size: 25px; line-height: .95; } html.studio .tk-d b { font-size: 34px; line-height: 1; } html.studio .tk-s b { line-height: .95; } html.studio .tk-mi strong { font-size: 104px; line-height: .8; } html.studio.en .tk-mi strong { font-size: min(72px, 18vw); line-height: .86; } html.studio .tk-mi span { font-family: var(--kf); font-size: 28px; line-height: 1.1; } html.studio .tk-x { font-size: 52px; }
 
 
+/* מסך העדכון */
+/* מסך העדכון: הכל מיושר לראש המסך, "מה חדש" בגובה הטקסט שלו, והמסך כולו נגלל כשצריך; הכפתור בתחתית */
+.gate { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; justify-content: flex-start; overflow-y: auto; padding: calc(var(--sat) + 28px) 20px 0; }
+/* כפתור העדכון נעול בתחתית המסך; כש"מה חדש" מגיע אליו, טשטוש עדין מעל הכפתור מפריד ביניהם */
+/* "מה חדש" במסך העדכון: כל הרשימה, תחת הכותרות שלה */
+.gate-n { width: 100%; text-align: start; } .gate-n .sec-t { margin: 0 0 4px; } .gate-n h3 { margin: 16px 0 2px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15.5px; font-weight: 700; line-height: 1.3; color: var(--red-tx, var(--red)); } .gate-n .sec-t + h3 { margin-top: 6px; padding-top: 0; border-top: 0; }
+.gate-n p { position: relative; margin: 0; padding: 5px 0; padding-inline-start: 15px; font-size: 14.5px; line-height: 1.45; } .gate-n p::before { content: ""; position: absolute; inset-inline-start: 0; top: calc(5px + .725em - 3px); width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+.gate-foot { position: sticky; bottom: 0; margin-top: auto; padding-top: 18px; padding-bottom: calc(var(--sab) + 24px); isolation: isolate; }
+.gate-foot::before { content: ""; position: absolute; left: -20px; right: -20px; top: -24px; bottom: 0; z-index: -1; pointer-events: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); background: linear-gradient(to bottom, rgb(var(--bg-rgb) / 0), rgb(var(--bg-rgb) / .55) 45%, rgb(var(--bg-rgb) / .8)); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32px); mask-image: linear-gradient(to bottom, transparent, #000 32px); }
 .prog { height: 8px; border-radius: 9px; background: var(--faint); overflow: hidden; }
 .prog > i { display: block; height: 100%; background: var(--red); border-radius: 9px; transition: width .3s var(--ease); }
 
@@ -501,7 +510,8 @@ html.flat body::before, html.flat .full-bg { background: var(--bg) none; }
 html.flat .glass, html.flat .glass-2, html.flat .glass-3, html.flat .btn-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); border-color: transparent; box-shadow: none; }
 html.flat .glass-red { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(var(--red-rgb)); border-color: transparent; box-shadow: none; }
 html.flat .car .gc, html.flat .car .gc.glass-red { box-shadow: none; }
-html.flat :is(.vid, .scrim.nc-b) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.flat :is(.vid, .scrim.nc-b), html.flat .gate-foot::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.flat .gate-foot::before { background: linear-gradient(to bottom, rgb(var(--bg-rgb) / 0), rgb(var(--bg-rgb)) 42px); }
 html.flat .bar { background: rgb(var(--card-rgb) / .72); border-color: transparent; box-shadow: none; -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); }
 
 /* ---------- אנגלית (LTR): היפוך כל מה שמוצמד פיזית לימין / לשמאל ---------- */
@@ -527,6 +537,7 @@ html.flat .bar { background: rgb(var(--card-rgb) / .72); border-color: transpare
 .en [style*="noteOut"] { animation-name: noteOutL; }
 @keyframes ltShineL { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
 .en .live-tag.on .lt-clip::after { transform: translateX(-110%); animation-name: ltShineL; }
+.en .gate svg[data-n="fwd"], .en .gate .row > svg:nth-child(2) { transform: scaleX(-1); }
 .en .tbl td.mark, .en .tbl th.mark { padding: 0; width: 4px; }
 .en .tbl td.mark, .en .tbl th.mark { min-width: 4px; max-width: 4px; width: 4px; padding: 0; }
 .en .tbl { font-size: 12.5px; } .en .tbl th { font-size: 10.5px; }
