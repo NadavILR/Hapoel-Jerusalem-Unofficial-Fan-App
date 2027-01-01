@@ -1,9 +1,10 @@
 /* חדשות המועדון, תקצירי יוטיוב ומובילי הקבוצה */
 import { getText, getJSON, decode } from '../core/net.js';
-import { LS, D, SEASON } from '../core/env.js';
+import { LS, D, SEASON, fmt } from '../core/env.js';
 import { isEn } from '../core/i18n.js';
 import { ME, CLUB_NEWS, CLUB_NEWS_EN, isClubNews } from './constants.js';
 import { DB } from './store.js';
+import { CLIPS } from './clip-list.js';
 import { YTC, chansOf, pick, parseFeed, search, watch } from './clips.js';
 import { S365, QL } from './s365.js';
 
@@ -32,27 +33,29 @@ const HLN = { euro: 'יורוקאפ', league: 'ליגת ווינר', wcup: 'גב
 let HLC = null; const hlCache = () => HLC || (HLC = LS.get('hpj-hl', {}));
 /* קודם התקציר מערוץ הפועל (o:0), אחריו הקישור מהנתונים, ואחריו ערוץ המפעל (o:1) */
 const hlGet = g => { const e = hlCache()[g.id]; return e && (!e.t || Math.abs(e.t - g.t) < 3 * D) ? e : null; };
-export const hlOf = g => { const e = hlGet(g); if (e && e.o === 0 && e.u) return e.u; if (typeof g.hl === 'string' && g.hl) return g.hl; return (e && e.u) || ''; };
+/* רשימה שמגיעה עם האפליקציה (data/clip-list.js, לפי תאריך המשחק): התקצירים שכבר ידועים מוצגים גם בלי לחפש ביוטיוב */
+const hlKnown = g => CLIPS[fmt.dateKey(g.t)];
+export const hlOf = g => { const e = hlGet(g), k = hlKnown(g); if (e && e.o === 0 && e.u) return e.u; if (k && k[1] === 0) return watch(k[0]); if (typeof g.hl === 'string' && g.hl) return g.hl; return k ? watch(k[0]) : (e && e.u) || ''; };
 export const ytId = g => { const m = /^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/.exec(hlOf(g)); return m ? m[1] : ''; };
 export const hlUrl = g => ytId(g) ? 'https://www.youtube.com/watch?v=' + ytId(g) : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(('תקציר ' + (g.h ? ME + ' ' + g.o : g.o + ' ' + ME) + ' ' + (HLN[g.c] || '')).trim());
 /* חיפוש התקצירים של המשחקים שהסתיימו. קודם 15 הסרטונים האחרונים של כל ערוץ (בקשה קטנה), ולמשחק שלא נמצא בהם – חיפוש בתוך הערוצים
    עצמם (data/clips.js), כך שגם משחק מתחילת העונה מקבל את התקציר שלו. משחק שיש לו תקציר רק מערוץ המפעל נבדק עוד 14 יום, עד שהתקציר
-   של המועדון עולה. משחק שלא נמצא לו כלום נבדק שוב: ביומיים הראשונים כל חצי שעה, עד שבועיים כל 6 שעות, ואחר כך פעם בשבוע */
-const NEW = 14 * D, hlWait = age => age < 2 * D ? 30 * 6e4 : age < NEW ? 6 * 36e5 : 7 * D;
+   של המועדון עולה. משחק שלא נמצא לו כלום נבדק שוב: ביומיים הראשונים כל חצי שעה, עד שבועיים כל 6 שעות, ואחר כך פעם ביום */
+const NEW = 14 * D, hlWait = age => age < 2 * D ? 30 * 6e4 : age < NEW ? 6 * 36e5 : D;
 let scanning = null;
 export const hlScan = () => scanning || (scanning = scan().finally(() => { scanning = null; }));
 async function scan() {
-  const now = Date.now(), m = hlCache(), club = f => { const e = hlGet(f); return !!e && e.o === 0; };
+  const now = Date.now(), m = hlCache(), club = f => { const e = hlGet(f), k = hlKnown(f); return !!(e && e.o === 0 || k && k[1] === 0); };
   const need = DB.F.filter(f => f.r && now > f.t && !club(f) && (now - f.t < NEW || !hlOf(f))).sort((a, b) => b.t - a.t); if (!need.length) return 0;
   let n = 0; const put = (f, e) => { const p = hlGet(f); if (!p || p.u !== e.u && (e.o === 0 || p.o !== 0)) { m[f.id] = { u: e.u, o: e.o, t: f.t }; n++; } };
   const fresh = need.filter(f => now - f.t < NEW), feeds = {};
   await Promise.all([...new Set(fresh.flatMap(chansOf))].map(k => getText('https://www.youtube.com/feeds/videos.xml?channel_id=' + YTC[k]).then(x => { feeds[k] = parseFeed(x, decode); }).catch(() => { })));
   for (const f of fresh) for (const k of chansOf(f)) { const v = pick(f, k, feeds[k] || []); if (v) { put(f, { u: watch(v.v), o: k === 'club' ? 0 : 1 }); break; } }
-  const tried = LS.get('hpj-hlm', {}), ask = need.filter(f => !club(f) && now - (tried[f.id] || 0) > hlWait(now - f.t));
+  const tried = LS.get('hpj-hlm2', {}), ask = need.filter(f => !club(f) && now - (tried[f.id] || 0) > hlWait(now - f.t));
   if (ask.length) {
     const { got, miss } = await search(ask, SEASON, getText);
     for (const f of ask) { const e = got[f.id]; if (e) put(f, e); if (e && e.o || miss.includes(f.id)) tried[f.id] = now; else if (e) delete tried[f.id]; }
-    LS.set('hpj-hlm', tried);
+    LS.set('hpj-hlm2', tried);
   }
   if (n) LS.set('hpj-hl', Object.fromEntries(Object.entries(m).slice(-80)));
   return n;
