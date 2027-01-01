@@ -271,9 +271,17 @@ final class LiveGame {
      * Opens the app on the page of the game that tips off at {@code t}, or on one of the pages above. Every target has a
      * number of its own: Android keeps one intent for a number, and the last one made would take over all the others.
      */
-    static PendingIntent open(Context c, long t) {
+    static PendingIntent open(Context c, long t) { return open(c, t, false); }
+
+    /** The same from a widget, where the app always opens with its opening animation (from a notification a game opens without it). */
+    static PendingIntent tap(Context c, long t) { return open(c, t, true); }
+
+    static final String EXTRA_WIDGET = "hpj_widget";
+
+    private static PendingIntent open(Context c, long t, boolean widget) {
         Intent i = new Intent(c, MainActivity.class)
-            .setAction(Intent.ACTION_VIEW)
+            .setAction(widget ? "il.nadavilr.hapoeljerusalem.WIDGET" : Intent.ACTION_VIEW) // another action: an intent of its own
+            .putExtra(EXTRA_WIDGET, widget)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .putExtra(EXTRA_OPEN, t);
         return PendingIntent.getActivity(c, (int) (t > OPEN_ABOUT ? t / 60_000 : t), i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -281,9 +289,9 @@ final class LiveGame {
 
     /** A clock widget: the game's area opens the game's page, the titles open the club's page, and all the rest the home page. */
     static void clockTaps(Context c, android.widget.RemoteViews v, int root, int titles, int game, long t) {
-        v.setOnClickPendingIntent(root, open(c, OPEN_HOME));
-        v.setOnClickPendingIntent(titles, open(c, OPEN_ABOUT));
-        v.setOnClickPendingIntent(game, open(c, t > 0 ? t : OPEN_HOME));
+        v.setOnClickPendingIntent(root, tap(c, OPEN_HOME));
+        v.setOnClickPendingIntent(titles, tap(c, OPEN_ABOUT));
+        v.setOnClickPendingIntent(game, tap(c, t > 0 ? t : OPEN_HOME));
     }
 
     /**

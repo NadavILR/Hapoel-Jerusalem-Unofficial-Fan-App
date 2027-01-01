@@ -12,7 +12,7 @@ import android.view.View;
  * What the phone opens: the app's icon, the widgets and the notifications. Its theme is see-through, and for such a window
  * Android shows no launch screen of its own. It draws the opening animation at once – creating the page's window takes a while
  * and blocks drawing – and opens AppActivity, which goes on with the same animation from the same moment. With nothing to
- * show (the app is open already, the animation is off, straight to a game) it only passes the request on.
+ * show (the app is open already, the animation is off, from a notification straight to a game) it only passes the request on.
  */
 public class MainActivity extends Activity {
     private static MainActivity waiting;

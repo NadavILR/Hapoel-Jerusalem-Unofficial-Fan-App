@@ -41,8 +41,22 @@ public class OpeningTest {
         assertTrue(a.isFinishing());
     }
 
+    /** Every tap in a widget, also on a game: the animation first. */
+    @Test public void widgets() {
+        long t = 1798395300000L;
+        for (long to : new long[] {0, LiveGame.OPEN_HOME, LiveGame.OPEN_ABOUT, t}) {
+            Intent i = shadowOf(LiveGame.tap(c, to)).getSavedIntent(), n = shadowOf(LiveGame.open(c, to)).getSavedIntent();
+            assertTrue("widget " + to, OpeningView.wanted(c, i));
+            assertEquals(to, i.getLongExtra(LiveGame.EXTRA_OPEN, -1));
+            assertEquals("notification " + to, to != t, OpeningView.wanted(c, n));
+            assertTrue("the notification does not change the widget's", shadowOf(LiveGame.tap(c, to)).getSavedIntent().getBooleanExtra(LiveGame.EXTRA_WIDGET, false));
+            MainActivity a = Robolectric.buildActivity(MainActivity.class, i).create().get();
+            assertFalse(a.isFinishing());
+        }
+    }
+
     @Test public void straightToTheApp() {
-        passes(game(1798395300000L)); // a game
+        passes(game(1798395300000L)); // a game's notification
         AppActivity.alive = 1;
         passes(game(LiveGame.OPEN_HOME)); // the app is open
         AppActivity.alive = 0;

@@ -41,11 +41,11 @@ class OpeningView extends GLSurfaceView implements GLSurfaceView.Renderer {
     private long leaving;
     private ByteBuffer corners; // kept: it is read at every frame
 
-    /** It is on, the phone does not ask for less motion, and this is not the way straight to a game. */
+    /** It is on, the phone does not ask for less motion, and this is not the way from a notification straight to a game. */
     static boolean wanted(Context c, Intent i) {
         return c.getSharedPreferences("hpj-ui", Context.MODE_PRIVATE).getBoolean("opening", true)
             && Settings.Global.getFloat(c.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1) > 0
-            && (i == null || i.getLongExtra(LiveGame.EXTRA_OPEN, 0) <= LiveGame.OPEN_ABOUT);
+            && (i == null || i.getBooleanExtra(LiveGame.EXTRA_WIDGET, false) || i.getLongExtra(LiveGame.EXTRA_OPEN, 0) <= LiveGame.OPEN_ABOUT);
     }
 
     /** From the beginning, with the next frame. */

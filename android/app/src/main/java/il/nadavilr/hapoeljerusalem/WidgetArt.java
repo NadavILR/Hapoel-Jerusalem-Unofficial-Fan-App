@@ -154,7 +154,7 @@ final class WidgetArt {
         show(R.id.n_count, count);
         show(R.id.n_plate, count);
         show(R.id.n_msg, started);
-        if (kind == ROW) v.setOnClickPendingIntent(R.id.n_root, LiveGame.open(c, d == null ? 0 : d.t));
+        if (kind == ROW) v.setOnClickPendingIntent(R.id.n_root, LiveGame.tap(c, d == null ? 0 : d.t));
         else LiveGame.clockTaps(c, v, R.id.n_root, R.id.l_titles, R.id.n_box, d == null ? 0 : d.t);
         if (d == null) return;
         String[] cs = compStage(d.comp);

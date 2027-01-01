@@ -259,7 +259,7 @@ public class NextGameWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.w_count, View.GONE);
             v.setViewVisibility(R.id.w_chrono, View.GONE);
             v.setViewVisibility(R.id.w_days, View.GONE);
-            v.setOnClickPendingIntent(R.id.w_root, LiveGame.open(c, 0));
+            v.setOnClickPendingIntent(R.id.w_root, LiveGame.tap(c, 0));
             return v;
         }
         String rlm = "‏";
@@ -316,7 +316,7 @@ public class NextGameWidget extends AppWidgetProvider {
             v.setChronometer(R.id.w_chrono, base(now, rest), null, true);
             v.setChronometerCountDown(R.id.w_chrono, true);
         }
-        v.setOnClickPendingIntent(R.id.w_root, LiveGame.open(c, d.t));
+        v.setOnClickPendingIntent(R.id.w_root, LiveGame.tap(c, d.t));
         return v;
     }
 
@@ -340,11 +340,11 @@ public class NextGameWidget extends AppWidgetProvider {
             ClockWidget.mixed(v, R.id.w_when, R.id.w_when_n, "");
             v.setViewVisibility(R.id.w_crests, View.GONE);
             v.setViewVisibility(R.id.w_count, View.GONE);
-            v.setOnClickPendingIntent(R.id.w_root, LiveGame.open(c, 0));
+            v.setOnClickPendingIntent(R.id.w_root, LiveGame.tap(c, 0));
             return v;
         }
         String comp = ClockWidget.shortComp(d.comp);
-        v.setOnClickPendingIntent(R.id.w_root, LiveGame.open(c, d.t));
+        v.setOnClickPendingIntent(R.id.w_root, LiveGame.tap(c, d.t));
         if (live) {
             // the user's live design: the host's crest big on the right, the guest's on the left; the competition and
             // the stage, the tag, the quarter and the game clock between the score boxes (the host on the right)
