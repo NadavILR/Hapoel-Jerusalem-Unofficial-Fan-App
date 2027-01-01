@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.13
+
+גרסת בטא (ניסיונית). אנימציית הפתיחה מופיעה עכשיו ישר כשפותחים את האפליקציה, בלי מסך הטעינה של אנדרואיד ובלי מסך שחור לפניה. האפליקציה נטענת מתחת לאנימציה ונחשפת רק כשהעמוד מוכן.
+@en: Beta (experimental). The opening animation now appears as soon as the app is opened, without Android's launch screen and without a black screen before it. The app loads underneath the animation and is revealed only when the page is ready.
+
 ## 3.12
 
 גרסת בטא (ניסיונית). אנימציית פתיחה חדשה: סמל המועדון מסתובב כגוף תלת-ממדי מול פסים אדומים נעים, ובסוף עוברת עליו הברקה. נגיעה במסך מדלגת עליה, וכניסה ישר למשחק מהתראה או מווידג'ט לא מחכה לה. אפשר לבטל אותה בהגדרות, תחת "אנימציית פתיחה".
