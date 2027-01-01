@@ -20,12 +20,12 @@ export default function UpdateTest({ onClose }) {
   useEffect(() => { if (rel[kind]) return; let on = true; releaseFor(kind === 'beta').catch(() => null).then(r => on && setRel(x => ({ ...x, [kind]: r || { v: VERSION(), url: '', fail: 1, notes: ['אין חיבור, ולכן זו רשימה לדוגמה.', 'שורה שנייה, כדי לראות את הרווחים ברשימה.'], notesEn: ['No connection, so this is a sample list.', 'A second line, to see the spacing of the list.'] } }))); return () => { on = false; }; }, [kind]);
   const r = rel[kind], go = (st, real) => { setT(x => ({ st, real, n: x.n + 1 })); setOpen(false); }, can = NATIVE && r && r.url && vcmp(r.v, VERSION()) === 0;
   const u = r && { ...r, v: t.real ? r.v : next(vcmp(r.v, VERSION() || '0') > 0 ? r.v : VERSION() || r.v) };
-  return html`${u ? html`<${UpdateGate} key=${kind + ds} u=${u} design=${ds} test=${t}/>` : null}${portal(open ? html`<div class="ut" role="dialog" aria-modal="true" aria-label="בדיקת מסך העדכון"><div class="ut-b" onClick=${() => u && setOpen(false)}></div><div class="ut-p">
+  return html`${u ? html`<${UpdateGate} key=${kind + ds} u=${u} design=${ds} test=${{ ...t, open: open ? null : () => setOpen(true) }}/>` : null}${open ? portal(html`<div class="ut" role="dialog" aria-modal="true" aria-label="בדיקת מסך העדכון"><div class="ut-b" onClick=${() => u && setOpen(false)}></div><div class="ut-p">
       <header><h2>בדיקת מסך העדכון</h2><button class="icon-btn press" onClick=${onClose} aria-label="סגירה"><${Icon} n="x" s=${22}/></button></header>
       <h3>עיצוב</h3><div class="ut-g">${DS.map(([k, l]) => html`<button key=${k} class=${'chip' + (ds === k ? ' on' : '')} aria-pressed=${ds === k} onClick=${() => { setDs(k); showDesign(k); }}>${l}</button>`)}</div>
       <h3>מצב תצוגה</h3><${Seg} items=${[['light', 'בהיר'], ['dark', 'כהה']]} val=${dk} set=${k => { setDk(k); dark(k === 'dark'); }} label="מצב תצוגה"/>
       <h3>סוג הגרסה</h3><${Seg} items=${[['beta', 'בטא'], ['off', 'רשמית']]} val=${kind} set=${setKind} label="סוג הגרסה"/>
       <h3>מה להציג</h3><div class="ut-g">${ST.map(([k, l]) => html`<button key=${k} class="chip" disabled=${!u} onClick=${() => go(k)}>${l}</button>`)}</div>
       ${can ? html`<button class="btn press" onClick=${() => go('', true)}>הורדה והתקנה אמיתית</button><p>מורידה שוב את הגרסה המותקנת ופותחת את מסך ההתקנה של אנדרואיד. אפשר לבטל שם, והנתונים נשמרים.</p>` : null}
-    </div></div>` : html`<button class="ut-o press" onClick=${() => setOpen(true)}>בדיקה</button>`)}`;
+    </div></div>`) : null}`;
 }
