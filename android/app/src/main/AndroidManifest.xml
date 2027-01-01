@@ -11,14 +11,22 @@
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
             android:name=".MainActivity"
             android:label="@string/title_activity_main"
-            android:theme="@style/AppTheme.NoActionBarLaunch"
-            android:launchMode="singleTask"
+            android:theme="@style/AppTheme.Opening"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- The app itself, opened by MainActivity -->
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+            android:name=".AppActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.Opening"
+            android:launchMode="singleTask"
+            android:exported="false" />
 
         <!-- Live score while a game is on: the live score card (an ongoing notification), started at tip-off by an
              exact alarm and updated from 365scores -->

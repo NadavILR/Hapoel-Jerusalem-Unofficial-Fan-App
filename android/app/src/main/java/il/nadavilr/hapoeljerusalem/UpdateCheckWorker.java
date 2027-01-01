@@ -17,7 +17,7 @@ public class UpdateCheckWorker extends Worker {
         super(context, params);
     }
 
-    /** Called from MainActivity: removes the periodic check that versions up to 1.41 scheduled. */
+    /** Called from AppActivity: removes the periodic check that versions up to 1.41 scheduled. */
     public static void cancel(Context context) {
         WorkManager.getInstance(context).cancelUniqueWork("hpj-update-check");
     }

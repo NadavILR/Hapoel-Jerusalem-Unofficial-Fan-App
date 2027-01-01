@@ -22,7 +22,7 @@ public class LiveActivityPlugin extends Plugin {
 
     private static long pendingOpen;
 
-    /** From MainActivity: the app was opened from the live score card. */
+    /** From AppActivity: the app was opened from the live score card. */
     static void fromIntent(Intent i) {
         if (i == null) return;
         long t = i.getLongExtra(LiveGame.EXTRA_OPEN, 0);
@@ -40,17 +40,17 @@ public class LiveActivityPlugin extends Plugin {
         getContext().getSharedPreferences("hpj-ui", Context.MODE_PRIVATE).edit().putBoolean("darkBars", dark).apply();
         // the home-screen widgets take the design that is on in the app
         if (WidgetArt.setDesign(getContext(), call.getString("design"))) NextGameWidget.refresh(getContext());
-        if (getActivity() instanceof MainActivity) getActivity().runOnUiThread(() -> ((MainActivity) getActivity()).applyStatusBarIcons());
+        if (getActivity() instanceof AppActivity) getActivity().runOnUiThread(() -> ((AppActivity) getActivity()).applyStatusBarIcons());
         call.resolve();
     }
 
-    /** The opening animation (www/js/opening.js): {@code end} – it is over; {@code on} – turned on or off in the settings. */
+    /** The opening animation (www/js/opening.js): {@code ready} – the page is drawn; {@code skip} – end it now; {@code on} – turned on or off in the settings. */
     @PluginMethod
     public void opening(PluginCall call) {
         Boolean on = call.getBoolean("on");
-        if (getActivity() instanceof MainActivity) getActivity().runOnUiThread(() -> {
-            if (on != null) ((MainActivity) getActivity()).setOpening(on);
-            else ((MainActivity) getActivity()).openingEnded();
+        if (getActivity() instanceof AppActivity) getActivity().runOnUiThread(() -> {
+            if (on != null) ((AppActivity) getActivity()).setOpening(on);
+            else ((AppActivity) getActivity()).pageReady(Boolean.TRUE.equals(call.getBoolean("skip")));
         });
         call.resolve();
     }

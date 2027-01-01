@@ -83,7 +83,7 @@ public class TicketsPlugin extends Plugin {
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) s.box.getLayoutParams();
             lp.bottomMargin = Math.max(0, bottom);
             int top = call.getInt("top", 0);
-            lp.topMargin = top > 0 ? top : MainActivity.statusBarPx(getActivity());
+            lp.topMargin = top > 0 ? top : AppActivity.statusBarPx(getActivity());
             s.box.setLayoutParams(lp);
             if (home && url != null) { closePops(s); s.web.loadUrl(url); }
             s.box.setVisibility(View.VISIBLE);
@@ -200,7 +200,7 @@ public class TicketsPlugin extends Plugin {
         st.setJavaScriptCanOpenWindowsAutomatically(true);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
-        web.setBackgroundColor(dark ? MainActivity.INK : 0xFFFFFFFF);
+        web.setBackgroundColor(dark ? AppActivity.INK : 0xFFFFFFFF);
     }
 
     private void report(String k, String url) {
@@ -270,7 +270,7 @@ public class TicketsPlugin extends Plugin {
                 /* the in-app browser: a bar with "סגירה" and the site's address, and the page under it */
                 LinearLayout pop = new LinearLayout(a);
                 pop.setOrientation(LinearLayout.VERTICAL);
-                pop.setBackgroundColor(dark ? MainActivity.INK : 0xFFFFFFFF);
+                pop.setBackgroundColor(dark ? AppActivity.INK : 0xFFFFFFFF);
                 pop.setClickable(true);
                 LinearLayout bar = new LinearLayout(a);
                 bar.setOrientation(LinearLayout.HORIZONTAL);
@@ -281,7 +281,7 @@ public class TicketsPlugin extends Plugin {
                 TextView close = new TextView(a);
                 En.load(a);
                 close.setText(En.out("✕  סגירה"));
-                close.setTextColor(MainActivity.RED);
+                close.setTextColor(AppActivity.RED);
                 close.setTextSize(15);
                 close.setTypeface(close.getTypeface(), android.graphics.Typeface.BOLD);
                 close.setPadding(dp(10), dp(10), dp(10), dp(10));
@@ -316,7 +316,7 @@ public class TicketsPlugin extends Plugin {
         Site s = sites.get(k);
         if (s != null) return s;
         Activity a = getActivity();
-        boolean dark = MainActivity.isDark(a);
+        boolean dark = AppActivity.isDark(a);
         Site site = new Site();
         WebView web = new WebView(a);
         web.setVerticalScrollBarEnabled(false); web.setHorizontalScrollBarEnabled(false);
@@ -330,14 +330,14 @@ public class TicketsPlugin extends Plugin {
         });
         /* Pull down at the top of the site: reload the page that is open now (the site stays on it) */
         pull.addView(web, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        pull.setColorSchemeColors(MainActivity.RED);
-        pull.setProgressBackgroundColorSchemeColor(dark ? MainActivity.INK : 0xFFFFFFFF);
+        pull.setColorSchemeColors(AppActivity.RED);
+        pull.setProgressBackgroundColorSchemeColor(dark ? AppActivity.INK : 0xFFFFFFFF);
         pull.setOnChildScrollUpCallback((parent, child) -> web.getScrollY() > 0 || web.canScrollVertically(-1));
         pull.setOnRefreshListener(web::reload);
         /* The site sits under the app's own header (which shows "חזרה" in place of the club logo); the app passes its
            height as "top". Pop-ups are stacked over the site inside this box */
         FrameLayout box = new FrameLayout(a);
-        box.setBackgroundColor(dark ? MainActivity.INK : 0xFFFFFFFF);
+        box.setBackgroundColor(dark ? AppActivity.INK : 0xFFFFFFFF);
         box.setClickable(true);
         box.addView(pull, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         box.setVisibility(View.INVISIBLE);

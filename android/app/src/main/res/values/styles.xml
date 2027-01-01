@@ -16,15 +16,12 @@
     </style>
 
 
-    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
-        <!-- the opening animation (www/js/opening.js) grows out of this crest, on black -->
-        <item name="android:windowSplashScreenBackground">#000000</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/opening_icon</item>
-    </style>
-
-    <!-- the opening animation is off: Android's launch screen with the app's icon (MainActivity.setOpening) -->
-    <style name="AppTheme.NoActionBarLaunch.Plain" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+    <!-- Both windows, as they open. See-through: for such a window Android shows no launch screen of its own, and the opening
+         animation (MainActivity, OpeningView) is the first thing on the screen -->
+    <style name="AppTheme.Opening" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
     </style>
 </resources>

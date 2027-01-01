@@ -118,7 +118,7 @@ function App() {
   /* ---------- התראות ---------- */
   useEffect(() => { const L = LN(); if (!L) return; L.checkPermissions().then(r => { const p = permOf(r); setPerm(p);
   }).catch(() => { }); }, []);
-  /* פתיחה ראשונה באנדרואיד: המכשיר שואל על התראות ועל פעולה ברקע (MainActivity), והתוצאה מגיעה לכאן –
+  /* פתיחה ראשונה באנדרואיד: המכשיר שואל על התראות ועל פעולה ברקע (AppActivity), והתוצאה מגיעה לכאן –
      ההתראות והמעקב ברקע מופעלים באפליקציה מיד */
   useEffect(() => { window.hpjFirstRun = granted => { setPerm(granted ? 'granted' : 'denied'); if (granted) setPf(x => ({ ...x, on: 1, bg: 1 })); }; return () => { delete window.hpjFirstRun; }; }, []);
   const nfR = useRef(); nfR.current = (t, c, k, m) => {
