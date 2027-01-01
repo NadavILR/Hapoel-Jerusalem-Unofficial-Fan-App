@@ -55,6 +55,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(TicketsPlugin.class);
         registerPlugin(UpdaterPlugin.class);
         registerPlugin(LiveActivityPlugin.class);
+        opening = getSharedPreferences("hpj-ui", MODE_PRIVATE).getBoolean("opening", true);
         super.onCreate(savedInstanceState);
         LiveActivityPlugin.fromIntent(getIntent());
         LiveFixtures.schedule(this);
@@ -68,7 +69,7 @@ public class MainActivity extends BridgeActivity {
         WebView app = bridge.getWebView();
         app.setOverScrollMode(View.OVER_SCROLL_NEVER);
         app.setVerticalScrollBarEnabled(false); app.setHorizontalScrollBarEnabled(false); // no side scroll bar (it showed in dark mode)
-        app.setBackgroundColor(isDark() ? INK : Color.WHITE);
+        app.setBackgroundColor(ground());
         bridge.setWebViewClient(new BridgeWebViewClient(bridge) {
             @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) { super.onPageStarted(v, url, icon); passStatusBar(v); }
             @Override public void onPageFinished(WebView v, String url) { super.onPageFinished(v, url); passStatusBar(v); }
@@ -164,14 +165,33 @@ public class MainActivity extends BridgeActivity {
        always dark (the page says so through LiveActivityPlugin.statusBar) */
     void applyStatusBarIcons() {
         boolean darkDesign = getSharedPreferences("hpj-ui", MODE_PRIVATE).getBoolean("darkBars", false);
-        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(!isDark() && !darkDesign);
+        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(!opening && !isDark() && !darkDesign);
+    }
+
+    /* ---------- The opening animation ----------
+       It is on black, so until the page says it is over the window is black under white status bar icons, and so is
+       Android's own launch screen (the theme in the manifest). Turned off in the settings: the plain launch screen. */
+    private boolean opening;
+
+    private int ground() { return opening ? Color.BLACK : isDark() ? INK : Color.WHITE; }
+
+    void openingEnded() {
+        if (!opening) return;
+        opening = false;
+        applyStatusBarIcons();
+        if (bridge != null) bridge.getWebView().setBackgroundColor(ground());
+    }
+
+    void setOpening(boolean on) {
+        getSharedPreferences("hpj-ui", MODE_PRIVATE).edit().putBoolean("opening", on).apply();
+        getSplashScreen().setSplashScreenTheme(on ? R.style.AppTheme_NoActionBarLaunch : R.style.AppTheme_NoActionBarLaunch_Plain);
     }
 
     @Override
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         applyStatusBarIcons();
-        if (bridge != null) bridge.getWebView().setBackgroundColor(isDark() ? INK : Color.WHITE);
+        if (bridge != null) bridge.getWebView().setBackgroundColor(ground());
     }
 
     private static boolean isWebPage(Uri u) {

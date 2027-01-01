@@ -44,6 +44,17 @@ public class LiveActivityPlugin extends Plugin {
         call.resolve();
     }
 
+    /** The opening animation (www/js/opening.js): {@code end} – it is over; {@code on} – turned on or off in the settings. */
+    @PluginMethod
+    public void opening(PluginCall call) {
+        Boolean on = call.getBoolean("on");
+        if (getActivity() instanceof MainActivity) getActivity().runOnUiThread(() -> {
+            if (on != null) ((MainActivity) getActivity()).setOpening(on);
+            else ((MainActivity) getActivity()).openingEnded();
+        });
+        call.resolve();
+    }
+
     @PluginMethod
     public void group(PluginCall call) {
         NotifGroup.refresh(getContext());

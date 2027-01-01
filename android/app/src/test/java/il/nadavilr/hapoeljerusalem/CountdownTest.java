@@ -28,6 +28,13 @@ public class CountdownTest {
         return String.format(Locale.US, "%02d %02d %02d:%02d", s / 86400, s % 86400 / 3600, s % 3600 / 60, s % 60);
     }
 
+    /** The digits tick by the real time: right for a moment between {@code from} and now (a busy computer draws slowly). */
+    private static void same(String what, long t, long from, String shown) {
+        long now = System.currentTimeMillis();
+        for (long at = from; at < now; at += 10) if (want(t - at).equals(shown)) return;
+        assertEquals(what, want(t - now), shown);
+    }
+
     private static String text(View v, int id) { return ((TextView) v.findViewById(id)).getText().toString(); }
 
     /** The phone's own ticking digits, in the original widgets and in the designs'. */
@@ -35,15 +42,16 @@ public class CountdownTest {
         for (long left : new long[] {3 * DAY + 5 * HOUR + 49_500, 49_020, 2 * HOUR + 200, 2 * HOUR + 1_000 - 300, 2 * HOUR - 300, DAY - 400, 5 * MIN + 100, 5 * MIN - 400, 900}) {
             long now = System.currentTimeMillis(), t = now + left;
             View v = ClockWidget.build(c, now, new JSONObject().put("t", t).put("h", 1).put("o", "מכבי אשדוד")).apply(c, new FrameLayout(c));
-            assertEquals("original " + left, want(left), text(v, R.id.k_dd) + " " + text(v, R.id.k_hh) + " " + text(v, R.id.k_ss));
+            same("original " + left, t, now, text(v, R.id.k_dd) + " " + text(v, R.id.k_hh) + " " + text(v, R.id.k_ss));
             NextGameWidget.Model d = new NextGameWidget.Model();
             d.t = t;
             d.away = "מכבי אשדוד";
             for (String x : new String[] {"studio", "flat"}) {
                 WidgetArt.setDesign(c, x);
-                d.t = System.currentTimeMillis() + left;
-                v = DesignClockWidget.clock(c, System.currentTimeMillis(), d, new Bitmap[2], new float[] {362, 195}).apply(c, new FrameLayout(c));
-                assertEquals(x + " " + left, want(left), text(v, R.id.n_dd) + " " + text(v, R.id.n_hh) + " " + text(v, R.id.n_ss));
+                now = System.currentTimeMillis();
+                d.t = now + left;
+                v = DesignClockWidget.clock(c, now, d, new Bitmap[2], new float[] {362, 195}).apply(c, new FrameLayout(c));
+                same(x + " " + left, d.t, now, text(v, R.id.n_dd) + " " + text(v, R.id.n_hh) + " " + text(v, R.id.n_ss));
             }
         }
     }

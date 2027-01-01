@@ -239,7 +239,7 @@ function App() {
   const closePlayer = () => { const f = plFrom.current; plFrom.current = null; setPlayer(null); if (f) setPg(f); };
   const back = () => { retR.current = true; if (game) setGame(null); else if (player) closePlayer(); else if (SUB.includes(pg)) go(subFrom.current, null, subFrom.current === 'home'); };
   /* לחיצה על כרטיס הלייב במגש ההתראות או על ווידג'ט: האפליקציה נפתחת בעמוד המשחק. בווידג'טים של השעון גם: 2 – עמוד הבית, 3 – אודות המועדון */
-  const openAt = t => { if (VIDC.close) VIDC.close(); if (t === 2 || t === 3) { setSettings(false); setDrawer(false); setDemoAsk(null); go(t === 2 ? 'home' : 'about'); return; }
+  const openAt = t => { if (VIDC.close) VIDC.close(); if (t === 2 || t === 3) { setSettings(false); setDrawer(false); setDemoAsk(null); go(t === 2 ? 'home' : 'about'); return; } window.hpjOpening.end(); /* ישר למשחק, בלי לחכות לאנימציית הפתיחה */
     retR.current = false; const f = DB.F.slice().sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0], no = !f || Math.abs(f.t - t) > 6 * H; const T = TK(); if (T) T.hide().catch(() => { }); setSettings(false); setMenu0(false); setDrawer(false); setPlayer(null);
     /* התראה על כמה משחקים (t=1), או משחק שהמועד החדש שלו עוד לא נטען: לוח המשחקים */
     if (no) { setGame(null); setPg('sched'); window.scrollTo(0, 0); return; }

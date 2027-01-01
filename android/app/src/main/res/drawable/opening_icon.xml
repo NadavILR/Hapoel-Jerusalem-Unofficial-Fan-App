@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android shows it 288dp wide, the middle 192dp of it in a circle; the crest in it is 128dp high, as the animation begins -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="104dp" android:height="128dp" android:gravity="center" android:drawable="@drawable/opening_crest" />
+</layer-list>

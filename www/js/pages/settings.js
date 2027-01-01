@@ -1,4 +1,4 @@
-/* הגדרות: שפה, עיצוב, התראות (שורה שפותחת תפריט נפרד עם כל הגדרות ההתראות), אודות האפליקציה, עדכונים */
+/* הגדרות: שפה, עיצוב, אנימציית פתיחה (js/opening.js), התראות (שורה שפותחת תפריט נפרד עם כל הגדרות ההתראות), אודות האפליקציה, עדכונים */
 import { html, useState, useRef, useEffect, Fragment } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
 import { useApp, Seg, Toggle, FullPage, ExtLink } from '../ui/kit.js';
@@ -16,7 +16,7 @@ const DESC = {
 };
 const Note = ({ children }) => html`<div class="t-xs mu" style=${{ padding: '0 16px 12px', marginTop: -4 }}>${children}</div>`;
 export default function Settings({ onClose, subOpen, setSub }) {
-  const A = useApp(), pf = A.pf, sp = (k, v) => A.setPf({ ...pf, [k]: v }), on = pf.on !== 0 && A.perm === 'granted', [chk, setChk] = useState(''), [ds, setDs] = useState(getDesign), [ch, setCh] = useState(channel);
+  const A = useApp(), pf = A.pf, sp = (k, v) => A.setPf({ ...pf, [k]: v }), on = pf.on !== 0 && A.perm === 'granted', [chk, setChk] = useState(''), [ds, setDs] = useState(getDesign), [ch, setCh] = useState(channel), [opn, setOpn] = useState(() => window.hpjOpening.enabled);
   useEffect(() => { channelReady().then(() => setCh(channel())); }, []);
   /* גרסאות בטא: מופעלות ומבוטלות רק ב-7 לחיצות מהירות על מספר הגרסה (כמו "אפשרויות מפתחים" באנדרואיד) */
   const taps = useRef([]);
@@ -59,6 +59,7 @@ export default function Settings({ onClose, subOpen, setSub }) {
     <section class="glass r-lg pad stack-s"><h2 class="sec-t" style=${{ margin: 0 }}>עיצוב</h2>
       <div class="pick" role="group" aria-label="עיצוב האפליקציה">${[['studio', 'ברירת מחדל - סטודיו'], ['album', 'אלבום מדבקות'], ['classic', 'קלאסי - העיצוב המקורי'], ['flat', 'קלאסי - ללא רקע']].map(([k, l]) => html`<button key=${k} class=${'chip' + (ds === k ? ' on' : '')} aria-pressed=${ds === k} onClick=${() => { setDs(k); setDesign(k); }}>${l}</button>`)}</div>
       <div class="t-xs mu">${DESC[ds] || (ds === 'flat' ? 'רקע חלק בלי הפסים המונפשים. הכותרת וסרגל הניווט נשארים מטושטשים.' : 'העיצוב המקורי של האפליקציה: זכוכית מעל הרקע האדום המונפש.')}</div></section>
+    <section class="glass r-lg" style=${{ overflow: 'hidden' }}><${Toggle} on=${opn} set=${v => { window.hpjOpening.set(v); setOpn(v); }} label=${html`<span class="sec-t">אנימציית פתיחה</span>`} sub="סמל המועדון מסתובב בכל פתיחה של האפליקציה. נגיעה במסך מדלגת"/></section>
     <section class="glass r-lg nt-r" style=${{ overflow: 'hidden' }}><div class="li"><button class="grow nt-g press" onClick=${() => setSub(true)} aria-haspopup="dialog"><span class="grow"><span class="sec-t" style=${{ display: 'block' }}>התראות</span><span class="li-s" style=${{ display: 'block' }}>${on ? 'מופעלות' : A.perm === 'denied' ? 'חסומות בהגדרות המכשיר' : 'כבויות'}</span></span><${Icon} n="fwd" s=${20}/></button><i class="nt-l" aria-hidden="true"></i>
       <button class="nt-t" role="switch" aria-checked=${String(on)} aria-label="התראות" onClick=${toggle}><span class="tg" aria-checked=${String(on)}></span></button></div></section>
     <section class="glass r-lg pad stack-s"><div class="row" style=${{ gap: 12 }}><img src="icons/club-logo.png" alt="" style=${{ width: 44, height: 44 }}/><div><h2 class="sec-t" style=${{ margin: 0 }}>אודות האפליקציה</h2><span class="unofficial">לא רשמית</span></div></div>
