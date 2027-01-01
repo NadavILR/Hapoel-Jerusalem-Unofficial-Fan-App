@@ -22,7 +22,7 @@ vec3 stripes(vec2 q) { // q: ביחידות של חצי רוחב המסך הקצ
   float len = .42 + .2 * hash(row * 3.1 + c * 7.7), k = .5 + .5 * sin(t * 2.3 - row * .33 + c * 2.1 + hash(row + c * 13.) * 2.);
   float th = .2 * bars * smoothstep(.0, 1., k + bars - .55), e = fwidth(q.y) / .15, ex = fwidth(q.x);
   float in_ = smoothstep(th + e * .5, th - e * .5, abs(y)) * smoothstep(0., ex * 1.5, f) * smoothstep(len + ex, len - ex * .5, f) * step(e * .3, th);
-  return mix(vec3(light), mix(vec3(.588, .078, .118) * mix(.8, 1., light), vec3(.824, .098, .098), step(.5, hash(row * 5.3 + c * 3.7))), in_);
+  return mix(vec3(light), mix(mix(vec3(.588, .078, .118) * .8, vec3(.824, .098, .098), step(.5, hash(row * 5.3 + c * 3.7))), vec3(.898), light), in_);
 }
 void main() {
   float grow = 1. - pow(1. - span(0., .7), 4.), turn = span(.3, 2.3);
