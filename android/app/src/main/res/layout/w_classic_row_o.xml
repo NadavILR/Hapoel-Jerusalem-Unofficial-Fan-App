@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- written by scripts/gen-widgets.py -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/n_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wc_clip" android:clipToOutline="true" android:layoutDirection="rtl">
-  <ImageView android:id="@+id/z12" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/w_classic_wall" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+  <ImageView android:id="@+id/z8" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/w_classic_wall" android:scaleType="centerCrop" android:importantForAccessibility="no" />
   <FrameLayout android:id="@+id/n_in" android:layout_width="match_parent" android:layout_height="match_parent">
     <LinearLayout android:id="@+id/n_next" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="6dp" android:paddingEnd="6dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false">
       <LinearLayout android:id="@+id/z3" android:layout_width="0dp" android:layout_height="match_parent" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="0dp" android:paddingBottom="0dp" android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false" android:layout_weight="1" android:background="@drawable/wc_red">
@@ -16,29 +16,29 @@
         </LinearLayout>
       </LinearLayout>
       <LinearLayout android:id="@+id/n_count" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginEnd="6dp" android:orientation="horizontal" android:gravity="center" android:baselineAligned="false" android:layoutDirection="ltr">
-        <LinearLayout android:id="@+id/z5" android:layout_width="37dp" android:layout_height="wrap_content" android:paddingStart="0dp" android:paddingEnd="0dp" android:paddingTop="10dp" android:paddingBottom="8dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/wc_glass_s">
+        <LinearLayout android:id="@+id/n_c1" android:layout_width="37dp" android:layout_height="match_parent" android:paddingStart="0dp" android:paddingEnd="0dp" android:paddingTop="10dp" android:paddingBottom="8dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/wc_glass_s">
           <FrameLayout android:id="@+id/n_dd" android:layout_width="25dp" android:layout_height="25dp" android:tag="wheel|25" android:layoutDirection="ltr">
             <AnalogClock android:id="@+id/n_ddw" android:layout_width="4dp" android:layout_height="4dp" android:layout_gravity="center" android:dial="@drawable/w_none" android:hand_hour="@drawable/w_none" android:hand_minute="@drawable/w_none" android:hand_second="@drawable/w_none" android:hand_secondTint="@color/wc_tx" android:importantForAccessibility="no" />
           </FrameLayout>
           <ImageView android:id="@+id/z4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:tag="text|noto_sans_hebrew_bold|10.5|1|s|ימים" android:scaleType="centerInside" android:tint="@color/wc_mu" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/z7" android:layout_width="37dp" android:layout_height="wrap_content" android:paddingStart="0dp" android:paddingEnd="0dp" android:paddingTop="10dp" android:paddingBottom="8dp" android:layout_marginStart="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/wc_glass_s">
+        <LinearLayout android:id="@+id/n_c2" android:layout_width="37dp" android:layout_height="match_parent" android:paddingStart="0dp" android:paddingEnd="0dp" android:paddingTop="10dp" android:paddingBottom="8dp" android:layout_marginStart="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/wc_glass_s">
           <FrameLayout android:id="@+id/n_hh" android:layout_width="25dp" android:layout_height="25dp" android:tag="wheel|25" android:layoutDirection="ltr">
             <AnalogClock android:id="@+id/n_hhw" android:layout_width="4dp" android:layout_height="4dp" android:layout_gravity="center" android:dial="@drawable/w_none" android:hand_hour="@drawable/w_none" android:hand_minute="@drawable/w_none" android:hand_second="@drawable/w_none" android:hand_secondTint="@color/wc_tx" android:importantForAccessibility="no" />
           </FrameLayout>
-          <ImageView android:id="@+id/z6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:tag="text|noto_sans_hebrew_bold|10.5|1|s|שעות" android:scaleType="centerInside" android:tint="@color/wc_mu" />
+          <ImageView android:id="@+id/z5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:tag="text|noto_sans_hebrew_bold|10.5|1|s|שעות" android:scaleType="centerInside" android:tint="@color/wc_mu" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/z9" android:layout_width="37dp" android:layout_height="wrap_content" android:paddingStart="0dp" android:paddingEnd="0dp" android:paddingTop="10dp" android:paddingBottom="8dp" android:layout_marginStart="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/wc_glass_s">
+        <LinearLayout android:id="@+id/n_c3" android:layout_width="37dp" android:layout_height="match_parent" android:paddingStart="0dp" android:paddingEnd="0dp" android:paddingTop="10dp" android:paddingBottom="8dp" android:layout_marginStart="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/wc_glass_s">
           <FrameLayout android:id="@+id/n_mm" android:layout_width="25dp" android:layout_height="25dp" android:tag="wheel|25" android:layoutDirection="ltr">
             <AnalogClock android:id="@+id/n_mmw" android:layout_width="4dp" android:layout_height="4dp" android:layout_gravity="center" android:dial="@drawable/w_none" android:hand_hour="@drawable/w_none" android:hand_minute="@drawable/w_none" android:hand_second="@drawable/w_none" android:hand_secondTint="@color/wc_tx" android:importantForAccessibility="no" />
           </FrameLayout>
-          <ImageView android:id="@+id/z8" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:tag="text|noto_sans_hebrew_bold|10.5|1|s|דקות" android:scaleType="centerInside" android:tint="@color/wc_mu" />
+          <ImageView android:id="@+id/z6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:tag="text|noto_sans_hebrew_bold|10.5|1|s|דקות" android:scaleType="centerInside" android:tint="@color/wc_mu" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/z11" android:layout_width="37dp" android:layout_height="wrap_content" android:paddingStart="0dp" android:paddingEnd="0dp" android:paddingTop="10dp" android:paddingBottom="8dp" android:layout_marginStart="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/wc_glass_s">
+        <LinearLayout android:id="@+id/n_c4" android:layout_width="37dp" android:layout_height="match_parent" android:paddingStart="0dp" android:paddingEnd="0dp" android:paddingTop="10dp" android:paddingBottom="8dp" android:layout_marginStart="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/wc_glass_s">
           <FrameLayout android:id="@+id/n_ss" android:layout_width="25dp" android:layout_height="25dp" android:tag="wheel|25" android:layoutDirection="ltr">
             <AnalogClock android:id="@+id/n_ssw" android:layout_width="4dp" android:layout_height="4dp" android:layout_gravity="center" android:dial="@drawable/w_none" android:hand_hour="@drawable/w_none" android:hand_minute="@drawable/w_none" android:hand_second="@drawable/w_none" android:hand_secondTint="@color/wc_tx" android:importantForAccessibility="no" />
           </FrameLayout>
-          <ImageView android:id="@+id/z10" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:tag="text|noto_sans_hebrew_bold|10.5|1|s|שניות" android:scaleType="centerInside" android:tint="@color/wc_mu" />
+          <ImageView android:id="@+id/z7" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:tag="text|noto_sans_hebrew_bold|10.5|1|s|שניות" android:scaleType="centerInside" android:tint="@color/wc_mu" />
         </LinearLayout>
       </LinearLayout>
       <ImageView android:id="@+id/n_msg" android:layout_width="120dp" android:layout_height="match_parent" android:layout_marginStart="6dp" android:tag="text|noto_sans_hebrew_bold|12|2|c|המשחק התחיל\nלחצו לתוצאה" android:scaleType="centerInside" android:tint="@color/wc_tx" android:visibility="gone" android:background="@drawable/wc_glass" />
@@ -46,5 +46,5 @@
     <ImageView android:id="@+id/n_live" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:visibility="gone" android:scaleType="fitCenter" />
     <ImageView android:id="@+id/n_none" android:layout_width="match_parent" android:layout_height="match_parent" android:tag="text|noto_sans_hebrew_bold|16|1|c|אין משחקים קרובים" android:scaleType="centerInside" android:tint="@color/wc_tx" android:visibility="gone" />
   </FrameLayout>
-  <FrameLayout android:id="@+id/z13" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wc_edge" />
+  <FrameLayout android:id="@+id/z9" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wc_edge" />
 </FrameLayout>

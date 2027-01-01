@@ -97,6 +97,7 @@ class D:
                               dir='ltr', textDirection='ltr', singleLine='true'), id=('n_mmc', 'n_ssc')[i - 2], w=round(digit * 1.1), dir='ltr')
             kids = (num, s.t(label, l, lab, mt=lgap, bold=s.key != 'studio'))
             size = dict(wt=1) if stretch else dict(w=w)
+            if a.get('h') == 'm': size['h'] = 'm'  # the cells are as high as the tiles beside them
             out.append(col(*kids, g='center', **({'id': f'n_c{i + 1}'} if ids else {}), bg=(last or cell) if i == 3 else first if first and not i else cell, p=pad, ms=gap if i and not sep else 0, **size))
             if sep and i < 3: out.append(col(s.dig(digit, sep, ':') if s.own else s.k(digit, sep, text=':'), s.t(label, lc, 'ימים', vis='invisible', w=1, mt=lgap, bold=s.key != 'studio'), g='center', p=pad, w=gap))
         a['ms'], a['me'] = a.get('me', 0), a.get('ms', 0)  # a view's margins follow its own direction (left to right here)
@@ -141,7 +142,7 @@ for C, o in ((D('classic', 'classic', 'noto_sans_hebrew', 'noto_sans_hebrew', Tr
     def c_pair(s): return box(C.crest('n_hc', s, lg='start|center_vertical'), C.crest('n_ac', s, lg='end|center_vertical', bg='w_disc_ring'), w=s * 1.72, h=s)
     layout('w_classic_row' + o, c_root(inn(
         row(row(c_pair(46), c_text(), w=0, wt=1, h='m', bg='wc_red', p=(10, 0)),
-            C.count(25, 10.5, 'wc_tx', 'wc_mu', cell='wc_glass_s', w=37, gap=4, pad=(0, 10, 8), lgap=6, ms=6, h='m'), msg(C, 12, 'wc_tx', bg='wc_glass', h='m', w=120, ms=6),
+            C.count(25, 10.5, 'wc_tx', 'wc_mu', cell='wc_glass_s', w=37, gap=4, pad=(0, 10, 8), lgap=6, ms=6, h='m', ids=True), msg(C, 12, 'wc_tx', bg='wc_glass', h='m', w=120, ms=6),
             id='n_next', w='m', h='m', p=6),
         live((8, 8)),
         none(C, 16, 'wc_tx'))))
@@ -212,17 +213,17 @@ for A, o in ((D('album', 'album', 'hpj_album', 'noto_sans_hebrew', False), ''), 
 
 # ------------------------------------------------------------------ studio: a grey studio wall, sharp slabs, condensed type, big digits
 # P: from the widget's edge; everything on the wall and on the dark band under it is a slab with the app's own corner (4)
-P, G = 8, 6
+P, G = 8, 8
 # Hapoel's crest is on a red tile and the opponent's on a white one: WidgetArt.tiles() picks them, with the corners that follow the widget's own
 def s_row(S): return root(S, inn(
-    row(img(id='n_hc', w=72, h='m', bg='ws_white', p=6), col(S.title(19, '#FFFFFF', id='n_name'), S.count(22 if S.own else 20, 11.5 if S.own else 11, '#FFFFFF', '#D9FFFFFF', cell='ws_slab', last='ws_red_s', ldc='#FFFFFF', llc='#FFFFFF', gap=4, pad=(0, 3, 1), lgap=2, stretch=True, mt=2),
+    row(img(id='n_hc', w=72, h='m', bg='ws_white', p=6), col(S.title(19, '#FFFFFF', id='n_name'), S.count(22 if S.own else 20, 11.5 if S.own else 11, '#FFFFFF', '#D9FFFFFF', cell='ws_slab', last='ws_red_s', ldc='#FFFFFF', llc='#FFFFFF', gap=4, pad=(0, 4, 2), lgap=2, stretch=True, mt=0),
         msg(S, 15, '#FFFFFF', mt=3), S.t(12, '#D9FFFFFF', id='n_all', mt=2), g='center', wt=1, w=0, ms=9, me=9), img(id='n_ac', w=72, h='m', bg='ws_white', p=6), id='n_next', w='m', h='m', p=8),
     live(8), none(S, 26, '#FFFFFF')), bg='ws_ink_root')
 def s_game(S, h, small, pad, **a):
     tile = lambda id, **a: img(id=id, w=44 if not small else 40, h='m' if not small else 40, bg='ws_white', p=3, **a)
     head = lambda: (tile('n_hc'), tile('n_ac', ms=4),
         col(S.title(22 if not small else 19, '#FFFFFF', id='n_name'), S.t(13.5 if not small else 12.5, '#D9FFFFFF', id='n_cs', mt=1), S.t(13.5 if not small else 12.5, '#D9FFFFFF', id='n_when', mt=1 if not small else 0), wt=1, ms=7))
-    cnt = lambda **a: S.count(32 if not small else 23 if S.own else 22, 13 if not small else 11, '#FFFFFF', '#D9FFFFFF', cell='ws_slab', ids=not small, first='ws_slab_l', last='ws_red_r' if small else 'ws_red_s', ldc='#FFFFFF', llc='#FFFFFF', gap=4, lgap=4 if not small else 3, **a)
+    cnt = lambda **a: S.count(32 if not small else 23 if S.own else 22, 13 if not small else 11, '#FFFFFF', '#D9FFFFFF', cell='ws_slab', ids=True, first='ws_slab_l_19', last='ws_red_r_19' if small else 'ws_red_s', ldc='#FFFFFF', llc='#FFFFFF', gap=4, lgap=4 if not small else 3, **a)
     if small: body = col(row(*head(), w='m'), cnt(stretch=True, mt=4, pad=(0, 4, 1)), msg(S, 15, '#FFFFFF', w='m', mt=5, bg='ws_slab', p=(8, 3)), id='n_next', w='m', h='m', g='center')
     else: body = row(*head(), cnt(w=36, h='m', pad=(0, 7, 4), ms=6), msg(S, 14, '#FFFFFF', ms=8, bg='ws_slab', p=(14, 9)), id='n_next', w='m', h='m')
     return box(body, live(None), none(S, 22, '#FFFFFF'), w='m', h=h, id='n_box', bg='ws_ink', p=pad, **a)
@@ -234,11 +235,11 @@ def s_dates(S, a, b, ms): return col(S.title(a, 'ws_tx', 'יום רביעי', id
 for S, o in ((D('studio', 'studio', 'hpj_studio_bold', 'hpj_studio', False), ''), (D('studio', 'studio', 'hpj_studio_bold', 'hpj_studio', False, own=True), '_o')):
     layout('w_studio_row' + o, s_row(S))
     layout('w_studio_clock' + o, root(S, col(
-        col(row(box(img('hpj_crest', w=54, h=54, lg='center'), w=60, h='m', id='c_crest', bg='ws_red_tr'), s_dates(S, 21, 13, 9), box(s_clock(S, 76 if S.own else 73, 29), ms=8), w='m', wt=1, h=0),
-            strip(S, 20, 24 if S.own else 22, 'ws_tx', 42, label=13 if S.own else 12.5, sub='ws_mu', cell='ws_pn', gap=5, mt=G), w='m', wt=1, h=0, p=(P, P, P)), s_game(S, 70, False, (P, P, P)), w='m', h='m'), bg='ws_root'))
+        col(row(box(img('hpj_crest', w=54, h=54, lg='center'), w=60, h='m', id='c_crest', bg='ws_red_tr_19'), s_dates(S, 21, 13, 9), box(s_clock(S, 85 if S.own else 79, 30), ms=8), w='m', wt=1, h=0),
+            strip(S, 20, 24 if S.own else 22, 'ws_tx', 42, label=13 if S.own else 12.5, sub='ws_mu', cell='ws_pn', gap=5, pad=(0, 2, 0), mt=G), w='m', wt=1, h=0, bg='ws_wall', p=(P, P, P)), s_game(S, 70, False, (P, P, P)), w='m', h='m'), bg='ws_clip'))
     layout('w_studio_clock_s' + o, root(S, col(
         col(row(s_dates(S, 18, 12, 0), s_clock(S, 54 if S.own else 52, 24), w='m', wt=1, h=0),
-            strip(S, 17, 20, 'ws_tx', 25, label=9.5, sub='ws_mu', cell='ws_pn', gap=4, hide=True, mt=4), w='m', wt=1, h=0, p=(8, 7, 5)), s_game(S, 104, True, (8, 6, 7)), w='m', h='m'), bg='ws_root'))
+            strip(S, 17, 20, 'ws_tx', 25, label=9.5, sub='ws_mu', cell='ws_pn', gap=4, hide=True, mt=4), w='m', wt=1, h=0, bg='ws_wall', p=(8, 7, 5)), s_game(S, 104, True, (8, 6, 7)), w='m', h='m'), bg='ws_clip'))
 
 # ------------------------------------------------------------------ the titles' icons in gold: the shapes of cw_t_*.png, light at the top.
 # wt_*: a deep gold on the light surfaces of the day, a bright one at night; wta_*: always bright, on the album's burgundy stickers
@@ -263,15 +264,18 @@ def shape(name, fill=None, r=0, stroke=None, grad=None, oval=False, sw=1, bl=0, 
     c = f'<corners android:radius="{r}dp"' + (f' android:bottomLeftRadius="{bl}dp"' if bl else '') + (f' android:bottomRightRadius="{br}dp"' if br else '') + (f' android:topLeftRadius="{tl}dp"' if tl else '') + (f' android:topRightRadius="{tr}dp"' if tr else '') + ' />' if r else ''
     write(f'drawable/{name}.xml', f'<shape {NS} android:shape="{"oval" if oval else "rectangle"}">{f}{s}{c}</shape>')
 shape('w_disc', '#FFFFFF', oval=True); shape('w_disc_ring', '#FFFFFF', oval=True, stroke='#96141E', sw=2)
-shape('wc_clip', '#282828', r=26); shape('wc_edge', r=26, stroke='wc_ge'); shape('wc_red', r=20, grad=('#E02424', '#96141E', 315), stroke='#4DFFFFFF'); shape('wc_glass', 'wc_gl', r=16, stroke='wc_ge'); shape('wc_glass_s', 'wc_gl', r=11, stroke='wc_ge')
+shape('wc_clip', '#282828', r=28); shape('wc_edge', r=28, stroke='wc_ge'); shape('wc_red', r=20, grad=('#E02424', '#96141E', 315), stroke='#4DFFFFFF'); shape('wc_glass', 'wc_gl', r=16, stroke='wc_ge'); shape('wc_glass_s', 'wc_gl', r=11, stroke='wc_ge'); shape('wc_glass_l', 'wc_gl', r=11, stroke='wc_ge', tl=21, bl=21); shape('wc_glass_r', 'wc_gl', r=11, stroke='wc_ge', tr=21, br=21)
 shape('wc_box', '#29FFFFFF', r=10, stroke='#40FFFFFF'); shape('wc_sec', '#D21919', r=8); shape('wc_line', 'wc_ln')
-shape('wf_red_root', '#D21919', r=26); shape('wf_root', 'wf_bgc', r=26); shape('wf_red', '#D21919', r=18); shape('wf_card', 'wf_cd', r=12); shape('wf_card_s', 'wf_cd', r=9); shape('wf_box', '#96141E', r=9)
-shape('wa_root', 'wa_bgc', r=24); shape('wa_red', '#D21919'); shape('wa_plate', '#D21919', r=5); shape('wa_badge', '#D21919'); shape('wa_sec', '#FFFFFF', r=3); shape('wa_photo', r=2, grad=('#F6E1DF', '#EFC0BC', 315)); shape('wa_foil', r=2, grad=('#A81722', '#7A0F17', 315)); shape('wa_line', 'wa_ln')
+shape('wf_red_root', '#D21919', r=28); shape('wf_root', 'wf_bgc', r=28); shape('wf_red', '#D21919', r=18); shape('wf_card', 'wf_cd', r=12); shape('wf_card_s', 'wf_cd', r=9); shape('wf_box', '#96141E', r=9)
+shape('wa_root', 'wa_bgc', r=28); shape('wa_red', '#D21919'); shape('wa_plate', '#D21919', r=5); shape('wa_badge', '#D21919'); shape('wa_sec', '#FFFFFF', r=3); shape('wa_photo', r=2, grad=('#F6E1DF', '#EFC0BC', 315)); shape('wa_foil', r=2, grad=('#A81722', '#7A0F17', 315)); shape('wa_line', 'wa_ln')
 write('drawable/wa_fold.xml', f'<shape {NS} android:shape="rectangle"><gradient android:startColor="#00000000" android:centerColor="@color/wa_fd" android:endColor="#00000000" /></shape>')
 write('drawable/wa_sticker.xml', f'<layer-list {NS}>\n  <item><shape android:shape="rectangle"><solid android:color="#2E000000" /><corners android:radius="4dp" /></shape></item>\n  <item android:bottom="2dp" android:left="0.7dp" android:right="0.7dp"><shape android:shape="rectangle"><solid android:color="#FFFFFF" /><corners android:radius="3.5dp" /></shape></item>\n</layer-list>')
-shape('ws_root', r=22, grad=('ws_a', 'ws_b', 270)); shape('w_none', '#00000000'); shape('ws_red', '#D21919'); shape('ws_red_s', '#D21919', r=4); shape('ws_white', '#FFFFFF', r=4); shape('ws_pn', 'ws_pnc', r=4); shape('ws_ink', 'ws_inkc'); shape('ws_slab', 'ws_slc', r=4)
-# slabs that lie in the widget's own round corners follow them; WidgetArt picks the side by the language
-shape('ws_slab_l', 'ws_slc', r=4, bl=14); shape('ws_red_tr', '#D21919', r=4, tr=14); shape('ws_red_tl', '#D21919', r=4, tl=14)
-for k, v in (('red', '#D21919'), ('white', '#FFFFFF')):
-    shape(f'ws_{k}_r', v, r=4, br=14); shape(f'ws_{k}_l', v, r=4, bl=14); shape(f'ws_{k}_rr', v, r=4, tr=14, br=14); shape(f'ws_{k}_ll', v, r=4, tl=14, bl=14)
-shape('ws_ink_root', 'ws_inkc', r=22)
+# the widget's corner: 28, as the phone itself rounds widgets. The wall and the dark band are beside each other, not one
+# over the other: each pixel of the rounded edge is painted once (a light line showed around the dark band's corners)
+shape('ws_clip', '#00000000', r=28); shape('ws_wall', grad=('ws_a', 'ws_b', 270)); shape('w_none', '#00000000'); shape('ws_red', '#D21919'); shape('ws_red_s', '#D21919', r=4); shape('ws_white', '#FFFFFF', r=4); shape('ws_pn', 'ws_pnc', r=4); shape('ws_ink', 'ws_inkc'); shape('ws_slab', 'ws_slc', r=4)
+# slabs that lie in the widget's own round corners follow them, in one distance: the corner less the margin, which grows with the widget (WidgetArt.corner)
+for R in range(16, 23):
+    shape(f'ws_slab_l_{R}', 'ws_slc', r=4, bl=R); shape(f'ws_red_tr_{R}', '#D21919', r=4, tr=R); shape(f'ws_red_tl_{R}', '#D21919', r=4, tl=R)
+    for k, v in (('red', '#D21919'), ('white', '#FFFFFF')):
+        shape(f'ws_{k}_r_{R}', v, r=4, br=R); shape(f'ws_{k}_l_{R}', v, r=4, bl=R); shape(f'ws_{k}_rr_{R}', v, r=4, tr=R, br=R); shape(f'ws_{k}_ll_{R}', v, r=4, tl=R, bl=R)
+shape('ws_ink_root', 'ws_inkc', r=28)

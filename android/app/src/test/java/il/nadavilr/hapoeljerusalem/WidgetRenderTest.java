@@ -50,8 +50,8 @@ public abstract class WidgetRenderTest {
 
     private static final String[] DESIGNS = {"classic", "flat", "album", "studio"};
     // clock widget: 5×2, 4×2, 3×2, bigger and shorter; next-game widget: 5×1, 4×1, bigger, low, and lying down
-    private static final int[][] CLOCK = {{362, 195}, {290, 195}, {215, 195}, {440, 240}, {362, 170}, {300, 160}, {215, 150}, {180, 110}, {800, 180}};
-    private static final int[][] ROW = {{362, 88}, {290, 88}, {250, 70}, {440, 100}, {362, 60}, {700, 60}, {600, 50}, {800, 72}};
+    private static final int[][] CLOCK = {{362, 195}, {423, 226}, {290, 195}, {215, 195}, {440, 240}, {362, 170}, {300, 160}, {215, 150}, {180, 110}, {800, 180}};
+    private static final int[][] ROW = {{362, 88}, {423, 102}, {290, 88}, {250, 70}, {440, 100}, {362, 60}, {700, 60}, {600, 50}, {800, 72}};
     // live: a quarter with a clock, a break, overtime with three-digit scores
     private static final String[][] LIVE = {{"רבע 3", "04:12", "47", "41"}, {"מחצית", "", "38", "40"}, {"הארכה 2", "04:59", "112", "108"}, {"סיום רבע 1", "", "9", "100"}};
 
@@ -199,7 +199,7 @@ public abstract class WidgetRenderTest {
             cv.drawColor(Color.rgb(90, 110, 140));
             predraw(v);
             android.graphics.Path clip = new android.graphics.Path(); // the launcher's rounded corners
-            clip.addRoundRect(0, 0, w, h, 24 * px, 24 * px, android.graphics.Path.Direction.CW);
+            clip.addRoundRect(0, 0, w, h, 28 * px, 28 * px, android.graphics.Path.Direction.CW);
             cv.clipPath(clip);
             host.draw(cv);
             try (FileOutputStream o = new FileOutputStream(new File(out, name + ".png"))) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }

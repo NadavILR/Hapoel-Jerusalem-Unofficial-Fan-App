@@ -83,12 +83,6 @@ final class WidgetArt {
         v = new RemoteViews(c.getPackageName(), (own ? OWN : LAYOUTS)[design(c)][kind]);
         // in English the whole widget is mirrored (every value below is set in both languages: a redraw is applied onto the last one)
         v.setInt(R.id.n_root, "setLayoutDirection", en ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
-        if (studio && kind == CLOCK) {
-            // the slabs that lie in the widget's own round corners follow them
-            v.setInt(R.id.c_crest, "setBackgroundResource", en ? R.drawable.ws_red_tl : R.drawable.ws_red_tr);
-            v.setInt(R.id.n_c1, "setBackgroundResource", en ? R.drawable.ws_slab : R.drawable.ws_slab_l);
-            v.setInt(R.id.n_c4, "setBackgroundResource", en ? R.drawable.ws_red_r : R.drawable.ws_red_s);
-        }
     }
 
     // ---------- the design chosen in the app ----------
@@ -243,9 +237,45 @@ final class WidgetArt {
 
     /** Studio: a crest's tile, Hapoel's in red. Its corners that lie in the widget's own round corners follow them (the game widget: both tiles; the clock: the home team's). */
     private void tile(int id, boolean me, boolean home) {
+        tiles.put(id, new boolean[] {me, home});
+    }
+
+    /** The crests' tiles: Hapoel's, the home team's. */
+    private final java.util.Map<Integer, boolean[]> tiles = new java.util.HashMap<>();
+
+    /** The widget's own round corner (dp), as in the layouts' backgrounds and as the phone rounds widgets; and Studio's margin in it, at the base size. */
+    private static final float CORNER = 28, MARGIN = 8;
+
+    /** The corner of a slab that lies in the widget's own corner: round about the same point, so the margin is the same all along it. */
+    private float corner() { return Math.max(16, Math.min(22, CORNER - MARGIN * k)); }
+
+    private int shape(String name) {
+        return c.getResources().getIdentifier("ws_" + name + "_" + Math.round(corner()), "drawable", R.class.getPackage().getName());
+    }
+
+    /** Once the size is known: every slab in a corner of the widget follows it. */
+    private void corners() {
+        if (!studio) {
+            if (kind == ROW && design(c) == 0) {
+                v.setInt(R.id.n_c1, "setBackgroundResource", en ? R.drawable.wc_glass_s : R.drawable.wc_glass_l);
+                v.setInt(R.id.n_c4, "setBackgroundResource", en ? R.drawable.wc_glass_r : R.drawable.wc_glass_s);
+            }
+            return;
+        }
+        if (kind == CLOCK) v.setInt(R.id.c_crest, "setBackgroundResource", shape(en ? "red_tl" : "red_tr"));
+        if (kind != ROW) {
+            boolean small = kind == CLOCK_SMALL; // its countdown goes from side to side
+            v.setInt(R.id.n_c1, "setBackgroundResource", en && !small ? R.drawable.ws_slab : shape("slab_l"));
+            v.setInt(R.id.n_c4, "setBackgroundResource", en || small ? shape("red_r") : R.drawable.ws_red_s);
+        }
+        for (java.util.Map.Entry<Integer, boolean[]> x : tiles.entrySet()) tileOf(x.getKey(), x.getValue()[0], x.getValue()[1]);
+    }
+
+    private void tileOf(int id, boolean me, boolean home) {
         boolean right = home != en;
-        int bg = kind == ROW ? right ? me ? R.drawable.ws_red_rr : R.drawable.ws_white_rr : me ? R.drawable.ws_red_ll : R.drawable.ws_white_ll
-            : kind == CLOCK && home ? right ? me ? R.drawable.ws_red_r : R.drawable.ws_white_r : me ? R.drawable.ws_red_l : R.drawable.ws_white_l
+        String color = me ? "red" : "white";
+        int bg = kind == ROW ? shape(color + (right ? "_rr" : "_ll"))
+            : kind == CLOCK && home ? shape(color + (right ? "_r" : "_l"))
             : me ? R.drawable.ws_red_s : R.drawable.ws_white;
         v.setInt(id, "setBackgroundResource", bg);
     }
@@ -270,6 +300,7 @@ final class WidgetArt {
         try {
             float px = density();
             k = Math.max(0.35f, Math.min(Math.min(w / BASE[kind][0], h / BASE[kind][1]), 2.2f));
+            corners();
             scale(lay(w, h), k, true);
             // a very wide row (lying down): its content stays together in the middle
             int side = kind == ROW ? Math.max(0, Math.round((w - BASE[ROW][0] * k * 1.3f) / 2 * px)) : 0;
@@ -314,7 +345,7 @@ final class WidgetArt {
     private void live(View x) {
         int w = x.getWidth() - x.getPaddingLeft() - x.getPaddingRight(), h = x.getHeight() - x.getPaddingTop() - x.getPaddingBottom(), ds = design(c);
         boolean sys = studio && !own && kind != ROW; // beside a clock in the phone's font
-        float corner = studio ? 14 * density() : 0;
+        float corner = studio ? corner() * density() : 0;
         if (w <= 0 || h <= 0) return;
         Bitmap day = LiveStrip.draw(c, ds, strip, crests, w, h, false, sys, corner, kind == ROW);
         if (ds == 3) v.setIcon(R.id.n_live, "setImageIcon", android.graphics.drawable.Icon.createWithBitmap(day), android.graphics.drawable.Icon.createWithBitmap(LiveStrip.draw(c, ds, strip, crests, w, h, true, sys, corner, kind == ROW)));
@@ -419,8 +450,11 @@ final class WidgetArt {
         android.graphics.Rect ink = new android.graphics.Rect();
         p.getTextBounds("0", 0, 1, ink);
         String s = texts.get(id);
-        Bitmap b = Bitmap.createBitmap(c.getResources().getDisplayMetrics(), (int) Math.ceil(p.measureText(s)), ink.height() + 2, Bitmap.Config.ARGB_8888);
-        new android.graphics.Canvas(b).drawText(s, 0, 1 - ink.top, p);
+        android.graphics.Rect all = new android.graphics.Rect();
+        if (id == R.id.c_time) p.getTextBounds(s, 0, s.length(), all); // the clock begins exactly at the line of what is under it
+        int cut = Math.max(0, all.left);
+        Bitmap b = Bitmap.createBitmap(c.getResources().getDisplayMetrics(), (int) Math.ceil(p.measureText(s)) - cut, ink.height() + 2, Bitmap.Config.ARGB_8888);
+        new android.graphics.Canvas(b).drawText(s, -cut, 1 - ink.top, p);
         v.setImageViewBitmap(id, b);
         v.setContentDescription(id, s);
     }
