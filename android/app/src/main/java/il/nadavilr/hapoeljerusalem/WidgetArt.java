@@ -130,7 +130,8 @@ final class WidgetArt {
     static float[] size(Bundle o, boolean land, int kind) {
         float w = o == null ? 0 : o.getInt(land ? android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH : android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
         float h = o == null ? 0 : o.getInt(land ? android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT : android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
-        return w < 100 || h < 30 ? BASE[kind].clone() : new float[] {w, h};
+        if (w < 100 || h < 30) { w = BASE[kind][0]; h = BASE[kind][1]; }
+        return new float[] {w, h, land ? 1 : 0};
     }
 
     static int clockKind(float w, float h) { return w / h < NARROW ? CLOCK_SMALL : CLOCK; }
@@ -243,11 +244,22 @@ final class WidgetArt {
     /** The crests' tiles: Hapoel's, the home team's. */
     private final java.util.Map<Integer, boolean[]> tiles = new java.util.HashMap<>();
 
-    /** The widget's own round corner (dp), as in the layouts' backgrounds and as the phone rounds widgets; and Studio's margin in it, at the base size. */
-    private static final float CORNER = 28, MARGIN = 8;
+    /**
+     * The widget's own round corner (dp), as the phone rounds widgets, and Studio's margin in it at the base size. On a
+     * Samsung phone that lies down the home screen shows the widget smaller but rounds it as much as upright, so in the
+     * widget's own measure the corner is larger (both measured on the screen).
+     */
+    private static final float CORNER = 28.5f, CORNER_LAND = 38.5f, MARGIN = 8;
+    private boolean land;
+
+    /** From size(): the width, the height, and is it for a phone that lies down. */
+    void fit(float[] size) {
+        land = size.length > 2 && size[2] > 0 && "samsung".equalsIgnoreCase(android.os.Build.MANUFACTURER) && c.getResources().getConfiguration().smallestScreenWidthDp < 600;
+        fit(size[0], size[1]);
+    }
 
     /** The corner of a slab that lies in the widget's own corner: round about the same point, so the margin is the same all along it. */
-    private float corner() { return Math.max(16, Math.min(22, CORNER - MARGIN * k)); }
+    private float corner() { return land ? Math.max(25, Math.min(31, CORNER_LAND - MARGIN * k)) : Math.max(16, Math.min(22, CORNER - MARGIN * k)); }
 
     private int shape(String name) {
         return c.getResources().getIdentifier("ws_" + name + "_" + Math.round(corner()), "drawable", R.class.getPackage().getName());
@@ -256,10 +268,16 @@ final class WidgetArt {
     /** Once the size is known: every slab in a corner of the widget follows it. */
     private void corners() {
         if (!studio) {
-            if (kind == ROW && design(c) == 0) {
-                v.setInt(R.id.n_c1, "setBackgroundResource", en ? R.drawable.wc_glass_s : R.drawable.wc_glass_l);
-                v.setInt(R.id.n_c4, "setBackgroundResource", en ? R.drawable.wc_glass_r : R.drawable.wc_glass_s);
-            }
+            if (design(c) == 0) {
+                int red = land ? R.drawable.wc_red_land : R.drawable.wc_red;
+                v.setInt(R.id.n_edge, "setBackgroundResource", land ? R.drawable.wc_edge_land : R.drawable.wc_edge);
+                v.setInt(kind == ROW ? R.id.n_card : R.id.n_next, "setBackgroundResource", red);
+                if (kind != ROW) v.setInt(R.id.n_none, "setBackgroundResource", red);
+                else {
+                    v.setInt(R.id.n_c1, "setBackgroundResource", en ? R.drawable.wc_glass_s : land ? R.drawable.wc_glass_l_land : R.drawable.wc_glass_l);
+                    v.setInt(R.id.n_c4, "setBackgroundResource", !en ? R.drawable.wc_glass_s : land ? R.drawable.wc_glass_r_land : R.drawable.wc_glass_r);
+                }
+            } else if (design(c) == 1 && kind != ROW) v.setInt(R.id.n_card, "setBackgroundResource", land ? R.drawable.wf_red_land : R.drawable.wf_red);
             return;
         }
         if (kind == CLOCK) v.setInt(R.id.c_crest, "setBackgroundResource", shape(en ? "red_tl" : "red_tr"));
@@ -296,7 +314,7 @@ final class WidgetArt {
      * out here, off the screen, exactly as the launcher will lay it out: first as written (its sizes are the base
      * sizes), then scaled.
      */
-    void fit(float w, float h) {
+    private void fit(float w, float h) {
         try {
             float px = density();
             k = Math.max(0.35f, Math.min(Math.min(w / BASE[kind][0], h / BASE[kind][1]), 2.2f));
@@ -305,6 +323,10 @@ final class WidgetArt {
             // a very wide row (lying down): its content stays together in the middle
             int side = kind == ROW ? Math.max(0, Math.round((w - BASE[ROW][0] * k * 1.3f) / 2 * px)) : 0;
             if (kind == ROW) v.setViewPadding(R.id.n_in, side, 0, side, 0);
+            if (land && kind == ROW && design(c) == 2) { // the stickers' square corners stay inside the larger round one
+                int in = Math.round(20 * px);
+                v.setViewPadding(R.id.n_next, in, 0, in, 0);
+            }
             View r = lay(w, h);
             if (strip != null && kind != ROW && spread(r)) r = lay(w, h);
             clock(r);

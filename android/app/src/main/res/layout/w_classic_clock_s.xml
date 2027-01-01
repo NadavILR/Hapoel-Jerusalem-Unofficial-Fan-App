@@ -99,5 +99,5 @@
       </FrameLayout>
     </FrameLayout>
   </LinearLayout>
-  <FrameLayout android:id="@+id/z30" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wc_edge" />
+  <FrameLayout android:id="@+id/n_edge" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wc_edge" />
 </FrameLayout>

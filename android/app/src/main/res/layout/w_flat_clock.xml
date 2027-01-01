@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- written by scripts/gen-widgets.py -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/n_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wf_root" android:clipToOutline="true" android:layoutDirection="rtl">
-  <LinearLayout android:id="@+id/z27" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="6dp" android:paddingBottom="9dp" android:orientation="vertical">
+  <LinearLayout android:id="@+id/z26" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="6dp" android:paddingBottom="9dp" android:orientation="vertical">
     <LinearLayout android:id="@+id/z5" android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false" android:layout_weight="1">
       <ImageView android:id="@+id/z1" android:layout_width="54dp" android:layout_height="54dp" android:src="@drawable/hpj_crest" android:scaleType="fitCenter" android:importantForAccessibility="no" />
       <LinearLayout android:id="@+id/z2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:orientation="vertical" android:layout_weight="1">
@@ -54,7 +54,7 @@
       </LinearLayout>
     </LinearLayout>
     <FrameLayout android:id="@+id/n_box" android:layout_width="match_parent" android:layout_height="66dp" android:layout_marginTop="6dp">
-      <FrameLayout android:id="@+id/z26" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wf_red">
+      <FrameLayout android:id="@+id/n_card" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wf_red">
         <LinearLayout android:id="@+id/n_next" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="0dp" android:paddingBottom="0dp" android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false">
           <LinearLayout android:id="@+id/z16" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false">
             <ImageView android:id="@+id/n_hc" android:layout_width="36dp" android:layout_height="36dp" android:paddingStart="3.24dp" android:paddingEnd="3.24dp" android:paddingTop="3.24dp" android:paddingBottom="3.24dp" android:scaleType="fitCenter" android:importantForAccessibility="no" android:background="@drawable/w_disc" />

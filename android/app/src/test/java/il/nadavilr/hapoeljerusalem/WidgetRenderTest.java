@@ -161,8 +161,16 @@ public abstract class WidgetRenderTest {
         assertTrue(problems.size() + " problems\n" + String.join("\n", problems.subList(0, Math.min(40, problems.size()))), problems.isEmpty());
     }
 
+    private float corner = 28;
+
     private void both(String name, NextGameWidget.Model d, boolean save) throws Exception {
         Bitmap[] cr = d == null ? new Bitmap[2] : NextGameWidget.crests(c, d);
+        // a Samsung phone that lies down, as its home screen reports the sizes: the corner is larger there
+        org.robolectric.shadows.ShadowBuild.setManufacturer("samsung");
+        corner = 38.5f;
+        render(name + "-land-clock-498x254", DesignClockWidget.clock(c, System.currentTimeMillis(), d, cr, new float[] {498, 254, 1}), 498, 254, save);
+        render(name + "-land-row-498x113", DesignGameWidget.row(c, d, cr, new float[] {498, 113, 1}), 498, 113, save);
+        corner = 28;
         for (int[] s : CLOCK) render(name + "-clock-" + s[0] + "x" + s[1], DesignClockWidget.clock(c, System.currentTimeMillis(), d, cr, new float[] {s[0], s[1]}), s[0], s[1], save);
         for (int[] s : ROW) render(name + "-row-" + s[0] + "x" + s[1], DesignGameWidget.row(c, d, cr, new float[] {s[0], s[1]}), s[0], s[1], save);
     }
@@ -199,7 +207,7 @@ public abstract class WidgetRenderTest {
             cv.drawColor(Color.rgb(90, 110, 140));
             predraw(v);
             android.graphics.Path clip = new android.graphics.Path(); // the launcher's rounded corners
-            clip.addRoundRect(0, 0, w, h, 28 * px, 28 * px, android.graphics.Path.Direction.CW);
+            clip.addRoundRect(0, 0, w, h, corner * px, corner * px, android.graphics.Path.Direction.CW);
             cv.clipPath(clip);
             host.draw(cv);
             try (FileOutputStream o = new FileOutputStream(new File(out, name + ".png"))) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }

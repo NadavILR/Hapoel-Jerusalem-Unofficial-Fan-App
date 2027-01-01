@@ -82,7 +82,7 @@ public class DesignClockWidget extends AppWidgetProvider {
         a.text(R.id.c_heb, En.on() ? ClockWidget.hebrewDateEn(day) : ClockWidget.hebrewDate(day));
         if (WidgetArt.own(c)) a.texts(R.id.c_time, new java.text.SimpleDateFormat("HH:mm", Locale.US).format(new java.util.Date(WidgetArt.minute(now))));
         a.game(d, cr);
-        a.fit(size[0], size[1]);
+        a.fit(size);
         return a.v;
     }
 

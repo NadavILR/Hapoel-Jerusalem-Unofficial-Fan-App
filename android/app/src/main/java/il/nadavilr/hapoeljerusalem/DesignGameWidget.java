@@ -71,7 +71,7 @@ public class DesignGameWidget extends AppWidgetProvider {
     static RemoteViews row(Context c, NextGameWidget.Model d, Bitmap[] cr, float[] size) {
         WidgetArt a = new WidgetArt(c, WidgetArt.ROW);
         a.game(d, cr);
-        a.fit(size[0], size[1]);
+        a.fit(size);
         return a.v;
     }
 
