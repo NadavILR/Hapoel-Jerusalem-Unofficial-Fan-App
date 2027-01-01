@@ -123,12 +123,12 @@ public class UpdaterPlugin extends Plugin {
         }
     }
 
-    /** A whole APK of this app, newer than the installed one. */
-    private static boolean usable(Context ctx, File apk) {
+    /** A whole APK of this app, newer than the installed one ({@code same}: or the same one again, from the test screen). */
+    static boolean usable(Context ctx, File apk, boolean same) {
         try {
             PackageManager pm = ctx.getPackageManager();
             PackageInfo n = apk.length() > 0 ? pm.getPackageArchiveInfo(apk.getPath(), 0) : null;
-            return n != null && ctx.getPackageName().equals(n.packageName) && n.getLongVersionCode() > pm.getPackageInfo(ctx.getPackageName(), 0).getLongVersionCode();
+            return n != null && ctx.getPackageName().equals(n.packageName) && n.getLongVersionCode() + (same ? 1 : 0) > pm.getPackageInfo(ctx.getPackageName(), 0).getLongVersionCode();
         } catch (Exception e) { return false; }
     }
 
@@ -160,6 +160,7 @@ public class UpdaterPlugin extends Plugin {
     public void downloadAndInstall(PluginCall call) {
         String url = call.getString("url");
         if (!isRelease(url)) { call.reject("bad url"); return; }
+        boolean same = Boolean.TRUE.equals(call.getBoolean("same", false));
         if (!busy.compareAndSet(false, true)) { call.reject("busy"); return; }
         keepScreenOn(true);
         new Thread(() -> {
@@ -171,10 +172,10 @@ public class UpdaterPlugin extends Plugin {
                 File out = new File(dir, url.substring(url.lastIndexOf('/') + 1));
                 File[] old = dir.listFiles();
                 if (old != null) for (File f : old) if (!f.getName().startsWith(out.getName())) f.delete();
-                if (!usable(ctx, out)) {
+                if (!usable(ctx, out, same)) {
                     out.delete();
                     ApkDownload.get(url, out, true, p -> { JSObject e = new JSObject(); e.put("p", p); notifyListeners("progress", e); });
-                    if (!usable(ctx, out)) { out.delete(); throw new Exception("damaged file"); }
+                    if (!usable(ctx, out, same)) { out.delete(); throw new Exception("damaged file"); }
                 }
                 /* One tap is enough: the APK goes into an install session and Android's confirmation screen opens right
                    away (InstallReceiver). If the session cannot be used, the installer is opened with the file as before */

@@ -3,7 +3,7 @@ precision highp float;
 // אנימציית הפתיחה: הפסים, ומעליהם הסמל – גוף בצורת הסמל עם דופן אדומה, שהחלקים האדומים והלבנים של הסמל הרשמי בולטים ממנו.
 // כשהוא פונה ישר לצופה הצבעים הם בדיוק צבעי המועדון. אותו קובץ באנדרואיד (OpeningView.java) ובדפדפן (opening-gl.js)
 uniform vec2 S; // גודל המשטח
-uniform float t, dp, leave; // השנייה בהנפשה, פיקסלים ל-dp, והיציאה (0 עד 1)
+uniform float t, dp, leave, light; // השנייה בהנפשה, פיקסלים ל-dp, היציאה (0 עד 1), ומצב בהיר (1: על לבן, 0: על שחור)
 uniform sampler2D M, G; // צבעי הסמל, והגובה שלהם
 out vec4 O;
 float a, unit, sheen, bars; // לוח הזמנים, מתוך t (ב-main)
@@ -22,7 +22,7 @@ vec3 stripes(vec2 q) { // q: ביחידות של חצי רוחב המסך הקצ
   float len = .42 + .2 * hash(row * 3.1 + c * 7.7), k = .5 + .5 * sin(t * 2.3 - row * .33 + c * 2.1 + hash(row + c * 13.) * 2.);
   float th = .2 * bars * smoothstep(.0, 1., k + bars - .55), e = fwidth(q.y) / .15, ex = fwidth(q.x);
   float in_ = smoothstep(th + e * .5, th - e * .5, abs(y)) * smoothstep(0., ex * 1.5, f) * smoothstep(len + ex, len - ex * .5, f) * step(e * .3, th);
-  return mix(vec3(.588, .078, .118) * .8, vec3(.824, .098, .098), step(.5, hash(row * 5.3 + c * 3.7))) * in_;
+  return mix(vec3(light), mix(mix(vec3(.588, .078, .118) * .8, vec3(.898), light), vec3(.824, .098, .098), step(.5, hash(row * 5.3 + c * 3.7))), in_);
 }
 void main() {
   float grow = 1. - pow(1. - span(0., .7), 4.), turn = span(.3, 2.3);

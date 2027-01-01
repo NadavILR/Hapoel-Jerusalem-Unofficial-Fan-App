@@ -1,4 +1,5 @@
 /* רכיבים משותפים */
+import { isDark, onTheme } from '../core/theme.js';
 import { isLand } from '../core/wide.js';
 import { isEn } from '../core/i18n.js';
 import { html, useState, useEffect, useLayoutEffect, useRef, useContext, createContext, portal, cx, memo } from './html.js';
@@ -14,13 +15,12 @@ export const useApp = () => useContext(AppCtx);
 export const useDB = () => { const [, s] = useState(0); useEffect(() => subscribe(v => s(v)), []); };
 export const useNow = (ms = 1000) => { const [n, s] = useState(Date.now()); useEffect(() => { const i = setInterval(() => s(Date.now()), ms); return () => clearInterval(i); }, [ms]); return n; };
 
-/* מצב כהה, מתעדכן מיד כשהטלפון מחליף מצב */
-const MQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
-export const useDark = () => { const [d, s] = useState(!!(MQ && MQ.matches)); useEffect(() => { if (!MQ) return; const f = () => s(MQ.matches); f(); MQ.addEventListener('change', f); return () => MQ.removeEventListener('change', f); }, []); return d; };
+/* מצב כהה, מתעדכן מיד כשהמצב מתחלף (בטלפון או בהגדרות) */
+export const useDark = () => { const [d, s] = useState(isDark); useEffect(() => { s(isDark()); return onTheme(s); }, []); return d; };
 /* טאבלט לרוחב: יש מקום ליותר שורות */
 export const useLand = () => { const [d, s] = useState(isLand()); useEffect(() => { const f = () => s(isLand()); f(); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []); return d; };
 /* סמל קבוצה: מהאפליקציה → 365scores → עותק שמור → אות ראשונה.
-   הגרסה (לרקע בהיר / כהה) לפי מצב הטלפון, אלא אם מה שמתחת לסמל קבוע: אז ה-CSS שלו אומר ‎--crest-on: dark / light (app.css) */
+   הגרסה (לרקע בהיר / כהה) לפי המצב של האפליקציה, אלא אם מה שמתחת לסמל קבוע: אז ה-CSS שלו אומר ‎--crest-on: dark / light (app.css) */
 export const Crest = memo(function Crest({ n, s = 40 }) {
   const auto = useDark(), el = useRef(null), [on, setOn] = useState(''), dark = on ? on === 'dark' : auto;
   useLayoutEffect(() => { if (el.current && hasDark(n)) setOn(getComputedStyle(el.current).getPropertyValue('--crest-on').trim()); });

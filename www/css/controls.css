@@ -38,7 +38,7 @@ html:root.flat .seg > button[aria-selected="true"] { color: var(--red-tx); } htm
 html:root.flat .gc-btn.on-red { background: rgb(255 255 255 / .18); border-color: transparent; }
 html:root.flat .more-b .ic-circle { border-radius: 16px; background: rgb(var(--red-rgb) / .1); color: var(--red-tx); box-shadow: none; } html:root.flat.dark .more-b .ic-circle { background: rgb(var(--red-rgb) / .28); color: #fff; } html:root.flat .more-set .ic-circle { border-radius: 11px; }
 
-html:root.flat .sx-v .pl { border-radius: 14px; } html:root.flat .gate span.btn-red { box-shadow: none; }
+html:root.flat .sx-v .pl { border-radius: 14px; }
 /* ---------- אלבום: מדבקות. לחיצה היא מדבקה עם שוליים לבנים, ובחירה היא מדבקה על מקום מקווקו ---------- */
 html.album .tg { width: 60px; height: 34px; border-radius: 6px; background: none; border: 1.5px dashed var(--slot, var(--mu)); transition: background-color .2s, scale .2s; }
 html.album .tg[aria-checked="true"] { background: rgb(var(--red-rgb) / .12); border-color: rgb(var(--red-rgb) / .55); }
@@ -59,7 +59,7 @@ html:root.album .tk-ib { border: 3px solid #fff; border-radius: 5px; box-shadow:
 html:root.album .nc-h .icon-btn { background: #fff; color: #96141E; border-radius: 5px; box-shadow: 0 2px 5px rgb(0 0 0 / .28); rotate: -3deg; }
 html:root.album .sheet .grid2 > button { border: 3px solid #fff; border-radius: 5px; box-shadow: 0 2px 5px rgb(0 0 0 / .26); }
 
-html:root.album .sx-v .pl { border: 3px solid #fff; border-radius: 5px; box-shadow: 0 2px 5px rgb(0 0 0 / .26); rotate: -3deg; } html:root.album .gate span.btn-red { border-radius: 5px; }
+html:root.album .sx-v .pl { border: 3px solid #fff; border-radius: 5px; box-shadow: 0 2px 5px rgb(0 0 0 / .26); rotate: -3deg; }
 html:root.album.en #hd .chips:has(> :nth-child(5)) { gap: 4px; } html:root.album.en #hd .chips:has(> :nth-child(5)) .chip { padding: 0 2px; font-size: min(12px, 3vw); }
 /* ---------- סטודיו: לוחות חדים ומלאים, בגופן של הספרות ---------- */
 html.studio .tg { width: 62px; height: 34px; border-radius: var(--rr); background: rgb(var(--tx-rgb) / .16); transition: background-color .12s, scale .2s; }

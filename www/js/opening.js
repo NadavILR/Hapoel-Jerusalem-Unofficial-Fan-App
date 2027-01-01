@@ -1,4 +1,4 @@
-/* אנימציית הפתיחה: סמל המועדון כגוף תלת-ממדי שמסתובב מול פסים אדומים (opening.frag).
+/* אנימציית הפתיחה: סמל המועדון כגוף תלת-ממדי שמסתובב מול פסים (opening.frag), על לבן במצב בהיר ועל שחור במצב כהה.
    באנדרואיד האפליקציה עצמה מציירת אותה, עוד לפני שהעמוד נטען (MainActivity, OpeningView): כאן רק מודיעים לה שהעמוד מוכן, והנפשות
    הכניסה של העמוד מחכות שהיא תיגמר. בדפדפן היא מצוירת מכאן, ב-Worker (opening-gl.js).
    פעם אחת בכל פתיחה (לא כשהעמוד נטען מחדש, למשל בהחלפת שפה); נגיעה במסך מדלגת. ההגדרה: hpj-open = '0' מבטלת.
@@ -30,6 +30,6 @@
     var r = Math.min(window.devicePixelRatio || 1, 2), o = el.firstElementChild.transferControlToOffscreen();
     worker = new Worker('js/opening-gl.js');
     worker.onmessage = function (m) { if (m.data !== 'drawn') end(); }; worker.onerror = function () { end(); };
-    worker.postMessage({ cv: o, W: Math.round(el.clientWidth * r), H: Math.round(el.clientHeight * r), r: r, at: window.__openAt }, [o]);
+    worker.postMessage({ cv: o, W: Math.round(el.clientWidth * r), H: Math.round(el.clientHeight * r), r: r, light: !root.classList.contains('dark'), at: window.__openAt }, [o]);
   } catch (e) { end(); }
 })();

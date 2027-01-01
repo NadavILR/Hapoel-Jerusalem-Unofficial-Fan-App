@@ -9,4 +9,6 @@ const apply = v => { const c = document.documentElement.classList;
 export const getDesign = () => { try { const v = localStorage.getItem(KEY); return DESIGNS.includes(v) ? v : DEFAULT; } catch (e) { return DEFAULT; } };
 export const isAir = () => getDesign() === 'studio';
 export const setDesign = v => { try { localStorage.setItem(KEY, v); } catch (e) { } apply(v); };
+/* תצוגה בלבד, בלי לשמור ובלי לעדכן את הווידג'טים (מסך הבדיקה של העדכון) */
+export const showDesign = v => { const c = document.documentElement.classList; ['flat', 'album', 'studio'].forEach(k => c.toggle(k, k === v)); c.toggle('air', v === 'studio'); c.toggle('wd', v === 'album'); };
 apply(getDesign());

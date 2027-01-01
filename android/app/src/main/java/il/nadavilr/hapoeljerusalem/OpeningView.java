@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.opengl.GLES30;
 import android.opengl.GLSurfaceView;
@@ -13,6 +14,8 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.MotionEvent;
+import android.view.Window;
+import androidx.core.view.WindowInsetsControllerCompat;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,7 +27,7 @@ import javax.microedition.khronos.opengles.GL10;
 
 /**
  * The opening animation: runs www/js/opening.frag (the same file as in the browser) on a surface and a thread of its own, so
- * it stays smooth while the page loads. The time is shared by all its views: a second one goes on exactly where the first is.
+ * it stays smooth while the page loads. On white in the light mode, on black in the dark one (AppActivity.isDark). The time is shared by all its views: a second one goes on exactly where the first is.
  */
 @SuppressLint("ViewConstructor")
 class OpeningView extends GLSurfaceView implements GLSurfaceView.Renderer {
@@ -38,6 +41,7 @@ class OpeningView extends GLSurfaceView implements GLSurfaceView.Renderer {
     private volatile boolean ready;
     private boolean failed, told;
     private int frames, uT, uS, uDp, uLeave, w, h;
+    private final boolean light;
     private long leaving;
     private ByteBuffer corners; // kept: it is read at every frame
 
@@ -48,6 +52,14 @@ class OpeningView extends GLSurfaceView implements GLSurfaceView.Renderer {
             && (i == null || i.getBooleanExtra(LiveGame.EXTRA_WIDGET, false) || i.getLongExtra(LiveGame.EXTRA_OPEN, 0) <= LiveGame.OPEN_ABOUT);
     }
 
+    /** The phone's own bars, in the colours of the animation. */
+    static void bars(Window w, boolean dark) {
+        w.setNavigationBarColor(dark ? Color.BLACK : Color.WHITE);
+        WindowInsetsControllerCompat k = new WindowInsetsControllerCompat(w, w.getDecorView());
+        k.setAppearanceLightStatusBars(!dark);
+        k.setAppearanceLightNavigationBars(!dark);
+    }
+
     /** From the beginning, with the next frame. */
     static void restart() { start = 0; skipped = false; }
 
@@ -56,6 +68,7 @@ class OpeningView extends GLSurfaceView implements GLSurfaceView.Renderer {
         super(c);
         this.shown = shown;
         this.over = over;
+        light = !AppActivity.isDark(c);
         if (over != null && SystemClock.elapsedRealtime() - start > 5000) restart(); // no MainActivity before it
         float d = c.getResources().getDisplayMetrics().density;
         dp = Math.min(d, 2);
@@ -109,6 +122,7 @@ class OpeningView extends GLSurfaceView implements GLSurfaceView.Renderer {
             uS = GLES30.glGetUniformLocation(p, "S");
             uDp = GLES30.glGetUniformLocation(p, "dp");
             uLeave = GLES30.glGetUniformLocation(p, "leave");
+            GLES30.glUniform1f(GLES30.glGetUniformLocation(p, "light"), light ? 1 : 0);
         } catch (Exception e) {
             Log.w("HPJ", "opening", e);
             failed = true;
@@ -133,7 +147,8 @@ class OpeningView extends GLSurfaceView implements GLSurfaceView.Renderer {
         }
         float leave = leaving == 0 ? 0 : Math.min(1, (now - leaving) / 1000f / LEAVE);
         if (failed) {
-            GLES30.glClearColor(0, 0, 0, leaving == 0 ? 1 : 0);
+            float v = light && leaving == 0 ? 1 : 0;
+            GLES30.glClearColor(v, v, v, leaving == 0 ? 1 : 0);
             GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT);
         } else {
             GLES30.glUniform2f(uS, w, h);

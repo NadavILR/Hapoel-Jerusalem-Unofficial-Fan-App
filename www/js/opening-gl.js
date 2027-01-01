@@ -18,7 +18,7 @@ onmessage = async ({ data: D }) => {
   });
   const size = q => { const W = D.cv.width = Math.round(D.W * q), H = D.cv.height = Math.round(D.H * q); g.viewport(0, 0, W, H); g.uniform2f(uS, W, H); g.uniform1f(ud, D.r * q); };
   const draw = t => { g.uniform1f(ut, t); g.drawArrays(g.TRIANGLES, 0, 3); };
-  size(1);
+  size(1); g.uniform1f(u('light'), D.light ? 1 : 0);
   if (D.at != null) { draw(D.at); return postMessage('drawn'); }
   let t0 = 0, n = 0, said = false; const next = self.requestAnimationFrame ? f => requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
   const loop = now => {

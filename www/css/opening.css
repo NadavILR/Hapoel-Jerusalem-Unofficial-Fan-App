@@ -1,5 +1,6 @@
-/* אנימציית הפתיחה (js/opening.js). בדפדפן היא מכסה את הכול, תמיד על שחור */
-#op { display: none; position: fixed; inset: 0; z-index: 9999; background: #000; touch-action: none; }
+/* אנימציית הפתיחה (js/opening.js). בדפדפן היא מכסה את הכול: על לבן במצב בהיר, על שחור במצב כהה */
+#op { display: none; position: fixed; inset: 0; z-index: 9999; background: #fff; touch-action: none; }
+html.dark #op { background: #000; }
 #op canvas { display: block; width: 100%; height: 100%; }
 #op.on { display: block; }
 #op.out { opacity: 0; transition: opacity .4s ease-out; pointer-events: none; }

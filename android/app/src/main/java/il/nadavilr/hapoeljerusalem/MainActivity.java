@@ -32,6 +32,7 @@ public class MainActivity extends Activity {
         OpeningView.restart();
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+        OpeningView.bars(getWindow(), AppActivity.isDark(this));
         view = new OpeningView(this, this::pass, null);
         setContentView(view);
         new Handler(Looper.getMainLooper()).postDelayed(this::pass, 1200); // also when nothing could be drawn

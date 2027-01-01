@@ -1,4 +1,4 @@
-/* הגדרות: שפה, עיצוב, אנימציית פתיחה (js/opening.js), התראות (שורה שפותחת תפריט נפרד עם כל הגדרות ההתראות), אודות האפליקציה, עדכונים */
+/* הגדרות: שפה, עיצוב, מצב תצוגה (core/theme.js), אנימציית פתיחה (js/opening.js), התראות (שורה שפותחת תפריט נפרד עם כל הגדרות ההתראות), אודות האפליקציה, עדכונים */
 import { html, useState, useRef, useEffect, Fragment } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
 import { useApp, Seg, Toggle, FullPage, ExtLink } from '../ui/kit.js';
@@ -7,6 +7,8 @@ import { NATIVE, plug, VERSION_LABEL } from '../core/env.js';
 import { LN, askPerm } from '../features/notify.js';
 import { channel, setChannel, channelReady } from '../data/updates.js';
 import { getDesign, setDesign } from '../core/design.js';
+import UpdateTest from './updatetest.js';
+import { getTheme, setTheme } from '../core/theme.js';
 import { lang, setLang } from '../core/i18n.js';
 
 /* מה מיוחד בכל עיצוב */
@@ -16,10 +18,12 @@ const DESC = {
 };
 const Note = ({ children }) => html`<div class="t-xs mu" style=${{ padding: '0 16px 12px', marginTop: -4 }}>${children}</div>`;
 export default function Settings({ onClose, subOpen, setSub }) {
-  const A = useApp(), pf = A.pf, sp = (k, v) => A.setPf({ ...pf, [k]: v }), on = pf.on !== 0 && A.perm === 'granted', [chk, setChk] = useState(''), [ds, setDs] = useState(getDesign), [ch, setCh] = useState(channel), [opn, setOpn] = useState(() => window.hpjOpening.enabled);
+  const A = useApp(), pf = A.pf, sp = (k, v) => A.setPf({ ...pf, [k]: v }), on = pf.on !== 0 && A.perm === 'granted', [chk, setChk] = useState(''), [ds, setDs] = useState(getDesign), [ch, setCh] = useState(channel), [th, setTh] = useState(getTheme), [opn, setOpn] = useState(() => window.hpjOpening.enabled);
   useEffect(() => { channelReady().then(() => setCh(channel())); }, []);
   /* גרסאות בטא: מופעלות ומבוטלות רק ב-7 לחיצות מהירות על מספר הגרסה (כמו "אפשרויות מפתחים" באנדרואיד) */
-  const taps = useRef([]);
+  const taps = useRef([]), [tst, setTst] = useState(false), tt = useRef([]);
+  /* 3 לחיצות על הכותרת "עדכוני אפליקציה": בדיקה של מסך העדכון */
+  const tapTest = () => { const t = Date.now(); tt.current = tt.current.filter(x => t - x < 700).concat(t); if (tt.current.length < 3) return; tt.current = []; setTst(true); };
   const tapVersion = () => {
     if (!NATIVE) return;
     const t = Date.now(); taps.current = taps.current.filter(x => t - x < 1500).concat(t); const n = taps.current.length;
@@ -59,14 +63,16 @@ export default function Settings({ onClose, subOpen, setSub }) {
     <section class="glass r-lg pad stack-s"><h2 class="sec-t" style=${{ margin: 0 }}>עיצוב</h2>
       <div class="pick" role="group" aria-label="עיצוב האפליקציה">${[['studio', 'ברירת מחדל - סטודיו'], ['album', 'אלבום מדבקות'], ['classic', 'קלאסי - העיצוב המקורי'], ['flat', 'קלאסי - ללא רקע']].map(([k, l]) => html`<button key=${k} class=${'chip' + (ds === k ? ' on' : '')} aria-pressed=${ds === k} onClick=${() => { setDs(k); setDesign(k); }}>${l}</button>`)}</div>
       <div class="t-xs mu">${DESC[ds] || (ds === 'flat' ? 'רקע חלק בלי הפסים המונפשים. הכותרת וסרגל הניווט נשארים מטושטשים.' : 'העיצוב המקורי של האפליקציה: זכוכית מעל הרקע האדום המונפש.')}</div></section>
+    <section class="glass r-lg pad stack-s"><h2 class="sec-t" style=${{ margin: 0 }}>מצב תצוגה</h2>
+      <${Seg} items=${[['auto', 'לפי המכשיר'], ['light', 'בהיר'], ['dark', 'כהה']]} val=${th} set=${k => { setTh(k); setTheme(k); }} label="מצב תצוגה"/></section>
     <section class="glass r-lg" style=${{ overflow: 'hidden' }}><${Toggle} on=${opn} set=${v => { window.hpjOpening.set(v); setOpn(v); }} label=${html`<span class="sec-t">אנימציית פתיחה</span>`} sub="סמל המועדון מסתובב בכל פתיחה של האפליקציה. נגיעה במסך מדלגת"/></section>
     <section class="glass r-lg nt-r" style=${{ overflow: 'hidden' }}><div class="li"><button class="grow nt-g press" onClick=${() => setSub(true)} aria-haspopup="dialog"><span class="grow"><span class="sec-t" style=${{ display: 'block' }}>התראות</span><span class="li-s" style=${{ display: 'block' }}>${on ? 'מופעלות' : A.perm === 'denied' ? 'חסומות בהגדרות המכשיר' : 'כבויות'}</span></span><${Icon} n="fwd" s=${20}/></button><i class="nt-l" aria-hidden="true"></i>
       <button class="nt-t" role="switch" aria-checked=${String(on)} aria-label="התראות" onClick=${toggle}><span class="tg" aria-checked=${String(on)}></span></button></div></section>
     <section class="glass r-lg pad stack-s"><div class="row" style=${{ gap: 12 }}><img src="icons/club-logo.png" alt="" style=${{ width: 44, height: 44 }}/><div><h2 class="sec-t" style=${{ margin: 0 }}>אודות האפליקציה</h2><span class="unofficial">לא רשמית</span></div></div>
       <p class="t-s mu" style=${{ margin: 0 }}>אפליקציית אוהדים לא רשמית של הפועל ירושלים בכדורסל: לוח המשחקים והתוצאות, משחקים בלייב עם סטטיסטיקה ומהלך המשחק, הטבלאות והבראקטים, הסגל, החדשות והתקצירים, התראות על המשחקים, וגישה לכרטיסים, לחנות ולמנוי – הכל במקום אחד. האפליקציה לא שייכת למועדון ולא פועלת מטעמו.</p><p class="t-s mu" style=${{ margin: 0 }}><span>נדב רובינסון</span> ©</p><${ExtLink} href=${LINKS.club} cls="btn ln">לאתר הרשמי של המועדון<//></section>
-    <section class="glass r-lg pad stack-s"><div><h2 class="sec-t" style=${{ margin: 0 }}>עדכוני אפליקציה</h2><button onClick=${tapVersion} class="t-s mu" style=${{ display: 'block', textAlign: 'right', userSelect: 'none', WebkitUserSelect: 'none', padding: '2px 0' }}>גרסה מותקנת: <span class="num">${VERSION_LABEL()}</span></button></div>
+    <section class="glass r-lg pad stack-s"><div><h2 class="sec-t" style=${{ margin: 0, userSelect: 'none', WebkitUserSelect: 'none' }} onClick=${tapTest}>עדכוני אפליקציה</h2><button onClick=${tapVersion} class="t-s mu" style=${{ display: 'block', textAlign: 'right', userSelect: 'none', WebkitUserSelect: 'none', padding: '2px 0' }}>גרסה מותקנת: <span class="num">${VERSION_LABEL()}</span></button></div>
       ${NATIVE ? html`<${Fragment}>
         <button onClick=${check} class="btn btn-red press" style=${{ width: '100%' }}><${Icon} n="sync" s=${17}/>חיפוש עדכונים</button>${chk ? html`<div class="t-xs mu">${chk}</div>` : null}
         <div class="t-xs mu">האפליקציה בודקת עדכונים בכל פתיחה. כשיש גרסה חדשה צריך לעדכן כדי להמשיך.</div><//>` : html`<div class="t-xs mu">בגרסת הדפדפן האפליקציה מתעדכנת לבד.</div>`}</section>
-  </div><//>${subOpen ? Notif() : null}<//>`;
+  </div><//>${subOpen ? Notif() : null}${tst ? html`<${UpdateTest} onClose=${() => setTst(false)}/>` : null}<//>`;
 }

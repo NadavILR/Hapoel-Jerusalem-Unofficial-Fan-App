@@ -44,6 +44,14 @@ public class LiveActivityPlugin extends Plugin {
         call.resolve();
     }
 
+    /** The app's mode (www/js/core/theme.js): {@code mode} – auto, light or dark. */
+    @PluginMethod
+    public void theme(PluginCall call) {
+        String mode = call.getString("mode", "auto");
+        if (getActivity() instanceof AppActivity) getActivity().runOnUiThread(() -> ((AppActivity) getActivity()).setTheme(mode));
+        call.resolve();
+    }
+
     /** The opening animation (www/js/opening.js): {@code ready} – the page is drawn; {@code skip} – end it now; {@code on} – turned on or off in the settings. */
     @PluginMethod
     public void opening(PluginCall call) {

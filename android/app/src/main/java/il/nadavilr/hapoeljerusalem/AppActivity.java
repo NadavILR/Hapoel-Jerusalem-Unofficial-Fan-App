@@ -158,17 +158,36 @@ public class AppActivity extends BridgeActivity {
         v.evaluateJavascript("document.documentElement.style.setProperty('--sat','" + css + "px')", null);
     }
 
+    /** The app's mode: chosen in its settings (www/js/core/theme.js), or else the phone's. The widgets and the notifications follow the phone. */
     static boolean isDark(Context c) {
+        String mode = c.getSharedPreferences("hpj-ui", MODE_PRIVATE).getString("theme", "auto");
+        if ("light".equals(mode) || "dark".equals(mode)) return "dark".equals(mode);
         return (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     }
 
     private boolean isDark() { return isDark(this); }
 
-    /* Dark status bar icons only over a light page: not in the phone's dark theme, and not under an app design that is
+    /** The mode is changed in the app's settings. */
+    void setTheme(String mode) {
+        SharedPreferences p = getSharedPreferences("hpj-ui", MODE_PRIVATE);
+        if (mode == null || mode.equals(p.getString("theme", "auto"))) return;
+        p.edit().putString("theme", mode).apply();
+        modeChanged();
+    }
+
+    private void modeChanged() {
+        applyStatusBarIcons();
+        if (bridge == null) return;
+        bridge.getWebView().setBackgroundColor(ground());
+        com.getcapacitor.PluginHandle h = bridge.getPlugin("Tickets");
+        if (h != null) ((TicketsPlugin) h.getInstance()).modeChanged(isDark());
+    }
+
+    /* Dark status bar icons only over a light page: not in the dark mode, and not under an app design that is
        always dark (the page says so through LiveActivityPlugin.statusBar) */
     void applyStatusBarIcons() {
         boolean darkDesign = getSharedPreferences("hpj-ui", MODE_PRIVATE).getBoolean("darkBars", false);
-        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(opening == null && !isDark() && !darkDesign);
+        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(!isDark() && (opening != null || !darkDesign)); // the opening animation has the mode's own ground
     }
 
     /* ---------- The opening animation ----------
@@ -176,6 +195,7 @@ public class AppActivity extends BridgeActivity {
        until it is over and the page is drawn. */
     static int alive;
     private OpeningView opening;
+    private int appBar;
 
     private int ground() { return isDark() ? INK : Color.WHITE; }
 
@@ -185,6 +205,8 @@ public class AppActivity extends BridgeActivity {
             decor.getViewTreeObserver().registerFrameCommitCallback(() -> runOnUiThread(this::covered));
             return;
         }
+        appBar = getWindow().getNavigationBarColor();
+        OpeningView.bars(getWindow(), isDark());
         opening = new OpeningView(this, this::covered, this::openingEnded);
         ((ViewGroup) findViewById(android.R.id.content)).addView(opening, new ViewGroup.LayoutParams(-1, -1));
         decor.postDelayed(() -> pageReady(true), 8000); // whatever happens, the app does not stay covered
@@ -219,6 +241,8 @@ public class AppActivity extends BridgeActivity {
         OpeningView o = opening;
         if (o == null) return;
         opening = null;
+        getWindow().setNavigationBarColor(appBar);
+        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(false);
         applyStatusBarIcons();
         tellPageOpeningOver();
         o.postDelayed(() -> { if (o.getParent() != null) ((ViewGroup) o.getParent()).removeView(o); }, 500);
@@ -251,8 +275,7 @@ public class AppActivity extends BridgeActivity {
     @Override
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
-        applyStatusBarIcons();
-        if (bridge != null) bridge.getWebView().setBackgroundColor(ground());
+        modeChanged();
     }
 
     private static boolean isWebPage(Uri u) {

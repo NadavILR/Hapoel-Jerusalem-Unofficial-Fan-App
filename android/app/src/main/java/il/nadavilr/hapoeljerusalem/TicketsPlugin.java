@@ -203,6 +203,16 @@ public class TicketsPlugin extends Plugin {
         web.setBackgroundColor(dark ? AppActivity.INK : 0xFFFFFFFF);
     }
 
+    /** The app went from light to dark or back: the ground of the sites that are loaded already. */
+    void modeChanged(boolean dark) {
+        int bg = dark ? AppActivity.INK : 0xFFFFFFFF;
+        for (Site s : sites.values()) {
+            s.box.setBackgroundColor(bg);
+            s.pull.setProgressBackgroundColorSchemeColor(bg);
+            for (int i = 0; i < s.pull.getChildCount(); i++) if (s.pull.getChildAt(i) instanceof WebView) s.pull.getChildAt(i).setBackgroundColor(bg);
+        }
+    }
+
     private void report(String k, String url) {
         if (url == null || url.startsWith("about:")) return;
         JSObject e = new JSObject(); e.put("key", k); e.put("url", url); notifyListeners("url", e);
@@ -211,10 +221,11 @@ public class TicketsPlugin extends Plugin {
     private int dp(int v) { return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getActivity().getResources().getDisplayMetrics()); }
 
     /** Chrome client of a site and of its pop-ups: a new window opens as an in-app browser over the site. */
-    private WebChromeClient chrome(Site s, String k, boolean dark) {
+    private WebChromeClient chrome(Site s, String k) {
         Activity a = getActivity();
         return new WebChromeClient() {
             @Override public boolean onCreateWindow(WebView v, boolean dialog, boolean user, Message msg) {
+                boolean dark = AppActivity.isDark(a);
                 WebView pw = new WebView(a); pw.setVerticalScrollBarEnabled(false); pw.setHorizontalScrollBarEnabled(false);
                 setup(pw, dark);
                 pw.setWebChromeClient(this);
@@ -298,7 +309,7 @@ public class TicketsPlugin extends Plugin {
                 pop.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)));
                 pop.addView(pw, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
                 pw.setWebChromeClient(new WebChromeClient() {
-                    @Override public boolean onCreateWindow(WebView v2, boolean d2, boolean u2, Message m2) { return chrome(s, k, dark).onCreateWindow(v2, d2, u2, m2); }
+                    @Override public boolean onCreateWindow(WebView v2, boolean d2, boolean u2, Message m2) { return chrome(s, k).onCreateWindow(v2, d2, u2, m2); }
                     @Override public void onCloseWindow(WebView w) { int i = s.popWebs.indexOf(w); if (i >= 0) { while (s.popWebs.size() > i) closeTopPop(s); } }
                     @Override public void onReceivedTitle(WebView w, String t) { String u = w.getUrl(); Uri p = u == null ? null : Uri.parse(u); addr.setText(p != null && p.getHost() != null ? p.getHost() : (t == null ? "" : t)); }
                 });
@@ -345,7 +356,7 @@ public class TicketsPlugin extends Plugin {
         site.box = box;
         site.pull = pull;
         site.web = web;
-        web.setWebChromeClient(chrome(site, k, dark));
+        web.setWebChromeClient(chrome(site, k));
         if (url != null) web.loadUrl(url);
         /* Back: closes a pop-up (or goes back inside it), then the previous page in the site, and from its first page closes the screen */
         Runnable goBack = () -> {

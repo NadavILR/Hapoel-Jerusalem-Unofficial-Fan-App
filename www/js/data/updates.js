@@ -50,6 +50,12 @@ async function fromAtom() {
   try { const e = t.split('<entry>').find(x => x.includes('/releases/tag/' + best.tag + '"')), c = e && /<content[^>]*>([\s\S]*?)<\/content>/.exec(e); if (c) notes = notesOf([...unHtml(c[1]).matchAll(/<(li|h3)[^>]*>([\s\S]*?)<\/\1>/g)].map(m => (m[1] === 'h3' ? '### ' : '- ') + unHtml(m[2].replace(/<[^>]+>/g, '')).trim()).join('\n')).he; } catch (_) { }
   return { v: best.v, url: DL + best.tag + '/hapoel-jerusalem-v' + best.v + '.apk', notes, pre: /-(beta|alpha)$/.test(best.tag), alpha: /-alpha$/.test(best.tag) };
 }
+/* מסך הבדיקה: הגרסה האחרונה של הערוץ (בטא / רשמית), גם אם היא כבר מותקנת */
+export async function releaseFor(beta) {
+  const d = JSON.parse(await getText('https://api.github.com/repos/' + REPO + '/releases' + (beta ? '?per_page=10' : '/latest'))), l = (Array.isArray(d) ? d : [d]).filter(j => !j.draft && !!j.prerelease === beta), j = l.sort((a, b) => vcmp(relVer(b.tag_name), relVer(a.tag_name)))[0];
+  if (!j) return null; const n = notesOf(j.body), a = (j.assets || []).find(x => /\.apk$/i.test(x.name || ''));
+  return { v: relVer(j.tag_name), url: a ? a.browser_download_url : '', notes: n.he, notesEn: n.en, pre: beta };
+}
 export async function latestRelease() { try { const r = await fromApi(); if (r) return r; } catch (e) { } return fromAtom(); }
 /* 'new' + הגרסה, 'none', או 'fail' */
 export async function checkUpdate() {

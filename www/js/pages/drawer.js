@@ -77,7 +77,7 @@ export default function Drawer({ onClose }) {
   const tapTitle = () => { const t = Date.now(); taps.current = taps.current.filter(x => t - x < 700).concat(t); if (taps.current.length < 3) return; taps.current = []; setTest(true); };
   const clearAll = () => { if (!A.notes.length || clr) return; setClr('out'); setTimeout(() => { A.setNotes([]); setClr('done'); }, Math.min(list.length, 8) * 40 + 280); };
   useEffect(() => { const k = e => { if (e.key === 'Escape') onClose(); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, []);
-  return portal(html`<${Fragment}><div class="scrim" onClick=${onClose}></div>
+  return portal(html`<${Fragment}><div class="scrim nc-b" onClick=${onClose}></div>
     <div role="dialog" aria-modal="true" aria-label="מרכז התראות" class="nc">
       <header class="nc-h"><h2 onClick=${tapTitle}>מרכז התראות</h2><button onClick=${onClose} aria-label="סגירה" class="icon-btn press"><${Icon} n="x" s=${22}/></button></header>
       <div class="nc-l">${list.length && !clr ? html`<p class="nc-n">החליקו התראה הצידה כדי למחוק אותה</p>` : null}
