@@ -82,8 +82,14 @@ export function FullPage({ title, onClose, children, right }) {
 /* תקציר יוטיוב בחלון בתוך האפליקציה */
 export const VIDC = { close: null };
 export function VideoPop({ id, title, onClose }) {
+  /* כל עוד התקציר פתוח, העמוד שמתחתיו נעול: בלי גלילה (גם כשמחליקים על הסרטון עצמו) ובלי משיכה לרענון */
+  const box = useRef(null);
+  useLayoutEffect(() => {
+    const c = document.documentElement.classList, e = box.current, stop = x => x.stopPropagation(); c.add('vid-on'); e && e.addEventListener('touchstart', stop, { passive: true });
+    return () => { c.remove('vid-on'); e && e.removeEventListener('touchstart', stop); };
+  }, []);
   useEffect(() => { VIDC.close = onClose; const k = e => { if (e.key === 'Escape') onClose(); }; document.addEventListener('keydown', k); return () => { VIDC.close = null; document.removeEventListener('keydown', k); }; }, []);
-  return portal(html`<div class="vid" onClick=${onClose} role="dialog" aria-modal="true" aria-label=${title}><div style=${{ width: '100%', maxWidth: 860 }} class="pop-in" onClick=${e => e.stopPropagation()}>
+  return portal(html`<div ref=${box} class="vid" onClick=${onClose} role="dialog" aria-modal="true" aria-label=${title}><div style=${{ width: '100%', maxWidth: 860 }} class="pop-in" onClick=${e => e.stopPropagation()}>
     <div class="row between white" style=${{ marginBottom: 8 }}><div class="t-s md trunc">${title}</div><button onClick=${onClose} aria-label="סגירה" class="icon-btn sm press" style=${{ background: 'rgb(255 255 255 / .14)' }}><${Icon} n="x" s=${20}/></button></div>
     <div class="fr"><iframe src=${'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1&autoplay=1'} title=${title} referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen></iframe></div></div></div>`);
 }
