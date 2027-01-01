@@ -1,7 +1,7 @@
 // Service worker: works offline after the first visit.
 // data.json is network-first (fresh results when online, last copy when offline);
 // everything else is cache-first with a background refresh.
-const CACHE = 'hpj-v3.13';
+const CACHE = 'hpj-v3.14';
 const CORE = [
   './', './index.html', './manifest.webmanifest', './data.json', './crests.json', './photos.json',
   './pl/26038.webp', './pl/26039.webp', './pl/26040.webp', './pl/26041.webp', './pl/26042.webp', './pl/26043.webp', './pl/26044.webp', './pl/26045.webp', './pl/26046.webp', './pl/26047.webp', './pl/26048.webp', './pl/26049.webp', './pl/26132.webp', './pl/26156.webp', './pl/27222.webp',

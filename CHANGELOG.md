@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.14
+
+גרסת בטא (ניסיונית). אנימציית הפתיחה מופיעה גם כשפותחים את האפליקציה מהווידג'טים, ואחריה נפתח העמוד שנבחר: שורת המשחק פותחת את עמוד המשחק, שורת התארים בווידג'ט השעון פותחת את אודות המועדון, וכל השאר בווידג'ט השעון פותח את עמוד הבית. האנימציה מחכה עד שהעמוד מוכן, כדי שעמוד הבית לא יופיע לרגע לפניו.
+@en: Beta (experimental). The opening animation now also appears when the app is opened from the widgets, and the chosen page opens after it: the game row opens the game page, the titles row in the clock widget opens About the club, and the rest of the clock widget opens the home page. The animation waits until the page is ready, so the home page does not flash before it.
+
 ## 3.13
 
 גרסת בטא (ניסיונית). אנימציית הפתיחה מופיעה עכשיו ישר כשפותחים את האפליקציה, בלי מסך הטעינה של אנדרואיד ובלי מסך שחור לפניה. האפליקציה נטענת מתחת לאנימציה ונחשפת רק כשהעמוד מוכן.
