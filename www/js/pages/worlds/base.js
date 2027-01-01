@@ -1,4 +1,5 @@
 /* הבסיס המשותף לעיצובים שיש להם עולם משלהם: נתונים, מסננים, טבלאות וקישורים. כל עיצוב מסדר ומצייר אותם בעצמו (css/worlds.css) */
+import { mark, restore } from '../../ui/spot.js';
 import { demoFirst, staffGroups } from '../../data/store.js';
 import { useView, ViewBtn, Calendar } from '../looks/cal.js';
 import { useEffect, useRef, useMemo } from '../../ui/html.js';
@@ -47,17 +48,17 @@ export const top = k => season('all').pl.slice().sort((a, b) => b.avg[k] - a.avg
 export const useSeason = () => useMemo(() => season('all'), [DB.PL.length, DB.F.filter(f => f.r).length]);
 
 /* לוח המשחקים: סינון לפי מפעל, מעבר אל המשחק הבא, וחזרה למקום שבו היו */
-const MEM = { fl: 'all', y: 0, k: 'league' };
+const MEM = { fl: 'all', at: null, k: 'league' };
 export function useSched({ def = 'list', at = .3 } = {}) {
   const [vw, setVw] = useView(def), jump = vw === 'list';
   const A = useApp(), now = useNow(30000), [fl, setFl0] = useState(MEM.fl), ref = useRef(null), done = useRef(false), was = useRef(fl);
   const LV = A.live && A.live.status === 'live' && A.live.r ? A.live : null, ls = DB.F.filter(f => fl === 'all' || f.c === fl).sort((a, b) => a.t - b.t), nx = ls.find(f => !f.r && !isPend(f, now)), monthOf = t => fmt.month(t) + ' ' + fmt.dmy(t).slice(-4);
   const go = () => { const e = ref.current; if (jump && e && e.offsetHeight) { /* offsetTop ולא getBoundingClientRect: האלמנט עוד בתנועת הכניסה שלו */ let y = 0; for (let x = e; x; x = x.offsetParent) y += x.offsetTop; window.scrollTo(0, y - innerHeight * at); return true; } window.scrollTo(0, 0); return !jump; };
-  useEffect(() => { const y = A.returning() && MEM.y; MEM.y = 0; let n = 0; const f = () => { if (done.current) return true; if (y && document.body.scrollHeight > y) { window.scrollTo(0, y); return done.current = true; } return done.current = go(); }; if (f()) return; const t = setInterval(() => { if (f() || ++n > 20) clearInterval(t); }, 150); return () => clearInterval(t); }, []);
+  useEffect(() => { const s = A.returning() && MEM.at; MEM.at = null; if (s) { done.current = true; return restore(s); } let n = 0; const f = () => done.current || (done.current = go()); if (f()) return; const t = setInterval(() => { if (f() || ++n > 20) clearInterval(t); }, 150); return () => clearInterval(t); }, []);
   useEffect(() => { if (was.current !== fl) { was.current = fl; go(); } }, [fl]);
   const wv = useRef(vw); useEffect(() => { if (wv.current !== vw) { wv.current = vw; done.current = true; go(); } }, [vw]);
   const items = [['all', 'הכל'], ...Object.keys(COMPS).filter(k => DB.F.some(f => f.c === k)).map(k => [k, CN[k] || COMPS[k]])];
-  const lv = f => LV && LV.app === f.id ? LV : null, open = f => { MEM.y = scrollY; A.openGame(f); };
+  const lv = f => LV && LV.app === f.id ? LV : null, open = f => { MEM.at = mark(f.id); A.openGame(f); };
   return { A, now, fl, ls, nx, LV, ref, lv, open, cal: vw === 'cal' && ls.length ? html`<${Calendar} ls=${ls} nx=${nx} lv=${lv} now=${now} open=${open}/>` : null, ms: months(ls, monthOf), rec: a => { const r = a.filter(f => f.r), w = r.filter(won).length; return r.length ? { w, l: r.length - w } : null; },
     bar: html`<${ViewBtn} view=${vw} setView=${setVw}/><${HeaderSlot}><${Chips} items=${items} val=${fl} set=${k => { MEM.fl = k; setFl0(k); }} label="מפעל"/><//>`, vw, none: ls.length ? null : html`<${Empty} title=${'עונת ' + SEASON} sub="לוח המשחקים עוד לא נטען לאפליקציה."/>` };
 }

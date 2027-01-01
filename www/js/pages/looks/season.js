@@ -1,7 +1,8 @@
 /* עמודי הנתונים (מתוך "עוד" וממסך הבית): סטטיסטיקה, תקצירים וחדשות.
    הפתיח של הסטטיסטיקה (Stats) וצורת המספרים (Num) באים מהעיצוב עצמו; הסידור והצבעים ב-css/looks.css */
 import { html, useState, cx, useApp, Crest, Photo, compLabel, won, fmt, tap, split, isEn, Icon, Score, DB } from './common.js';
-import { useEffect } from '../../ui/html.js';
+import { useLayoutEffect } from '../../ui/html.js';
+import { mark, restore } from '../../ui/spot.js';
 import { Chips, HeaderSlot, Empty, ExtLink, Src, VideoPop } from '../../ui/kit.js';
 import { hasHeb } from '../../core/i18n.js';
 import { ME, COMPS, CN } from '../../data/constants.js';
@@ -12,12 +13,12 @@ import { getDesign, isAir } from '../../core/design.js';
 import { AirStats } from '../air.js';
 import { WORLDS } from '../worlds/index.js';
 
-const MEM = { c: 'all', k: 'pts', v: 'all', y: {} };
+const MEM = { c: 'all', k: 'pts', v: 'all', at: {} };
 /* חזרה מעמוד משחק או שחקן: למקום שבו היו */
 function useSpot(id) {
   const A = useApp();
-  useEffect(() => { const y = MEM.y[id]; if (y && A.returning()) window.scrollTo(0, y); MEM.y[id] = 0; }, []);
-  return fn => { MEM.y[id] = window.scrollY; fn(); };
+  useLayoutEffect(() => { const s = MEM.at[id]; MEM.at[id] = null; if (s && A.returning()) return restore(s); }, []);
+  return (fn, g) => { MEM.at[id] = mark(g); fn(); };
 }
 const Plain = ({ v }) => html`<span class="num ltr">${v}</span>`;
 const Box = ({ t, cls, children }) => html`<section class=${cx('glass r-lg sx-b', cls)}><h2 class="sec-t">${t}</h2>${children}</section>`;
@@ -64,7 +65,7 @@ export function ClipsPage() {
   return html`<div class="sx sx-clips">
     ${!all.length ? html`<${Empty} title="אין עדיין תקצירים" sub="תקצירי המשחקים יופיעו כאן אחרי שיעלו ליוטיוב."/>` : html`<${HeaderSlot}><${Chips} items=${compItems(all)} val=${c} set=${setC} label="מפעל"/><//>
     <div key=${c} class="sx-vids">${ls.map((f, i) => html`<article key=${f.id} class=${cx('sx-v', won(f) ? 'w' : 'l')}><button onClick=${() => setVid(f)} aria-label=${'תקציר המשחק' + ' ' + f.o}><${Thumb} g=${f}/></button>
-      <div class="t" ...${tap(() => keep(() => A.openGame(f)))}><${Crest} n=${f.o} s=${34}/><span><b>${f.o}</b><i>${fmt.dm(f.t)} · ${i ? CN[f.c] || COMPS[f.c] : compLabel(f)}</i></span><${Score} r=${f.r} h=${f.h}/></div></article>`)}</div>
+      <div class="t" data-gid=${f.id} ...${tap(() => keep(() => A.openGame(f), f.id))}><${Crest} n=${f.o} s=${34}/><span><b>${f.o}</b><i>${fmt.dm(f.t)} · ${i ? CN[f.c] || COMPS[f.c] : compLabel(f)}</i></span><${Score} r=${f.r} h=${f.h}/></div></article>`)}</div>
     <${Src}>התקצירים: יוטיוב – ערוץ הפועל ירושלים, מנהלת הליגה והיורוקאפ<//>`}
     ${vid ? html`<${VideoPop} id=${ytId(vid)} title=${vid.h ? ME + ' – ' + vid.o : vid.o + ' – ' + ME} onClose=${() => setVid(null)}/>` : null}</div>`;
 }

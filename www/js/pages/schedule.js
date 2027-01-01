@@ -1,27 +1,28 @@
 /* לוח המשחקים: הבאים / הקודמים, סינון לפי מפעל. אריח תאריך אדום – בית, דיו – חוץ */
 import { venueName } from '../core/i18n.js';
-import { html, useState, useEffect, Fragment, cx } from '../ui/html.js';
+import { html, useState, useLayoutEffect, Fragment, cx } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
 import { useApp, Crest, Seg, Chips, HeaderSlot, Empty, ExtLink, Src } from '../ui/kit.js';
 import { COMPS, CN, LINKS } from '../data/constants.js';
 import { DB, compLabel, won } from '../data/store.js';
 import { useView, ViewBtn, Calendar } from './looks/cal.js';
+import { mark, restore } from '../ui/spot.js';
 import { H, fmt, SEASON } from '../core/env.js';
 
-const MEM = { tab: 'up', fl: 'all', y: 0 };
+const MEM = { tab: 'up', fl: 'all', at: null };
 const isPend = (f, now) => !f.r && f.t < now - 4 * H;
 const monthOf = t => fmt.month(t) + ' ' + fmt.dmy(t).slice(-4);
 export default function Schedule() {
   const A = useApp(), [tab, setTab0] = useState(MEM.tab), [fl, setFl0] = useState(MEM.fl), [vw, setVw0] = useView(), setVw = k => { setVw0(k); window.scrollTo(0, 0); }, cal = vw === 'cal';
   const setTab = k => { MEM.tab = k; setTab0(k); window.scrollTo(0, 0); }, setFl = k => { MEM.fl = k; setFl0(k); };
   /* חזרה מעמוד משחק: למקום שבו היו ברשימה. כל כניסה אחרת – מראש העמוד */
-  useEffect(() => { if (MEM.y && A.returning()) window.scrollTo(0, MEM.y); MEM.y = 0; }, []);
+  useLayoutEffect(() => { const s = MEM.at; MEM.at = null; if (s && A.returning()) return restore(s); }, []);
   const now = Date.now(), comps = Object.keys(COMPS).filter(c => DB.F.some(f => f.c === c));
   /* משחק בלייב מופיע גם בהבאים וגם בתוצאות, עם התוצאה העדכנית */
   const LV = A.live && A.live.status === 'live' && A.live.r ? A.live : null, isLv = f => !!LV && LV.app === f.id;
   const ls = DB.F.filter(f => (isLv(f) || (!f.r && !isPend(f, now)) === (tab === 'up')) && (fl === 'all' || f.c === fl)).sort((a, b) => tab === 'up' ? a.t - b.t : b.t - a.t);
   const cl = DB.F.filter(f => fl === 'all' || f.c === fl).sort((a, b) => a.t - b.t);
-  const open = f => { MEM.y = window.scrollY; A.openGame(f); };
+  const open = f => { MEM.at = mark(f.id); A.openGame(f); };
   return html`<div>
     <${ViewBtn} view=${vw} setView=${setVw}/><${HeaderSlot}>${cal ? null : html`<div style=${{ paddingBottom: 8 }}><${Seg} items=${[['up', 'המשחקים הבאים'], ['past', 'תוצאות']]} val=${tab} set=${setTab} label="תצוגה"/></div>`}
       <${Chips} items=${[['all', 'הכל'], ...comps.map(k => [k, CN[k] || COMPS[k]])]} val=${fl} set=${setFl} label="מפעל"/><//>
@@ -31,7 +32,7 @@ export default function Schedule() {
     <div key=${tab + fl} class="stack-s stg">${ls.length ? ls.map((f, i) => {
       const mo = monthOf(f.t), newMo = !i || monthOf(ls[i - 1].t) !== mo, w = won(f), pend = isPend(f, now);
       return html`<${Fragment} key=${f.id}>${newMo ? html`<div class="month">${mo}</div>` : null}
-        <div role="button" tabindex="0" onClick=${() => open(f)} onKeyDown=${e => e.key === 'Enter' && open(f)} class="glass lite r-md pad-s row press cv" style=${{ gap: 12, cursor: 'pointer' }}>
+        <div data-gid=${f.id} role="button" tabindex="0" onClick=${() => open(f)} onKeyDown=${e => e.key === 'Enter' && open(f)} class="glass lite r-md pad-s row press cv" style=${{ gap: 12, cursor: 'pointer' }}>
           <div class=${cx('dt', f.h ? 'dt-h' : 'dt-a')}><div class="w">${fmt.wd(f.t)}</div><div class="d num">${fmt.day(f.t)}</div><div class="h num">${f.tbd ? 'לא סופי' : fmt.time(f.t)}</div></div>
           <${Crest} n=${f.o} s=${34}/>
           <div class="grow sch-t"><div class="b trunc">${f.o}</div><div class="t-xs mu trunc">${compLabel(f)}</div>${f.v ? html`<div class="t-xs mu row trunc" style=${{ gap: 3 }}><${Icon} n="pin" s=${11}/><span class="trunc">${venueName(f.v)}</span></div>` : null}</div>

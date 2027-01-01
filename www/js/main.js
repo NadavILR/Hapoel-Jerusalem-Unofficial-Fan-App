@@ -48,7 +48,7 @@ const DATA = [['stats', 'סטטיסטיקה', 'chart', 'העונה במספרי�
 const TITLES = { stats: 'סטטיסטיקה', clips: 'תקצירים', news: 'חדשות המועדון', about: 'אודות המועדון', stick: 'אלבום המדבקות', more: 'עוד', sched: 'משחקים ותוצאות', stand: 'טבלאות', roster: 'סגל הקבוצה', mytix: 'הכרטיסים שלי', tix: 'כרטיסים', shop: 'חנות המועדון', mem: 'מנוי ואזור אישי' };
 const TK = () => plug('Tickets');
 /* העמודים שנפתחים מעמוד "עוד" – כפתור החזרה שלהם מחזיר לשם */
-const SUB = ['mytix', 'tix', 'shop', 'mem', 'stats', 'clips', 'news', 'about', 'stick'], SITES = ['tix', 'shop', 'mem'];
+const SUB = ['mytix', 'tix', 'shop', 'mem', 'stats', 'clips', 'news', 'about', 'stick'], SITES = ['tix', 'shop', 'mem'], isStore = k => k === 'tix' || k === 'shop';
 
 /* משיכה למטה לרענון */
 const PULL = '#hd .logo, main.wrap, .pull-bar';
@@ -215,14 +215,14 @@ function App() {
   /* כרטיסים / חנות / מנוי באנדרואיד: חלון נייטיב לכל אתר (עם משיכה לרענון), מעל האפליקציה וסרגל הניווט גלוי מתחתיו */
   const OVL = { tix: LINKS.tickets, shop: EXT.shop, mem: EXT.mem }, isOvl = k => !!(TK() && OVL[k]);
   const ovlShow = (k, home) => { const T = TK(); if (T) return T.show({ key: k, url: OVL[k], bottom: botPx(), top: topPx(), home }); };
-  useEffect(() => { const T = TK(); if (!T) return; T.preload({ url: LINKS.tickets }).catch(() => { }); let h; try { h = T.addListener('closed', e => { const k = (e && e.key) || 'tix'; setPg(x => x === k ? 'more' : x); }); } catch (e) { } return () => { try { h && h.then ? h.then(r => r.remove()) : h && h.remove && h.remove(); } catch (e) { } }; }, []);
+  useEffect(() => { const T = TK(); if (!T) return; /* הכרטיסים והחנות נטענים מראש ברקע, כך שהם נפתחים מיד */ let shopT; T.preload({ key: 'tix', url: OVL.tix }).catch(() => { }).then(() => { shopT = setTimeout(() => T.preload({ key: 'shop', url: OVL.shop }).catch(() => { }), 2500); }); let h; try { h = T.addListener('closed', e => { const k = (e && e.key) || 'tix'; setPg(x => x === k ? 'more' : x); }); } catch (e) { } return () => { clearTimeout(shopT); try { h && h.then ? h.then(r => r.remove()) : h && h.remove && h.remove(); } catch (e) { } }; }, []);
   const setMenu = v => { const T = TK(); if (v && isOvl(pg)) T.hide().catch(() => { }); if (!v && menu && isOvl(pg)) ovlShow(pg, false).catch(() => { }); setMenu0(v); };
   /* ret: חזרה (לא מעבר) – העמוד שנפתח משחזר את המקום שבו היו */
   const go = (p, a, ret) => {
     retR.current = ret === true; setMenu0(false); const T = TK();
     if (isOvl(p)) { ovlShow(p, pg === p).catch(() => location.assign(OVL[p])); setPg(p); setGame(null); setPlayer(null); return; }
     /* בדפדפן: אתרי הכרטיסים והחנות אוסרים הצגה בתוך אתר אחר – נפתחים בלשונית חדשה */
-    if (p === 'tix' || p === 'shop') { window.open(p === 'tix' ? LINKS.tickets : EXT.shop, '_blank', 'noopener'); return; }
+    if (isStore(p)) { window.open(OVL[p], '_blank', 'noopener'); return; }
     if (T) T.hide().catch(() => { });
     FR.n = 0; FR.skip = 0; plFrom.current = null; const set = () => { if (SUB.includes(p)) subFrom.current = pg === 'home' || pg === 'sched' ? pg : 'more'; setPg(p); setArg(a || null); setGame(null); setPlayer(null); window.scrollTo(0, 0); };
     if (isAir() && (p !== pg || game || player)) air.wipe(set, p, pg); else set();
@@ -287,7 +287,7 @@ function App() {
   const dockL = !upd && L && L.status === 'live' && !(game && game.id === L.app) && !(pg === 'home' && !game && !player) ? L : null, dockG = dockL ? DB.F.find(f => f.id === dockL.app) : null;
   useLayoutEffect(() => { document.documentElement.classList.toggle('ld-on', !!(dockL && dockG)); }, [!!(dockL && dockG)]);
   useEffect(() => { if (isOvl(pg) && !menu) { const x = ovlShow(pg, false); if (x && x.catch) x.catch(() => { }); } }, [!!(dockL && dockG)]);
-  const navOn = pg === 'more' || SUB.includes(pg) ? 'more' : pg, navI = NAV.findIndex(x => x[0] === navOn), unread = notes.filter(n => !n.r).length, ext = ['shop', 'mem'].includes(pg);
+  const navOn = pg === 'more' || SUB.includes(pg) ? 'more' : pg, navI = NAV.findIndex(x => x[0] === navOn), unread = notes.filter(n => !n.r).length, ext = pg === 'mem';
   const navGo = k => { go(k); if (k === 'home') tapHome(); };
   const A = { returning: () => retR.current, pg, go, navGo, openGame, openPlayer, back, toast, rem, togRem, notes, setNotes, pf, setPf, perm, setPerm, notify, live: L, refresh, checkUpdate: checkUpd, openSettings: () => setSettings(true), openNotifSettings: () => setSettings('notif'), openDrawer: () => setDrawer(true), storyUI };
   /* בעמוד משחק: המפעל והשלב ככותרת, והמשחק (בשמות המלאים) ככותרת משנה */
@@ -297,10 +297,10 @@ function App() {
   useEffect(() => { if (pg === 'stick' && !(X && X.Stickers)) setPg('more'); });
   /* בעיצובים שיש להם עמודים משלהם "חזרה" הוא חץ בכותרת, רק בעמודים הפנימיים. בעמודים הראשיים (אלה שבפס הניווט) מופיע הסמל, כמו ב"ללא רקע" */
   const inner = !!(game || player || SUB.includes(pg));
-  const page = game ? html`<${Game} g=${game} Hero=${X && X.GameHero}/>` : player ? html`<${Player} p=${player} Hero=${X && X.PlayerHero}/>` : X && pg === 'home' ? html`<${X.Home}/>` : X && pg === 'sched' ? html`<${X.Sched}/>` : X && pg === 'stand' ? html`<${X.Stand} arg=${arg}/>` : X && pg === 'roster' ? html`<${X.Squad}/>` : X && pg === 'more' ? html`<${X.Guide}/>` : pg === 'stick' ? (X && X.Stickers ? html`<${X.Stickers}/>` : null) : pg === 'home' ? html`<${Home}/>` : pg === 'sched' ? html`<${Schedule}/>` : pg === 'stand' ? html`<${Standings} arg=${arg}/>` : pg === 'roster' ? html`<${Roster}/>` : pg === 'more' ? html`<${MorePage} go=${go} settings=${() => setSettings(true)}/>` : pg === 'stats' ? html`<${StatsPage}/>` : pg === 'clips' ? html`<${ClipsPage}/>` : pg === 'news' ? html`<${NewsPage}/>` : pg === 'about' ? html`<${AboutPage}/>` : pg === 'mytix' ? html`<${MyTickets}/>` : pg === 'tix' || isOvl(pg) ? html`<div class="t-s mu" style=${{ textAlign: 'center', padding: 40 }}>טוען את האתר…</div>` : html`<${External} k=${pg}/>`;
+  const page = game ? html`<${Game} g=${game} Hero=${X && X.GameHero}/>` : player ? html`<${Player} p=${player} Hero=${X && X.PlayerHero}/>` : X && pg === 'home' ? html`<${X.Home}/>` : X && pg === 'sched' ? html`<${X.Sched}/>` : X && pg === 'stand' ? html`<${X.Stand} arg=${arg}/>` : X && pg === 'roster' ? html`<${X.Squad}/>` : X && pg === 'more' ? html`<${X.Guide}/>` : pg === 'stick' ? (X && X.Stickers ? html`<${X.Stickers}/>` : null) : pg === 'home' ? html`<${Home}/>` : pg === 'sched' ? html`<${Schedule}/>` : pg === 'stand' ? html`<${Standings} arg=${arg}/>` : pg === 'roster' ? html`<${Roster}/>` : pg === 'more' ? html`<${MorePage} go=${go} settings=${() => setSettings(true)}/>` : pg === 'stats' ? html`<${StatsPage}/>` : pg === 'clips' ? html`<${ClipsPage}/>` : pg === 'news' ? html`<${NewsPage}/>` : pg === 'about' ? html`<${AboutPage}/>` : pg === 'mytix' ? html`<${MyTickets}/>` : isStore(pg) || isOvl(pg) ? html`<div class="t-s mu" style=${{ textAlign: 'center', padding: 40 }}>טוען את האתר…</div>` : html`<${External} k=${pg}/>`;
   /* בזמן משיכה לרענון (וגם בפתיחה): שלד שנבנה מהעמוד עצמו (ui/skeleton.js), ולכן הוא תמיד תואם לעמוד ולעיצוב. לפני שהנתונים נטענו העמוד
      נבנה מהעותק האחרון שנשמר (DB.shape). רק כשאין שום עותק והטעינה נמשכת יותר מרגע – מלבנים כלליים */
-  const [pull, setPull] = useState(false), load = status.loading && !game && !player && ['home', 'sched', 'stand', 'roster', ...(DB.shape ? ['stats', 'clips', 'news', 'stick'] : [])].includes(pg), skel = load && !DB.ok && !DB.shape, sk = !skel && pg !== 'tix' && (load || pull);
+  const [pull, setPull] = useState(false), load = status.loading && !game && !player && ['home', 'sched', 'stand', 'roster', ...(DB.shape ? ['stats', 'clips', 'news', 'stick'] : [])].includes(pg), skel = load && !DB.ok && !DB.shape, sk = !skel && !isStore(pg) && (load || pull);
   const skeleton = pg === 'home' ? html`<div class="stack sk-late" aria-busy="true" aria-label="טוען"><div class="sk" style=${{ height: 420, borderRadius: 16 }}></div><div class="grid2"><div class="sk" style=${{ height: 92 }}></div><div class="sk" style=${{ height: 92 }}></div></div><div class="sk" style=${{ height: 260 }}></div></div>` : html`<${Skel} n=${8} h=${pg === 'roster' ? 120 : 64}/>`;
 
   return html`<${AppCtx.Provider} value=${A}>

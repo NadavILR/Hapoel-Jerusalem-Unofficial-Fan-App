@@ -1,10 +1,10 @@
 /* חדשות המועדון, תקצירי יוטיוב ומובילי הקבוצה */
 import { getText, getJSON, decode } from '../core/net.js';
-import { LS, D } from '../core/env.js';
+import { LS, D, SEASON } from '../core/env.js';
 import { isEn } from '../core/i18n.js';
 import { ME, CLUB_NEWS, CLUB_NEWS_EN, isClubNews } from './constants.js';
 import { DB } from './store.js';
-import { norm, tokens } from './names.js';
+import { YTC, chansOf, pick, parseFeed, search, watch } from './clips.js';
 import { S365, QL } from './s365.js';
 
 /* ---------- חדשות המועדון: רק הכתבות של האתר הרשמי (https://hapoel.co.il/news/) ----------
@@ -28,43 +28,31 @@ export async function loadNews() {
 }
 
 /* ---------- תקצירים ---------- */
-const YTC = { il: 'UCNWMa_pdt1GIWH_zwbTldEQ', euro: 'UCpFqOv5z4WKps64GlQS4ytw', club: 'UCM2ng9CAAebh7NIK_CmcsxA' };
 const HLN = { euro: 'יורוקאפ', league: 'ליגת ווינר', wcup: 'גביע ווינר', cup: 'גביע המדינה', super: '', prep: '' };
 let HLC = null; const hlCache = () => HLC || (HLC = LS.get('hpj-hl', {}));
 /* קודם התקציר מערוץ הפועל (o:0), אחריו הקישור מהנתונים, ואחריו ערוץ המפעל (o:1) */
-export const hlOf = g => { const e = hlCache()[g.id]; if (e && e.o === 0 && e.u) return e.u; if (typeof g.hl === 'string' && g.hl) return g.hl; return (e && e.u) || ''; };
+const hlGet = g => { const e = hlCache()[g.id]; return e && (!e.t || Math.abs(e.t - g.t) < 3 * D) ? e : null; };
+export const hlOf = g => { const e = hlGet(g); if (e && e.o === 0 && e.u) return e.u; if (typeof g.hl === 'string' && g.hl) return g.hl; return (e && e.u) || ''; };
 export const ytId = g => { const m = /^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/.exec(hlOf(g)); return m ? m[1] : ''; };
 export const hlUrl = g => ytId(g) ? 'https://www.youtube.com/watch?v=' + ytId(g) : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(('תקציר ' + (g.h ? ME + ' ' + g.o : g.o + ' ' + ME) + ' ' + (HLN[g.c] || '')).trim());
-async function feed(ch) {
-  const x = await getText('https://www.youtube.com/feeds/videos.xml?channel_id=' + ch), out = [];
-  for (const m of x.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
-    const e = m[1], v = /<yt:videoId>([\w-]{11})<\/yt:videoId>/.exec(e), t = /<title>([\s\S]*?)<\/title>/.exec(e), p = /<published>([^<]+)<\/published>/.exec(e);
-    if (v && t) out.push({ v: v[1], t: decode(t[1]), p: p ? Date.parse(p[1]) : 0 });
-  }
-  return out;
-}
-function find(g, feeds, until) {
-  const ok = (v, u) => v.p >= g.t && v.p <= u, tk = tokens(g.o || ''), r = g.r || [];
-  const sc = t => { const m = /(\d{2,3})\s*[-–]\s*(\d{2,3})/.exec(t); return m && [+m[1], +m[2]].sort().join() === [r[0], r[1]].sort().join(); };
-  /* ערוץ הפועל: "… הפועל ירושלים נגד היריבה 84-73" – לפי התוצאה, עד 10 ימים אחרי המשחק */
-  const cl = (feeds.club || []).find(v => ok(v, g.t + 10 * D) && /נגד/.test(v.t) && sc(v.t));
-  if (cl) return { u: 'https://www.youtube.com/watch?v=' + cl.v, o: 0 };
-  const of = g.c === 'euro' ? (feeds.euro || []).find(v => ok(v, until) && /jerusalem/i.test(v.t) && / - /.test(v.t) && /round|game|playoff|final/i.test(v.t) && !/top \d|mvp/i.test(v.t))
-    : ['league', 'wcup', 'cup', 'super'].includes(g.c) ? (feeds.il || []).find(v => { const t = norm(v.t); return ok(v, until) && /תקציר/.test(t) && /ירושלים/.test(t) && (!tk.length || tk.some(w => t.includes(w))); }) : null;
-  return of ? { u: 'https://www.youtube.com/watch?v=' + of.v, o: 1 } : null;
-}
-let scannedAll = 0;
-/* משחקים שהסתיימו ואין להם עדיין תקציר מערוץ הפועל: בפעם הראשונה – כל העונה, אחר כך – 10 הימים האחרונים */
-export async function hlScan() {
-  const now = Date.now(), m = hlCache(), club = f => m[f.id] && m[f.id].o === 0;
-  const need = DB.F.filter(f => f.r && f.c !== 'prep' && now > f.t && !club(f) && (!scannedAll || now - f.t < 10 * D)); if (!need.length) return 0;
-  const chs = new Set(['club']); need.forEach(f => { if (now - f.t < 7 * D && !(typeof f.hl === 'string' && f.hl) && !m[f.id]) chs.add(f.c === 'euro' ? 'euro' : 'il'); });
-  const feeds = {}; await Promise.all([...chs].map(k => feed(YTC[k]).then(x => { feeds[k] = x; }).catch(() => { })));
-  if (feeds.club) scannedAll = 1;
-  let n = 0;
-  for (const f of need) {
-    const nx = DB.F.filter(x => x.t > f.t).sort((a, b) => a.t - b.t)[0], e = find(f, feeds, Math.min(f.t + 7 * D, nx ? nx.t : Infinity)), p = m[f.id];
-    if (e && (!p || p.u !== e.u)) { m[f.id] = e; n++; }
+/* חיפוש התקצירים של המשחקים שהסתיימו. קודם 15 הסרטונים האחרונים של כל ערוץ (בקשה קטנה), ולמשחק שלא נמצא בהם – חיפוש בתוך הערוצים
+   עצמם (data/clips.js), כך שגם משחק מתחילת העונה מקבל את התקציר שלו. משחק שיש לו תקציר רק מערוץ המפעל נבדק עוד 14 יום, עד שהתקציר
+   של המועדון עולה. משחק שלא נמצא לו כלום נבדק שוב: ביומיים הראשונים כל חצי שעה, עד שבועיים כל 6 שעות, ואחר כך פעם בשבוע */
+const NEW = 14 * D, hlWait = age => age < 2 * D ? 30 * 6e4 : age < NEW ? 6 * 36e5 : 7 * D;
+let scanning = null;
+export const hlScan = () => scanning || (scanning = scan().finally(() => { scanning = null; }));
+async function scan() {
+  const now = Date.now(), m = hlCache(), club = f => { const e = hlGet(f); return !!e && e.o === 0; };
+  const need = DB.F.filter(f => f.r && now > f.t && !club(f) && (now - f.t < NEW || !hlOf(f))).sort((a, b) => b.t - a.t); if (!need.length) return 0;
+  let n = 0; const put = (f, e) => { const p = hlGet(f); if (!p || p.u !== e.u && (e.o === 0 || p.o !== 0)) { m[f.id] = { u: e.u, o: e.o, t: f.t }; n++; } };
+  const fresh = need.filter(f => now - f.t < NEW), feeds = {};
+  await Promise.all([...new Set(fresh.flatMap(chansOf))].map(k => getText('https://www.youtube.com/feeds/videos.xml?channel_id=' + YTC[k]).then(x => { feeds[k] = parseFeed(x, decode); }).catch(() => { })));
+  for (const f of fresh) for (const k of chansOf(f)) { const v = pick(f, k, feeds[k] || []); if (v) { put(f, { u: watch(v.v), o: k === 'club' ? 0 : 1 }); break; } }
+  const tried = LS.get('hpj-hlm', {}), ask = need.filter(f => !club(f) && now - (tried[f.id] || 0) > hlWait(now - f.t));
+  if (ask.length) {
+    const { got, miss } = await search(ask, SEASON, getText);
+    for (const f of ask) { const e = got[f.id]; if (e) put(f, e); if (e && e.o || miss.includes(f.id)) tried[f.id] = now; else if (e) delete tried[f.id]; }
+    LS.set('hpj-hlm', tried);
   }
   if (n) LS.set('hpj-hl', Object.fromEntries(Object.entries(m).slice(-80)));
   return n;
