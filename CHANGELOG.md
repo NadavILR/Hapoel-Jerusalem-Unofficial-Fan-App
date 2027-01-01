@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.20
+
+גרסת בטא (ניסיונית). בהגדרות אפשר לבחור מצב תצוגה: לפי המכשיר, בהיר או כהה. לאנימציית הפתיחה יש גרסה למצב בהיר. מסך העדכון עוצב מחדש לכל אחד מהעיצובים: סטודיו, אלבום מדבקות, קלאסי - העיצוב המקורי וקלאסי - ללא רקע. הרקע שמאחורי מרכז ההתראות מטושטש כמו בתקצירים.
+@en: Beta (experimental). Settings now let you choose the appearance: device, light or dark. The opening animation has a light version. The update screen is redesigned for each of the designs: Studio, Sticker Album, Classic - Original Design and Classic - No Background. The background behind the notification center is blurred, as it is behind highlights.
+
 ## 3.19
 
 גרסת בטא (ניסיונית). כשפותחים תקציר או את מרכז ההתראות, העמוד שמתחת נעול ולא נגלל.
