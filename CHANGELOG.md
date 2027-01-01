@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.22
+
+גרסת בטא (ניסיונית). מסך העדכון עוצב מחדש, וכל עיצוב בנוי מהעמודים שלו באפליקציה. בסטודיו שחקן על הקיר ולידו מספר הגרסה בגדול. באלבום מדבקות זוג מדבקות גדולות, הגרסה המותקנת והחדשה. בקלאסי - העיצוב המקורי כרטיס זכוכית אדום עם הכפתור בתוכו, ואריחים שנפתחים בלחיצה. בקלאסי - ללא רקע כרטיסים בצבע מלא. התקדמות ההורדה מוצגת ברכיב נפרד, שונה בכל עיצוב. כשגוללים, פס עם מספר הגרסה יורד מהכותרת.
+@en: Beta (experimental). The update screen is redesigned, and each design builds it from its own pages in the app. Studio shows a player on the wall next to a big version number. Sticker Album shows a pair of big stickers, the installed version and the new one. Classic - Original Design has a red glass card with the button inside, and tiles that open with a tap. Classic - No Background has cards in solid color. Download progress has its own component, different in each design. As you scroll, a strip with the version number drops from the header.
+
 ## 3.21
 
 גרסת בטא (ניסיונית). במסך העדכון הכותרת מתכווצת לפס קצר ברגע שגוללים, ויש יותר מקום לקרוא מה חדש. באנימציית הפתיחה במצב בהיר הפסים אפורים בלבד.
