@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.17
+
+גרסת בטא (ניסיונית). כשחוזרים מעמוד משחק ללוח המשחקים ברשימה, חוזרים בדיוק לאותו מקום, בכל העיצובים. התקצירים של כל המשחקים הרשמיים ששוחקו העונה מופיעים עכשיו בעמודי המשחקים ובעמוד התקצירים: קודם מהערוץ של הפועל ירושלים, ואם אין שם, מהערוץ של מנהלת הליגה או של היורוקאפ. חנות המועדון נטענת מראש ברקע, כמו אתר הכרטיסים, ונפתחת מהר יותר.
+@en: Beta (experimental). Going back from a game page to the schedule list returns you to exactly the same place, in every design. Highlights of every official game played this season now appear on the game pages and on the highlights page: first from Hapoel Jerusalem's channel, and if there are none there, from the league's or the EuroCup's channel. The club shop now loads in advance in the background, like the tickets site, and opens faster.
+
 ## 3.16
 
 גרסת בטא (ניסיונית). בווידג'טים, כשהטלפון לאורך וגם לרוחב, החלקים שבפינות עוקבים אחרי הפינה המעוגלת של הווידג'ט עצמו. בעיצוב סטודיו הרווחים אחידים, השעון גדול יותר ומיושר לסמל ולתארים, וקוביות הספירה לאחור באותו גובה כמו הסמלים שלידן.
