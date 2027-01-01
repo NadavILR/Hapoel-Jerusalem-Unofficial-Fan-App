@@ -2,7 +2,7 @@
 import { isEn } from '../core/i18n.js';
 import { html, useState, useEffect, useRef, Fragment, cx, portal } from '../ui/html.js';
 import { Icon } from '../ui/icons.js';
-import { useApp, FullPage } from '../ui/kit.js';
+import { useApp, useLock, FullPage } from '../ui/kit.js';
 import { ME } from '../data/constants.js';
 import { DB, compLabel, crestNet } from '../data/store.js';
 import { plug, ago, dtf, fmt, H } from '../core/env.js';
@@ -72,6 +72,7 @@ function NotifTest({ onClose }) {
   </div><//>`;
 }
 export default function Drawer({ onClose }) {
+  useLock();
   const A = useApp(), [clr, setClr] = useState(''), [test, setTest] = useState(false), taps = useRef([]), list = A.notes.slice(0, 30);
   const tapTitle = () => { const t = Date.now(); taps.current = taps.current.filter(x => t - x < 700).concat(t); if (taps.current.length < 3) return; taps.current = []; setTest(true); };
   const clearAll = () => { if (!A.notes.length || clr) return; setClr('out'); setTimeout(() => { A.setNotes([]); setClr('done'); }, Math.min(list.length, 8) * 40 + 280); };

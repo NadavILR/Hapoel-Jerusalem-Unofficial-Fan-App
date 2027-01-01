@@ -215,7 +215,7 @@ main.wrap { box-sizing: border-box; width: 100%; min-height: calc(100vh - var(--
 @keyframes popOut { to { opacity: 0; transform: scale(.94) translateY(6px); } }
 
 /* ---------- שכבות: מסך מלא, גיליון, חלון ---------- */
-.scrim { position: fixed; inset: 0; z-index: 50; background: rgb(0 0 0 / .35); animation: fade .2s var(--ease) both; }
+.scrim { touch-action: none; position: fixed; inset: 0; z-index: 50; background: rgb(0 0 0 / .35); animation: fade .2s var(--ease) both; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 51; max-height: 92vh; overflow-y: auto; border-radius: 26px 26px 0 0; padding: 8px 0 calc(16px + var(--sab)); animation: sheetIn .32s var(--ease) both; }
 .sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: rgb(var(--tx-rgb) / .2); margin: 2px auto 10px; }
 .sheet .in { max-width: 640px; margin: 0 auto; padding: 0 16px; }
@@ -457,7 +457,7 @@ html.studio .tk-t { --n: 8px; padding: 0 14px 16px; gap: 12px; } html.studio .tk
 
 /* חלון וידאו */
 .vid { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgb(0 0 0 / .62); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); animation: fade .2s both; }
-html.vid-on { overflow: hidden; } .vid { touch-action: none; overscroll-behavior: contain; }
+html.pg-lock { overflow: hidden; } .vid { touch-action: none; overscroll-behavior: contain; }
 .vid .fr { width: 100%; max-width: 860px; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000; }
 .vid iframe { width: 100%; height: 100%; border: 0; }
 

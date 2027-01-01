@@ -81,12 +81,15 @@ export function FullPage({ title, onClose, children, right }) {
 }
 /* תקציר יוטיוב בחלון בתוך האפליקציה */
 export const VIDC = { close: null };
+/* כל עוד חלון פתוח, העמוד שמתחתיו לא נגלל */
+export const useLock = () => useLayoutEffect(() => { const c = document.documentElement.classList; c.add('pg-lock'); return () => c.remove('pg-lock'); }, []);
 export function VideoPop({ id, title, onClose }) {
-  /* כל עוד התקציר פתוח, העמוד שמתחתיו נעול: בלי גלילה (גם כשמחליקים על הסרטון עצמו) ובלי משיכה לרענון */
+  useLock();
+  /* משיכה על התקציר לא מרעננת את העמוד שמתחתיו */
   const box = useRef(null);
   useLayoutEffect(() => {
-    const c = document.documentElement.classList, e = box.current, stop = x => x.stopPropagation(); c.add('vid-on'); e && e.addEventListener('touchstart', stop, { passive: true });
-    return () => { c.remove('vid-on'); e && e.removeEventListener('touchstart', stop); };
+    const e = box.current, stop = x => x.stopPropagation(); e && e.addEventListener('touchstart', stop, { passive: true });
+    return () => { e && e.removeEventListener('touchstart', stop); };
   }, []);
   useEffect(() => { VIDC.close = onClose; const k = e => { if (e.key === 'Escape') onClose(); }; document.addEventListener('keydown', k); return () => { VIDC.close = null; document.removeEventListener('keydown', k); }; }, []);
   return portal(html`<div ref=${box} class="vid" onClick=${onClose} role="dialog" aria-modal="true" aria-label=${title}><div style=${{ width: '100%', maxWidth: 860 }} class="pop-in" onClick=${e => e.stopPropagation()}>
