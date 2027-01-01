@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.16
+
+גרסת בטא (ניסיונית). בווידג'טים, כשהטלפון לאורך וגם לרוחב, החלקים שבפינות עוקבים אחרי הפינה המעוגלת של הווידג'ט עצמו. בעיצוב סטודיו הרווחים אחידים, השעון גדול יותר ומיושר לסמל ולתארים, וקוביות הספירה לאחור באותו גובה כמו הסמלים שלידן.
+@en: Beta (experimental). In the widgets, with the phone upright or on its side, the parts in the corners follow the round corner of the widget itself. In the Studio design the spacing is even, the clock is larger and lines up with the crest and the titles, and the countdown boxes are as high as the crests beside them.
+
 ## 3.15
 
 גרסת בטא (ניסיונית). בווידג'טים, בכל העיצובים, צומצמו הרווחים המיותרים מעל ומתחת לאלמנטים, והתוכן גדל לתוך המקום שהתפנה: הספירה לאחור, סמלי הקבוצות, פרטי המשחק, הגביעים ושמות התארים.
