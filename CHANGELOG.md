@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.12
+
+גרסת בטא (ניסיונית). אנימציית פתיחה חדשה: סמל המועדון מסתובב כגוף תלת-ממדי מול פסים אדומים נעים, ובסוף עוברת עליו הברקה. נגיעה במסך מדלגת עליה, וכניסה ישר למשחק מהתראה או מווידג'ט לא מחכה לה. אפשר לבטל אותה בהגדרות, תחת "אנימציית פתיחה".
+@en: Beta (experimental). A new opening animation: the club crest turns as a solid, three-dimensional object in front of moving red stripes, and a glint passes over it at the end. Tap the screen to skip it; opening a game straight from a notification or a widget does not wait for it. It can be turned off in the settings, under "Opening animation".
+
 ## 3.11
 
 גרסת בטא (ניסיונית). תוקן הפרש של שנייה בין השעון לספירה לאחור בווידג'ט השעון: עכשיו השניות של שניהם משלימות תמיד לדקה שלמה (כשהשעון על 10, הספירה על 50), והם מתחלפים יחד. התיקון חל על ווידג'ט השעון המקורי ועל זה שמותאם לעיצוב, על ווידג'ט המשחק ועל הספירה לאחור באפליקציה. בנוסף, בווידג'טים שמותאמים לעיצוב הדקות, השעות והימים מתחלפים בדיוק עם השניות.
