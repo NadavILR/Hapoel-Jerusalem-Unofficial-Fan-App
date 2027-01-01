@@ -57,6 +57,7 @@ public class AppActivity extends BridgeActivity {
         registerPlugin(LiveActivityPlugin.class);
         alive++;
         boolean play = savedInstanceState == null && OpeningView.wanted(this, getIntent());
+        toPage = getIntent().getLongExtra(LiveGame.EXTRA_OPEN, 0) > 0 && getIntent().getLongExtra(LiveGame.EXTRA_OPEN, 0) != LiveGame.OPEN_HOME;
         super.onCreate(savedInstanceState);
         LiveActivityPlugin.fromIntent(getIntent());
         startOpening(play && bridge != null);
@@ -198,7 +199,19 @@ public class AppActivity extends BridgeActivity {
     void pageReady(boolean skip) {
         if (opening == null) { tellPageOpeningOver(); return; }
         if (skip) opening.skip();
+        else if (toPage) { // not the home page first and then a jump; but without a connection not for long
+            opening.postDelayed(this::pageOpened, 5000);
+            return;
+        }
         opening.ready();
+    }
+
+    /** Opened from a widget on a game or on the club's page: the page moves there once it has its data (LiveActivityPlugin.takeOpen). */
+    private boolean toPage;
+
+    void pageOpened() {
+        toPage = false;
+        if (opening != null) opening.ready();
     }
 
     /** It starts to fade out: the page's own entrance begins. */

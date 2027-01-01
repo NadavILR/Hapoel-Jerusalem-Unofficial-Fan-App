@@ -196,6 +196,8 @@ public class LiveActivityPlugin extends Plugin {
         if (pendingOpen > 0) r.put("t", pendingOpen);
         pendingOpen = 0;
         call.resolve(r);
+        // the page goes there now: a moment to draw it, under the opening animation
+        if (getActivity() instanceof AppActivity) getActivity().getWindow().getDecorView().postDelayed(((AppActivity) getActivity())::pageOpened, 300);
     }
 
     @PluginMethod
