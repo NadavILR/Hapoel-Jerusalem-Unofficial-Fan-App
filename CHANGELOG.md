@@ -3,6 +3,11 @@
 כל גרסה של האפליקציה מקבלת כאן פסקה משלה, והפסקה הזו מופיעה גם בעמוד הגרסה ב-GitHub Releases.
 הגרסה החדשה ביותר למעלה.
 
+## 3.24
+
+גרסת בטא (ניסיונית). במשחקי ליגת ווינר, השעה, התאריך והמחזור נלקחים קודם מאתר מנהלת הליגה. השעה מהאתר של הפועל נכנסת רק כשבמנהלת היא עוד לא סופית, ורק אם היא לאותו יום. אותו סדר חל גם על ההתראות על שינוי מועד, התזכורות, הלייב והווידג'טים. תוקן: משחק שנדחה הופיע פעמיים בלוח, בתאריך הישן ובתאריך החדש.
+@en: Beta (experimental). In Winner League games, the time, date and round now come first from the league administration's site. The time on Hapoel's site is used only while the administration's is not final, and only for the same day. The same order applies to schedule change notifications, reminders, live score and the widgets. Fixed: a postponed game appeared twice in the schedule, on the old date and on the new one.
+
 ## 3.23
 
 גרסת בטא (ניסיונית). מסך העדכון חזר לעיצוב של הגרסה הרשמית האחרונה, 3.8, בכל העיצובים.
