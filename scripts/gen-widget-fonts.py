@@ -56,3 +56,7 @@ build('HPJ Classic Digits','hpj_num_classic',[(b,D,1)],735,20,'Noto Sans Hebrew,
 build('HPJ Album Digits','hpj_num_album',[(sl,D,1)],700,35,'Secular One, Copyright 2016 The Secular One Project Authors')
 s=TTFont(F+'sofia-sans-extra-condensed-latin-800-normal.woff2')
 build('HPJ Studio Digits','hpj_num_studio',[(s,D,1)],680,20,N)
+
+# the app itself, "Sticker Album": Secular One has no equally wide digits, so the countdown and the game clock get these
+build('Secular Tab','hpj_tab_tmp',[(sl,NUM,1)],sl['hhea'].ascent,-sl['hhea'].descent,'Secular One, Copyright 2016 The Secular One Project Authors')
+w=TTFont(OUT+'hpj_tab_tmp.ttf'); w.flavor='woff2'; w.save(F+'secular-one-digits-tab.woff2'); os.remove(OUT+'hpj_tab_tmp.ttf')

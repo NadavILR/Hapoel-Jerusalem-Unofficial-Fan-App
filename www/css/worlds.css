@@ -4,6 +4,9 @@
 ========================================================================== */
 @font-face { font-family: "Secular One"; font-weight: 400; font-display: swap; src: url(../fonts/secular-one-hebrew-400-normal.woff2) format("woff2"); unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
 @font-face { font-family: "Secular One"; font-weight: 400; font-display: swap; src: url(../fonts/secular-one-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2011-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+/* ב-Secular One כל ספרה ברוחב אחר (ה-1 צרה), ולכן מספר שמתחלף כל שנייה היה זז. לספירה לאחור ולשעון המשחק: אותן ספרות, כולן באותו רוחב (scripts/gen-widget-fonts.py) */
+@font-face { font-family: "Secular Tab"; font-weight: 400; font-display: swap; src: url(../fonts/secular-one-digits-tab.woff2) format("woff2"); unicode-range: U+0030-0039; }
+html.album :is(.lk-cd .n, .hs-m b, .al-lv .al-pg > h2 b) { font-family: "Secular Tab", var(--kf); }
 /* ---------- משותף ---------- */
 html.wd #hd.bar { border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); } 
 html.wd body::before, html.wd .full-bg { background: var(--wall, var(--bg)); } html.wd main.wrap { padding-top: 0; padding-bottom: calc(var(--navh, 72px) + 24px); } html.wd main .sx { padding-top: 6px; }

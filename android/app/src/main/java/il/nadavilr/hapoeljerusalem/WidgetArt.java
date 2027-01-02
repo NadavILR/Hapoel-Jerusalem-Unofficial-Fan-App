@@ -495,19 +495,30 @@ final class WidgetArt {
         float two = Math.max(p.measureText("00"), Math.max(p.measureText(num[0]), p.measureText(num[1]))), r = (ink.height() * 1.15f + 6) * 30 / (float) Math.PI; // the next number is out of the window
         int d = 2 * (int) Math.ceil(r + two / 2 + 2);
         Bitmap b = Bitmap.createBitmap(c.getResources().getDisplayMetrics(), d, d, Bitmap.Config.ALPHA_8);
-        android.graphics.Canvas cv = new android.graphics.Canvas(b);
-        for (int s = 0; s < 60; s++) {
-            cv.save();
-            cv.rotate(-6 * s, d / 2f, d / 2f);
-            cv.drawText(num[s], d / 2f + r, d / 2f - (ink.top + ink.bottom) / 2f, p);
-            cv.restore();
-        }
+        numbers(new android.graphics.Canvas(b), num, d / 2f, r, (ink.top + ink.bottom) / 2f, p);
         v.setIcon(clock, "setSecondHand", android.graphics.drawable.Icon.createWithBitmap(b));
         v.setViewLayoutWidth(win, (float) Math.ceil(two) + 2, PX);
         v.setViewLayoutHeight(win, ink.height() + 2, PX);
         v.setViewLayoutWidth(clock, d, PX);
         v.setViewLayoutHeight(clock, d, PX);
         v.setViewLayoutMargin(clock, RemoteViews.MARGIN_RIGHT, r, PX); // centred, less this: the wheel's right side is in the middle
+    }
+
+    /**
+     * The sixty numbers round the wheel. They are drawn as shapes and not as text: text is put on whole pixels, and at each
+     * angle of the wheel that moves it another way – so the digits trembled by up to a pixel from one second to the next.
+     * {@code p}: aligned to the centre; {@code mid}: the middle of the digits, from their base line.
+     */
+    static void numbers(android.graphics.Canvas cv, String[] num, float centre, float r, float mid, android.graphics.Paint p) {
+        android.graphics.Path one = new android.graphics.Path();
+        for (int s = 0; s < 60; s++) {
+            p.getTextPath(num[s], 0, num[s].length(), 0, 0, one); // at 0, 0 the shape is the same for every second
+            one.offset(centre + r, centre - mid);
+            cv.save();
+            cv.rotate(-6 * s, centre, centre);
+            cv.drawPath(one, p);
+            cv.restore();
+        }
     }
 
     /** The clock is made smaller until it and the seconds beside it have all the room they need. */
