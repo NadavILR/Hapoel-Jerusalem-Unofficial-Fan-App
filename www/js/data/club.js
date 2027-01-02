@@ -2,8 +2,8 @@
    באנדרואיד בלבד (האתר לא מאפשר לדפדפן לקרוא את העמודים האלה). עמוד חלקי או שבור – לא נוגעים במה שיש */
 import { getText } from '../core/net.js';
 import { SEASON, ilToUtc, fmt } from '../core/env.js';
-import { DB } from './store.js';
-import { BK } from './basket.js';
+import { DB, bgId } from './store.js';
+import { BK, near } from './basket.js';
 import { api } from './s365.js';
 import { TEAM365, ME, CLUB_PAGES } from './constants.js';
 import { appName, tblKey, keyScore } from './names.js';
@@ -30,29 +30,35 @@ export function parseSchedule(doc, season = SEASON) {
   }
   return out;
 }
-/* 18:00 במשחק ישראלי שעוד לא שוחק: כך האתר מציג משחק שהשעה שלו עוד לא נקבעה. השעה נחשבת סופית רק אם גם אתר הליגה מציג שעה */
+/* 18:00 במשחק ישראלי שעוד לא שוחק: כך האתר מציג משחק שהשעה שלו עוד לא נקבעה. השעה נחשבת סופית רק אם גם אתר המנהלת מציג שעה */
 const IL_COMP = ['league', 'wcup', 'cup', 'super'];
 export const softTime = x => !x.r && IL_COMP.includes(x.c) && fmt.time(x.t) === '18:00';
+/* המועד של משחק בליגת ווינר: g – אתר המנהלת, x – האתר של הפועל. קודם המנהלת. השעה של הפועל נכנסת רק כשבמנהלת השעה עוד לא סופית, ובאתר
+   של הפועל כבר יש שעה אמיתית באותו יום. תאריך אחר באתר של הפועל הוא מועד ישן שעוד לא עודכן שם */
+export const leagueTime = (g, x) => !g.tm && !softTime(x) && fmt.dateKey(x.t) === fmt.dateKey(g.t) ? { t: x.t } : g.tm ? { t: g.t } : { t: g.t, tbd: 1 };
 const inEn = o => TEAM_NAMES.some(q => q[0] === o || q[1] === o);
 const sameOpp = (a, b) => a === b || keyScore(tblKey(a), tblKey(b)) > 0;
-/* לכל משחק בנתונים – השורה שלו באתר: אותו מפעל ואותה יריבה, הקרובה ביותר בתאריך (קודם אותה ביתיות); ואם שם היריבה נכתב אחרת – אותו מפעל באותו יום */
+/* לכל משחק בנתונים – השורה שלו באתר: אותו מפעל ואותה יריבה, הקרובה ביותר בתאריך (קודם אותה ביתיות); ואם שם היריבה נכתב אחרת – אותו מפעל באותו יום.
+   משחק ליגה שנדחה יכול להיות רחוק בחודשים מהמועד שבאתר: באותה ביתיות אין הגבלה על המרחק */
 export function matchGames(F, L) {
   const pairs = [], by = new Map(), used = new Set();
   F.forEach(f => L.forEach(x => {
     if (x.c && x.c !== f.c) return; const d = Math.abs(x.t - f.t), day = fmt.dm(x.t) === fmt.dm(f.t);
-    if (d < 90 * D && sameOpp(x.n, f.o)) pairs.push([d / D + (day || x.h === f.h ? 0 : 200), f, x]); else if (day) pairs.push([1000, f, x]);
+    if ((d < 90 * D || f.c === 'league' && x.h === f.h) && sameOpp(x.n, f.o)) pairs.push([d / D + (day || x.h === f.h ? 0 : 200), f, x]); else if (day) pairs.push([1000, f, x]);
   }));
   pairs.sort((a, b) => a[0] - b[0]).forEach(([, f, x]) => { if (!by.has(f) && !used.has(x)) { by.set(f, x); used.add(x); } });
   return { by, rest: L.filter(x => !used.has(x)) };
 }
-/* משחק שהמועדון הוסיף ללוח ועוד לא נמצא בקובץ הנתונים (שמתעדכן פעם בלילה): נוסף מיד, באותו מזהה (התאריך) שיהיה לו שם */
-export function addGames(F, rest, ids = {}) {
-  const now = Date.now(), days = new Set(F.map(f => fmt.dateKey(f.t))), out = [];
+/* משחק שהמועדון הוסיף ללוח ועוד לא נמצא בקובץ הנתונים (שמתעדכן פעם בלילה): נוסף מיד, באותו מזהה (התאריך) שיהיה לו שם. G – המשחקים באתר המנהלת */
+export function addGames(F, rest, G = []) {
+  const now = Date.now(), days = new Set(F.map(f => fmt.dateKey(f.t))), out = [], have = new Set(F.map(bgId)), left = G.filter(g => !have.has(g.id));
   for (const x of rest) {
-    const d = fmt.dateKey(x.t), o = appName(x.n); if (x.t < now || !x.c || !o || o === ME || days.has(d)) continue;
-    const f = { id: +d.replace(/-/g, ''), c: x.c, o, h: x.h, t: x.t, v: '' }, b = IL_COMP.includes(x.c) && ids[d];
-    if (softTime(x) && !(b && b.tm)) { const [y, m, dd] = d.split('-'); f.t = ilToUtc(+y, +m, +dd, 12, 0); f.tbd = 1; }
-    if (b) { f.ou = 'https://basket.co.il/game-zone.asp?GameId=' + b.id; if (b.rd) f.rd = b.rd; }
+    const o = appName(x.n); if (!x.c || !o || o === ME) continue;
+    const b = x.c === 'league' && near(left, o, x.h, x.t) || (IL_COMP.includes(x.c) && left.find(g => fmt.dateKey(g.t) === fmt.dateKey(x.t))), w = b && x.c === 'league' ? leagueTime(b, x) : { t: x.t }, d = fmt.dateKey(w.t);
+    if (w.t < now || days.has(d)) continue;
+    const f = { id: +d.replace(/-/g, ''), c: x.c, o, h: x.h, v: '', ...w };
+    if (!(b && (x.c === 'league' || b.tm)) && softTime(x)) { const [y, m, dd] = d.split('-'); f.t = ilToUtc(+y, +m, +dd, 12, 0); f.tbd = 1; }
+    if (b) { left.splice(left.indexOf(b), 1); f.ou = 'https://basket.co.il/game-zone.asp?GameId=' + b.id; if (b.rd) f.rd = b.rd; }
     days.add(d); out.push(f);
   }
   return out;
@@ -64,15 +70,17 @@ export async function loadClub() {
     const x = by.get(f); if (!x) return f; const o = { ...f };
     /* תוצאה כבר ידועה: לא מזיזים את המועד של משחק שהסתיים */
     if (!f.r) {
-      const day = fmt.dateKey(x.t) === fmt.dateKey(f.t);
-      if (!softTime(x)) { o.t = x.t; delete o.tbd; }
+      const day = fmt.dateKey(x.t) === fmt.dateKey(f.t), g = f.c === 'league' && bgId(f) && (BK.g.find(q => q.id === bgId(f)) || { t: f.t, tm: f.tbd ? 0 : 1 });
+      /* כשאתר המנהלת לא עונה: במקומו המועד האחרון שנקרא ממנו (העותק השמור או קובץ הנתונים) */
+      if (g) { const w = leagueTime(g, x); o.t = w.t; if (w.tbd) o.tbd = 1; else delete o.tbd; }
+      else if (!softTime(x)) { o.t = x.t; delete o.tbd; }
       else if (f.tbd && !day) { const [y, m, d] = fmt.dateKey(x.t).split('-'); o.t = ilToUtc(+y, +m, +d, 12, 0); }
       if (x.r) o.r = x.r;
     }
     if (o.t === f.t && o.r === f.r && !!o.tbd === !!f.tbd) return f;
     n++; return o;
   });
-  const add = addGames(DB.F, rest, BK.on); if (add.length) { DB.F = [...DB.F, ...add].sort((a, b) => a.t - b.t); n += add.length; }
+  const add = addGames(DB.F, rest, BK.g); if (add.length) { DB.F = [...DB.F, ...add].sort((a, b) => a.t - b.t); n += add.length; }
   /* יריבה חדשה שאין לה שם באנגלית באפליקציה: כמו בלוח באנגלית */
   if (isEn() && add.some(f => !inEn(f.o))) try {
     const en = {}; for (const x of parseSchedule(await page(CLUB_PAGES.scheduleEn))) en[x.key] = x.n;

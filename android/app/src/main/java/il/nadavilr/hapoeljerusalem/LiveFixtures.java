@@ -12,6 +12,8 @@ import androidx.work.WorkManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import org.json.JSONArray;
@@ -56,12 +58,13 @@ public class LiveFixtures extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        List<ScheduleWatch.Game> games = new ArrayList<>();
         try {
-            ScheduleWatch.check(getApplicationContext());
+            games = ScheduleWatch.check(getApplicationContext());
         } catch (Exception ignored) { // the club's site didn't answer: compared again next time
         }
         try {
-            refresh(getApplicationContext());
+            refresh(getApplicationContext(), games);
             return Result.success();
         } catch (Exception e) {
             return Result.retry();
@@ -79,7 +82,8 @@ public class LiveFixtures extends Worker {
         }
     }
 
-    static void refresh(Context c) throws Exception {
+    /** {@code games}: the schedule as ScheduleWatch read it; it decides the times of the league games, as in the app. */
+    static void refresh(Context c, List<ScheduleWatch.Game> games) throws Exception {
         JSONArray list = new JSONObject(LivePlay.get(FIXTURES)).optJSONArray("games");
         if (list == null) return;
         JSONArray euro = null;
@@ -91,10 +95,15 @@ public class LiveFixtures extends Worker {
             int sg = g.optInt("statusGroup");
             if (sg != 2 && sg != 3) continue; // upcoming or live
             long t = parse(g.optString("startTime"));
-            if (t <= 0 || t > now + 45L * 24 * HOUR) continue;
             String key = comp(g.optInt("competitionId"));
-            JSONObject x = new JSONObject().put("t", t).put("c", key);
             JSONObject hc = g.optJSONObject("homeCompetitor"), ac = g.optJSONObject("awayCompetitor");
+            if (t > 0 && "league".equals(key) && hc != null && ac != null) {
+                long o = ScheduleWatch.leagueTip(games, hc.optString("name", "").replace("/באר טוביה", ""), ac.optString("name", "").replace("/באר טוביה", ""), t);
+                if (o < 0 && sg == 2) continue; // the time is not set yet: no alarm on the time 365scores made up
+                if (o > 0 && (sg == 2 || Math.abs(o - t) < 6 * HOUR)) t = o;
+            }
+            if (t <= 0 || t > now + 45L * 24 * HOUR) continue;
+            JSONObject x = new JSONObject().put("t", t).put("c", key);
             if (hc != null && ac != null) {
                 boolean home = hc.optInt("id") == LiveGame.HAPOEL;
                 JSONObject op = home ? ac : hc;

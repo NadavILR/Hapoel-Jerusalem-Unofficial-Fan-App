@@ -21,10 +21,15 @@ Read it with a plain GET (the attributes below are not in the visible text). Eac
 Rules:
 - `h`: 1 if Hapoel Jerusalem is the home team, else 0. A game already in data.json keeps its `h` (neutral courts).
 - `r` = `[Jerusalem points, opponent points]`, only when the status is "finished".
-- 18:00 Israel time in an Israeli competition that was not played yet is the page's placeholder for "time not set". Check https://basket.co.il/team.asp?TeamId=2114 (the league's list of Hapoel's games): if it shows 18:00 too, the time is real; if it shows another time, use that one; if it says "לא סופי", store `tbd`: 1 and `t` = 12:00 Israel time on that date.
+- LEAGUE GAMES (`c` = `league`) that were not played yet: the date, the time and the round come FIRST from the league administration's site, https://basket.co.il/team.asp?TeamId=2114 (the list of Hapoel's games; find the row by the GameId in `ou`, otherwise by opponent + home/away). Hapoel's page is often updated later than it.
+  - The administration shows a time: `t` = its date and time, no `tbd`, whatever Hapoel's page shows.
+  - The administration says "לא סופי": use its date. If Hapoel's page has a real time (not 18:00) on the SAME date, use that time; otherwise store `tbd`: 1 and `t` = 12:00 Israel time on the administration's date.
+  - The two pages show different dates (a postponed game): the administration's date is right. Keep the one game with its id and move it; never add a second game for the old date on Hapoel's page.
+  - If the administration's site cannot be read: keep the `t`, `tbd` and `rd` the game already has (except a real time on Hapoel's page on the same date for a `tbd` game).
+- Other Israeli competitions (`wcup`, `cup`, `super`): 18:00 Israel time in a game that was not played yet is the placeholder of Hapoel's page for "time not set". Check the same basket.co.il page: if it shows 18:00 too, the time is real; if it shows another time, use that one; if it says "לא סופי", store `tbd`: 1 and `t` = 12:00 Israel time on that date.
 - `v` is not on the page. Keep the `v` a game already has. A new game: the venue of an earlier game with the same home team, or the one printed on the competition's official page; otherwise omit `v`.
 - The page does not list every preparation game (31.8 and 4.9.2026 are missing). NEVER delete a game from `F` only because the page does not list it.
-- `rd`: "מחזור N", from the row of the game on https://basket.co.il/team.asp?TeamId=2114 (league games), if any. The GameId for `ou` is in the same row.
+- `rd`: "מחזור N", from the row of the game on https://basket.co.il/team.asp?TeamId=2114 (league games), if any; refresh it in every run. The GameId for `ou` is in the same row. In a regular-season league game `cl` must show the same round: "ליגת ווינר, " + `rd` (if 365scores shows another round, `rd` wins).
 - `c`: ליגת העל -> `league`, יורוקאפ -> `euro`, League Cup -> `wcup`, גביע המדינה / State Cup -> `cup`, סופרקאפ / Super Cup -> `super`, Club Friendly Games -> `prep`.
 - Opponent names -> canonical (see below). Club-site names: הפועל באר שבע = הפועל ב״ש/דימונה; מכבי עירוני רמת גן = מכבי רמת גן; הפועל גליל עליון = גליל עליון; סאן פבלו בורגוס = סן פבלו בורגוס; ריגה זלי = ריגאס זלי; אריס סלוניקי = אריס; דרטונה באסקט = דרטונה טורטונה; רוסטוק סיוולוס = רוסטוק סיוולבס; צדביטה אולימפיה ליובליאנה = צדביטה אולימפיה; בורג = בורג-אן-ברס.
 - Ids: keep the id of a game already in data.json (match by competition + opponent + home/away + round, or by date); a new game gets `yyyymmdd` as an integer (for example 20261108).

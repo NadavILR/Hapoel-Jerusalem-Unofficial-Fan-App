@@ -121,10 +121,11 @@ export const id365 = f => f && (/#id=(\d+)/.exec(DB.M365[f.id] || '') || [])[1];
 export const url365 = f => f && DB.M365[f.id] ? 'https://www.365scores.com/he/basketball/match/' + DB.M365[f.id] : 'https://www.365scores.com/basketball/team/hapoel-jerusalem-634';
 export const officialUrl = f => f && typeof f.ou === 'string' && /^https:\/\/[^\s"'<>]+$/.test(f.ou) ? f.ou : (f && OFFICIAL[f.c]) || '';
 export const homeName = f => f.h ? ME : f.o, awayName = f => f.h ? f.o : ME;
-/* המפעל והמחזור/השלב: קודם לפי 365scores, אחרת לפי הנתונים */
+/* המפעל והמחזור/השלב: קודם לפי 365scores, אחרת לפי הנתונים. בליגת ווינר המחזור הוא של מנהלת הליגה (rd); שלב בפלייאוף ("רבע גמר") נשאר */
 export const compLabel = f => {
-  const m = f && f.t && DB.labels.find(x => Math.abs(x[0] - f.t) < 3 * H);
-  return m ? m[1] : (f.cl ? String(f.cl).replace(/ - /g, ' – ') : (CN[f.c] || COMPS[f.c] || '') + (f.rd && f.c !== 'prep' ? ', ' + f.rd : ''));
+  const m = f && f.t && DB.labels.find(x => Math.abs(x[0] - f.t) < 3 * H), l = m ? m[1] : f.cl ? String(f.cl).replace(/ - /g, ' – ') : '';
+  if (f.c === 'league' && f.rd && (!l || /^[^–,]*, מחזור \d+$/.test(l))) return CN.league + ', ' + f.rd;
+  return l || (CN[f.c] || COMPS[f.c] || '') + (f.rd && f.c !== 'prep' ? ', ' + f.rd : '');
 };
 export const setLabels = l => { DB.labels = l; LS.set('hpj-365lbl', { at: Date.now(), l }); changed(); };
 

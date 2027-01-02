@@ -33,7 +33,8 @@ export function refresh() {
     if (DB.ok) {
       const save = () => { keepResults(); try { saveSnap(VERSION()); } catch (e) { } };
       const all = Promise.all([
-        /* המועדים: קודם מהמפעלים (יורוקאפ, basket.co.il), ובסוף מהאתר הרשמי של הפועל – שקובע את התאריך והשעה.
+        /* המועדים: קודם מהמפעלים (יורוקאפ, מנהלת הליגה), ואחריהם מהאתר הרשמי של הפועל. בליגת ווינר המנהלת קובעת את המועד ואת המחזור,
+           והשעה מהאתר של הפועל נכנסת רק כשבמנהלת היא עוד לא סופית (leagueTime ב-club.js). בשאר המפעלים האתר של הפועל קובע.
            טבלת ליגת ווינר: מהאתר הרשמי (basket.co.il); 365scores רק כשהאתר לא זמין (בדפדפן) */
         Promise.all([loadEuro().catch(() => 0).then(n => loadStreaks().catch(() => 0).then(() => n)), NATIVE ? loadIsrael().catch(() => 0) : 0])
           .then(async ([a, b]) => a + b + (NATIVE ? await loadClub().catch(() => 0) : 0) + (BK.tbl ? 0 : await loadLeague().catch(() => 0))),
