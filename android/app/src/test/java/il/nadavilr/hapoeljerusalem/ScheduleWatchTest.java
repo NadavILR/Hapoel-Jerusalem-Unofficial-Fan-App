@@ -100,7 +100,7 @@ public class ScheduleWatchTest {
         assertEquals("נקבעה שעת המשחק | ליגת ווינר, מחזור 14 | מכבי אשדוד מול הפועל ירושלים | יום ראשון 17.1 בשעה 18:00",
             one(ScheduleWatch.diff(seen, ScheduleWatch.parse(page, row("17/01/2027", "18:30", "18:00"), 2026), now)));
         // the league's site is down the next time
-        assertEquals(0, run(page).size());
+        assertEquals(0, ScheduleWatch.diff(seen, ScheduleWatch.clubOnly(ScheduleWatch.parse(page, "", 2026), seen), now).size());
     }
 
     // ---------- the league administration's site comes first ----------
@@ -123,7 +123,7 @@ public class ScheduleWatchTest {
         List<ScheduleWatch.Game> l = ScheduleWatch.parse(page, league, 2026);
         assertEquals(46, l.size());
         java.util.Set<String> rounds = new java.util.HashSet<>();
-        for (ScheduleWatch.Game g : l) if (g.comp.equals("league")) assertTrue(g.label, g.label.matches("ליגת ווינר, מחזור \\d+") && rounds.add(g.label));
+        for (ScheduleWatch.Game g : l) if (g.comp.equals("league")) assertTrue(g.key() + " " + g.id + " " + g.label, g.label.matches("ליגת ווינר, מחזור \\d+") && rounds.add(g.label));
         assertEquals(26, rounds.size());
         // the club still has 18:00 ("not set yet"), the administration 18:30
         ScheduleWatch.Game g = find(l, "מכבי אשדוד", LiveGame.TEAM);

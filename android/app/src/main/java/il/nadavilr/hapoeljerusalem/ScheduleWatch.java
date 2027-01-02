@@ -242,7 +242,7 @@ final class ScheduleWatch {
     }
 
     private static String text(String s) {
-        return s.replaceAll("<[^>]+>", " ").replace("&quot;", "\"").replace("&#39;", "'").replace("&nbsp;", " ").replace("&#8217;", "'").replace("&amp;", "&")
+        return s.replaceAll("<[^>]+>", " ").replace("&quot;", "\"").replace("&#39;", "'").replace("&nbsp;", " ").replace('\u00A0', ' ').replace("&#8217;", "'").replace("&amp;", "&")
             .replaceAll("\\s+", " ").trim();
     }
 
